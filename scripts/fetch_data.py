@@ -183,26 +183,64 @@ def twse_institutional(day: dt.date) -> dict:
     return out
 
 
-def official_quotes() -> dict[str, dict]:
-    """上市（證交所 OpenAPI）+ 上櫃（櫃買 OpenAPI）當日全部個股行情。"""
+def twse_day_quotes(day: dt.date) -> dict[str, dict]:
+    """證交所指定日期的全部上市股票行情（MI_INDEX）。"""
+    j = get_json("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
+                 {"date": day.strftime("%Y%m%d"), "type": "ALLBUT0999", "response": "json"}, pause=2.5)
+    if j.get("stat") != "OK":
+        raise RuntimeError(f"MI_INDEX {day}：{j.get('stat')}")
+    for t in j.get("tables") or []:
+        f = [x.strip() for x in t.get("fields") or []]
+        if "證券代號" in f and "收盤價" in f:
+            break
+    else:
+        raise RuntimeError("MI_INDEX 找不到個股行情表")
+    ix = {k: f.index(k) for k in f}
+    out = {}
+    for d in t.get("data", []):
+        close = num(d[ix["收盤價"]])
+        if close is None:
+            continue
+        sign = -1 if "-" in re.sub(r"<[^>]+>", "", str(d[ix["漲跌(+/-)"]])) else 1
+        chg = sign * (num(d[ix["漲跌價差"]]) or 0.0)
+        out[d[ix["證券代號"]].strip()] = {
+            "name": d[ix["證券名稱"]].strip().rstrip("*"), "market": "上市", "date": day,
+            "open": num(d[ix["開盤價"]]), "high": num(d[ix["最高價"]]), "low": num(d[ix["最低價"]]),
+            "close": close, "prev_close": r2(close - chg),
+            "volume": (num(d[ix["成交股數"]]) or 0) / 1000, "value": num(d[ix["成交金額"]]) or 0,
+        }
+    return out
+
+
+def official_quotes(day: dt.date | None) -> dict[str, dict]:
+    """上市（證交所）+ 上櫃（櫃買中心）指定交易日的全部個股行情。
+    證交所 OpenAPI 常常到隔天才更新，所以先用可指定日期的 MI_INDEX。"""
     quotes: dict[str, dict] = {}
+    if day:
+        try:
+            quotes = twse_day_quotes(day)
+        except Exception as e:  # noqa: BLE001
+            fail("上市行情 MI_INDEX", e)
+    if not quotes:
+        try:
+            for r in get_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"):
+                close = num(r.get("ClosingPrice"))
+                rd = roc_date(r["Date"]) if r.get("Date") else None
+                if close is None or (day and rd and rd != day):
+                    continue
+                chg = num(r.get("Change")) or 0.0
+                quotes[r["Code"].strip()] = {
+                    "name": r.get("Name", "").strip().rstrip("*"), "market": "上市", "date": rd,
+                    "open": num(r.get("OpeningPrice")), "high": num(r.get("HighestPrice")),
+                    "low": num(r.get("LowestPrice")), "close": close, "prev_close": r2(close - chg),
+                    "volume": (num(r.get("TradeVolume")) or 0) / 1000, "value": num(r.get("TradeValue")) or 0,
+                }
+            if not quotes:
+                raise RuntimeError(f"OpenAPI 還沒有 {day} 的資料")
+        except Exception as e:  # noqa: BLE001
+            fail("上市行情 OpenAPI", e)
     try:
-        for r in get_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"):
-            close = num(r.get("ClosingPrice"))
-            if close is None:
-                continue
-            chg = num(r.get("Change")) or 0.0
-            quotes[r["Code"].strip()] = {
-                "name": r.get("Name", "").strip().rstrip("*"), "market": "上市",
-                "date": roc_date(r["Date"]) if r.get("Date") else None,
-                "open": num(r.get("OpeningPrice")), "high": num(r.get("HighestPrice")),
-                "low": num(r.get("LowestPrice")), "close": close, "prev_close": r2(close - chg),
-                "volume": (num(r.get("TradeVolume")) or 0) / 1000, "value": num(r.get("TradeValue")) or 0,
-            }
-    except Exception as e:  # noqa: BLE001
-        fail("上市行情 OpenAPI", e)
-    try:
-        last_day = max((q["date"] for q in quotes.values() if q.get("date")), default=NOW.date())
+        last_day = day or NOW.date()
         j = get_json("https://www.tpex.org.tw/www/zh-tw/afterTrading/otc",
                      {"date": f"{last_day.year}/{last_day.month:02d}/{last_day.day:02d}", "type": "EW", "response": "json"})
         tables = j.get("tables") or []
@@ -641,7 +679,7 @@ def main() -> int:
     market_rows = build_market(ohlc, extra)
 
     # 6. 個股、當沖、1 分 K
-    quotes = official_quotes()
+    quotes = official_quotes(day)
     try:
         build_stocks(quotes)
     except Exception as e:  # noqa: BLE001

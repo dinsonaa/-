@@ -5,6 +5,11 @@ on:
     # GitHub 用 UTC 時間：00:23 UTC = 台北 08:23（盤前）、07:37 UTC = 台北 15:37（盤後），週一到週五
     - cron: "23 0 * * 1-5"
     - cron: "37 7 * * 1-5"
+    # 備援：GitHub 排程忙的時候可能延遲或漏跑，多排幾次（資料沒變就不會存檔）
+    - cron: "45 23 * * 0-4"
+    - cron: "55 0 * * 1-5"
+    - cron: "15 8 * * 1-5"
+    - cron: "5 9 * * 1-5"
   workflow_dispatch: {}   # 可在 Actions 頁面按「Run workflow」手動更新
   push:
     branches: ["claude/**"]
@@ -38,7 +43,7 @@ jobs:
           cat docs/data/status.json || true
           git --no-pager diff --stat
           if [ "${{ github.ref }}" != "refs/heads/main" ]; then
-            for f in stocks daytrade; do echo "== $f"; head -25 docs/data/$f.csv; done
+            for f in picks daytrade; do echo "== $f"; head -25 docs/data/$f.csv; done
             tail -4 docs/data/taiex.csv; head -3 docs/data/taiex.csv; head -4 docs/data/intraday_1m.csv
           fi
       - name: 存回 GitHub（只在 main 分支）
