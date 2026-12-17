@@ -192,7 +192,7 @@ def official_quotes() -> dict[str, dict]:
                 continue
             chg = num(r.get("Change")) or 0.0
             quotes[r["Code"].strip()] = {
-                "name": r.get("Name", "").strip(), "market": "上市",
+                "name": r.get("Name", "").strip().rstrip("*"), "market": "上市",
                 "date": roc_date(r["Date"]) if r.get("Date") else None,
                 "open": num(r.get("OpeningPrice")), "high": num(r.get("HighestPrice")),
                 "low": num(r.get("LowestPrice")), "close": close, "prev_close": r2(close - chg),
@@ -304,9 +304,23 @@ def cnyes_1m(code: str, day: dt.date) -> list[dict]:
 
 
 # ---------------------------------------------------------------- 台股日線
+ADJ_OK = True
+
+
 def tw_daily(code: str, quotes: dict, days: int = 400) -> tuple[list[dict], str]:
-    """台股日線（FinMind，資料來自證交所／櫃買）。缺當日時用官方當日行情補上。"""
-    rows = finmind("TaiwanStockPrice", code, NOW.date() - dt.timedelta(days=days))
+    """台股日線（FinMind，資料來自證交所／櫃買）。優先用還原權值股價（除權息、分割後
+    52 週高低與報酬率才正確），拿不到才用原始股價。缺當日時用官方當日行情補上。"""
+    global ADJ_OK
+    start = NOW.date() - dt.timedelta(days=days)
+    rows = []
+    if ADJ_OK:
+        try:
+            rows = finmind("TaiwanStockPriceAdj", code, start)
+        except Exception as e:  # noqa: BLE001
+            ADJ_OK = False
+            log(f"還原股價無法使用，改用原始股價：{e}")
+    if not rows:
+        rows = finmind("TaiwanStockPrice", code, start)
     bars = [{"date": dt.date.fromisoformat(r["date"]), "open": r["open"], "high": r["max"], "low": r["min"],
              "close": r["close"], "volume": r["Trading_Volume"]}
             for r in rows if r.get("close")]
