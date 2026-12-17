@@ -551,7 +551,7 @@ def main() -> int:
     try:
         ns = night_session(NOW.date() - dt.timedelta(days=10))
         if ns:
-            note = f"{md(ns['date'])} 夜盤（{int(ns['contract'][4:])} 月合約）"
+            note = f"夜盤（{int(ns['contract'][4:])} 月合約，歸屬 {md(ns['date'])} 交易日）"
             if ns["day_close"]:
                 diff = ns["close"] - ns["day_close"]
                 note += f"，較日盤收盤 {ns['day_close']:.0f} {'漲' if diff >= 0 else '跌'} {abs(diff):.0f} 點"
