@@ -3,11 +3,13 @@
 
 直接向公開 API 抓資料（不用瀏覽器、不用 Claude），輸出成儀表板用的 CSV：
   docs/data/taiex.csv     加權指數日收盤（近 6 個月）       ← 證交所 MI_5MINS_HIST
-  docs/data/market.csv    今日大盤、籌碼、美股、匯率、夜盤   ← 證交所 / FinMind / 鉅亨 / Yahoo
-  docs/data/fut_oi.csv    外資台指期淨部位                   ← FinMind
-  docs/data/stocks.csv    重點個股與 ETF 行情                ← Yahoo 日線（缺當日時以證交所補上）
-  docs/data/daytrade.csv  當沖候選股（成交金額前 22 檔）     ← 證交所 / 櫃買 OpenAPI + Yahoo
-  docs/data/intraday_1m.csv  當沖模擬用 1 分 K（盤後才更新） ← Yahoo
+  docs/data/market.csv    今日大盤、籌碼、美股、匯率、夜盤   ← 證交所 / FinMind / 鉅亨網
+  docs/data/fut_oi.csv    外資台指期淨部位                   ← FinMind（期交所資料）
+  docs/data/stocks.csv    重點個股與 ETF 行情                ← FinMind 日線（缺當日時以證交所／櫃買補上）
+  docs/data/daytrade.csv  當沖候選股（成交金額前 22 檔）     ← 證交所 OpenAPI / 櫃買中心 + FinMind
+  docs/data/intraday_1m.csv  當沖模擬用 1 分 K（盤後才更新） ← 鉅亨網
+
+Yahoo 的 API 會擋 GitHub 的主機（HTTP 429），所以不使用。
   docs/data/signals.csv   加碼與停損訊號（依規則自動判斷）
   docs/data/status.json   這次更新的時間與錯誤紀錄
 
@@ -34,6 +36,7 @@ UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, 
 FINMIND_TOKEN = os.environ.get("FINMIND_TOKEN", "").strip()
 
 ERRORS: list[str] = []
+BLOCKED: set[str] = set()  # 這次執行中已經拒絕我們的主機，不再重試
 NOW = dt.datetime.now(TZ)
 
 
@@ -49,18 +52,24 @@ def fail(section: str, exc: Exception) -> None:
 
 
 def get_json(url: str, params: dict | None = None, tries: int = 3, pause: float = 0.0):
+    host = url.split("/")[2]
+    if host in BLOCKED:
+        raise RuntimeError(f"{host} 這次執行已拒絕連線，略過")
     last = None
     for i in range(tries):
         try:
-            r = requests.get(url, params=params, headers=UA, timeout=25)
-            if r.status_code == 429:
-                raise RuntimeError("HTTP 429 太頻繁")
+            r = requests.get(url, params=params, headers=UA, timeout=20)
+            if r.status_code in (403, 429):
+                BLOCKED.add(host)
+                raise RuntimeError(f"HTTP {r.status_code}（{host} 拒絕或限流）")
             r.raise_for_status()
             if pause:
                 time.sleep(pause)
             return r.json()
         except Exception as e:  # noqa: BLE001
             last = e
+            if host in BLOCKED:
+                break
             time.sleep(3 * (i + 1))
     raise RuntimeError(f"{url} 讀取失敗：{last}")
 
@@ -192,22 +201,25 @@ def official_quotes() -> dict[str, dict]:
     except Exception as e:  # noqa: BLE001
         fail("上市行情 OpenAPI", e)
     try:
-        for r in get_json("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"):
-            code = (r.get("SecuritiesCompanyCode") or r.get("Code") or "").strip()
-            close = num(r.get("Close"))
-            if not code or close is None:
-                continue
-            chg = num(r.get("Change")) or 0.0
-            quotes[code] = {
-                "name": (r.get("CompanyName") or r.get("Name") or "").strip(), "market": "上櫃",
-                "date": roc_date(r["Date"]) if r.get("Date") else None,
-                "open": num(r.get("Open")), "high": num(r.get("High")), "low": num(r.get("Low")),
-                "close": close, "prev_close": r2(close - chg),
-                "volume": (num(r.get("TradingShares")) or 0) / 1000,
-                "value": num(r.get("TransactionAmount")) or 0,
-            }
+        last_day = max((q["date"] for q in quotes.values() if q.get("date")), default=NOW.date())
+        j = get_json("https://www.tpex.org.tw/www/zh-tw/afterTrading/otc",
+                     {"date": f"{last_day.year}/{last_day.month:02d}/{last_day.day:02d}", "type": "EW", "response": "json"})
+        tables = j.get("tables") or []
+        if tables:
+            tday = roc_date(tables[0]["date"]) if tables[0].get("date") else last_day
+            for d in tables[0].get("data", []):
+                code, close = d[0].strip(), num(d[2])
+                if close is None:
+                    continue
+                chg = num(d[3]) or 0.0
+                quotes[code] = {
+                    "name": d[1].strip(), "market": "上櫃", "date": tday,
+                    "open": num(d[4]), "high": num(d[5]), "low": num(d[6]),
+                    "close": close, "prev_close": r2(close - chg),
+                    "volume": (num(d[7]) or 0) / 1000, "value": num(d[8]) or 0,
+                }
     except Exception as e:  # noqa: BLE001
-        fail("上櫃行情 OpenAPI", e)
+        fail("上櫃行情（櫃買中心）", e)
     return quotes
 
 
@@ -260,59 +272,52 @@ def cnyes_txf() -> dict | None:
     return {"price": float(closes[i]), "time": dt.datetime.fromtimestamp(times[i], TZ)}
 
 
-# ---------------------------------------------------------------- Yahoo
-def yahoo(sym: str, rng: str = "1y", interval: str = "1d") -> dict:
-    last = None
-    for host in ("query1", "query2"):
-        try:
-            j = get_json(f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}",
-                         {"range": rng, "interval": interval}, tries=2, pause=0.4)
-            res = (j.get("chart") or {}).get("result")
-            if not res:
-                raise RuntimeError(f"Yahoo {sym} 無資料")
-            res = res[0]
-            q = res["indicators"]["quote"][0]
-            bars = []
-            for k, t in enumerate(res.get("timestamp") or []):
-                c = q["close"][k]
-                if c is None:
-                    continue
-                bars.append({"time": dt.datetime.fromtimestamp(t, TZ), "open": q["open"][k],
-                             "high": q["high"][k], "low": q["low"][k], "close": c,
-                             "volume": q["volume"][k] or 0})
-            if not bars:
-                raise RuntimeError(f"Yahoo {sym} 無有效 K 棒")
-            return {"meta": res.get("meta", {}), "bars": bars}
-        except Exception as e:  # noqa: BLE001
-            last = e
-    raise RuntimeError(str(last))
+CNYES_KEYS = {"price": "6", "change": "11", "pct": "56", "time": "200007"}
 
 
-def tw_daily(code: str, quotes: dict, rng: str = "1y") -> tuple[list[dict], str]:
-    """台股日線。Yahoo 缺當日 K 棒時，用證交所／櫃買官方收盤補上。"""
+def cnyes_quotes(symbols: list[str]) -> dict[str, dict]:
+    """鉅亨網報價：美股、費半、匯率。欄位 6=價格、11=漲跌、56=漲跌幅%、200007=時間。"""
+    j = get_json("https://ws.api.cnyes.com/ws/api/v1/quote/quotes/" + ",".join(symbols))
+    out = {}
+    for d in j.get("data") or []:
+        sym = d.get("0")
+        if sym and d.get(CNYES_KEYS["price"]) is not None:
+            out[sym] = {"price": float(d[CNYES_KEYS["price"]]), "change": d.get(CNYES_KEYS["change"]),
+                        "pct": d.get(CNYES_KEYS["pct"]),
+                        "time": dt.datetime.fromtimestamp(int(d.get(CNYES_KEYS["time"]) or 0), TZ)}
+    return out
+
+
+def cnyes_1m(code: str, day: dt.date) -> list[dict]:
+    """鉅亨網台股 1 分 K（當日）。"""
+    j = get_json("https://ws.api.cnyes.com/ws/api/v1/charting/history",
+                 {"resolution": "1", "symbol": f"TWS:{code}:STOCK", "quote": "0"})
+    d = j.get("data") or {}
+    bars = []
+    for k, t in enumerate(d.get("t") or []):
+        tm = dt.datetime.fromtimestamp(t, TZ)
+        if tm.date() != day:
+            continue
+        bars.append({"time": tm, "open": d["o"][k], "high": d["h"][k], "low": d["l"][k],
+                     "close": d["c"][k], "volume": (d.get("v") or [0] * len(d["t"]))[k]})
+    return sorted(bars, key=lambda b: b["time"])
+
+
+# ---------------------------------------------------------------- 台股日線
+def tw_daily(code: str, quotes: dict, days: int = 400) -> tuple[list[dict], str]:
+    """台股日線（FinMind，資料來自證交所／櫃買）。缺當日時用官方當日行情補上。"""
+    rows = finmind("TaiwanStockPrice", code, NOW.date() - dt.timedelta(days=days))
+    bars = [{"date": dt.date.fromisoformat(r["date"]), "open": r["open"], "high": r["max"], "low": r["min"],
+             "close": r["close"], "volume": r["Trading_Volume"]}
+            for r in rows if r.get("close")]
+    if not bars:
+        raise RuntimeError(f"{code}: FinMind 無日線資料")
+    bars.sort(key=lambda b: b["date"])
     q = quotes.get(code)
-    suffixes = [".TWO", ".TW"] if q and q["market"] == "上櫃" else [".TW", ".TWO"]
-    data, err = None, None
-    for s in suffixes:
-        try:
-            data = yahoo(code + s, rng)
-            break
-        except Exception as e:  # noqa: BLE001
-            err = e
-    if data is None:
-        raise RuntimeError(f"{code}: {err}")
-    bars = [{**b, "date": b["time"].date()} for b in data["bars"]]
-    # 合併同日（Yahoo 偶爾會多一根盤中 K）
-    dedup: dict[dt.date, dict] = {}
-    for b in bars:
-        dedup[b["date"]] = b
-    bars = [dedup[k] for k in sorted(dedup)]
-    if q and q.get("date") and bars and q["date"] > bars[-1]["date"]:
+    if q and q.get("date") and q["date"] > bars[-1]["date"]:
         bars.append({"date": q["date"], "open": q["open"], "high": q["high"], "low": q["low"],
                      "close": q["close"], "volume": q["volume"] * 1000})
-    elif q and q.get("date") and bars and q["date"] == bars[-1]["date"]:
-        bars[-1]["close"] = q["close"]  # 以官方收盤為準
-    market = q["market"] if q else ("上櫃" if data["meta"].get("exchangeName") == "TWO" else "上市")
+    market = q["market"] if q else "上市"
     return bars, market
 
 
@@ -405,7 +410,7 @@ def build_daytrade(quotes: dict) -> list[dict]:
     out = []
     for code, q in top:
         try:
-            bars, market = tw_daily(code, quotes, rng="3mo")
+            bars, market = tw_daily(code, quotes, days=60)
             c = [b["close"] for b in bars]
             trs = []
             for i in range(max(1, len(bars) - 10), len(bars)):
@@ -433,14 +438,14 @@ def build_intraday(daytrade: list[dict], trade_day: dt.date) -> None:
     pick = sorted(daytrade, key=lambda r: r["atr10_pct"] or 0, reverse=True)[:3]
     rows = []
     for r in pick:
-        suffix = ".TWO" if r["market"] == "上櫃" else ".TW"
-        data = yahoo(r["symbol"] + suffix, "1d", "1m")
-        for b in data["bars"]:
-            if b["time"].date() != trade_day or not (9 <= b["time"].hour < 14):
+        bars = cnyes_1m(r["symbol"], trade_day)
+        for b in bars:
+            if not (9 <= b["time"].hour < 14):
                 continue
             rows.append({"symbol": r["symbol"], "name": r["name"], "time": b["time"].strftime("%H:%M"),
                          "open": r2(b["open"]), "high": r2(b["high"]), "low": r2(b["low"]),
-                         "close": r2(b["close"]), "volume": round((b["volume"] or 0) / 1000)})
+                         "close": r2(b["close"]), "volume": round(b["volume"] or 0)})
+    log(f"1 分 K：{len(rows)} 筆")
     if len(rows) < 100:
         raise RuntimeError(f"{trade_day} 1 分 K 筆數太少（{len(rows)}），保留舊檔")
     write_csv("intraday_1m.csv", ["symbol", "name", "time", "open", "high", "low", "close", "volume"], rows)
@@ -546,22 +551,36 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         fail("鉅亨台指期", e)
 
-    # 5. 匯率與美股（Yahoo）
+    # 5. 匯率與美股（鉅亨網；失敗時改用 FinMind）
+    us = [("費城半導體指數", "GI:SOX:INDEX", "^SOX", ""), ("輝達 NVDA", "USS:NVDA:STOCK", "NVDA", " 美元"),
+          ("台積電 ADR", "USS:TSM:STOCK", "TSM", " 美元"), ("美光 MU", "USS:MU:STOCK", "MU", " 美元")]
+    cq: dict[str, dict] = {}
     try:
-        fx = yahoo("TWD=X", "1mo")
-        fx_hist = [b["close"] for b in fx["bars"]]
-        price = fx["meta"].get("regularMarketPrice") or fx_hist[-1]
-        extra["美元兌新台幣"] = ("美元兌新台幣", round(price, 3), "元", f"{NOW:%m/%d %H:%M} 報價")
-        fx_hist[-1] = price
+        cq = cnyes_quotes(["FX:USDTWD:FOREX"] + [u[1] for u in us])
     except Exception as e:  # noqa: BLE001
-        fail("匯率", e)
-    for metric, sym, unit_note in [("費城半導體指數", "^SOX", ""), ("輝達 NVDA", "NVDA", " 美元"),
-                                   ("台積電 ADR", "TSM", " 美元"), ("美光 MU", "MU", " 美元")]:
+        fail("鉅亨報價", e)
+    try:
+        fxr = finmind("TaiwanExchangeRate", "USD", NOW.date() - dt.timedelta(days=20))
+        fx_hist = [(float(r["spot_buy"]) + float(r["spot_sell"])) / 2 for r in fxr if num(r.get("spot_buy"))]
+    except Exception as e:  # noqa: BLE001
+        fail("匯率歷史", e)
+    if "FX:USDTWD:FOREX" in cq:
+        q = cq["FX:USDTWD:FOREX"]
+        extra["美元兌新台幣"] = ("美元兌新台幣", round(q["price"], 3), "元", f"{q['time']:%m/%d %H:%M} 鉅亨報價")
+        fx_hist.append(q["price"])
+    elif fx_hist:
+        extra["美元兌新台幣"] = ("美元兌新台幣", round(fx_hist[-1], 3), "元", "台銀即期中價（FinMind）")
+    for metric, csym, fsym, unit in us:
         try:
-            b = yahoo(sym, "1mo")["bars"]
-            last, prev = b[-1], b[-2]
-            extra[metric] = (metric, r2(pct(last["close"], prev["close"])), "%",
-                             f"{md(last['time'].date())} 美股收盤 {last['close']:.2f}{unit_note}")
+            if csym in cq and cq[csym]["pct"] is not None:
+                q = cq[csym]
+                us_day = (q["time"] - dt.timedelta(hours=13)).date()  # 美股收盤時間換回美國日期
+                extra[metric] = (metric, r2(float(q["pct"])), "%", f"{md(us_day)} 美股收盤 {q['price']:.2f}{unit}")
+                continue
+            rows = finmind("USStockPrice", fsym, NOW.date() - dt.timedelta(days=10))
+            last, prev = rows[-1], rows[-2]
+            extra[metric] = (metric, r2(pct(last["Close"], prev["Close"])), "%",
+                             f"{md(dt.date.fromisoformat(last['date']))} 美股收盤 {last['Close']:.2f}{unit}")
         except Exception as e:  # noqa: BLE001
             fail(metric, e)
 
@@ -578,7 +597,7 @@ def main() -> int:
         dtrows = build_daytrade(quotes)
     except Exception as e:  # noqa: BLE001
         fail("當沖候選股", e)
-    if dtrows and day and NOW.hour >= 14 and NOW.date() == day:
+    if dtrows and day and ((NOW.hour >= 14 and NOW.date() == day) or os.environ.get("FORCE_INTRADAY")):
         try:
             build_intraday(dtrows, day)
         except Exception as e:  # noqa: BLE001

@@ -30,6 +30,7 @@ jobs:
       - name: 抓資料
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          FORCE_INTRADAY: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
         run: python scripts/fetch_data.py
       - name: 顯示結果
         if: always()
