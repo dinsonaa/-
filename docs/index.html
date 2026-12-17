@@ -30,6 +30,9 @@
 <div style="margin:6px 0"><a href="live.html">📈 即時 K 線（富果，逐筆更新）→</a></div>
 <div id="errs"></div>
 
+<h2>開盤前檢查表 <span class="muted" id="pre-time"></span></h2>
+<div class="card" id="preopen"><span class="muted">載入中…</span></div>
+
 <h2>今日大盤與籌碼</h2>
 <div class="grid" id="market"></div>
 
@@ -102,6 +105,20 @@ function table(id, rows, cols, colored = []) {
 
   const [market, taiex, oi, stocks, signals, recs, events, daytrade] =
     await Promise.all(["market", "taiex", "fut_oi", "stocks", "signals", "recs", "events", "daytrade"].map(load));
+  fetch(`data/preopen.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
+    const icon = { up: ["▲", "up"], down: ["▼", "down"], warn: ["⚠", ""], flat: ["－", ""], na: ["…", ""] };
+    const pct = (v) => (v == null ? "" : `${v > 0 ? "+" : ""}${v}%`);
+    document.getElementById("pre-time").textContent = `（${j.generated_at.slice(5, 16).replace("T", " ")} 更新；每個交易日 08:40、08:58 自動更新）`;
+    document.getElementById("preopen").innerHTML =
+      `<div style="font-size:1.15rem;font-weight:600;margin-bottom:6px">${esc(j.summary)}</div>` +
+      j.checks.map((c) => {
+        const [ic, cl] = icon[c.level] || icon.flat;
+        const detail = (c.rows || []).map((r) => `${esc(r.name)} ${esc(r.price ?? "")} <span class="${cls(r.pct)}">${esc(pct(r.pct))}</span>`).join("・");
+        return `<div style="padding:6px 0;border-top:1px solid var(--line)"><span class="${cl}" style="display:inline-block;width:1.4em">${ic}</span>` +
+          `<b>${esc(c.title)}</b>：${esc(c.verdict)}${c.stale ? ' <span class="muted">（這次沒抓到，沿用上一次）</span>' : ""}` +
+          (detail ? `<div class="muted" style="margin-left:1.4em">${detail}</div>` : "") + `</div>`;
+      }).join("");
+  }).catch(() => { document.getElementById("preopen").innerHTML = '<span class="muted">還沒有開盤前檢查資料</span>'; });
   load("backtest").then(async (rows) => {
     table("backtest", rows, [["symbol","代號"],["name","名稱"],["setup","設定"],["stop_pct","停損 %"],["take_pct","停利 %"],["trades","重演次數"],
       ["tp_rate","先碰停利 %"],["sl_rate","先碰停損 %"],["timeout_rate","收盤前都沒碰 %"],["tp_share","分出勝負中停利占 %"],["need_tp_rate","打平需要占 %"],["avg_net_pct","每筆平均 %"],["verdict","判斷"],["shares","可買股數"]], ["avg_net_pct"]);
