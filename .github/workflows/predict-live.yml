@@ -43,6 +43,32 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "停利停損回測 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
           for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
+      - name: 開盤前檢查表（美股、VIX、夜盤）
+        if: github.ref == 'refs/heads/main' && inputs.force_minutes == ''
+        continue-on-error: true
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: |
+          python scripts/preopen.py --no-trial
+          git add docs/data/preopen.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="tw-data-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "開盤前檢查 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
+      - name: 開盤前檢查表（08:57 試撮漲跌家數）
+        if: github.ref == 'refs/heads/main' && inputs.force_minutes == ''
+        continue-on-error: true
+        env:
+          FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: |
+          target=$(TZ=Asia/Taipei date -d "08:57" +%s); now=$(date +%s)
+          if [ "$now" -lt "$target" ]; then sleep $((target - now)); fi
+          if [ "$(TZ=Asia/Taipei date +%H%M)" -ge 0900 ]; then echo "已過 09:00 開盤，略過試撮"; exit 0; fi
+          python scripts/preopen.py
+          git add docs/data/preopen.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="tw-data-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "開盤前檢查（試撮）$(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
       - name: 盤中預測（09:00～13:30）
         env:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
