@@ -39,7 +39,7 @@ jobs:
           git --no-pager diff --stat
           if [ "${{ github.ref }}" != "refs/heads/main" ]; then
             for f in stocks daytrade; do echo "== $f"; head -25 docs/data/$f.csv; done
-            tail -4 docs/data/taiex.csv; head -3 docs/data/taiex.csv; grep -m5 "^2330" docs/data/intraday_1m.csv
+            tail -4 docs/data/taiex.csv; head -3 docs/data/taiex.csv; head -4 docs/data/intraday_1m.csv
           fi
       - name: 存回 GitHub（只在 main 分支）
         if: github.ref == 'refs/heads/main'
