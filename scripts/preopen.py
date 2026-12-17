@@ -180,11 +180,12 @@ def night() -> dict:
 
 def main() -> None:
     no_trial = "--no-trial" in sys.argv
-    old = {}
+    old, old_time = {}, ""
     p = DATA / "preopen.json"
     if p.exists():
         try:
-            old = {c["title"]: c for c in json.loads(p.read_text(encoding="utf-8")).get("checks", [])}
+            pj = json.loads(p.read_text(encoding="utf-8"))
+            old, old_time = {c["title"]: c for c in pj.get("checks", [])}, pj.get("generated_at", "")
         except Exception:
             pass
     checks, errors = [], []
@@ -199,7 +200,13 @@ def main() -> None:
             if title in old:
                 checks.append({**old[title], "stale": True})
     if no_trial and "試撮漲跌家數" not in [c["title"] for c in checks]:
-        checks.insert(2, {"title": "試撮漲跌家數", "level": "na", "verdict": "08:30 開始試撮，約 08:58 更新", "rows": []})
+        # 今天已經有試撮結果就保留，不要被沒有試撮的更新蓋掉
+        prev = old.get("試撮漲跌家數")
+        same_day = old_time[:10] == f"{now():%Y-%m-%d}"
+        if prev and same_day and prev.get("level") != "na":
+            checks.insert(2, prev)
+        else:
+            checks.insert(2, {"title": "試撮漲跌家數", "level": "na", "verdict": "08:30 開始試撮，約 08:58 更新", "rows": []})
     order = ["美股收盤", "VIX 恐慌指數", "試撮漲跌家數", "台指期夜盤"]
     checks.sort(key=lambda c: order.index(c["title"]) if c["title"] in order else 9)
     score = sum({"up": 1, "down": -1}.get(c["level"], 0) for c in checks)

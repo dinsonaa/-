@@ -25,13 +25,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
+      # 08:52 的備援排程若第一次已在跑，會排隊到收盤後才開始；那時整個略過，免得蓋掉早上的結果
+      - name: 檢查是否太晚開始
+        id: when
+        run: |
+          hm=$(TZ=Asia/Taipei date +%H%M)
+          if [ -z "${{ inputs.force_minutes }}" ] && [ "$hm" -ge 1200 ]; then
+            echo "現在 $hm，已過中午，這次略過"; echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.when.outputs.skip != 'true'
       - uses: actions/setup-python@v5
+        if: steps.when.outputs.skip != 'true'
         with:
           python-version: "3.12"
-      - run: pip install "requests>=2.31" "numpy>=1.26"
+      - if: steps.when.outputs.skip != 'true'
+        run: pip install "requests>=2.31" "numpy>=1.26"
       - name: 今日 5 檔停利停損回測（開盤前，馬上存回讓網頁看得到）
-        if: github.ref == 'refs/heads/main' && inputs.force_minutes == ''
+        if: steps.when.outputs.skip != 'true' && github.ref == 'refs/heads/main' && inputs.force_minutes == ''
         continue-on-error: true
         env:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
@@ -44,7 +57,7 @@ jobs:
           git commit -m "停利停損回測 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
           for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
       - name: 開盤前檢查表（美股、VIX、夜盤）
-        if: github.ref == 'refs/heads/main' && inputs.force_minutes == ''
+        if: steps.when.outputs.skip != 'true' && github.ref == 'refs/heads/main' && inputs.force_minutes == ''
         continue-on-error: true
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
@@ -55,7 +68,7 @@ jobs:
           git -c user.name="tw-data-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "開盤前檢查 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
           for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
       - name: 開盤前檢查表（08:57 試撮漲跌家數）
-        if: github.ref == 'refs/heads/main' && inputs.force_minutes == ''
+        if: steps.when.outputs.skip != 'true' && github.ref == 'refs/heads/main' && inputs.force_minutes == ''
         continue-on-error: true
         env:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
@@ -69,7 +82,8 @@ jobs:
           git diff --cached --quiet && exit 0
           git -c user.name="tw-data-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "開盤前檢查（試撮）$(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
           for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
-      - name: 盤中預測（09:00～13:30）
+      - name: 盤中預測（09:00～13:25）
+        if: steps.when.outputs.skip != 'true'
         env:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
           FORCE_MINUTES: ${{ inputs.force_minutes }}
@@ -80,7 +94,7 @@ jobs:
           fi
           python scripts/predict_live.py
       - name: 存回結果與學習狀態
-        if: always() && github.ref == 'refs/heads/main'
+        if: always() && steps.when.outputs.skip != 'true' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "tw-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
