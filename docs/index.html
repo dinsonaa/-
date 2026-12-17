@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台股動向儀表板（自動更新）</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --up:#d93026; --down:#1e8e3e; --fg:#1f1f1f; --muted:#666; --line:#e3e3e3; --panel:#fafafa; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#aaa; --line:#333; --panel:#1c1c1c; } body { background:#121212; } }
+  body { font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; color:var(--fg); margin:0 auto; max-width:1100px; padding:16px; line-height:1.5; }
+  h1 { font-size:1.5rem; margin:0 0 4px; } h2 { font-size:1.1rem; margin:28px 0 8px; }
+  .muted { color:var(--muted); font-size:.85rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .card .v { font-size:1.35rem; font-variant-numeric:tabular-nums; }
+  .up { color:var(--up); } .down { color:var(--down); }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; font-variant-numeric:tabular-nums; }
+  th, td { border-bottom:1px solid var(--line); padding:5px 6px; text-align:right; white-space:nowrap; }
+  th:first-child, td:first-child, td.t, th.t { text-align:left; }
+  td.wrap { white-space:normal; text-align:left; }
+  .scroll { overflow-x:auto; }
+  .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
+  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; }
+</style>
+</head>
+<body>
+<h1>台股動向儀表板</h1>
+<div class="muted" id="asof">載入中…</div>
+<div id="errs"></div>
+
+<h2>今日大盤與籌碼</h2>
+<div class="grid" id="market"></div>
+
+<h2>走勢</h2>
+<div class="charts">
+  <div class="card"><div class="muted">加權指數日收盤（近 6 個月）</div><canvas id="c-taiex"></canvas></div>
+  <div class="card"><div class="muted">外資台指期淨部位（口，負數 = 淨空單）</div><canvas id="c-oi"></canvas></div>
+</div>
+
+<h2>加碼與停損訊號</h2>
+<div class="scroll"><table id="signals"></table></div>
+
+<h2>推薦清單與建議比重 <span class="muted">（人工整理，非個人化投資建議）</span></h2>
+<div class="scroll"><table id="recs"></table></div>
+
+<h2>重點個股與 ETF</h2>
+<div class="scroll"><table id="stocks"></table></div>
+
+<h2>當沖候選股（成交金額前 22 檔）</h2>
+<div class="scroll"><table id="daytrade"></table></div>
+
+<h2>近期重要事件</h2>
+<div class="scroll"><table id="events"></table></div>
+
+<p class="muted">資料來源：證交所、櫃買中心、FinMind（期交所資料）、鉅亨網、Yahoo 財經。每個交易日 08:23、15:37 由 GitHub Actions 自動更新。台股慣例：紅漲綠跌。</p>
+
+<script>
+const parseCSV = (text) => {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(cell); cell = ""; }
+    else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (ch !== '\r') cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const [head, ...body] = rows;
+  return body.filter(r => r.length > 1).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+};
+const load = async (n) => parseCSV(await (await fetch(`data/${n}.csv?t=${Date.now()}`)).text());
+const cls = (v) => { const n = parseFloat(v); return isNaN(n) || n === 0 ? "" : n > 0 ? "up" : "down"; };
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function table(id, rows, cols, colored = []) {
+  const el = document.getElementById(id);
+  el.innerHTML = `<tr>${cols.map(([k, label]) => `<th class="${k==='reason'||k==='why'||k==='event'?'t':''}">${label}</th>`).join("")}</tr>` +
+    rows.map(r => `<tr>${cols.map(([k]) => {
+      const v = r[k] ?? ""; const c = colored.includes(k) ? cls(v) : "";
+      const wrap = ["reason", "trigger", "why", "event", "current", "threshold", "action"].includes(k) ? "wrap" : "";
+      return `<td class="${c} ${wrap}">${esc(v)}</td>`;
+    }).join("")}</tr>`).join("");
+}
+
+(async () => {
+  try {
+    const status = await (await fetch(`data/status.json?t=${Date.now()}`)).json();
+    document.getElementById("asof").textContent = `最後更新：${status.updated_at.replace("T", " ")}（台北時間）・交易日 ${status.trade_date}`;
+    if (status.errors?.length) document.getElementById("errs").innerHTML =
+      `<p class="err">這次有 ${status.errors.length} 項資料沒抓到，先沿用上一次的數字：${status.errors.map(esc).join("；")}</p>`;
+  } catch { document.getElementById("asof").textContent = ""; }
+
+  const [market, taiex, oi, stocks, signals, recs, events, daytrade] =
+    await Promise.all(["market", "taiex", "fut_oi", "stocks", "signals", "recs", "events", "daytrade"].map(load));
+
+  const colorMetric = (r) => (r.unit === "%" || r.metric === "今日漲跌" || r.metric.includes("買賣超")) ? cls(r.value) : "";
+  document.getElementById("market").innerHTML = market.map(r =>
+    `<div class="card"><div class="muted">${esc(r.metric)}</div><div class="v ${colorMetric(r)}">${esc(r.value)} <span class="muted">${esc(r.unit)}</span></div><div class="muted">${esc(r.note)}</div></div>`).join("");
+
+  const line = (id, rows, key, color) => new Chart(document.getElementById(id), {
+    type: "line",
+    data: { labels: rows.map(r => r.date.slice(5)), datasets: [{ data: rows.map(r => +r[key]), borderColor: color, pointRadius: 0, borderWidth: 2 }] },
+    options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 8 } } } },
+  });
+  line("c-taiex", taiex, "close", "#d93026");
+  line("c-oi", oi, "net_oi", "#1a73e8");
+
+  table("signals", signals, [["signal","訊號"],["threshold","條件"],["current","現況"],["status","狀態"]]);
+  table("recs", recs, [["rank","#"],["tier","類別"],["symbol","代號"],["name","名稱"],["action","動作"],["reason","理由"],["trigger","條件"],["weight","比重 %"]]);
+  table("stocks", stocks, [["symbol","代號"],["name","名稱"],["theme","族群"],["price","股價"],["chg1d","今日 %"],["ret5d","5 日 %"],["ret1m","1 月 %"],["ret3m","3 月 %"],["ma20","月線"],["ma60","季線"],["hi52","52 週高"],["lo52","52 週低"]], ["chg1d","ret5d","ret1m","ret3m"]);
+  daytrade.forEach(r => { r.chg = (r.close && r.prev_close) ? ((r.close / r.prev_close - 1) * 100).toFixed(2) : ""; });
+  table("daytrade", daytrade, [["symbol","代號"],["name","名稱"],["market","市場"],["close","收盤"],["chg","漲跌 %"],["open","開"],["high","高"],["low","低"],["atr10_pct","10 日振幅 %"],["ma5","5 日線"],["ma20","月線"],["volume","成交量（張）"],["vol5_avg","5 日均量"]], ["chg"]);
+  table("events", events, [["date","日期"],["event","事件"],["why","為什麼重要"]]);
+})();
+</script>
+</body>
+</html>
