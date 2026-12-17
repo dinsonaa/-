@@ -6,7 +6,7 @@
 - 跨股票、跨天共用一個模型：價格一律換算成「幾個跳動單位」，學到的東西存在 docs/data/predict/state.json，隔天接著用
 - 輸出：docs/data/predict/latest.json（盤中每 5 分鐘）、docs/data/predict/<日期>.json（收盤總結）
 
-環境變數：FUGLE_API_KEY（必填）、STOP_AT（預設 13:30）、FORCE_MINUTES（測試用：不等開盤、只跑幾分鐘）
+環境變數：FUGLE_API_KEY（必填）、STOP_AT（預設 13:25；13:25 後是收盤集合競價，不適合預測）、FORCE_MINUTES（測試用：不等開盤、只跑幾分鐘）
 """
 from __future__ import annotations
 
@@ -103,13 +103,24 @@ def load_state() -> int:
     return len(XY)
 
 
+def save_summary() -> None:
+    """給成績頁用的精簡檔（state.json 含幾千筆樣本，太大）。"""
+    (OUT / "summary.json").write_text(json.dumps({
+        "updated_at": now().isoformat(timespec="seconds"), "signals": SIGNALS,
+        "model": {"beta": {m: round(float(b), 3) for m, b in zip(SIGNALS, beta)}, "lam_k": lam_k,
+                  "shrink": shrink, "band_k": round(band_k, 3), "samples": len(XY)},
+        "history": history[-60:],
+    }, ensure_ascii=False, indent=1))
+
+
 def save_state() -> None:
     STATE.write_text(json.dumps({
         "signals": SIGNALS, "lam_k": lam_k, "band_k": round(band_k, 4), "shrink": shrink,
         "beta": {m: round(float(b), 4) for m, b in zip(SIGNALS, beta)},
         "XY": [[[round(float(v), 4) for v in a], round(float(b), 4)] for a, b in XY],
-        "history": history[-30:],
+        "history": history[-60:],
     }, ensure_ascii=False))
+    save_summary()
 
 
 def refit(tune: bool) -> None:
@@ -308,7 +319,7 @@ def write(symbols: list[Sym], final: bool) -> dict:
 def main() -> None:
     global history
     force = int(os.environ.get("FORCE_MINUTES") or 0)
-    hh, mm = (os.environ.get("STOP_AT") or "13:30").split(":")
+    hh, mm = (os.environ.get("STOP_AT") or "13:25").split(":")
     stop = now().replace(hour=int(hh), minute=int(mm), second=0, microsecond=0)
     start = now().replace(hour=9, minute=0, second=5, microsecond=0)
     if force:

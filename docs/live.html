@@ -29,7 +29,7 @@
 </head>
 <body>
 <h1>即時 K 線</h1>
-<div class="muted">資料來源：富果 Fugle 行情 API（逐筆成交即時推送）。<a href="./">← 回儀表板</a></div>
+<div class="muted">資料來源：富果 Fugle 行情 API（逐筆成交即時推送）。<a href="./">← 回儀表板</a>　<a href="predict.html">🎯 預測成績單</a></div>
 
 <div id="keybox" class="card" style="margin-top:12px">
   <div><b>第一次使用：請輸入你的富果 API 金鑰</b></div>
@@ -177,7 +177,14 @@
   setInterval(() => refreshInd(false), 1000);
 
   // ---------- 每 5 分鐘的盤中提示（一律用 1 分 K）----------
-  const rt = (x) => (Math.round(x / 0.05) * 0.05).toFixed(2);
+  // 證交所升降單位：價位不同，一跳的大小不同（ETF 另有規則）
+  function tickOf(price, sym) {
+    if (/^00/.test(sym)) return price < 50 ? 0.01 : 0.05;
+    for (const [lim, t] of [[10, 0.01], [50, 0.05], [100, 0.1], [500, 0.5], [1000, 1]]) if (price < lim) return t;
+    return 5;
+  }
+  let TK = 0.05;
+  const rt = (x) => (Math.round(x / TK) * TK).toFixed(TK < 0.1 ? 2 : TK < 1 ? 1 : 0);
   function bars1m() {
     const m = new Map();
     for (const c of base1m) { const k = Math.floor((c.t + TZ) / 60) * 60; m.set(k, { time: k, close: c.c, volume: c.v, pv: (c.a || c.c) * c.v }); }
@@ -191,7 +198,8 @@
     const bs = bars1m(); if (bs.length < 20) { $("advice").textContent = "資料不足 20 根 1 分 K，稍後再判斷。"; return; }
     const r = calcInd(bs, 0, 0);
     const i = bs.length - 1, p = bs[i].close, v = r.vwap[i], e5 = r.e5[i], e20 = r.e20[i], up = r.up[i], lo = r.lo[i];
-    const trend = e5 > e20 + 0.025 ? "向上" : e5 < e20 - 0.025 ? "向下" : "走平";
+    TK = tickOf(p, symbol);
+    const trend = e5 > e20 + TK / 2 ? "向上" : e5 < e20 - TK / 2 ? "向下" : "走平";
     let s;
     if (p > v && trend === "向上") s = `偏多：價格在 VWAP ${rt(v)} 之上、均線${trend}。不追高，回測 VWAP 守住可視為支撐；跌破 ${rt(Math.min(v, lo))} 轉弱。`;
     else if (p < v && trend === "向下") s = `偏空：價格在 VWAP ${rt(v)} 之下、均線${trend}。反彈到 VWAP 附近易遇壓；站回 ${rt(Math.max(v, up))} 才轉強。`;
@@ -199,7 +207,7 @@
     if (p >= up) s += " 碰到布林上緣，短線偏熱。";
     if (p <= lo) s += " 碰到布林下緣，短線偏冷。";
     $("advice").textContent = s;
-    $("adv-lines").textContent = `VWAP ${rt(v)}｜EMA5 ${e5.toFixed(2)}｜EMA20 ${e20.toFixed(2)}｜布林 ${rt(lo)}～${rt(up)}`;
+    $("adv-lines").textContent = `VWAP ${rt(v)}｜EMA5 ${rt(e5)}｜EMA20 ${rt(e20)}｜布林 ${rt(lo)}～${rt(up)}`;
     $("adv-time").textContent = new Date().toLocaleTimeString("zh-TW", { hour12: false, timeZone: "Asia/Taipei" }) + " 更新";
   }
   let advSlot = null;

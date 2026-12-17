@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盤中預測成績單</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --up:#d93026; --down:#1e8e3e; --fg:#1f1f1f; --muted:#666; --line:#e3e3e3; --panel:#fafafa; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#aaa; --line:#333; --panel:#1c1c1c; } body { background:#121212; } }
+  body { font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; color:var(--fg); margin:0 auto; max-width:1100px; padding:16px; line-height:1.5; }
+  h1 { font-size:1.5rem; margin:0 0 4px; } h2 { font-size:1.1rem; margin:28px 0 8px; }
+  .muted { color:var(--muted); font-size:.85rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .card .v { font-size:1.35rem; font-variant-numeric:tabular-nums; }
+  .good { color:var(--down); } .bad { color:var(--up); }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; font-variant-numeric:tabular-nums; }
+  th, td { border-bottom:1px solid var(--line); padding:5px 6px; text-align:right; white-space:nowrap; }
+  th:first-child, td:first-child, td.t, th.t { text-align:left; }
+  td.wrap { white-space:normal; text-align:left; }
+  .scroll { overflow-x:auto; }
+  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; }
+  #today td:last-child { text-align:left; white-space:normal; min-width:240px; } #model td:last-child { text-align:left; width:60%; }
+  .bar { display:inline-block; height:10px; vertical-align:middle; border-radius:2px; }
+</style>
+</head>
+<body>
+<h1>盤中預測成績單</h1>
+<div class="muted">每個交易日 09:00～13:25 由 GitHub Actions 自動跑：每 6 秒預測每檔「60 秒後的價格」，60 秒後拿實際成交價對答案。
+比較基準是「猜價格不變」，誤差比它小才算有用。<a href="./">← 回儀表板</a>　<a href="live.html">📈 即時 K 線</a></div>
+<div class="muted" id="asof">載入中…</div>
+<div id="msg"></div>
+
+<h2>今天（或最近一個交易日）</h2>
+<div class="grid" id="cards"></div>
+<div class="scroll" style="margin-top:10px"><table id="today"></table></div>
+<div class="muted">誤差單位是「跳」（升降單位），不同價位的股票才能放在一起比。改善 % 為正代表比「猜不變」準。
+方向命中只算模型有喊漲或跌、而且價格真的有動的那幾次。區間命中的目標是 80% 左右。</div>
+
+<h2>每天成績</h2>
+<div style="height:260px"><canvas id="chart"></canvas></div>
+<div class="scroll"><table id="hist"></table></div>
+
+<h2>目前模型怎麼看各訊號</h2>
+<div class="muted" id="modelnote"></div>
+<div class="scroll"><table id="model"></table></div>
+<div class="muted">權重為正＝訊號說漲，模型就預測漲；越大代表模型越相信它。每天收盤後模型會用當天資料再學一次。</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const f = (x, d = 2) => (x == null || isNaN(x) ? "－" : Number(x).toFixed(d));
+const pct = (x, d = 1) => (x == null ? "－" : (Number(x) * 100).toFixed(d) + "%");
+const imp = (x) => (x == null ? "－" : `<span class="${x > 0 ? "good" : x < 0 ? "bad" : ""}">${x > 0 ? "+" : ""}${f(x, 1)}%</span>`);
+async function getJSON(u) {
+  const r = await fetch(u + "?t=" + Date.now(), { cache: "no-store" });
+  if (!r.ok) throw new Error(u + " " + r.status);
+  return r.json();
+}
+function table(el, head, rows) {
+  el.innerHTML = "<tr>" + head.map((h, i) => `<th class="${i ? "" : "t"}">${h}</th>`).join("") + "</tr>" +
+    rows.map((r) => "<tr>" + r.map((c, i) => `<td class="${i ? "" : "t"}">${c}</td>`).join("") + "</tr>").join("");
+}
+
+async function main() {
+  let latest = null, sum = null;
+  try { latest = await getJSON("data/predict/latest.json"); } catch (e) {}
+  try { sum = await getJSON("data/predict/summary.json"); } catch (e) {}
+  if (!latest && !sum) {
+    $("asof").textContent = "";
+    $("msg").innerHTML = '<div class="err">還沒有成績。第一次自動預測會在交易日 09:00 開始，開盤後幾分鐘就會出現第一批結果。</div>';
+    return;
+  }
+  if (latest) {
+    const o = latest.overall || {};
+    $("asof").textContent = `${latest.date}　更新於 ${String(latest.updated_at || "").slice(11, 19)}　${latest.final ? "（已收盤，最終成績）" : "（盤中，持續更新）"}`;
+    $("cards").innerHTML = [
+      ["對答案次數", o.evals ?? "－"],
+      ["平均誤差（跳）", f(o.mae_ticks, 3)],
+      ["猜不變的誤差（跳）", f(o.naive_mae_ticks, 3)],
+      ["比猜不變改善", imp(o.improve_pct)],
+    ].map(([k, v]) => `<div class="card"><div class="muted">${k}</div><div class="v">${v}</div></div>`).join("");
+    table($("today"), ["股票", "對答案次數", "誤差", "猜不變誤差", "改善", "有喊方向", "方向命中", "區間命中", "現價", "VWAP", "建議"],
+      (latest.symbols || []).map((x) => [
+        `${esc(x.symbol)} ${esc(x.name)}`, x.evals, f(x.mae, 3), f(x.naive_mae, 3), imp(x.improve_pct),
+        x.calls ?? "－", pct(x.dir_hit), pct(x.band_cover, 0), f(x.now, 2), f(x.vwap, 2), `<span style="white-space:normal">${esc(x.advice || "－")}</span>`,
+      ]));
+    if (!sum && latest.model) sum = { model: latest.model, signals: Object.keys(latest.model.beta || {}), history: [] };
+  }
+  const hist = (sum && sum.history) || [];
+  if (hist.length) {
+    table($("hist"), ["日期", "對答案次數", "誤差（跳）", "猜不變（跳）", "改善", "股票"],
+      hist.slice().reverse().map((h) => [esc(h.date), h.evals, f(h.mae_ticks, 3), f(h.naive_mae_ticks, 3), imp(h.improve_pct), esc((h.symbols || []).join("、"))]));
+    if (!window.Chart) $("chart").parentElement.style.display = "none";
+    else {
+      let cum = 0, n = 0;
+      const cumImp = hist.map((h) => { if (h.improve_pct != null) { cum += h.improve_pct * h.evals; n += h.evals; } return n ? +(cum / n).toFixed(2) : null; });
+      new Chart($("chart"), {
+        data: {
+          labels: hist.map((h) => h.date.slice(5)),
+          datasets: [
+            { type: "bar", label: "當天改善 %", data: hist.map((h) => h.improve_pct),
+              backgroundColor: hist.map((h) => (h.improve_pct > 0 ? "#1e8e3e99" : "#d9302699")) },
+            { type: "line", label: "累計改善 %（依次數加權）", data: cumImp, borderColor: "#1a73e8", pointRadius: 2, tension: 0.2 },
+          ],
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { title: { display: true, text: "%" } } } },
+      });
+    }
+  } else {
+    $("chart").parentElement.style.display = "none";
+    $("hist").innerHTML = '<tr><td class="t muted">收盤後才會有第一天的紀錄。</td></tr>';
+  }
+  const m = sum && sum.model;
+  if (m && m.beta) {
+    $("modelnote").textContent = `用最近 ${m.samples} 筆樣本學出來；收斂強度 λ=${m.lam_k}，保守係數 ${m.shrink}（0＝完全不信模型，1＝全信），區間寬度 ${m.band_k}。`;
+    const vals = Object.values(m.beta).map(Math.abs), mx = Math.max(...vals, 1e-9);
+    table($("model"), ["訊號", "權重", ""], Object.entries(m.beta).map(([k, b]) => [
+      esc(k), f(b, 3),
+      `<span class="bar" style="width:${Math.round((Math.abs(b) / mx) * 160)}px;background:${b >= 0 ? "#1a73e8" : "#999"}"></span>`,
+    ]));
+  }
+}
+main().catch((e) => { $("msg").innerHTML = `<div class="err">讀取失敗：${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>
