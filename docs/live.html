@@ -276,9 +276,17 @@
   const switchTo = (s) => { s = String(s).trim().toUpperCase(); if (!/^[0-9A-Z]{4,6}$/.test(s)) { showMsg("代號格式不對（例如 2330、0050、00878）"); return; } symbol = s; start(); };
   $("go").onclick = () => switchTo($("sym").value);
   $("sym").addEventListener("keydown", (e) => { if (e.key === "Enter") switchTo($("sym").value); });
-  for (const s of QUICK) {
+  const addQuick = (list) => { $("quick").textContent = ""; for (const s of list) {
     const b = document.createElement("button"); b.textContent = s; b.onclick = () => switchTo(s); $("quick").append(b, " ");
-  }
+  } };
+  addQuick(QUICK);
+  // 今日盤前 5 檔（GitHub 自動程式每天挑的當沖觀察名單）
+  fetch(`data/picks.json?t=${Date.now()}`).then((r) => r.ok ? r.json() : null).then((p) => {
+    if (!p || !p.symbols || !p.symbols.length) return;
+    addQuick(p.symbols);
+    const lab = $("quick").previousElementSibling; if (lab) lab.textContent = `今日 5 檔（${p.based_on} 收盤資料）：`;
+    $("quick").title = (p.picks || []).map((x) => `${x.symbol} ${x.name}：${x.reason}`).join("\n");
+  }).catch(() => {});
   document.querySelectorAll(".tf").forEach((b) => b.onclick = () => {
     document.querySelectorAll(".tf").forEach((x) => x.classList.remove("on"));
     b.classList.add("on"); tf = Number(b.dataset.tf); rebuild();

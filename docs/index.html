@@ -48,6 +48,9 @@
 <h2>重點個股與 ETF</h2>
 <div class="scroll"><table id="stocks"></table></div>
 
+<h2>今日當沖觀察 5 檔 <span class="muted">（依振幅、量能、趨勢自動打分，非投資建議；即時頁會自動載入）</span></h2>
+<div class="scroll"><table id="picks"></table></div>
+
 <h2>當沖候選股（成交金額前 22 檔）</h2>
 <div class="scroll"><table id="daytrade"></table></div>
 
@@ -95,6 +98,7 @@ function table(id, rows, cols, colored = []) {
 
   const [market, taiex, oi, stocks, signals, recs, events, daytrade] =
     await Promise.all(["market", "taiex", "fut_oi", "stocks", "signals", "recs", "events", "daytrade"].map(load));
+  load("picks").then((p) => table("picks", p, [["rank","#"],["symbol","代號"],["name","名稱"],["close","昨收"],["score","分數"],["reason","理由"]])).catch(() => {});
 
   const colorMetric = (r) => (r.unit === "%" || r.metric === "今日漲跌" || r.metric.includes("買賣超")) ? cls(r.value) : "";
   document.getElementById("market").innerHTML = market.map(r =>

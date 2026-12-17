@@ -11,6 +11,7 @@
 
 Yahoo 的 API 會擋 GitHub 的主機（HTTP 429），所以不使用。
   docs/data/signals.csv   加碼與停損訊號（依規則自動判斷）
+  docs/data/picks.json    今日當沖觀察 5 檔（即時當沖頁開啟時自動載入）
   docs/data/status.json   這次更新的時間與錯誤紀錄
 
 recs.csv（推薦清單）與 events.csv（重要事件）屬於人工判斷，程式不會改動。
@@ -450,6 +451,43 @@ def build_daytrade(quotes: dict) -> list[dict]:
     return out
 
 
+def build_picks(daytrade: list[dict], trade_day: dt.date) -> None:
+    """從當沖候選股挑 5 檔給即時當沖頁（富果免費版只能即時訂閱 5 檔）。
+
+    分數 = 振幅 ×量能 ×趨勢：
+      振幅：10 日平均真實振幅 %（上限 12），振幅大，當沖才有價差可賺
+      量能：今日量 ÷ 5 日均量（上限 3），有人氣、進出容易
+      趨勢：收盤 > 5 日線、5 日線 > 月線、今日收紅，各加分
+    這是機械式篩選，不是投資建議。"""
+    scored = []
+    for r in daytrade:
+        atr, vol, v5 = r.get("atr10_pct"), r.get("volume"), r.get("vol5_avg")
+        if not atr or not vol or not v5 or not r.get("close"):
+            continue
+        vr = vol / v5
+        trend = (r["close"] > (r["ma5"] or 1e12)) + ((r["ma5"] or 0) > (r["ma20"] or 1e12)) \
+            + 0.5 * (r["close"] > (r["prev_close"] or 1e12))
+        score = min(atr, 12) * (0.5 + 0.5 * min(vr, 3)) * (1 + 0.15 * trend)
+        why = [f"振幅 {atr:.1f}%", f"量是 5 日均量 {vr:.1f} 倍"]
+        if r["close"] > (r["ma5"] or 1e12):
+            why.append("站上 5 日線")
+        if (r["ma5"] or 0) > (r["ma20"] or 1e12):
+            why.append("5 日線在月線上")
+        scored.append({"symbol": r["symbol"], "name": r["name"], "close": r["close"],
+                       "score": round(score, 2), "reason": "、".join(why)})
+    top = sorted(scored, key=lambda x: x["score"], reverse=True)[:5]
+    if len(top) < 5:
+        raise RuntimeError("可挑選的股票不足 5 檔")
+    for i, t in enumerate(top, 1):
+        t["rank"] = i
+    write_csv("picks.csv", ["rank", "symbol", "name", "close", "score", "reason"], top)
+    (DATA / "picks.json").write_text(json.dumps({
+        "based_on": trade_day.isoformat(), "generated_at": NOW.isoformat(timespec="minutes"),
+        "symbols": [t["symbol"] for t in top], "picks": top,
+        "note": "依振幅、量能、趨勢自動打分的當沖觀察名單，不是投資建議。",
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def build_intraday(daytrade: list[dict], trade_day: dt.date) -> None:
     pick = sorted(daytrade, key=lambda r: r["atr10_pct"] or 0, reverse=True)[:3]
     rows = []
@@ -613,6 +651,11 @@ def main() -> int:
         dtrows = build_daytrade(quotes)
     except Exception as e:  # noqa: BLE001
         fail("當沖候選股", e)
+    if dtrows and day:
+        try:
+            build_picks(dtrows, day)
+        except Exception as e:  # noqa: BLE001
+            fail("今日 5 檔", e)
     if dtrows and day and ((NOW.hour >= 14 and NOW.date() == day) or os.environ.get("FORCE_INTRADAY")):
         try:
             build_intraday(dtrows, NOW.date() if os.environ.get("FORCE_INTRADAY") else day)
