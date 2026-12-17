@@ -1,0 +1,362 @@
+"""盤中預測：每天開盤對「今日 5 檔」（docs/data/picks.json）預測 60 秒後價格，邊跑邊評估、邊改良。
+
+- 資料：富果 REST 報價（每 6 秒輪一次 5 檔，約每分鐘 50 次，低於 60 次上限；不占 WebSocket 即時連線）
+- 模型：7 個訊號（動能、回歸 VWAP、均線趨勢、盤口、微價格、成交流、五檔深度），用脊回歸疊加，
+  再乘上依「樣本外誤差」挑的折扣；訊號失靈時自動退回「價格不變」
+- 跨股票、跨天共用一個模型：價格一律換算成「幾個跳動單位」，學到的東西存在 docs/data/predict/state.json，隔天接著用
+- 輸出：docs/data/predict/latest.json（盤中每 5 分鐘）、docs/data/predict/<日期>.json（收盤總結）
+
+環境變數：FUGLE_API_KEY（必填）、STOP_AT（預設 13:30）、FORCE_MINUTES（測試用：不等開盤、只跑幾分鐘）
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import math
+import os
+import sys
+import time
+from collections import deque
+from pathlib import Path
+
+import numpy as np
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "docs" / "data"
+OUT = DATA / "predict"
+OUT.mkdir(parents=True, exist_ok=True)
+STATE = OUT / "state.json"
+
+TPE = dt.timezone(dt.timedelta(hours=8))
+API = "https://api.fugle.tw/marketdata/v1.0/stock"
+KEY = os.environ.get("FUGLE_API_KEY") or "dummy"   # 雲端環境若已設 Network secret，代理會換成真金鑰
+FALLBACK = ["0050", "2330", "2454", "2317", "3661"]
+H = 60            # 預測距離（秒）
+CYCLE = 6.0       # 每輪抓 5 檔的間隔（秒）
+WIN = 3000        # 回歸用最近幾筆樣本
+SIGNALS = ["動能", "回歸VWAP", "均線趨勢", "盤口", "微價格", "成交流", "五檔深度"]
+SHR = (0.0, 0.25, 0.5, 1.0)
+LAMS = (0.1, 0.5, 2.0, 8.0, 32.0)
+
+S = requests.Session()
+S.headers["X-API-KEY"] = KEY
+
+
+def now() -> dt.datetime:
+    return dt.datetime.now(TPE)
+
+
+def log(msg: str) -> None:
+    print(f"{now():%H:%M:%S} {msg}", flush=True)
+
+
+def get(path: str):
+    try:
+        r = S.get(API + path, timeout=10)
+        if r.status_code == 429:
+            log(f"429 限流 {path}，暫停 15 秒"); time.sleep(15); return None
+        if r.status_code == 401:
+            log("401：FUGLE_API_KEY 無效或未設定"); sys.exit(1)
+        if r.ok:
+            return r.json()
+        log(f"HTTP {r.status_code} {path}")
+    except requests.RequestException as e:
+        log(f"連線錯誤 {type(e).__name__} {path}")
+    return None
+
+
+def tick_size(price: float, etf: bool) -> float:
+    """證交所升降單位。"""
+    if etf:
+        return 0.01 if price < 50 else 0.05
+    for lim, t in ((10, 0.01), (50, 0.05), (100, 0.1), (500, 0.5), (1000, 1.0)):
+        if price < lim:
+            return t
+    return 5.0
+
+
+def rnd(x: float, tick: float) -> float:
+    return round(round(x / tick) * tick, 4)
+
+
+# ---------- 跨天共用的學習狀態 ----------
+XY: deque = deque(maxlen=WIN)
+beta = np.zeros(len(SIGNALS))
+lam_k = 2.0
+band_k = 1.28
+shrink = 1.0
+shr_err = {k: deque(maxlen=600) for k in SHR}
+history: list = []      # 每天的總結（只留最近 30 天）
+
+
+def load_state() -> int:
+    global lam_k, band_k, shrink, history
+    if not STATE.exists():
+        return 0
+    st = json.loads(STATE.read_text())
+    idx = {m: i for i, m in enumerate(st.get("signals", []))}
+    for a, b in st.get("XY", []):
+        XY.append((np.array([a[idx[m]] if m in idx else 0.0 for m in SIGNALS]), b))
+    lam_k, band_k, shrink = st.get("lam_k", lam_k), st.get("band_k", band_k), st.get("shrink", shrink)
+    history = st.get("history", [])
+    return len(XY)
+
+
+def save_state() -> None:
+    STATE.write_text(json.dumps({
+        "signals": SIGNALS, "lam_k": lam_k, "band_k": round(band_k, 4), "shrink": shrink,
+        "beta": {m: round(float(b), 4) for m, b in zip(SIGNALS, beta)},
+        "XY": [[[round(float(v), 4) for v in a], round(float(b), 4)] for a, b in XY],
+        "history": history[-30:],
+    }, ensure_ascii=False))
+
+
+def refit(tune: bool) -> None:
+    global beta, lam_k
+    if len(XY) < 60:
+        return
+    X = np.array([a for a, _ in XY]); y = np.array([b for _, b in XY])
+
+    def fit(X_, y_, k):
+        lam = k * np.trace(X_.T @ X_) / X_.shape[1] + 1e-9
+        return np.linalg.solve(X_.T @ X_ + lam * np.eye(X_.shape[1]), X_.T @ y_)
+
+    if tune and len(XY) >= 300:   # 時間序驗證：前 2/3 訓練、後 1/3 驗證，挑懲罰強度
+        cut = len(y) * 2 // 3
+        errs = {k: float(np.mean((X[cut:] @ fit(X[:cut], y[:cut], k) - y[cut:]) ** 2)) for k in LAMS}
+        lam_k = min(errs, key=errs.get)
+    beta = fit(X, y, lam_k)
+
+
+# ---------- 每檔股票的盤中狀態 ----------
+class Sym:
+    def __init__(self, code: str, name: str):
+        self.code, self.name = code, name
+        self.etf = code.startswith("00")
+        self.tick = None
+        self.ticks: deque = deque()     # (秒, 價)
+        self.flow: deque = deque()      # (秒, 累計外盤, 累計內盤)
+        self.pending: deque = deque()
+        self.fast = self.slow = None
+        self.stat = {"n": 0, "ens_abs": 0.0, "naive_abs": 0.0, "calls": 0, "hits": 0, "moves": 0, "cover": 0}
+        self.last = None
+        self.bars: list = []
+        self.quote = None
+
+    def price_ago(self, sec: float, t: float):
+        for ts, p in reversed(self.ticks):
+            if ts <= t - sec:
+                return p
+        return self.ticks[0][1] if self.ticks else None
+
+    def sigma(self, t: float) -> float:
+        """每 √秒 的波動（以跳動單位計）。"""
+        pts = [p for ts, p in self.ticks if ts >= t - 600]
+        if len(pts) < 15:
+            return 0.3
+        d = [(pts[i] - pts[i - 1]) / self.tick for i in range(1, len(pts))]
+        return max(math.sqrt(sum(x * x for x in d) / len(d) / CYCLE), 0.05)
+
+    def features(self, q: dict, t: float):
+        p = q["lastPrice"]; tk = self.tick
+        vwap = q.get("avgPrice") or p
+        a_f, a_s = 1 - math.exp(-CYCLE / 30), 1 - math.exp(-CYCLE / 180)
+        self.fast = p if self.fast is None else self.fast + a_f * (p - self.fast)
+        self.slow = p if self.slow is None else self.slow + a_s * (p - self.slow)
+        mom = p - (self.price_ago(H, t) or p)
+        bids, asks = q.get("bids") or [], q.get("asks") or []
+        b3 = sum(x["size"] for x in bids[:3]); a3 = sum(x["size"] for x in asks[:3])
+        imb = (b3 - a3) / (b3 + a3) if b3 + a3 else 0
+        if bids and asks and bids[0]["size"] + asks[0]["size"]:
+            b1, a1 = bids[0], asks[0]
+            micro = (b1["price"] * a1["size"] + a1["price"] * b1["size"]) / (b1["size"] + a1["size"]) - p
+        else:
+            micro = 0.0
+        tot = q.get("total") or {}
+        self.flow.append((t, tot.get("tradeVolumeAtAsk", 0), tot.get("tradeVolumeAtBid", 0)))
+        while self.flow and self.flow[0][0] < t - 60:
+            self.flow.popleft()
+        da, db = self.flow[-1][1] - self.flow[0][1], self.flow[-1][2] - self.flow[0][2]
+        ofi = (da - db) / (da + db) if da + db else 0
+        wb = sum(x["size"] / (i + 1) for i, x in enumerate(bids[:5]))
+        wa = sum(x["size"] / (i + 1) for i, x in enumerate(asks[:5]))
+        depth = (wb - wa) / (wb + wa) if wb + wa else 0
+        # 全部換算成「跳動單位」，不同價位的股票才能共用一個模型
+        x = np.array([0.3 * mom / tk, 0.05 * (vwap - p) / tk, 0.5 * (self.fast - self.slow) / tk,
+                      0.5 * imb, micro / tk, ofi, depth])
+        return np.clip(x, -10, 10), vwap
+
+    def step(self, q: dict, t: float) -> None:
+        global band_k, shrink
+        p = q.get("lastPrice")
+        if p is None:
+            return
+        if self.tick is None:
+            self.tick = tick_size(q.get("referencePrice") or p, self.etf)
+        self.quote = q
+        self.ticks.append((t, p))
+        while self.ticks and self.ticks[0][0] < t - 900:
+            self.ticks.popleft()
+        # 評估到期的預測
+        while self.pending and self.pending[0]["t"] + H <= t:
+            it = self.pending.popleft()
+            y = (p - it["p0"]) / self.tick
+            XY.append((it["x"], y))
+            for k in SHR:
+                shr_err[k].append((k * it["raw"] - y) ** 2)
+            if len(shr_err[1.0]) >= 120:
+                shrink = min(SHR, key=lambda k: sum(shr_err[k]))
+            e = it["pred"] - y
+            st = self.stat
+            st["n"] += 1; st["ens_abs"] += abs(e) * self.tick; st["naive_abs"] += abs(y) * self.tick
+            inside = abs(e) <= it["half"]
+            st["cover"] += inside
+            band_k = max(0.5, min(3.0, band_k * (0.995 if inside else 1.02)))   # 目標約 80% 落在區間內
+            call = (it["pred"] > 0.2) - (it["pred"] < -0.2)
+            real = (y > 0.5) - (y < -0.5)
+            if call:
+                st["calls"] += 1
+                if real:
+                    st["moves"] += 1; st["hits"] += call == real
+        # 新預測
+        x, vwap = self.features(q, t)
+        raw = float(x @ beta)
+        pred = shrink * raw
+        half = band_k * self.sigma(t) * math.sqrt(H)
+        self.pending.append({"t": t, "p0": p, "x": x, "raw": raw, "pred": pred, "half": half})
+        self.last = {"price": p, "pred": rnd(p + pred * self.tick, self.tick),
+                     "band": [rnd(p + (pred - half) * self.tick, self.tick), rnd(p + (pred + half) * self.tick, self.tick)],
+                     "vwap": round(vwap, 3)}
+
+    def summary(self) -> dict:
+        st = self.stat; n = st["n"] or 1
+        ens, naive = st["ens_abs"] / n, st["naive_abs"] / n
+        q = self.quote or {}
+        return {
+            "symbol": self.code, "name": self.name, "tick": self.tick, "evals": st["n"],
+            "mae": round(ens, 4), "naive_mae": round(naive, 4),
+            "improve_pct": round((1 - ens / naive) * 100, 2) if naive else None,
+            "calls": st["calls"], "dir_hit": round(st["hits"] / st["moves"], 3) if st["moves"] else None,
+            "band_cover": round(st["cover"] / n, 3),
+            "open": q.get("openPrice"), "high": q.get("highPrice"), "low": q.get("lowPrice"),
+            "close": q.get("closePrice") or q.get("lastPrice"), "prev_close": q.get("previousClose"),
+            "vwap": q.get("avgPrice"), "now": self.last, "advice": advice(self),
+        }
+
+
+def ema(xs, n):
+    k, e = 2 / (n + 1), None
+    for x in xs:
+        e = x if e is None else e + k * (x - e)
+    return e
+
+
+def advice(s: Sym) -> str | None:
+    c = [b["close"] for b in s.bars]
+    if len(c) < 20 or not s.quote or s.tick is None:
+        return None
+    p, v, tk = s.quote.get("lastPrice"), s.quote.get("avgPrice") or c[-1], s.tick
+    e5, e20 = ema(c, 5), ema(c, 20)
+    w = c[-20:]; m = sum(w) / 20; sd = (sum((x - m) ** 2 for x in w) / 20) ** .5
+    up, lo = m + 2 * sd, m - 2 * sd
+    trend = "向上" if e5 > e20 + tk / 2 else "向下" if e5 < e20 - tk / 2 else "走平"
+    if p > v and trend == "向上":
+        t = f"偏多：價格在 VWAP {rnd(v, tk)} 之上、均線{trend}；回測 VWAP 守住可視為支撐，跌破 {rnd(min(v, lo), tk)} 轉弱"
+    elif p < v and trend == "向下":
+        t = f"偏空：價格在 VWAP {rnd(v, tk)} 之下、均線{trend}；反彈到 VWAP 易遇壓，站回 {rnd(max(v, up), tk)} 才轉強"
+    else:
+        t = f"盤整：價格在 VWAP {rnd(v, tk)} {'上方' if p > v else '下方' if p < v else '附近'}、均線{trend}；布林 {rnd(lo, tk)}～{rnd(up, tk)}，等突破"
+    if p >= up: t += "；碰布林上緣，偏熱"
+    if p <= lo: t += "；碰布林下緣，偏冷"
+    return t
+
+
+def load_symbols() -> list[tuple[str, str]]:
+    try:
+        pj = json.loads((DATA / "picks.json").read_text())
+        names = {x["symbol"]: x.get("name", "") for x in pj.get("picks", [])}
+        syms = [str(s) for s in pj.get("symbols", [])][:5]
+        if syms:
+            log(f"今日 5 檔取自 picks.json（{pj.get('based_on')}）：{', '.join(syms)}")
+            return [(s, names.get(s, "")) for s in syms]
+    except Exception as e:
+        log(f"讀 picks.json 失敗（{e}），改用預設 5 檔")
+    return [(s, "") for s in FALLBACK]
+
+
+def write(symbols: list[Sym], final: bool) -> dict:
+    per = [s.summary() for s in symbols]
+    tot_n = sum(x["evals"] for x in per) or 1
+    ens = sum(x["mae"] / (x["tick"] or 1) * x["evals"] for x in per) / tot_n
+    naive = sum(x["naive_mae"] / (x["tick"] or 1) * x["evals"] for x in per) / tot_n
+    rep = {
+        "date": f"{now():%Y-%m-%d}", "updated_at": now().isoformat(timespec="seconds"), "final": final,
+        "horizon_sec": H, "sample_sec": CYCLE,
+        "overall": {"evals": sum(x["evals"] for x in per), "mae_ticks": round(ens, 4), "naive_mae_ticks": round(naive, 4),
+                    "improve_pct": round((1 - ens / naive) * 100, 2) if naive else None},
+        "model": {"beta": {m: round(float(b), 3) for m, b in zip(SIGNALS, beta)}, "lam_k": lam_k,
+                  "shrink": shrink, "band_k": round(band_k, 3), "samples": len(XY)},
+        "symbols": per,
+    }
+    (OUT / "latest.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+    if final:
+        (OUT / f"{rep['date']}.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+    return rep
+
+
+def main() -> None:
+    global history
+    force = int(os.environ.get("FORCE_MINUTES") or 0)
+    hh, mm = (os.environ.get("STOP_AT") or "13:30").split(":")
+    stop = now().replace(hour=int(hh), minute=int(mm), second=0, microsecond=0)
+    start = now().replace(hour=9, minute=0, second=5, microsecond=0)
+    if force:
+        stop, start = now() + dt.timedelta(minutes=force), now()
+    if now() >= stop:
+        log("已過收盤時間，不執行"); return
+    if now().weekday() >= 5 and not force:
+        log("週末不開盤"); return
+    symbols = [Sym(c, n) for c, n in load_symbols()]
+    if now() < start:
+        log(f"等待開盤（{start:%H:%M:%S}）"); time.sleep((start - now()).total_seconds())
+    # 休市判斷：報價日期不是今天就結束
+    q0 = get(f"/intraday/quote/{symbols[0].code}")
+    if not force and (not q0 or q0.get("date") != f"{now():%Y-%m-%d}"):
+        log(f"今天沒有交易資料（報價日期 {q0 and q0.get('date')}），視為休市"); return
+    log(f"載入先前學習樣本 {load_state()} 筆；{stop:%H:%M} 停止")
+    refit(tune=True)
+    last_report = last_bars = 0.0
+    while now() < stop:
+        t0 = time.time()
+        for s in symbols:
+            q = get(f"/intraday/quote/{s.code}")
+            if q:
+                if not s.name:
+                    s.name = q.get("name", "")
+                s.step(q, time.time())
+        refit(tune=int(t0) % 60 < CYCLE)          # 約每分鐘重挑一次懲罰強度
+        if time.time() - last_bars > 300:          # 每 5 分鐘更新 1 分 K（給盤中提示用）
+            for s in symbols:
+                c = get(f"/intraday/candles/{s.code}?timeframe=1")
+                if c:
+                    s.bars = c.get("data", [])
+            last_bars = time.time()
+        if time.time() - last_report > 300:
+            rep = write(symbols, final=False); save_state(); last_report = time.time()
+            o = rep["overall"]
+            log(f"累計 {o['evals']} 次：誤差 {o['mae_ticks']} 跳 vs 不變 {o['naive_mae_ticks']} 跳（{o['improve_pct']}%）"
+                f"｜折扣 {shrink}｜懲罰 {lam_k}")
+        time.sleep(max(0.0, CYCLE - (time.time() - t0)))
+    rep = write(symbols, final=True)
+    if not force:
+        history.append({"date": rep["date"], **rep["overall"], "symbols": [s.code for s in symbols]})
+    save_state()
+    log("收盤總結：" + json.dumps(rep["overall"], ensure_ascii=False))
+    for x in rep["symbols"]:
+        log(f"  {x['symbol']} {x['name']}：{x['evals']} 次，誤差 {x['mae']} vs 不變 {x['naive_mae']}（{x['improve_pct']}%），"
+            f"方向命中 {x['dir_hit']}，區間命中 {x['band_cover']}")
+
+
+if __name__ == "__main__":
+    main()

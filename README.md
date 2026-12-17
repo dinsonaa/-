@@ -48,3 +48,13 @@
 ## 免責
 
 本專案資料僅供學習參考，不構成投資建議。
+
+## 盤中預測（每天自動）
+
+`.github/workflows/predict-live.yml` 每個交易日 08:40 啟動，09:00 開盤後對「今日 5 檔」（`docs/data/picks.json`）預測 60 秒後的價格，跑到 13:30 收盤。
+
+- **資料**：富果行情 API，每 6 秒輪一次 5 檔報價（約每分鐘 50 次，低於 60 次上限）。不占即時推送連線，盤中照樣能開即時 K 線頁。
+- **怎麼改良**：7 個訊號（動能、回歸 VWAP、均線趨勢、盤口、微價格、成交流、五檔深度）用回歸學權重，懲罰強度和「訊號折扣」都依樣本外誤差自動挑；訊號失靈時退回「價格不變」。價格換算成跳動單位，所以 5 檔和每天共用同一個模型，學習結果存在 `docs/data/predict/state.json`，隔天接著學。
+- **結果**：盤中每 5 分鐘更新 `docs/data/predict/latest.json`（收盤後才存回 GitHub）；收盤總結在 `docs/data/predict/<日期>.json`。
+- **需要的設定**：GitHub 的 Settings → Secrets and variables → Actions 新增 `FUGLE_API_KEY`（富果金鑰）。
+- **手動測試**：Actions → 「盤中預測今日 5 檔」→ Run workflow，`force_minutes` 填 3，就會立刻跑 3 分鐘。
