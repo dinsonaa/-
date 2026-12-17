@@ -56,6 +56,13 @@
   <button id="keyclear" class="muted">清除金鑰</button>
 </div>
 
+<div class="row" id="inds">
+  <span class="muted">輔助線：</span>
+  <label><input type="checkbox" data-ind="vwap" checked> <span style="color:#f2a900">VWAP</span></label>
+  <label><input type="checkbox" data-ind="ema" checked> <span style="color:#1a73e8">EMA5</span>／<span style="color:#9334e6">EMA20</span></label>
+  <label><input type="checkbox" data-ind="bb"> <span style="color:#888">布林通道 20,2</span></label>
+</div>
+
 <div id="msg"></div>
 
 <div class="stats">
@@ -68,6 +75,11 @@
 </div>
 
 <div class="card"><div id="chart"></div></div>
+<div class="card" style="margin-top:10px">
+  <div class="muted">盤中提示（以 1 分 K 計算，每 5 分鐘更新；<span id="adv-time">—</span>）</div>
+  <div id="advice" style="margin-top:4px">等待資料…</div>
+  <div class="muted" id="adv-lines" style="margin-top:4px"></div>
+</div>
 <p class="muted">說明：開頁時先載入今天的 1 分 K 當底圖；1 秒、5 秒 K 只能從打開頁面之後收到的成交開始畫。時間為台北時間。資料僅供參考，不構成投資建議。</p>
 
 <script>
@@ -101,6 +113,14 @@
   });
   const vol = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "vol" });
   chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+  const lineOpt = (color, style = 0) => ({ color, lineWidth: 1.5, lineStyle: style, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+  const ind = {
+    vwap: [chart.addLineSeries(lineOpt("#f2a900"))],
+    ema: [chart.addLineSeries(lineOpt("#1a73e8")), chart.addLineSeries(lineOpt("#9334e6"))],
+    bb: [chart.addLineSeries(lineOpt("#888", 2)), chart.addLineSeries(lineOpt("#888", 2)), chart.addLineSeries(lineOpt("#888", 2))],
+  };
+  const indOn = JSON.parse(localStorage.getItem("indOn") || '{"vwap":true,"ema":true,"bb":false}');
+  let bars = [];          // 目前週期的 K 棒（含 pv 供 VWAP）
 
   const bucket = (tSec) => Math.floor((tSec + TZ) / tf) * tf;
   const colorOf = (b) => (b.close >= b.open ? "rgba(217,48,38,.5)" : "rgba(30,142,62,.5)");
@@ -111,23 +131,85 @@
       for (const c of base1m) {
         const k = bucket(c.t);
         const b = map.get(k);
-        if (!b) map.set(k, { time: k, open: c.o, high: c.h, low: c.l, close: c.c, volume: c.v });
-        else { b.high = Math.max(b.high, c.h); b.low = Math.min(b.low, c.l); b.close = c.c; b.volume += c.v; }
+        const pv = (c.a || c.c) * c.v;
+        if (!b) map.set(k, { time: k, open: c.o, high: c.h, low: c.l, close: c.c, volume: c.v, pv });
+        else { b.high = Math.max(b.high, c.h); b.low = Math.min(b.low, c.l); b.close = c.c; b.volume += c.v; b.pv += pv; }
       }
     }
     const firstTrade = trades.length ? trades[0].t : Infinity;
     for (const x of trades) addToMap(map, x, firstTrade);
-    const bars = [...map.values()].sort((a, b) => a.time - b.time);
+    bars = [...map.values()].sort((a, b) => a.time - b.time);
+    // 秒級週期沒有開頁前的 K 棒，VWAP 起點用今日 1 分 K 的累計量價補上
+    preVol = 0; prePV = 0;
+    if (tf < 60) for (const c of base1m) { preVol += c.v; prePV += (c.a || c.c) * c.v; }
     candles.setData(bars.map(({ volume, ...o }) => o));
     vol.setData(bars.map((b) => ({ time: b.time, value: b.volume, color: colorOf(b) })));
     current = bars.length ? bars[bars.length - 1] : null;
     chart.timeScale().scrollToRealTime();
+    refreshInd(true);
   }
+  let preVol = 0, prePV = 0, indTimer = 0;
+  function emaArr(xs, n) { const k = 2 / (n + 1); let e = null; return xs.map((x) => (e = e == null ? x : e + k * (x - e))); }
+  function calcInd(bs, pv0 = preVol, ppv0 = prePV) {
+    const c = bs.map((b) => b.close), out = { vwap: [], e5: emaArr(c, 5), e20: emaArr(c, 20), up: [], mid: [], lo: [] };
+    let cv = pv0, cpv = ppv0;
+    bs.forEach((b, i) => {
+      cv += b.volume; cpv += b.pv ?? b.close * b.volume;
+      out.vwap.push(cv ? cpv / cv : b.close);
+      if (i >= 19) {
+        const w = c.slice(i - 19, i + 1), m = w.reduce((a, x) => a + x, 0) / 20;
+        const sd = Math.sqrt(w.reduce((a, x) => a + (x - m) ** 2, 0) / 20);
+        out.up.push(m + 2 * sd); out.mid.push(m); out.lo.push(m - 2 * sd);
+      } else { out.up.push(null); out.mid.push(null); out.lo.push(null); }
+    });
+    return out;
+  }
+  function refreshInd(force) {
+    const t = Date.now();
+    if (!force && t - indTimer < 1000) return;   // 最多每秒重算一次
+    indTimer = t;
+    const r = calcInd(bars);
+    const pts = (arr) => bars.map((b, i) => (arr[i] == null ? null : { time: b.time, value: arr[i] })).filter(Boolean);
+    ind.vwap[0].setData(indOn.vwap ? pts(r.vwap) : []);
+    ind.ema[0].setData(indOn.ema ? pts(r.e5) : []); ind.ema[1].setData(indOn.ema ? pts(r.e20) : []);
+    ind.bb[0].setData(indOn.bb ? pts(r.up) : []); ind.bb[1].setData(indOn.bb ? pts(r.mid) : []); ind.bb[2].setData(indOn.bb ? pts(r.lo) : []);
+  }
+  setInterval(() => refreshInd(false), 1000);
+
+  // ---------- 每 5 分鐘的盤中提示（一律用 1 分 K）----------
+  const rt = (x) => (Math.round(x / 0.05) * 0.05).toFixed(2);
+  function bars1m() {
+    const m = new Map();
+    for (const c of base1m) { const k = Math.floor((c.t + TZ) / 60) * 60; m.set(k, { time: k, close: c.c, volume: c.v, pv: (c.a || c.c) * c.v }); }
+    for (const x of trades) {
+      const k = Math.floor((x.t + TZ) / 60) * 60, b = m.get(k);
+      if (!b) m.set(k, { time: k, close: x.p, volume: x.v, pv: x.p * x.v }); else { b.close = x.p; b.volume += x.v; b.pv += x.p * x.v; }
+    }
+    return [...m.values()].sort((a, b) => a.time - b.time);
+  }
+  function updateAdvice() {
+    const bs = bars1m(); if (bs.length < 20) { $("advice").textContent = "資料不足 20 根 1 分 K，稍後再判斷。"; return; }
+    const r = calcInd(bs, 0, 0);
+    const i = bs.length - 1, p = bs[i].close, v = r.vwap[i], e5 = r.e5[i], e20 = r.e20[i], up = r.up[i], lo = r.lo[i];
+    const trend = e5 > e20 + 0.025 ? "向上" : e5 < e20 - 0.025 ? "向下" : "走平";
+    let s;
+    if (p > v && trend === "向上") s = `偏多：價格在 VWAP ${rt(v)} 之上、均線${trend}。不追高，回測 VWAP 守住可視為支撐；跌破 ${rt(Math.min(v, lo))} 轉弱。`;
+    else if (p < v && trend === "向下") s = `偏空：價格在 VWAP ${rt(v)} 之下、均線${trend}。反彈到 VWAP 附近易遇壓；站回 ${rt(Math.max(v, up))} 才轉強。`;
+    else s = `盤整：價格在 VWAP ${rt(v)} ${p > v ? "上方" : p < v ? "下方" : "附近"}、均線${trend}。布林區間 ${rt(lo)}～${rt(up)}，等突破再動作。`;
+    if (p >= up) s += " 碰到布林上緣，短線偏熱。";
+    if (p <= lo) s += " 碰到布林下緣，短線偏冷。";
+    $("advice").textContent = s;
+    $("adv-lines").textContent = `VWAP ${rt(v)}｜EMA5 ${e5.toFixed(2)}｜EMA20 ${e20.toFixed(2)}｜布林 ${rt(lo)}～${rt(up)}`;
+    $("adv-time").textContent = new Date().toLocaleTimeString("zh-TW", { hour12: false, timeZone: "Asia/Taipei" }) + " 更新";
+  }
+  let advSlot = null;
+  setInterval(() => { const s = Math.floor(Date.now() / 300000); if (s !== advSlot) { advSlot = s; updateAdvice(); } }, 2000);
   function addToMap(map, x) {
     const k = bucket(x.t);
     const b = map.get(k);
-    if (!b) map.set(k, { time: k, open: x.p, high: x.p, low: x.p, close: x.p, volume: x.v });
+    if (!b) map.set(k, { time: k, open: x.p, high: x.p, low: x.p, close: x.p, volume: x.v, pv: x.p * x.v });
     else {
+      b.pv = (b.pv ?? b.close * b.volume) + x.p * x.v;
       // 1 分以上的 K 棒已含 REST 底圖時，REST 的成交量已包含這分鐘先前的量，逐筆只更新價格與追加量
       b.high = Math.max(b.high, x.p); b.low = Math.min(b.low, x.p); b.close = x.p; b.volume += x.v;
     }
@@ -139,13 +221,15 @@
     const k = bucket(x.t);
     if (current && current.time === k) {
       current.high = Math.max(current.high, x.p); current.low = Math.min(current.low, x.p);
-      current.close = x.p; current.volume += x.v;
+      current.close = x.p; current.volume += x.v; current.pv = (current.pv ?? 0) + x.p * x.v;
     } else if (!current || k > current.time) {
-      current = { time: k, open: x.p, high: x.p, low: x.p, close: x.p, volume: x.v };
+      current = { time: k, open: x.p, high: x.p, low: x.p, close: x.p, volume: x.v, pv: x.p * x.v };
+      bars.push(current);
     } else return; // 亂序的舊成交：下次重建時會納入
     const { volume, ...o } = current;
     candles.update(o);
     vol.update({ time: current.time, value: current.volume, color: colorOf(current) });
+    refreshInd(false);
   }
 
   // ---------- 畫面 ----------
@@ -197,7 +281,7 @@
     } catch (e) { showMsg(`讀取報價失敗：${e.message}`); if (/401/.test(e.message)) return false; }
     try {
       const c = await rest(`/intraday/candles/${encodeURIComponent(symbol)}?timeframe=1`);
-      base1m = (c.data || []).map((x) => ({ t: Date.parse(x.date) / 1000, o: x.open, h: x.high, l: x.low, c: x.close, v: x.volume || 0 }));
+      base1m = (c.data || []).map((x) => ({ t: Date.parse(x.date) / 1000, o: x.open, h: x.high, l: x.low, c: x.close, v: x.volume || 0, a: x.average }));
     } catch (e) { showMsg(`讀取今日 1 分 K 失敗：${e.message}`); }
     return true;
   }
@@ -271,7 +355,7 @@
     showMsg("");
     const ok = await loadBase();
     if (ok === false) { $("keybox").style.display = "block"; return; }
-    rebuild();
+    rebuild(); updateAdvice();
     if (ws && authed && ws.readyState === 1) subscribe(); // 沿用同一條連線，免費方案只能開一條
     else connect();
   }
@@ -294,6 +378,10 @@
   for (const s of QUICK) {
     const b = document.createElement("button"); b.textContent = s; b.onclick = () => switchTo(s); $("quick").append(b, " ");
   }
+  document.querySelectorAll("#inds input").forEach((cb) => {
+    cb.checked = !!indOn[cb.dataset.ind];
+    cb.onchange = () => { indOn[cb.dataset.ind] = cb.checked; localStorage.setItem("indOn", JSON.stringify(indOn)); refreshInd(true); };
+  });
   document.querySelectorAll(".tf").forEach((b) => b.onclick = () => {
     document.querySelectorAll(".tf").forEach((x) => x.classList.remove("on"));
     b.classList.add("on"); tf = Number(b.dataset.tf); rebuild();
