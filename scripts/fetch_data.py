@@ -599,7 +599,7 @@ def main() -> int:
         fail("當沖候選股", e)
     if dtrows and day and ((NOW.hour >= 14 and NOW.date() == day) or os.environ.get("FORCE_INTRADAY")):
         try:
-            build_intraday(dtrows, day)
+            build_intraday(dtrows, NOW.date() if os.environ.get("FORCE_INTRADAY") else day)
         except Exception as e:  # noqa: BLE001
             fail("1 分 K", e)
 
