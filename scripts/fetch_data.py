@@ -304,29 +304,31 @@ def cnyes_1m(code: str, day: dt.date) -> list[dict]:
 
 
 # ---------------------------------------------------------------- 台股日線
-ADJ_OK = True
-
-
 def tw_daily(code: str, quotes: dict, days: int = 400) -> tuple[list[dict], str]:
-    """台股日線（FinMind，資料來自證交所／櫃買）。優先用還原權值股價（除權息、分割後
-    52 週高低與報酬率才正確），拿不到才用原始股價。缺當日時用官方當日行情補上。"""
-    global ADJ_OK
-    start = NOW.date() - dt.timedelta(days=days)
-    rows = []
-    if ADJ_OK:
-        try:
-            rows = finmind("TaiwanStockPriceAdj", code, start)
-        except Exception as e:  # noqa: BLE001
-            ADJ_OK = False
-            log(f"還原股價無法使用，改用原始股價：{e}")
-    if not rows:
-        rows = finmind("TaiwanStockPrice", code, start)
+    """台股日線（FinMind，資料來自證交所／櫃買），已做除權息／分割還原，
+    52 週高低與報酬率才不會被除息跳空影響。缺當日時用官方當日行情補上。"""
+    rows = finmind("TaiwanStockPrice", code, NOW.date() - dt.timedelta(days=days))
     bars = [{"date": dt.date.fromisoformat(r["date"]), "open": r["open"], "high": r["max"], "low": r["min"],
              "close": r["close"], "volume": r["Trading_Volume"]}
             for r in rows if r.get("close")]
     if not bars:
         raise RuntimeError(f"{code}: FinMind 無日線資料")
     bars.sort(key=lambda b: b["date"])
+    spreads = {dt.date.fromisoformat(r["date"]): num(r.get("spread")) for r in rows}
+    # 官方「漲跌」是相對於除權息後的參考價：參考價 = 收盤 − 漲跌。
+    # 參考價明顯低於前一天收盤 → 那天有除權息或分割，把之前的價格等比例調整。
+    factor = 1.0
+    for i in range(len(bars) - 1, 0, -1):
+        b, prev = bars[i], bars[i - 1]
+        for k in ("open", "high", "low", "close"):
+            b[k] = b[k] * factor if b[k] else b[k]
+        sp = spreads.get(b["date"])
+        if sp is not None and prev["close"]:
+            ratio = (bars[i]["close"] / factor - sp) / prev["close"]
+            if 0.05 < ratio < 0.995:
+                factor *= ratio
+    for k in ("open", "high", "low", "close"):
+        bars[0][k] = bars[0][k] * factor if bars[0][k] else bars[0][k]
     q = quotes.get(code)
     if q and q.get("date") and q["date"] > bars[-1]["date"]:
         bars.append({"date": q["date"], "open": q["open"], "high": q["high"], "low": q["low"],
