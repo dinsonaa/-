@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>即時 K 線（富果）</title>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+  :root { --up:#d93026; --down:#1e8e3e; --fg:#1f1f1f; --muted:#666; --line:#e3e3e3; --panel:#fafafa; --bg:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#aaa; --line:#333; --panel:#1c1c1c; --bg:#121212; } body { background:var(--bg); } }
+  body { font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; color:var(--fg); margin:0 auto; max-width:1100px; padding:16px; line-height:1.5; }
+  h1 { font-size:1.5rem; margin:0 0 4px; }
+  a { color:inherit; }
+  .muted { color:var(--muted); font-size:.85rem; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  input, select, button { font:inherit; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); }
+  button { cursor:pointer; }
+  button.on { border-color:var(--fg); font-weight:600; }
+  #sym { width:7em; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:10px 0; }
+  .stats .v { font-size:1.3rem; font-variant-numeric:tabular-nums; }
+  .up { color:var(--up); } .down { color:var(--down); }
+  #chart { height:460px; }
+  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; margin:8px 0; }
+  .ok { background:#e8f5e9; color:#1e5e2a; padding:8px 10px; border-radius:8px; font-size:.85rem; margin:8px 0; }
+  #keybox { display:none; }
+</style>
+</head>
+<body>
+<h1>即時 K 線</h1>
+<div class="muted">資料來源：富果 Fugle 行情 API（逐筆成交即時推送）。<a href="./">← 回儀表板</a></div>
+
+<div id="keybox" class="card" style="margin-top:12px">
+  <div><b>第一次使用：請輸入你的富果 API 金鑰</b></div>
+  <div class="muted">金鑰只會存在這台裝置的瀏覽器裡（localStorage），不會上傳到 GitHub，也不會傳給富果以外的地方。</div>
+  <div class="row">
+    <input id="keyinput" type="password" placeholder="貼上富果 API 金鑰" size="40" autocomplete="off">
+    <button id="keysave">儲存並連線</button>
+  </div>
+</div>
+
+<div class="row">
+  <label>代號 <input id="sym" value="2330" inputmode="numeric"></label>
+  <button id="go">切換</button>
+  <span class="muted">快選：</span>
+  <span id="quick"></span>
+</div>
+<div class="row">
+  <span class="muted">K 棒：</span>
+  <button data-tf="1" class="tf">1 秒</button>
+  <button data-tf="5" class="tf">5 秒</button>
+  <button data-tf="60" class="tf on">1 分</button>
+  <button data-tf="300" class="tf">5 分</button>
+  <span style="flex:1"></span>
+  <button id="keyclear" class="muted">清除金鑰</button>
+</div>
+
+<div id="msg"></div>
+
+<div class="stats">
+  <div class="card"><div class="muted" id="name">—</div><div class="v" id="price">—</div></div>
+  <div class="card"><div class="muted">漲跌（較昨收）</div><div class="v" id="chg">—</div></div>
+  <div class="card"><div class="muted">最後成交時間</div><div class="v" id="ltime">—</div></div>
+  <div class="card"><div class="muted">延遲（現在 − 成交時間）</div><div class="v" id="lat">—</div></div>
+  <div class="card"><div class="muted">本頁收到成交筆數</div><div class="v" id="cnt">0</div></div>
+  <div class="card"><div class="muted">連線狀態</div><div class="v" id="conn">未連線</div></div>
+</div>
+
+<div class="card"><div id="chart"></div></div>
+<p class="muted">說明：開頁時先載入今天的 1 分 K 當底圖；1 秒、5 秒 K 只能從打開頁面之後收到的成交開始畫。時間為台北時間。資料僅供參考，不構成投資建議。</p>
+
+<script>
+(() => {
+  const API = "https://api.fugle.tw/marketdata/v1.0/stock";
+  const WS_URL = "wss://api.fugle.tw/marketdata/v1.0/stock/streaming";
+  const TZ = 8 * 3600; // 圖表以 UTC 顯示，加 8 小時變台北時間
+  const QUICK = ["2330", "2454", "2317", "0050", "3661", "3037"];
+  const $ = (id) => document.getElementById(id);
+
+  let key = localStorage.getItem("fugleKey") || "";
+  let symbol = (new URLSearchParams(location.search).get("s") || localStorage.getItem("fugleSym") || "2330").trim();
+  let tf = 60;
+  let ws = null, retry = 0, retryTimer = null, wantOpen = false;
+  let trades = [];        // 本頁收到的逐筆成交 {t: 秒(含小數), p, v}
+  let base1m = [];        // REST 載入的今日 1 分 K
+  let prevClose = null, count = 0, lastTradeMs = null;
+
+  // ---------- 圖表 ----------
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const chart = LightweightCharts.createChart($("chart"), {
+    autoSize: true,
+    layout: { background: { color: "transparent" }, textColor: dark ? "#ddd" : "#333" },
+    grid: { vertLines: { color: dark ? "#2a2a2a" : "#eee" }, horzLines: { color: dark ? "#2a2a2a" : "#eee" } },
+    timeScale: { timeVisible: true, secondsVisible: true, rightOffset: 5 },
+    rightPriceScale: { scaleMargins: { top: 0.08, bottom: 0.25 } },
+  });
+  const candles = chart.addCandlestickSeries({
+    upColor: "#d93026", downColor: "#1e8e3e", borderUpColor: "#d93026", borderDownColor: "#1e8e3e",
+    wickUpColor: "#d93026", wickDownColor: "#1e8e3e",
+  });
+  const vol = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "vol" });
+  chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+
+  const bucket = (tSec) => Math.floor((tSec + TZ) / tf) * tf;
+  const colorOf = (b) => (b.close >= b.open ? "rgba(217,48,38,.5)" : "rgba(30,142,62,.5)");
+
+  function rebuild() {
+    const map = new Map();
+    if (tf >= 60) {
+      for (const c of base1m) {
+        const k = bucket(c.t);
+        const b = map.get(k);
+        if (!b) map.set(k, { time: k, open: c.o, high: c.h, low: c.l, close: c.c, volume: c.v });
+        else { b.high = Math.max(b.high, c.h); b.low = Math.min(b.low, c.l); b.close = c.c; b.volume += c.v; }
+      }
+    }
+    const firstTrade = trades.length ? trades[0].t : Infinity;
+    for (const x of trades) addToMap(map, x, firstTrade);
+    const bars = [...map.values()].sort((a, b) => a.time - b.time);
+    candles.setData(bars.map(({ volume, ...o }) => o));
+    vol.setData(bars.map((b) => ({ time: b.time, value: b.volume, color: colorOf(b) })));
+    current = bars.length ? bars[bars.length - 1] : null;
+    chart.timeScale().scrollToRealTime();
+  }
+  function addToMap(map, x) {
+    const k = bucket(x.t);
+    const b = map.get(k);
+    if (!b) map.set(k, { time: k, open: x.p, high: x.p, low: x.p, close: x.p, volume: x.v });
+    else {
+      // 1 分以上的 K 棒已含 REST 底圖時，REST 的成交量已包含這分鐘先前的量，逐筆只更新價格與追加量
+      b.high = Math.max(b.high, x.p); b.low = Math.min(b.low, x.p); b.close = x.p; b.volume += x.v;
+    }
+  }
+  let current = null;
+  function onTrade(x) {
+    trades.push(x);
+    if (trades.length > 200000) trades = trades.slice(-150000);
+    const k = bucket(x.t);
+    if (current && current.time === k) {
+      current.high = Math.max(current.high, x.p); current.low = Math.min(current.low, x.p);
+      current.close = x.p; current.volume += x.v;
+    } else if (!current || k > current.time) {
+      current = { time: k, open: x.p, high: x.p, low: x.p, close: x.p, volume: x.v };
+    } else return; // 亂序的舊成交：下次重建時會納入
+    const { volume, ...o } = current;
+    candles.update(o);
+    vol.update({ time: current.time, value: current.volume, color: colorOf(current) });
+  }
+
+  // ---------- 畫面 ----------
+  const fmt = (n, d = 2) => (n == null || isNaN(n) ? "—" : Number(n).toLocaleString("zh-TW", { maximumFractionDigits: d }));
+  function showMsg(text, cls = "err") { const m = $("msg"); m.textContent = text; m.className = text ? cls : ""; }
+  function setConn(t) { $("conn").textContent = t; }
+  function showPrice(p) {
+    $("price").textContent = fmt(p);
+    if (prevClose) {
+      const d = p - prevClose, pct = (d / prevClose) * 100;
+      const el = $("chg");
+      el.textContent = `${d >= 0 ? "+" : ""}${fmt(d)}（${d >= 0 ? "+" : ""}${fmt(pct)}%）`;
+      el.className = "v " + (d > 0 ? "up" : d < 0 ? "down" : "");
+      $("price").className = "v " + (d > 0 ? "up" : d < 0 ? "down" : "");
+    }
+  }
+  function tick() {
+    if (lastTradeMs != null) {
+      const s = (Date.now() - lastTradeMs) / 1000;
+      $("lat").textContent = s < 60 ? `${s.toFixed(1)} 秒` : s < 3600 ? `${Math.floor(s / 60)} 分` : "超過 1 小時";
+    }
+  }
+  setInterval(tick, 250);
+
+  const toMs = (t) => {
+    if (typeof t === "string") return Date.parse(t);
+    if (t > 1e14) return t / 1000;  // 微秒
+    if (t > 1e11) return t;         // 毫秒
+    return t * 1000;                // 秒
+  };
+
+  // ---------- REST：今日 1 分 K 與昨收 ----------
+  async function rest(path) {
+    const r = await fetch(`${API}${path}`, { headers: { "X-API-KEY": key } });
+    if (r.status === 401) throw new Error("金鑰無效或已過期（401）");
+    if (r.status === 429) throw new Error("請求太頻繁，被富果限流（429），請稍後再試");
+    if (!r.ok) throw new Error(`富果回應 ${r.status}`);
+    return r.json();
+  }
+  async function loadBase() {
+    base1m = []; prevClose = null;
+    try {
+      const q = await rest(`/intraday/quote/${encodeURIComponent(symbol)}`);
+      prevClose = q.previousClose ?? q.referencePrice ?? null;
+      $("name").textContent = `${symbol} ${q.name || ""}`;
+      const last = q.lastPrice ?? q.closePrice;
+      if (last != null) showPrice(last);
+      if (q.lastUpdated) { lastTradeMs = toMs(q.lastUpdated); $("ltime").textContent = new Date(lastTradeMs).toLocaleTimeString("zh-TW", { hour12: false, timeZone: "Asia/Taipei" }); }
+    } catch (e) { showMsg(`讀取報價失敗：${e.message}`); if (/401/.test(e.message)) return false; }
+    try {
+      const c = await rest(`/intraday/candles/${encodeURIComponent(symbol)}?timeframe=1`);
+      base1m = (c.data || []).map((x) => ({ t: Date.parse(x.date) / 1000, o: x.open, h: x.high, l: x.low, c: x.close, v: x.volume || 0 }));
+    } catch (e) { showMsg(`讀取今日 1 分 K 失敗：${e.message}`); }
+    return true;
+  }
+
+  // ---------- WebSocket：逐筆成交 ----------
+  function connect() {
+    clearTimeout(retryTimer);
+    if (ws) { ws.onclose = null; try { ws.close(); } catch {} }
+    wantOpen = true;
+    setConn("連線中…");
+    ws = new WebSocket(WS_URL);
+    ws.onopen = () => ws.send(JSON.stringify({ event: "auth", data: { apikey: key } }));
+    ws.onmessage = (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch { return; }
+      if (m.event === "authenticated") {
+        retry = 0; setConn("已驗證");
+        ws.send(JSON.stringify({ event: "subscribe", data: { channel: "trades", symbol } }));
+      } else if (m.event === "subscribed") {
+        setConn("即時接收中"); showMsg("");
+      } else if (m.event === "error") {
+        const t = m.data?.message || "未知錯誤";
+        showMsg(`富果回報錯誤：${t}`);
+        if (/auth|credential/i.test(t)) { wantOpen = false; setConn("金鑰無效"); }
+      } else if (m.event === "data") {
+        const d = m.data || {};
+        if (d.isTrial) return; // 試撮價不畫
+        const list = Array.isArray(d.trades) ? d.trades : [d];
+        for (const x of list) {
+          if (x.price == null || x.time == null) continue;
+          const ms = toMs(x.time);
+          onTrade({ t: ms / 1000, p: Number(x.price), v: Number(x.size || 0) });
+          count++; lastTradeMs = ms;
+          showPrice(Number(x.price));
+        }
+        $("cnt").textContent = count.toLocaleString("zh-TW");
+        if (lastTradeMs) $("ltime").textContent = new Date(lastTradeMs).toLocaleTimeString("zh-TW", { hour12: false, timeZone: "Asia/Taipei" }) + "." + String(Math.floor(lastTradeMs % 1000)).padStart(3, "0");
+        tick();
+      }
+    };
+    ws.onclose = () => {
+      if (!wantOpen) return;
+      retry = Math.min(retry + 1, 6);
+      const wait = 1000 * 2 ** retry;
+      setConn(`已斷線，${wait / 1000} 秒後重連`);
+      retryTimer = setTimeout(connect, wait);
+    };
+  }
+
+  // ---------- 控制 ----------
+  async function start() {
+    if (!key) { $("keybox").style.display = "block"; setConn("缺金鑰"); return; }
+    $("keybox").style.display = "none";
+    localStorage.setItem("fugleSym", symbol);
+    $("sym").value = symbol;
+    trades = []; count = 0; lastTradeMs = null; current = null;
+    $("cnt").textContent = "0"; $("name").textContent = symbol; $("price").textContent = "—"; $("chg").textContent = "—";
+    showMsg("");
+    const ok = await loadBase();
+    if (ok === false) { $("keybox").style.display = "block"; return; }
+    rebuild();
+    connect();
+  }
+
+  $("keysave").onclick = () => {
+    const v = $("keyinput").value.trim();
+    if (!v) return;
+    key = v; localStorage.setItem("fugleKey", v); $("keyinput").value = "";
+    start();
+  };
+  $("keyclear").onclick = () => {
+    localStorage.removeItem("fugleKey"); key = ""; wantOpen = false;
+    if (ws) { ws.onclose = null; ws.close(); }
+    setConn("未連線"); showMsg("已清除這台裝置上的金鑰。", "ok");
+    $("keybox").style.display = "block";
+  };
+  const switchTo = (s) => { s = String(s).trim().toUpperCase(); if (!/^[0-9A-Z]{4,6}$/.test(s)) { showMsg("代號格式不對（例如 2330、0050、00878）"); return; } symbol = s; start(); };
+  $("go").onclick = () => switchTo($("sym").value);
+  $("sym").addEventListener("keydown", (e) => { if (e.key === "Enter") switchTo($("sym").value); });
+  for (const s of QUICK) {
+    const b = document.createElement("button"); b.textContent = s; b.onclick = () => switchTo(s); $("quick").append(b, " ");
+  }
+  document.querySelectorAll(".tf").forEach((b) => b.onclick = () => {
+    document.querySelectorAll(".tf").forEach((x) => x.classList.remove("on"));
+    b.classList.add("on"); tf = Number(b.dataset.tf); rebuild();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>
