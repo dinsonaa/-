@@ -51,6 +51,10 @@
 <h2>今日當沖觀察 5 檔 <span class="muted">（依振幅、量能、趨勢自動打分，非投資建議；即時頁會自動載入）</span></h2>
 <div class="scroll"><table id="picks"></table></div>
 
+<h2>今日 5 檔停利停損回測 <span class="muted">（過去 60 個交易日的 1 分 K 重演，只做多、含成本；非投資建議）</span></h2>
+<div class="muted" id="bt-note"></div>
+<div class="scroll"><table id="backtest"></table></div>
+
 <h2>當沖候選股（成交金額前 22 檔）</h2>
 <div class="scroll"><table id="daytrade"></table></div>
 
@@ -98,6 +102,14 @@ function table(id, rows, cols, colored = []) {
 
   const [market, taiex, oi, stocks, signals, recs, events, daytrade] =
     await Promise.all(["market", "taiex", "fut_oi", "stocks", "signals", "recs", "events", "daytrade"].map(load));
+  load("backtest").then(async (rows) => {
+    table("backtest", rows, [["symbol","代號"],["name","名稱"],["setup","設定"],["stop_pct","停損 %"],["take_pct","停利 %"],["trades","重演次數"],
+      ["tp_rate","先碰停利 %"],["sl_rate","先碰停損 %"],["timeout_rate","收盤前都沒碰 %"],["tp_share","分出勝負中停利占 %"],["need_tp_rate","打平需要占 %"],["avg_net_pct","每筆平均 %"],["verdict","判斷"],["shares","可買股數"]], ["avg_net_pct"]);
+    try {
+      const j = await (await fetch(`data/backtest.json?t=${Date.now()}`)).json();
+      document.getElementById("bt-note").textContent = `方法：${j.method}。「可買股數」= 每筆最多虧 ${Number(j.max_loss).toLocaleString()} 元時，以昨收計算可買的股數（1 張 = 1000 股，不足 1 張用零股）。產生時間 ${j.generated_at.replace("T", " ")}。`;
+    } catch {}
+  }).catch(() => {});
   load("picks").then((p) => table("picks", p, [["rank","#"],["symbol","代號"],["name","名稱"],["close","昨收"],["score","分數"],["reason","理由"]])).catch(() => {});
 
   const colorMetric = (r) => (r.unit === "%" || r.metric === "今日漲跌" || r.metric.includes("買賣超")) ? cls(r.value) : "";

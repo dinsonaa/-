@@ -1,0 +1,154 @@
+"""今日 5 檔的停利停損回測：用過去 60 個交易日的 1 分 K，重演「進場後先碰到停利還是停損」。
+
+做法（只做多，先買後賣的當沖）：
+- 每天 09:05～12:30，每 5 分鐘在那根 1 分 K 的開盤價進場一次（60 天約 2,500 次，全是真實走勢，不是亂數模擬）
+- 往後逐根 1 分 K 看先碰停利還是停損；同一根同時碰到兩邊時，保守算停損
+- 13:24 還沒碰到就用那根收盤價出場（當沖要在收盤前了結）
+- 成本：手續費 0.1425% × 2（未打折）+ 當沖證交稅 0.15% = 來回 0.435%
+- 停損依各檔波動設定：10 日平均真實振幅（ATR）的 0.3 倍，限制在 0.5%～3%；停利測「等於停損」和「停損的 2 倍」兩種
+- 部位：每筆最多虧 MAX_LOSS 元（預設 2,000），反推可買股數
+
+輸出：docs/data/backtest.csv、docs/data/backtest.json
+環境變數：FUGLE_API_KEY（必填）、MAX_LOSS（預設 2000）
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import json
+import math
+import os
+import sys
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "docs" / "data"
+API = "https://api.fugle.tw/marketdata/v1.0/stock"
+TPE = dt.timezone(dt.timedelta(hours=8))
+DAYS = 60
+COST = 0.001425 * 2 + 0.0015
+MAX_LOSS = float(os.environ.get("MAX_LOSS") or 2000)
+FIRST, LAST_ENTRY, EXIT = "09:05", "12:30", "13:24"
+
+S = requests.Session()
+S.headers["X-API-KEY"] = os.environ.get("FUGLE_API_KEY") or "dummy"
+
+
+def candles(sym: str) -> list[dict]:
+    to = dt.datetime.now(TPE).date()
+    frm = to - dt.timedelta(days=100)
+    r = S.get(f"{API}/historical/candles/{sym}", params={"timeframe": "1", "from": str(frm), "to": str(to)}, timeout=60)
+    if r.status_code == 401:
+        sys.exit("401：FUGLE_API_KEY 無效或未設定")
+    r.raise_for_status()
+    rows = sorted(r.json().get("data", []), key=lambda x: x["date"])
+    return rows
+
+
+def by_day(rows: list[dict]) -> dict[str, list[dict]]:
+    days: dict[str, list[dict]] = {}
+    for x in rows:
+        d, hm = x["date"][:10], x["date"][11:16]
+        days.setdefault(d, []).append({**x, "hm": hm})
+    keep = sorted(days)[-DAYS:]
+    return {d: days[d] for d in keep}
+
+
+def simulate(days: dict, sl: float, tp: float) -> dict:
+    n = n_tp = n_sl = n_to = 0
+    net = []
+    for bars in days.values():
+        for i, b in enumerate(bars):
+            if b["hm"] < FIRST or b["hm"] > LAST_ENTRY or int(b["hm"][3:]) % 5:
+                continue
+            entry = b["open"]
+            up, dn = entry * (1 + tp), entry * (1 - sl)
+            result, exit_px = None, None
+            for c in bars[i:]:
+                if c["hm"] > EXIT:
+                    break
+                hit_dn, hit_up = c["low"] <= dn, c["high"] >= up
+                if hit_dn:                      # 同一根兩邊都碰到也算停損（保守）
+                    result, exit_px = "sl", dn; break
+                if hit_up:
+                    result, exit_px = "tp", up; break
+                exit_px = c["close"]
+            if exit_px is None:
+                continue
+            n += 1
+            n_tp += result == "tp"; n_sl += result == "sl"; n_to += result is None
+            net.append((exit_px / entry - 1) - COST)
+    if not n:
+        return {}
+    avg = sum(net) / n
+    return {"trades": n, "tp_rate": n_tp / n, "sl_rate": n_sl / n, "timeout_rate": n_to / n, "avg_net": avg,
+            "win_rate": sum(1 for x in net if x > 0) / n}
+
+
+def atr_pct(sym: str, days: dict) -> float:
+    try:
+        for r in csv.DictReader(open(DATA / "daytrade.csv", encoding="utf-8")):
+            if r["symbol"] == sym and r.get("atr10_pct"):
+                return float(r["atr10_pct"])
+    except FileNotFoundError:
+        pass
+    # 備援：用 1 分 K 自己算日線 ATR
+    daily = [(max(x["high"] for x in b), min(x["low"] for x in b), b[-1]["close"]) for b in days.values()]
+    trs = [max(h - l, abs(h - daily[i - 1][2]), abs(l - daily[i - 1][2])) / daily[i - 1][2] * 100
+           for i, (h, l, _) in enumerate(daily) if i]
+    return sum(trs[-10:]) / len(trs[-10:]) if trs else 3.0
+
+
+def main() -> None:
+    pj = json.loads((DATA / "picks.json").read_text(encoding="utf-8"))
+    picks = pj.get("picks") or [{"symbol": s} for s in pj.get("symbols", [])]
+    out = []
+    for p in picks[:5]:
+        sym, name = str(p["symbol"]), p.get("name", "")
+        try:
+            days = by_day(candles(sym))
+        except requests.RequestException as e:
+            print(f"{sym} 讀取失敗：{e}"); continue
+        if len(days) < 10:
+            print(f"{sym} 歷史資料不足（{len(days)} 天）"); continue
+        atr = atr_pct(sym, days)
+        sl = min(0.03, max(0.005, round(atr * 0.3, 1) / 100))
+        last = list(days.values())[-1][-1]["close"]
+        risk_per_share = last * sl + last * COST
+        shares = int(MAX_LOSS // risk_per_share) if risk_per_share else 0
+        for label, mult in (("停利 = 停損", 1), ("停利 = 2 倍停損", 2)):
+            r = simulate(days, sl, sl * mult)
+            if not r:
+                continue
+            # 打平所需的停利機率（不計時間到出場）：p·TP − (1−p)·SL − 成本 = 0
+            need = (sl + COST) / (sl * mult + sl)
+            ev = r["avg_net"] * 100
+            verdict = "期望值為正" if ev > 0 else "期望值為負，跟擲硬幣差不多或更差" if ev > -0.2 else "期望值明顯為負"
+            out.append({
+                "symbol": sym, "name": name, "setup": label,
+                "stop_pct": round(sl * 100, 2), "take_pct": round(sl * mult * 100, 2),
+                "days": len(days), "trades": r["trades"],
+                "tp_rate": round(r["tp_rate"] * 100, 1), "sl_rate": round(r["sl_rate"] * 100, 1),
+                "timeout_rate": round(r["timeout_rate"] * 100, 1),
+                "tp_share": round(r["tp_rate"] / (r["tp_rate"] + r["sl_rate"]) * 100, 1) if r["tp_rate"] + r["sl_rate"] else None,
+                "need_tp_rate": round(need * 100, 1),
+                "avg_net_pct": round(ev, 3), "verdict": verdict,
+                "shares": shares, "max_loss": int(MAX_LOSS), "ref_price": last,
+            })
+            print(f"{sym} {name} {label}：停損 {sl:.1%}，{r['trades']} 次，停利 {r['tp_rate']:.0%}／停損 {r['sl_rate']:.0%}"
+                  f"／時間到 {r['timeout_rate']:.0%}，每筆平均 {ev:+.3f}%（含成本）")
+    cols = ["symbol", "name", "setup", "stop_pct", "take_pct", "days", "trades", "tp_rate", "sl_rate", "timeout_rate",
+            "tp_share", "need_tp_rate", "avg_net_pct", "verdict", "shares", "max_loss", "ref_price"]
+    with open(DATA / "backtest.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(out)
+    (DATA / "backtest.json").write_text(json.dumps({
+        "generated_at": dt.datetime.now(TPE).isoformat(timespec="minutes"), "picks_based_on": pj.get("based_on"),
+        "method": "過去 60 個交易日的 1 分 K；09:05～12:30 每 5 分鐘進場一次做多；同根同時碰到算停損；13:24 未碰到以收盤出場；成本來回 0.435%",
+        "max_loss": MAX_LOSS, "rows": out,
+    }, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
