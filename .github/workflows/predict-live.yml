@@ -30,6 +30,19 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "requests>=2.31" "numpy>=1.26"
+      - name: 今日 5 檔停利停損回測（開盤前，馬上存回讓網頁看得到）
+        if: github.ref == 'refs/heads/main' && inputs.force_minutes == ''
+        continue-on-error: true
+        env:
+          FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
+        run: |
+          python scripts/backtest_picks.py
+          git config user.name "tw-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/backtest.csv docs/data/backtest.json
+          git diff --cached --quiet && exit 0
+          git commit -m "停利停損回測 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
       - name: 盤中預測（09:00～13:30）
         env:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
