@@ -81,7 +81,7 @@
   let key = localStorage.getItem("fugleKey") || "";
   let symbol = (new URLSearchParams(location.search).get("s") || localStorage.getItem("fugleSym") || "2330").trim();
   let tf = 60;
-  let ws = null, retry = 0, retryTimer = null, wantOpen = false;
+  let ws = null, retry = 0, retryTimer = null, wantOpen = false, authed = false, subId = null;
   let trades = [];        // 本頁收到的逐筆成交 {t: 秒(含小數), p, v}
   let base1m = [];        // REST 載入的今日 1 分 K
   let prevClose = null, count = 0, lastTradeMs = null;
@@ -208,22 +208,30 @@
     if (ws) { ws.onclose = null; try { ws.close(); } catch {} }
     wantOpen = true;
     setConn("連線中…");
+    authed = false; subId = null;
     ws = new WebSocket(WS_URL);
     ws.onopen = () => ws.send(JSON.stringify({ event: "auth", data: { apikey: key } }));
     ws.onmessage = (ev) => {
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if (m.event === "authenticated") {
-        retry = 0; setConn("已驗證");
-        ws.send(JSON.stringify({ event: "subscribe", data: { channel: "trades", symbol } }));
+        retry = 0; authed = true; setConn("已驗證");
+        subscribe();
       } else if (m.event === "subscribed") {
-        setConn("即時接收中"); showMsg("");
+        subId = m.data?.id ?? null; setConn("即時接收中"); showMsg("");
       } else if (m.event === "error") {
         const t = m.data?.message || "未知錯誤";
+        if (m.code === 1003 || /maximum number of connections/i.test(t)) {
+          // 免費方案同時只能有一條即時連線：不要一直重連去搶
+          wantOpen = false; setConn("連線數已滿");
+          showMsg("富果的即時連線數已滿：同一把金鑰同時只能開一條即時連線。請關掉其他開著這頁的分頁或裝置，再按「切換」重新連線。");
+          return;
+        }
         showMsg(`富果回報錯誤：${t}`);
         if (/auth|credential/i.test(t)) { wantOpen = false; setConn("金鑰無效"); }
       } else if (m.event === "data") {
         const d = m.data || {};
         if (d.isTrial) return; // 試撮價不畫
+        if (d.symbol && String(d.symbol) !== symbol) return; // 剛切換時舊代號的殘留成交
         const list = Array.isArray(d.trades) ? d.trades : [d];
         for (const x of list) {
           if (x.price == null || x.time == null) continue;
@@ -246,6 +254,12 @@
     };
   }
 
+  function subscribe() {
+    if (subId) ws.send(JSON.stringify({ event: "unsubscribe", data: { id: subId } }));
+    subId = null; setConn("訂閱中…");
+    ws.send(JSON.stringify({ event: "subscribe", data: { channel: "trades", symbol } }));
+  }
+
   // ---------- 控制 ----------
   async function start() {
     if (!key) { $("keybox").style.display = "block"; setConn("缺金鑰"); return; }
@@ -258,7 +272,8 @@
     const ok = await loadBase();
     if (ok === false) { $("keybox").style.display = "block"; return; }
     rebuild();
-    connect();
+    if (ws && authed && ws.readyState === 1) subscribe(); // 沿用同一條連線，免費方案只能開一條
+    else connect();
   }
 
   $("keysave").onclick = () => {
