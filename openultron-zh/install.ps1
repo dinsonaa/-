@@ -19,6 +19,7 @@ Write-Host '== 1/6 檢查工具 =='
 Need git  'Git.Git'           'Git'
 Need uv   'astral-sh.uv'      'uv'
 Need node 'OpenJS.NodeJS.LTS' 'Node.js'
+Need ollama 'Ollama.Ollama'   'Ollama（Gemini 忙線時的備用大腦）'
 
 Write-Host '== 2/6 下載 OpenUltron 到 D 槽 =='
 if (Test-Path "$Dir\.git") {
@@ -56,10 +57,14 @@ if (-not ($lines -match '^\s*GEMINI_API_KEY=.+')) {
   if ($key.Trim()) { SetKey 'GEMINI_API_KEY' $key.Trim() }
 }
 SetKey 'ULTRON_PROVIDER'      'gemini'
+SetKey 'ULTRON_BRAIN_MODEL'   'gemini-flash-latest'
 SetKey 'ULTRON_STT_LANGUAGE'  'zh'
 SetKey 'ULTRON_DESKTOP_STT'   'small'
 SetKey 'ULTRON_VOICE'         'zh-TW-YunJheNeural'
 [IO.File]::WriteAllLines($Keys, [string[]]$lines, (New-Object Text.UTF8Encoding $false))
+
+Write-Host '下載備用本機模型 qwen3.5:2b（約 2 GB）...'
+ollama pull qwen3.5:2b
 
 $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Ultron 中文.lnk'
 $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
