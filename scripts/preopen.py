@@ -65,6 +65,89 @@ def us_close() -> dict:
     return {"title": "美股收盤", "level": level, "verdict": verdict, "rows": rows}
 
 
+# ---------- 1b. 美股科技供應鏈＋台積電 ADR 溢價 ----------
+SUPPLY = [("輝達", "USS:NVDA:STOCK"), ("蘋果", "USS:AAPL:STOCK"), ("超微", "USS:AMD:STOCK"), ("博通", "USS:AVGO:STOCK"),
+          ("美光", "USS:MU:STOCK"), ("高通", "USS:QCOM:STOCK"), ("艾司摩爾", "USS:ASML:STOCK")]
+
+
+def quotes(codes: list[str]) -> dict:
+    r = S.get("https://ws.api.cnyes.com/ws/api/v1/quote/quotes/" + ",".join(codes), timeout=20)
+    r.raise_for_status()
+    return {x["0"]: x for x in r.json().get("data", []) if isinstance(x, dict)}
+
+
+def supply_chain() -> dict:
+    got = quotes([c for _, c in SUPPLY] + ["USS:TSM:STOCK", "FX:USDTWD:FOREX"])
+    rows = []
+    for name, code in SUPPLY:
+        x = got.get(code)
+        if x and x.get("56") is not None:
+            rows.append({"name": name, "price": x.get("6"), "pct": round(float(x["56"]), 2)})
+    if not rows:
+        raise RuntimeError("鉅亨沒有美股個股報價")
+    avg = sum(r["pct"] for r in rows) / len(rows)
+    ups = sum(r["pct"] > 0 for r in rows)
+    # 台積電 ADR 溢價：1 股 ADR = 5 股台股
+    prem = None
+    adr, fx = got.get("USS:TSM:STOCK"), got.get("FX:USDTWD:FOREX")
+    tw = None
+    try:
+        key = os.environ.get("FUGLE_API_KEY") or "dummy"
+        q = S.get("https://api.fugle.tw/marketdata/v1.0/stock/intraday/quote/2330", headers={"X-API-KEY": key}, timeout=10).json()
+        tw = q.get("previousClose") if q.get("date") == f"{now():%Y-%m-%d}" else q.get("closePrice") or q.get("lastPrice")
+    except Exception:  # noqa: BLE001
+        pass
+    if adr and fx and tw and adr.get("6") and fx.get("6"):
+        prem = (float(adr["6"]) * float(fx["6"]) / 5 / float(tw) - 1) * 100
+        rows.append({"name": "台積電 ADR 溢價", "price": f"{prem:+.1f}%", "pct": None})
+    note = f"；台積電 ADR 溢價 {prem:+.1f}%" if prem is not None else ""
+    if avg >= 1.5 and ups >= 5:
+        verdict, level = f"台股相關美國科技股普漲（{ups}/{len(rows) - (prem is not None)} 檔漲，平均 {fmt_pct(avg)}）{note}，電子股容易開高", "up"
+    elif avg <= -1.5 and ups <= 2:
+        verdict, level = f"台股相關美國科技股普跌（平均 {fmt_pct(avg)}）{note}，電子股容易開低", "down"
+    else:
+        verdict, level = f"美國科技股漲跌互見（平均 {fmt_pct(avg)}）{note}", "flat"
+    return {"title": "美股科技供應鏈", "level": level, "verdict": verdict, "rows": rows}
+
+
+# ---------- 1c. 亞洲早盤與匯率 ----------
+def asia_fx() -> dict:
+    got = quotes(["GI:NKY:INDEX", "GI:KOSPI:INDEX", "FX:USDTWD:FOREX", "GI:DXY:INDEX"])
+    rows, idx = [], []
+    for name, code in (("日經 225", "GI:NKY:INDEX"), ("南韓 KOSPI", "GI:KOSPI:INDEX")):
+        x = got.get(code)
+        if x and x.get("56") is not None:
+            t = dt.datetime.fromtimestamp(x["200007"], TPE) if x.get("200007") else None
+            live = bool(t and t.date() == now().date() and t.hour >= 8)
+            rows.append({"name": name + ("" if live else "（前一日）"), "price": x.get("6"), "pct": round(float(x["56"]), 2)})
+            if live:
+                idx.append(float(x["56"]))
+    fx = got.get("FX:USDTWD:FOREX"); dxy = got.get("GI:DXY:INDEX")
+    twd = None
+    if fx and fx.get("6") is not None:
+        chg = float(fx.get("11") or 0)
+        twd = -chg   # 美元兌台幣下跌＝台幣升值
+        rows.append({"name": "美元/台幣", "price": fx["6"], "pct": round(float(fx.get("56") or 0), 2)})
+    if dxy and dxy.get("6") is not None:
+        rows.append({"name": "美元指數", "price": dxy["6"], "pct": round(float(dxy.get("56") or 0), 2)})
+    parts, score = [], 0
+    if idx:
+        a = sum(idx) / len(idx)
+        parts.append(f"日韓開盤平均 {fmt_pct(a)}")
+        score += 1 if a >= 0.7 else -1 if a <= -0.7 else 0
+    else:
+        parts.append("日韓還沒開盤（08:00 開）")
+    if twd is not None:
+        if twd >= 0.05:
+            parts.append(f"台幣升值 {twd:.3f}，外資偏向匯入"); score += 1
+        elif twd <= -0.05:
+            parts.append(f"台幣貶值 {-twd:.3f}，外資偏向匯出"); score -= 1
+        else:
+            parts.append("台幣持平")
+    level = "up" if score >= 1 else "down" if score <= -1 else "flat"
+    return {"title": "亞洲早盤與匯率", "level": level, "verdict": "，".join(parts), "rows": rows}
+
+
 # ---------- 2. VIX ----------
 def vix() -> dict:
     params = {"dataset": "USStockPrice", "data_id": "^VIX", "start_date": str(now().date() - dt.timedelta(days=14))}
@@ -189,7 +272,8 @@ def main() -> None:
         except Exception:
             pass
     checks, errors = [], []
-    steps = [("美股收盤", us_close), ("VIX 恐慌指數", vix), ("台指期夜盤", night)]
+    steps = [("美股收盤", us_close), ("美股科技供應鏈", supply_chain), ("亞洲早盤與匯率", asia_fx),
+             ("VIX 恐慌指數", vix), ("台指期夜盤", night)]
     if not no_trial:
         steps.insert(2, ("試撮漲跌家數", trial))
     for title, fn in steps:
@@ -207,11 +291,11 @@ def main() -> None:
             checks.insert(2, prev)
         else:
             checks.insert(2, {"title": "試撮漲跌家數", "level": "na", "verdict": "08:30 開始試撮，約 08:58 更新", "rows": []})
-    order = ["美股收盤", "VIX 恐慌指數", "試撮漲跌家數", "台指期夜盤"]
+    order = ["美股收盤", "美股科技供應鏈", "VIX 恐慌指數", "台指期夜盤", "亞洲早盤與匯率", "試撮漲跌家數"]
     checks.sort(key=lambda c: order.index(c["title"]) if c["title"] in order else 9)
     score = sum({"up": 1, "down": -1}.get(c["level"], 0) for c in checks)
     warn = any(c["level"] == "warn" or (c["title"].startswith("VIX") and c["level"] == "down") for c in checks)
-    summary = ("偏多開盤" if score >= 2 else "偏空開盤" if score <= -2 else "方向不明") + \
+    summary = ("偏多開盤" if score >= 3 else "偏空開盤" if score <= -3 else "略偏多" if score == 2 else "略偏空" if score == -2 else "方向不明") + \
               ("；VIX 偏高，當沖縮小部位" if warn else "")
     out = {"generated_at": now().isoformat(timespec="seconds"), "summary": summary, "score": score,
            "checks": checks, "errors": errors}

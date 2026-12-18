@@ -33,6 +33,7 @@ jobs:
       - name: 產生研究報告
         env:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
         run: python scripts/research.py
       - name: 存回結果
         run: |
