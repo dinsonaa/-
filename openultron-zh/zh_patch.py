@@ -179,6 +179,40 @@ HUD = [
 ]
 
 
+# 念一半自己停: 說話時麥克風聽到自己的中文語音，英文小模型聽成亂碼英文，誤判成插話。
+# 中文模式下，沒錄過主人聲音就不靠聲音插話（說「停」或按 Esc / 空白鍵仍可停）。
+DESKTOP += [
+    (
+        "    return len(words) >= 3 and sum(w in spoken for w in words) < 0.3 * len(words)\n",
+        "    return len(words) >= 3 and sum(w in spoken for w in words) < 0.3 * len(words)\n"
+        "\n\n"
+        "def _zh_voice_guard() -> bool:\n"
+        "    \"\"\"OpenUltron-zh: True when talking over Ultron may stop it.\"\"\"\n"
+        "    zh = os.environ.get(\"ULTRON_STT_LANGUAGE\", \"zh\").startswith(\"zh\")\n"
+        "    return not zh or voice_id.active()\n",
+        "zh voice guard",
+    ),
+    (
+        "                if _WAKE_ANY.search(heard) and voice_id.is_owner(audio):",
+        "                if (\n"
+        "                    _WAKE_ANY.search(heard)\n"
+        "                    and voice_id.is_owner(audio)\n"
+        "                    and (not mouth.speaking or _zh_voice_guard())\n"
+        "                ):",
+        "zh wake guard",
+    ),
+    (
+        """                elif (
+                    mouth.speaking
+                    and is_barge_in(""",
+        """                elif (
+                    mouth.speaking
+                    and _zh_voice_guard()
+                    and is_barge_in(""",
+        "zh barge guard",
+    ),
+]
+
 # 一律用 Chrome 開 (HUD 視窗與 Pilot 瀏覽器)，沒有 Chrome 才用 Edge
 DESKTOP += [
     (
