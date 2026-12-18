@@ -1,0 +1,192 @@
+[
+ {
+  "data_date": "2026-12-18",
+  "target_date": "2026-12-21",
+  "symbol": "1303",
+  "name": "南亞",
+  "made_at": "2026-12-19T01:43+08:00",
+  "close": 197,
+  "score": -3,
+  "direction": "偏空",
+  "range_low": 182.5,
+  "range_high": 211.5,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 208.5,
+   "stop": 162.5,
+   "take": 265.5,
+   "rr": 1.86
+  }
+ },
+ {
+  "data_date": "2026-12-18",
+  "target_date": "2026-12-21",
+  "symbol": "2345",
+  "name": "智邦",
+  "made_at": "2026-12-19T01:43+08:00",
+  "close": 1840,
+  "score": 4,
+  "direction": "偏多",
+  "range_low": 1715,
+  "range_high": 1965,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 1915,
+   "stop": 1620,
+   "take": 2285,
+   "rr": 1.84
+  }
+ },
+ {
+  "data_date": "2026-12-18",
+  "target_date": "2026-12-21",
+  "symbol": "2368",
+  "name": "金像電",
+  "made_at": "2026-12-19T01:43+08:00",
+  "close": 680,
+  "score": -3,
+  "direction": "偏空",
+  "range_low": 631,
+  "range_high": 729,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 716,
+   "stop": 571,
+   "take": 898,
+   "rr": 1.86
+  }
+ },
+ {
+  "data_date": "2026-12-18",
+  "target_date": "2026-12-21",
+  "symbol": "3037",
+  "name": "欣興",
+  "made_at": "2026-12-19T01:43+08:00",
+  "close": 633,
+  "score": -1,
+  "direction": "中性",
+  "range_low": 589,
+  "range_high": 677,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 667,
+   "stop": 530,
+   "take": 838,
+   "rr": 1.85
+  }
+ },
+ {
+  "data_date": "2026-12-18",
+  "target_date": "2026-12-21",
+  "symbol": "3105",
+  "name": "穩懋",
+  "made_at": "2026-12-19T01:43+08:00",
+  "close": 586,
+  "score": 3,
+  "direction": "偏多",
+  "range_low": 542,
+  "range_high": 630,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 613,
+   "stop": 505,
+   "take": 749,
+   "rr": 1.85
+  }
+ },
+ {
+  "data_date": "2026-12-18",
+  "target_date": "2026-12-21",
+  "symbol": "3189",
+  "name": "景碩",
+  "made_at": "2026-12-19T01:43+08:00",
+  "close": 411,
+  "score": -1,
+  "direction": "中性",
+  "range_low": 384.0,
+  "range_high": 438.0,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 436.5,
+   "stop": 334.5,
+   "take": 564.5,
+   "rr": 1.88
+  }
+ },
+ {
+  "data_date": "2026-12-18",
+  "target_date": "2026-12-21",
+  "symbol": "3443",
+  "name": "創意",
+  "made_at": "2026-12-19T01:43+08:00",
+  "close": 6760,
+  "score": 4,
+  "direction": "偏多",
+  "range_low": 6335,
+  "range_high": 7185,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 7070,
+   "stop": 5830,
+   "take": 8625,
+   "rr": 1.84
+  }
+ },
+ {
+  "data_date": "2026-12-18",
+  "target_date": "2026-12-21",
+  "symbol": "6213",
+  "name": "聯茂",
+  "made_at": "2026-12-19T01:43+08:00",
+  "close": 471,
+  "score": -1,
+  "direction": "中性",
+  "range_low": 434.5,
+  "range_high": 507.5,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 497.5,
+   "stop": 424.0,
+   "take": 630.0,
+   "rr": 3.06
+  }
+ },
+ {
+  "data_date": "2026-12-18",
+  "target_date": "2026-12-21",
+  "symbol": "6285",
+  "name": "啟碁",
+  "made_at": "2026-12-19T01:43+08:00",
+  "close": 252,
+  "score": 2,
+  "direction": "中性",
+  "range_low": 236.0,
+  "range_high": 268.0,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 261.0,
+   "stop": 239.0,
+   "take": 307.0,
+   "rr": 3.54
+  }
+ },
+ {
+  "data_date": "2026-12-18",
+  "target_date": "2026-12-21",
+  "symbol": "6669",
+  "name": "緯穎",
+  "made_at": "2026-12-19T01:43+08:00",
+  "close": 1600,
+  "score": 5,
+  "direction": "偏多",
+  "range_low": 1510,
+  "range_high": 1690,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 1655,
+   "stop": 1535,
+   "take": 1785,
+   "rr": 2.22
+  }
+ }
+]
