@@ -114,6 +114,11 @@ $hasProvider = $lines -match '^\s*ULTRON_PROVIDER=.+'
 if (-not $hasProvider -and -not ($lines -match '^\s*GEMINI_API_KEY=.+')) {
   $sec = Read-Host '請貼上 Gemini API key（Google AI Studio 申請，輸入時不顯示）' -AsSecureString
   $key = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+  $key = $key -replace '[\x00-\x20]', ''  # Ctrl+V 在這裡不會貼上，只會變成控制字元
+  if ($key.Length -lt 20) {
+    Write-Host '  key 沒貼進去（這裡要用滑鼠右鍵貼上，不能用 Ctrl+V）。先略過，之後可再設定。' -ForegroundColor Yellow
+    $key = ''
+  }
   if ($key.Trim()) { SetKey 'GEMINI_API_KEY' $key.Trim() }
 }
 if (-not $hasProvider) {  # 已選過大腦（例如 NVIDIA）就不覆蓋
