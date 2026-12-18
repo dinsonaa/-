@@ -8,6 +8,7 @@
 - 中文的回音判斷、打斷、「停」等指令
 - 回覆一律繁體中文 (系統提示)
 - HUD 視窗新增「中文（台灣）」並設為預設
+- 一律用 Chrome 開，並關閉自動翻譯
 喚醒詞仍為英文 "Ultron"。原檔會備份為 *.bak-zh。
 """
 
@@ -138,6 +139,67 @@ HUD = [
 ]
 
 
+# 一律用 Chrome 開 (HUD 視窗與 Pilot 瀏覽器)，沒有 Chrome 才用 Edge
+DESKTOP += [
+    (
+        """EDGE = next(
+    (
+        p
+        for p in (
+""",
+        """EDGE = next(  # OpenUltron-zh: Chrome first
+    (
+        p
+        for p in (
+            Path(os.environ.get("ProgramFiles", ""))
+            / "Google/Chrome/Application/chrome.exe",
+            Path(os.environ.get("ProgramFiles(x86)", ""))
+            / "Google/Chrome/Application/chrome.exe",
+            Path(os.environ.get("LOCALAPPDATA", ""))
+            / "Google/Chrome/Application/chrome.exe",
+""",
+        "hud chrome",
+    ),
+]
+
+BROWSER = [
+    (
+        """    if any(Path(r, "Microsoft/Edge/Application/msedge.exe").exists() for r in roots):
+        return {"channel": "msedge"}""",
+        f"""    # {MARKER}: Chrome first
+    if any(Path(r, "Google/Chrome/Application/chrome.exe").exists() for r in roots):
+        return {{"channel": "chrome"}}
+    if any(Path(r, "Microsoft/Edge/Application/msedge.exe").exists() for r in roots):
+        return {{"channel": "msedge"}}""",
+        "pilot chrome",
+    ),
+    (
+        """                "msedge.exe",
+                "brave.exe",
+            ) and profile""",
+        """                "msedge.exe",
+                "brave.exe",
+                "chrome.exe",
+            ) and profile""",
+        "pilot chrome window",
+    ),
+]
+
+# 關掉瀏覽器自動翻譯 (翻譯會讓頁面當掉: insertBefore 錯誤)
+HTML = [
+    (
+        '<html lang="en">',
+        f'<html lang="zh-Hant" translate="no">\n<!-- {MARKER} -->',
+        "no translate",
+    ),
+    (
+        "  <title>Ultron</title>",
+        '  <meta name="google" content="notranslate" />\n  <title>Ultron</title>',
+        "no translate meta",
+    ),
+]
+
+
 def _patch(path: Path, pairs: list[tuple]) -> None:
     text = path.read_text(encoding="utf-8")
     if MARKER in text:
@@ -157,6 +219,8 @@ def apply(repo: Path) -> None:
         (repo / "src/ultron/ultron_desktop.py", DESKTOP),
         (repo / "src/ultron/server/ultron_brain.py", BRAIN),
         (repo / "frontend/src/pages/UltronPage.tsx", HUD),
+        (repo / "src/ultron/server/browser_control.py", BROWSER),
+        (repo / "frontend/index.html", HTML),
     ]
     for f, _ in targets:
         if not f.exists():
