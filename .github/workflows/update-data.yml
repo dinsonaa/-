@@ -2,14 +2,25 @@ name: 更新台股儀表板資料
 
 on:
   schedule:
-    # GitHub 用 UTC 時間：00:23 UTC = 台北 08:23（盤前）、07:37 UTC = 台北 15:37（盤後），週一到週五
-    - cron: "23 0 * * 1-5"
-    - cron: "37 7 * * 1-5"
-    # 備援：GitHub 排程忙的時候可能延遲或漏跑，多排幾次（資料沒變就不會存檔）
-    - cron: "45 23 * * 0-4"
-    - cron: "55 0 * * 1-5"
-    - cron: "15 8 * * 1-5"
-    - cron: "5 9 * * 1-5"
+    # GitHub 用 UTC 時間（台北 = UTC+8）。GitHub 的排程常延遲好幾小時，所以提早排好幾次：
+    # 被叫醒後由 scripts/scheduler.py 判斷，等到台北 08:23（盤前）或 15:37（盤後）才更新，
+    # 同一個時段當天已更新過就直接結束。
+    # 早報 08:47 前、晚報 19:47 前一定要更新完，所以很早就開始叫醒（GitHub 曾延遲 2～7 小時）。
+    - cron: "0 19 * * 0-4"    # 台北 03:00 → 等到 08:23 盤前、08:40 試撮檢查表
+    - cron: "0 20 * * 0-4"    # 台北 04:00
+    - cron: "30 21 * * 0-4"   # 台北 05:30
+    - cron: "30 22 * * 0-4"   # 台北 06:30
+    - cron: "23 23 * * 0-4"   # 台北 07:23
+    - cron: "23 0 * * 1-5"    # 台北 08:23
+    - cron: "0 2 * * 1-5"     # 台北 10:00 → 等到 15:37 盤後
+    - cron: "0 3 * * 1-5"     # 台北 11:00
+    - cron: "0 4 * * 1-5"     # 台北 12:00
+    - cron: "0 5 * * 1-5"     # 台北 13:00
+    - cron: "0 6 * * 1-5"     # 台北 14:00
+    - cron: "37 7 * * 1-5"    # 台北 15:37
+    - cron: "30 8 * * 1-5"    # 台北 16:30
+    - cron: "30 9 * * 1-5"    # 台北 17:30
+    - cron: "0 11 * * 1-5"    # 台北 19:00：晚報前最後檢查，盤後還沒更新就立刻補跑
   workflow_dispatch: {}   # 可在 Actions 頁面按「Run workflow」手動更新
   push:
     branches: ["claude/**"]
@@ -25,17 +36,28 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - name: 抓資料
+      - name: 等到更新時間、抓資料並存回 GitHub（main）
+        if: github.ref == 'refs/heads/main'
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
-          FORCE_INTRADAY: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
+          FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
+          RUN_NOW: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+        run: |
+          git config user.name "tw-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/scheduler.py
+      - name: 測試用：只抓資料（分支）
+        if: github.ref != 'refs/heads/main'
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          FORCE_INTRADAY: "1"
         run: python scripts/fetch_data.py
       - name: 顯示結果
         if: always()
@@ -46,15 +68,6 @@ jobs:
             for f in picks daytrade; do echo "== $f"; head -25 docs/data/$f.csv; done
             tail -4 docs/data/taiex.csv; head -3 docs/data/taiex.csv; head -4 docs/data/intraday_1m.csv
           fi
-      - name: 存回 GitHub（只在 main 分支）
-        if: github.ref == 'refs/heads/main'
-        run: |
-          git config user.name "tw-data-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data
-          git diff --cached --quiet && { echo "資料沒有變化"; exit 0; }
-          git commit -m "資料更新 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
-          git push
       - name: 測試用：上傳結果檔
         if: github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@v4
