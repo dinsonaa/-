@@ -125,7 +125,7 @@ function drawExtra(x) {
     c.push(card(`融券餘額（${md(m.date)}）`, m.short_lots?.toLocaleString(), "張", `增減 ${sgn(m.short_chg)} 張；券資比 ${m.short_margin_ratio}%`, cls(m.short_chg)));
   }
   if (b) c.push(card(`借券賣出（${md(b.date)}）`, b.sold_lots?.toLocaleString(), "張", `借券賣出餘額 ${b.balance_lots?.toLocaleString()} 張（${sgn(b.balance_chg_lots)}）`));
-  if (o && o.pc_oi != null) c.push(card(`選擇權 Put/Call 比（${md(o.date)}）`, o.pc_oi, "%", `未平倉口數比；成交量比 ${o.pc_volume}%。高於 100% 常被視為偏多的避險部位`));
+  if (o && o.pc_oi != null) c.push(card(`選擇權 Put/Call 比（${md(o.date)}）`, o.pc_oi, "%", `賣權 ÷ 買權未平倉口數；成交量比 ${o.pc_volume}%。看它的變化來判斷避險氣氛`));
   if (o && o.foreign_call_net != null) c.push(card(`外資選擇權（${md(o.inst_date)}）`, `買權 ${sgn(o.foreign_call_net)}`, "口", `賣權 ${sgn(o.foreign_put_net)} 口（正數 = 淨買方）`));
   if (t) c.push(card(`櫃買指數（${md(t.date)}）`, t.close, "點", `${sgn(t.chg, 2)}（${sgn(t.pct, 2)}%）；外資 ${sgn(t.foreign_yi, 2)} 億、投信 ${sgn(t.trust_yi, 2)} 億、自營商 ${sgn(t.dealer_yi, 2)} 億`, cls(t.chg)));
   document.getElementById("x-chips").innerHTML = c.join("");

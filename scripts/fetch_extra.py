@@ -202,19 +202,17 @@ def fomc_dates() -> list[dt.date]:
     r = fd.requests.get("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", headers=fd.UA, timeout=20)
     r.raise_for_status()
     html = r.text
+    heads = [(m.start(), int(m.group(1))) for m in re.finditer(r"(\d{4}) FOMC Meetings", html)]
     out = []
-    for m in re.finditer(r"(\d{4}) FOMC Meetings", html):
-        year = int(m.group(1))
-        nxt = re.search(r"\d{4} FOMC Meetings", html[m.end():])
-        block = html[m.end(): m.end() + nxt.start()] if nxt else html[m.end():]
-        for mon, days in re.findall(r"<strong>([A-Za-z/]+)</strong></div>\s*<div class=\"fomc-meeting__date[^\"]*\">([^<]+)</div>", block):
-            mon2 = mon.split("/")[-1]
-            dd = re.findall(r"\d+", days)
-            if mon2 in MONTHS and dd:
-                try:
-                    out.append(dt.date(year, MONTHS[mon2], int(dd[-1])))
-                except ValueError:
-                    pass
+    for m in re.finditer(r"fomc-meeting__month[^>]*>\s*<strong>([^<]+)</strong>.*?fomc-meeting__date[^>]*>([^<]+)<", html, re.S):
+        year = next((y for pos, y in reversed(heads) if pos < m.start()), None)
+        mon = m.group(1).strip().split("/")[-1]
+        dd = re.findall(r"\d+", m.group(2))
+        if year and mon in MONTHS and dd:
+            try:
+                out.append(dt.date(year, MONTHS[mon], int(dd[-1])))
+            except ValueError:
+                pass
     return sorted(set(out))
 
 
@@ -237,6 +235,8 @@ def econ_calendar() -> list[dict]:
     for k in range(0, 3):
         y, m = (today.year + (today.month - 1 + k) // 12), (today.month - 1 + k) % 12 + 1
         nfp = first_friday(y, m)
+        if nfp.day == 1 and m == 1:  # 元旦遇到第一個星期五時，通常延到下週五
+            nfp += dt.timedelta(days=7)
         if today <= nfp <= today + dt.timedelta(days=60):
             ev.append({"date": nfp.isoformat(), "time": "晚上 9:30（夏令 8:30）", "event": "美國非農就業",
                        "source": "推估：通常是每月第一個星期五，以美國勞工統計局公布為準", "estimated": True,
