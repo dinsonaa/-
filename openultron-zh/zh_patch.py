@@ -123,6 +123,18 @@ BRAIN += [
         'timeout=httpx.Timeout(60, read=float(os.environ.get("ULTRON_READ_TIMEOUT", "45")))',
         "read timeout",
     ),
+    (  # 失敗時把雲端回的錯誤原因寫進紀錄
+        """        ) as r:
+            r.raise_for_status()
+            for line in r.iter_lines():""",
+        """        ) as r:
+            if r.status_code >= 400:  # OpenUltron-zh: log the reason
+                r.read()
+                logger.warning("Brain HTTP %s: %s", r.status_code, r.text[:600])
+            r.raise_for_status()
+            for line in r.iter_lines():""",
+        "log error body",
+    ),
     ('" Sorry, something went wrong there."', '" 抱歉，出了點問題，請再說一次。"', "error msg"),
 ]
 
