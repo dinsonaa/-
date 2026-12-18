@@ -1,0 +1,752 @@
+[
+{
+"id": "short5-1218|1303|2026-12-18|h1",
+"basket": "short5-1218",
+"symbol": "1303",
+"name": "南亞",
+"h": 1,
+"base_date": "2026-12-18",
+"base_close": 197,
+"target_est": "2026-12-21",
+"made_at": "2026-12-18T21:16+08:00",
+"version": "盤後",
+"sigma_pct": 7.51,
+"pred_tech_pct": 0.8,
+"adj_news_pct": 0.75,
+"adj_fund_pct": 0.0,
+"pred_pct": 1.55,
+"lo_pct": -8.52,
+"hi_pct": 10.0,
+"prob_up": 56.1,
+"pred_close": 200.05,
+"lo_close": 180.21,
+"hi_close": 216.7,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.51
+},
+{
+"name": "今天漲跌",
+"value": -1.14,
+"pct": 0.69
+},
+{
+"name": "5 日漲跌",
+"value": -0.68,
+"pct": 0.24
+},
+{
+"name": "離 20 日線",
+"value": -2.11,
+"pct": 0.17
+},
+{
+"name": "離 60 日線",
+"value": -1.14,
+"pct": 0.25
+},
+{
+"name": "RSI",
+"value": -0.19,
+"pct": -0.02
+},
+{
+"name": "量比",
+"value": 0.14,
+"pct": -0.23
+},
+{
+"name": "20 日區間位置",
+"value": -0.25,
+"pct": -0.68
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.12
+}
+],
+"news_used": [
+"台化發展綠電/AI中心，石化降載保苯乙烯利差",
+"證交所12/17完成255檔新權證發行申請案審核",
+"證交所12/16完成170檔新權證發行申請案審核",
+"台股大漲1200點！台積電勁揚60元 欣興亮燈、南亞噴8%",
+"南亞通過發行無擔保普通公司債　上限250億元"
+],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|1303|2026-12-18|h5",
+"basket": "short5-1218",
+"symbol": "1303",
+"name": "南亞",
+"h": 5,
+"base_date": "2026-12-18",
+"base_close": 197,
+"target_est": "2026-12-25",
+"made_at": "2026-12-18T21:16+08:00",
+"version": "盤後",
+"sigma_pct": 7.51,
+"pred_tech_pct": 2.51,
+"adj_news_pct": 1.13,
+"adj_fund_pct": 0.38,
+"pred_pct": 4.02,
+"lo_pct": -21.9,
+"hi_pct": 29.93,
+"prob_up": 56.2,
+"pred_close": 204.91,
+"lo_close": 153.85,
+"hi_close": 255.97,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 2.67
+},
+{
+"name": "今天漲跌",
+"value": -1.14,
+"pct": 0.76
+},
+{
+"name": "5 日漲跌",
+"value": -0.68,
+"pct": 0.52
+},
+{
+"name": "離 20 日線",
+"value": -2.11,
+"pct": 0.97
+},
+{
+"name": "離 60 日線",
+"value": -1.14,
+"pct": -1.1
+},
+{
+"name": "RSI",
+"value": -0.19,
+"pct": 0.56
+},
+{
+"name": "量比",
+"value": 0.14,
+"pct": -1.29
+},
+{
+"name": "20 日區間位置",
+"value": -0.25,
+"pct": -0.47
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.11
+}
+],
+"news_used": [
+"台化發展綠電/AI中心，石化降載保苯乙烯利差",
+"證交所12/17完成255檔新權證發行申請案審核",
+"證交所12/16完成170檔新權證發行申請案審核",
+"台股大漲1200點！台積電勁揚60元 欣興亮燈、南亞噴8%",
+"南亞通過發行無擔保普通公司債　上限250億元"
+],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|3037|2026-12-18|h1",
+"basket": "short5-1218",
+"symbol": "3037",
+"name": "欣興",
+"h": 1,
+"base_date": "2026-12-18",
+"base_close": 633,
+"target_est": "2026-12-21",
+"made_at": "2026-12-18T21:16+08:00",
+"version": "盤後",
+"sigma_pct": 6.98,
+"pred_tech_pct": 0.49,
+"adj_news_pct": 0.7,
+"adj_fund_pct": 0.0,
+"pred_pct": 1.19,
+"lo_pct": -8.17,
+"hi_pct": 10.0,
+"prob_up": 55.1,
+"pred_close": 640.54,
+"lo_close": 581.26,
+"hi_close": 696.3,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.48
+},
+{
+"name": "今天漲跌",
+"value": -0.5,
+"pct": 0.31
+},
+{
+"name": "5 日漲跌",
+"value": 0.31,
+"pct": -0.03
+},
+{
+"name": "離 20 日線",
+"value": -0.69,
+"pct": 0.08
+},
+{
+"name": "離 60 日線",
+"value": -1.4,
+"pct": 0.26
+},
+{
+"name": "RSI",
+"value": -0.12,
+"pct": -0.01
+},
+{
+"name": "量比",
+"value": 0.1,
+"pct": -0.17
+},
+{
+"name": "20 日區間位置",
+"value": -0.1,
+"pct": -0.31
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.11
+}
+],
+"news_used": [
+"投資台灣再添2案 尖點/達邁加碼產能布局",
+"《台股盤後》收漲170點、月線得而復失；周K翻紅",
+"【公告】欣興代子公司UMTC HOLDINGS LIMITED公告擬處分UNIMICRON JAPAN CO.,LTD.全部股權之相關資料(更正公告)",
+"【公告】欣興公告擬處分UNIMICRON JAPAN CO.,LTD.全部股權之相關資料(更正公告)",
+"12/17證交所鉅額交易日成交金額前20名排行"
+],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|3037|2026-12-18|h5",
+"basket": "short5-1218",
+"symbol": "3037",
+"name": "欣興",
+"h": 5,
+"base_date": "2026-12-18",
+"base_close": 633,
+"target_est": "2026-12-25",
+"made_at": "2026-12-18T21:16+08:00",
+"version": "盤後",
+"sigma_pct": 6.98,
+"pred_tech_pct": 1.19,
+"adj_news_pct": 1.05,
+"adj_fund_pct": 0.35,
+"pred_pct": 2.59,
+"lo_pct": -21.51,
+"hi_pct": 26.69,
+"prob_up": 54.3,
+"pred_close": 649.39,
+"lo_close": 496.86,
+"hi_close": 801.93,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 2.49
+},
+{
+"name": "今天漲跌",
+"value": -0.5,
+"pct": 0.34
+},
+{
+"name": "5 日漲跌",
+"value": 0.31,
+"pct": -0.05
+},
+{
+"name": "離 20 日線",
+"value": -0.69,
+"pct": 0.44
+},
+{
+"name": "離 60 日線",
+"value": -1.4,
+"pct": -1.16
+},
+{
+"name": "RSI",
+"value": -0.12,
+"pct": 0.39
+},
+{
+"name": "量比",
+"value": 0.1,
+"pct": -0.92
+},
+{
+"name": "20 日區間位置",
+"value": -0.1,
+"pct": -0.21
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.11
+}
+],
+"news_used": [
+"投資台灣再添2案 尖點/達邁加碼產能布局",
+"《台股盤後》收漲170點、月線得而復失；周K翻紅",
+"【公告】欣興代子公司UMTC HOLDINGS LIMITED公告擬處分UNIMICRON JAPAN CO.,LTD.全部股權之相關資料(更正公告)",
+"【公告】欣興公告擬處分UNIMICRON JAPAN CO.,LTD.全部股權之相關資料(更正公告)",
+"12/17證交所鉅額交易日成交金額前20名排行"
+],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|6213|2026-12-18|h1",
+"basket": "short5-1218",
+"symbol": "6213",
+"name": "聯茂",
+"h": 1,
+"base_date": "2026-12-18",
+"base_close": 471,
+"target_est": "2026-12-21",
+"made_at": "2026-12-18T21:16+08:00",
+"version": "盤後",
+"sigma_pct": 7.78,
+"pred_tech_pct": 1.82,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.0,
+"pred_pct": 1.82,
+"lo_pct": -8.62,
+"hi_pct": 10.0,
+"prob_up": 56.9,
+"pred_close": 479.58,
+"lo_close": 430.42,
+"hi_close": 518.1,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.53
+},
+{
+"name": "今天漲跌",
+"value": -1.14,
+"pct": 0.71
+},
+{
+"name": "5 日漲跌",
+"value": 0.1,
+"pct": 0.03
+},
+{
+"name": "離 20 日線",
+"value": -0.12,
+"pct": 0.05
+},
+{
+"name": "離 60 日線",
+"value": -0.85,
+"pct": 0.22
+},
+{
+"name": "RSI",
+"value": -0.06,
+"pct": -0.01
+},
+{
+"name": "量比",
+"value": -0.45,
+"pct": 0.51
+},
+{
+"name": "20 日區間位置",
+"value": -0.0,
+"pct": -0.1
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.13
+}
+],
+"news_used": [],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|6213|2026-12-18|h5",
+"basket": "short5-1218",
+"symbol": "6213",
+"name": "聯茂",
+"h": 5,
+"base_date": "2026-12-18",
+"base_close": 471,
+"target_est": "2026-12-25",
+"made_at": "2026-12-18T21:16+08:00",
+"version": "盤後",
+"sigma_pct": 7.78,
+"pred_tech_pct": 6.07,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.39,
+"pred_pct": 6.46,
+"lo_pct": -20.4,
+"hi_pct": 33.32,
+"prob_up": 59.5,
+"pred_close": 501.43,
+"lo_close": 374.93,
+"hi_close": 627.94,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 2.77
+},
+{
+"name": "今天漲跌",
+"value": -1.14,
+"pct": 0.79
+},
+{
+"name": "5 日漲跌",
+"value": 0.1,
+"pct": 0.06
+},
+{
+"name": "離 20 日線",
+"value": -0.12,
+"pct": 0.29
+},
+{
+"name": "離 60 日線",
+"value": -0.85,
+"pct": -0.97
+},
+{
+"name": "RSI",
+"value": -0.06,
+"pct": 0.28
+},
+{
+"name": "量比",
+"value": -0.45,
+"pct": 3.03
+},
+{
+"name": "20 日區間位置",
+"value": -0.0,
+"pct": -0.07
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.12
+}
+],
+"news_used": [],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|6285|2026-12-18|h1",
+"basket": "short5-1218",
+"symbol": "6285",
+"name": "啟碁",
+"h": 1,
+"base_date": "2026-12-18",
+"base_close": 252,
+"target_est": "2026-12-21",
+"made_at": "2026-12-18T21:16+08:00",
+"version": "盤後",
+"sigma_pct": 6.05,
+"pred_tech_pct": 0.17,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.0,
+"pred_pct": 0.17,
+"lo_pct": -7.96,
+"hi_pct": 8.3,
+"prob_up": 50.8,
+"pred_close": 252.43,
+"lo_close": 231.95,
+"hi_close": 272.9,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.41
+},
+{
+"name": "今天漲跌",
+"value": -0.23,
+"pct": 0.14
+},
+{
+"name": "5 日漲跌",
+"value": 2.01,
+"pct": -0.39
+},
+{
+"name": "離 20 日線",
+"value": 3.45,
+"pct": -0.14
+},
+{
+"name": "離 60 日線",
+"value": 0.87,
+"pct": -0.02
+},
+{
+"name": "RSI",
+"value": 0.28,
+"pct": 0.01
+},
+{
+"name": "量比",
+"value": 0.37,
+"pct": -0.42
+},
+{
+"name": "20 日區間位置",
+"value": 0.38,
+"pct": 0.66
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.1
+}
+],
+"news_used": [
+"【公告】啟碁董事會決議對啟碁越南子公司NEWEB VIETNAM CO., LTD.增資"
+],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|6285|2026-12-18|h5",
+"basket": "short5-1218",
+"symbol": "6285",
+"name": "啟碁",
+"h": 5,
+"base_date": "2026-12-18",
+"base_close": 252,
+"target_est": "2026-12-25",
+"made_at": "2026-12-18T21:16+08:00",
+"version": "盤後",
+"sigma_pct": 6.05,
+"pred_tech_pct": -1.65,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.0,
+"pred_pct": -1.65,
+"lo_pct": -22.56,
+"hi_pct": 19.26,
+"prob_up": 46.9,
+"pred_close": 247.84,
+"lo_close": 195.16,
+"hi_close": 300.53,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 2.16
+},
+{
+"name": "今天漲跌",
+"value": -0.23,
+"pct": 0.15
+},
+{
+"name": "5 日漲跌",
+"value": 2.01,
+"pct": -0.85
+},
+{
+"name": "離 20 日線",
+"value": 3.45,
+"pct": -0.78
+},
+{
+"name": "離 60 日線",
+"value": 0.87,
+"pct": 0.05
+},
+{
+"name": "RSI",
+"value": 0.28,
+"pct": -0.36
+},
+{
+"name": "量比",
+"value": 0.37,
+"pct": -2.37
+},
+{
+"name": "20 日區間位置",
+"value": 0.38,
+"pct": 0.45
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.09
+}
+],
+"news_used": [
+"【公告】啟碁董事會決議對啟碁越南子公司NEWEB VIETNAM CO., LTD.增資"
+],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|6669|2026-12-18|h1",
+"basket": "short5-1218",
+"symbol": "6669",
+"name": "緯穎",
+"h": 1,
+"base_date": "2026-12-18",
+"base_close": 1600,
+"target_est": "2026-12-21",
+"made_at": "2026-12-18T21:16+08:00",
+"version": "盤後",
+"sigma_pct": 5.66,
+"pred_tech_pct": 0.05,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.0,
+"pred_pct": 0.05,
+"lo_pct": -7.54,
+"hi_pct": 7.64,
+"prob_up": 50.3,
+"pred_close": 1600.85,
+"lo_close": 1479.38,
+"hi_close": 1722.32,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.39
+},
+{
+"name": "今天漲跌",
+"value": 0.4,
+"pct": -0.13
+},
+{
+"name": "5 日漲跌",
+"value": 1.13,
+"pct": -0.19
+},
+{
+"name": "離 20 日線",
+"value": 0.91,
+"pct": -0.01
+},
+{
+"name": "離 60 日線",
+"value": -0.54,
+"pct": 0.13
+},
+{
+"name": "RSI",
+"value": 0.05,
+"pct": -0.0
+},
+{
+"name": "量比",
+"value": 0.19,
+"pct": -0.23
+},
+{
+"name": "20 日區間位置",
+"value": 0.14,
+"pct": 0.19
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.09
+}
+],
+"news_used": [
+"緯創：WYMUS進行德州廠區建築物改良，計約4795萬美元",
+"【公告】緯創代子公司Wiwynn Technology Corporation(WYMUS)公告進行建築物改良",
+"【公告】緯創代子公司Wiwynn Technology Corporation(WYMUS)公告向非關係人取得營業使用設備",
+"緯創 代子公司Wiwynn Technology Corporation(WYMUS)公告進行建築物改良",
+"緯穎 代子公司Wiwynn Mexico, S.A. de C.V.公告取得二筆不動產使用權資產(調整租約租金及租期)"
+],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|6669|2026-12-18|h5",
+"basket": "short5-1218",
+"symbol": "6669",
+"name": "緯穎",
+"h": 5,
+"base_date": "2026-12-18",
+"base_close": 1600,
+"target_est": "2026-12-25",
+"made_at": "2026-12-18T21:16+08:00",
+"version": "盤後",
+"sigma_pct": 5.66,
+"pred_tech_pct": -0.36,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.28,
+"pred_pct": -0.08,
+"lo_pct": -19.61,
+"hi_pct": 19.46,
+"prob_up": 49.8,
+"pred_close": 1598.8,
+"lo_close": 1286.25,
+"hi_close": 1911.34,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 2.02
+},
+{
+"name": "今天漲跌",
+"value": 0.4,
+"pct": -0.15
+},
+{
+"name": "5 日漲跌",
+"value": 1.13,
+"pct": -0.4
+},
+{
+"name": "離 20 日線",
+"value": 0.91,
+"pct": -0.06
+},
+{
+"name": "離 60 日線",
+"value": -0.54,
+"pct": -0.57
+},
+{
+"name": "RSI",
+"value": 0.05,
+"pct": 0.03
+},
+{
+"name": "量比",
+"value": 0.19,
+"pct": -1.26
+},
+{
+"name": "20 日區間位置",
+"value": 0.14,
+"pct": 0.12
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.09
+}
+],
+"news_used": [
+"緯創：WYMUS進行德州廠區建築物改良，計約4795萬美元",
+"【公告】緯創代子公司Wiwynn Technology Corporation(WYMUS)公告進行建築物改良",
+"【公告】緯創代子公司Wiwynn Technology Corporation(WYMUS)公告向非關係人取得營業使用設備",
+"緯創 代子公司Wiwynn Technology Corporation(WYMUS)公告進行建築物改良",
+"緯穎 代子公司Wiwynn Mexico, S.A. de C.V.公告取得二筆不動產使用權資產(調整租約租金及租期)"
+],
+"status": "待對答案"
+}
+]
