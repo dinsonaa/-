@@ -7,7 +7,10 @@ GitHub 的排程（cron）常常延遲好幾個小時（12/18 盤後那次到晚
   2. 這個時段今天已經更新過 → 直接結束
   3. 還沒到目標時間（盤前 08:23、盤後 15:37）→ 先等到那個時間
   4. 執行 fetch_data.py，存回 GitHub
-  5. 盤後：證交所三大法人有時 15:30 後才公布，抓不到就每 10 分鐘重試，最晚到 17:30
+  5. 盤前：接著產生開盤前檢查表（preopen.py），08:40 再用試撮資料更新一次，
+     趕在 08:47 早報之前完成
+  6. 盤後：證交所三大法人有時 15:30 後才公布，抓不到就每 10 分鐘重試，最晚到 17:30
+     （19:47 晚報之前一定完成）
 
 環境變數 RUN_NOW=1（手動按 Run workflow）：不等、不檢查，直接跑一次。
 """
@@ -25,7 +28,9 @@ TZ = dt.timezone(dt.timedelta(hours=8))
 ROOT = Path(__file__).resolve().parent.parent
 STATUS = ROOT / "docs" / "data" / "status.json"
 TARGET = {"pre": dt.time(8, 23), "post": dt.time(15, 37)}
+TRIAL_AT = dt.time(8, 40)   # 試撮 08:30 開始；08:40 更新檢查表，08:47 早報前完成
 POST_DEADLINE = dt.time(17, 30)
+MAX_WAIT = 5.7 * 3600   # GitHub 單次最多跑 6 小時（workflow 設 355 分鐘）
 
 
 def now() -> dt.datetime:
@@ -80,23 +85,47 @@ def fetch() -> dict:
     return st
 
 
+def sleep_until(at: dt.time) -> None:
+    target = dt.datetime.combine(now().date(), at, TZ)
+    wait = (target - now()).total_seconds()
+    if wait > 0:
+        log(f"等到 {target:%H:%M}（約 {wait / 60:.0f} 分鐘）")
+        time.sleep(wait)
+
+
+def preopen(trial: bool) -> None:
+    """開盤前檢查表（另一支程式 scripts/preopen.py 產生）。"""
+    if not (ROOT / "scripts" / "preopen.py").exists():
+        return
+    sync()
+    args = [sys.executable, "scripts/preopen.py"] + ([] if trial else ["--no-trial"])
+    rc = subprocess.run(args, cwd=ROOT).returncode
+    log(f"開盤前檢查表（{'含試撮' if trial else '不含試撮'}）結束碼 {rc}")
+    save(f"開盤前檢查表 {now():%Y-%m-%d %H:%M}")
+
+
 def main() -> int:
     run_now = bool(os.environ.get("RUN_NOW"))
     t = now()
-    session = "pre" if t.hour < 12 else "post"
     sync()
     sessions = read_status().get("sessions", {})
     today = t.date().isoformat()
-    if not run_now and sessions.get(session) == today:
-        log(f"今天的{'盤前' if session == 'pre' else '盤後'}更新已完成，這次略過")
+    if run_now:
+        session = "pre" if t.hour < 12 else "post"
+    elif t.hour < 12 and sessions.get("pre") != today:
+        session = "pre"
+    elif sessions.get("post") != today:
+        session = "post"
+    else:
+        log("今天的盤前、盤後更新都已完成，這次略過")
         return 0
 
     if not run_now:
-        target = dt.datetime.combine(t.date(), TARGET[session], TZ)
-        wait = (target - now()).total_seconds()
-        if wait > 0:
-            log(f"等到 {target:%H:%M} 再更新（約 {wait / 60:.0f} 分鐘）")
-            time.sleep(wait)
+        wait = (dt.datetime.combine(t.date(), TARGET[session], TZ) - now()).total_seconds()
+        if wait > MAX_WAIT:
+            log(f"離{'盤前' if session == 'pre' else '盤後'}更新還有 {wait / 3600:.1f} 小時，超過單次可等的時間，交給之後的排程")
+            return 0
+        sleep_until(TARGET[session])
 
     while True:
         sync()
@@ -112,9 +141,16 @@ def main() -> int:
             STATUS.write_text(json.dumps(st, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         save(f"資料更新 {now():%Y-%m-%d %H:%M}")
         if not retry:
-            return 0
+            break
         log("三大法人還沒公布，10 分鐘後重試")
         time.sleep(600)
+
+    if session == "pre":
+        preopen(trial=False)
+        if not run_now and now().time() < dt.time(9, 0):
+            sleep_until(TRIAL_AT)
+            preopen(trial=True)
+    return 0
 
 
 if __name__ == "__main__":

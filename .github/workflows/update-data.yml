@@ -5,15 +5,22 @@ on:
     # GitHub 用 UTC 時間（台北 = UTC+8）。GitHub 的排程常延遲好幾小時，所以提早排好幾次：
     # 被叫醒後由 scripts/scheduler.py 判斷，等到台北 08:23（盤前）或 15:37（盤後）才更新，
     # 同一個時段當天已更新過就直接結束。
-    - cron: "30 21 * * 0-4"   # 台北 05:30 → 等到 08:23
+    # 早報 08:47 前、晚報 19:47 前一定要更新完，所以很早就開始叫醒（GitHub 曾延遲 2～7 小時）。
+    - cron: "0 19 * * 0-4"    # 台北 03:00 → 等到 08:23 盤前、08:40 試撮檢查表
+    - cron: "0 20 * * 0-4"    # 台北 04:00
+    - cron: "30 21 * * 0-4"   # 台北 05:30
     - cron: "30 22 * * 0-4"   # 台北 06:30
     - cron: "23 23 * * 0-4"   # 台北 07:23
     - cron: "23 0 * * 1-5"    # 台北 08:23
-    - cron: "0 4 * * 1-5"     # 台北 12:00 → 等到 15:37
+    - cron: "0 2 * * 1-5"     # 台北 10:00 → 等到 15:37 盤後
+    - cron: "0 3 * * 1-5"     # 台北 11:00
+    - cron: "0 4 * * 1-5"     # 台北 12:00
     - cron: "0 5 * * 1-5"     # 台北 13:00
     - cron: "0 6 * * 1-5"     # 台北 14:00
     - cron: "37 7 * * 1-5"    # 台北 15:37
     - cron: "30 8 * * 1-5"    # 台北 16:30
+    - cron: "30 9 * * 1-5"    # 台北 17:30
+    - cron: "0 11 * * 1-5"    # 台北 19:00：晚報前最後檢查，盤後還沒更新就立刻補跑
   workflow_dispatch: {}   # 可在 Actions 頁面按「Run workflow」手動更新
   push:
     branches: ["claude/**"]
@@ -29,7 +36,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,6 +47,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
           RUN_NOW: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
         run: |
           git config user.name "tw-data-bot"
