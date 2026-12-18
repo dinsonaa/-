@@ -26,6 +26,10 @@
   .nav { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
   .nav a { text-decoration:none; color:#fff; background:#1a73e8; padding:7px 14px; border-radius:8px; font-weight:600; }
   .nav a:hover { background:#1558b0; }
+  .advice { border-radius:10px; padding:10px 12px; margin-bottom:8px; font-weight:600; }
+  .advice.go { background:#e6f4ea; color:#0d652d; } .advice.reduce { background:#fff4e5; color:#8a4b00; } .advice.wait { background:#fce8e6; color:#a50e0e; }
+  .advice .muted { font-weight:400; color:inherit; opacity:.85; }
+  tr.neg td { background:rgba(217,48,38,.07); }
 </style>
 </head>
 <body>
@@ -55,7 +59,8 @@
 <h2>重點個股與 ETF</h2>
 <div class="scroll"><table id="stocks"></table></div>
 
-<h2>今日當沖觀察 5 檔 <span class="muted">（依振幅、量能、趨勢自動打分，非投資建議；即時頁會自動載入）</span></h2>
+<h2>今日當沖觀察 5 檔 <span class="muted">（依振幅、量能、趨勢、法人買賣超自動打分，並剔除停利停損回測期望值為負的；非投資建議；即時頁會自動載入）</span></h2>
+<div class="muted" id="picks-note"></div>
 <div class="scroll"><table id="picks"></table></div>
 
 <h2>今日 5 檔停利停損回測 <span class="muted">（過去 60 個交易日的 1 分 K 重演，只做多、含成本；非投資建議）</span></h2>
@@ -113,7 +118,10 @@ function table(id, rows, cols, colored = []) {
     const icon = { up: ["▲", "up"], down: ["▼", "down"], warn: ["⚠", ""], flat: ["－", ""], na: ["…", ""] };
     const pct = (v) => (v == null ? "" : `${v > 0 ? "+" : ""}${v}%`);
     document.getElementById("pre-time").textContent = `（${j.generated_at.slice(5, 16).replace("T", " ")} 更新；每個交易日 08:40、08:58 自動更新）`;
+    const a = j.advice;
     document.getElementById("preopen").innerHTML =
+      (a ? `<div class="advice ${esc(a.level)}">${{ go: "✅", reduce: "⚠️", wait: "⛔" }[a.level] || ""} ${esc(a.text)}` +
+        (a.reasons?.length ? `<div class="muted">原因：${a.reasons.map(esc).join("；")}</div>` : "") + `</div>` : "") +
       `<div style="font-size:1.15rem;font-weight:600;margin-bottom:6px">${esc(j.summary)}</div>` +
       j.checks.map((c) => {
         const [ic, cl] = icon[c.level] || icon.flat;
@@ -131,7 +139,20 @@ function table(id, rows, cols, colored = []) {
       document.getElementById("bt-note").textContent = `方法：${j.method}。「可買股數」= 每筆最多虧 ${Number(j.max_loss).toLocaleString()} 元時，以昨收計算可買的股數（1 張 = 1000 股，不足 1 張用零股）。產生時間 ${j.generated_at.replace("T", " ")}。`;
     } catch {}
   }).catch(() => {});
-  load("picks").then((p) => table("picks", p, [["rank","#"],["symbol","代號"],["name","名稱"],["close","昨收"],["score","分數"],["reason","理由"]])).catch(() => {});
+  load("picks").then((p) => {
+    const lots = (v) => (v === "" || v == null ? "" : `${+v > 0 ? "+" : ""}${Number(v).toLocaleString()}`);
+    p.forEach((r) => { r.f5 = lots(r.foreign_5d); r.t5 = lots(r.trust_5d); r.ev = r.bt_ev === "" || r.bt_ev == null ? "未測" : `${+r.bt_ev > 0 ? "+" : ""}${(+r.bt_ev).toFixed(3)}%`; });
+    table("picks", p, [["rank","#"],["symbol","代號"],["name","名稱"],["close","昨收"],["score","分數"],["f5","外資 5 日（張）"],["t5","投信 5 日（張）"],["ev","回測每筆期望值"],["bt_flag","回測判斷"],["reason","理由"]], ["f5","t5","ev"]);
+    document.querySelectorAll("#picks tr").forEach((tr, i) => { if (i && p[i - 1] && p[i - 1].bt_ev !== "" && +p[i - 1].bt_ev <= 0) tr.classList.add("neg"); });
+  }).catch(() => {});
+  fetch(`data/picks.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
+    const parts = [];
+    if (j.excluded?.length) parts.push(`因停利停損回測期望值為負而剔除、由後面的股票遞補：${j.excluded.map((x) => `${esc(x.symbol)} ${esc(x.name)}（${(+x.bt_ev).toFixed(3)}%）`).join("、")}。`);
+    const neg = (j.picks || []).filter((x) => x.bt_ev != null && x.bt_ev <= 0).length;
+    if (neg) parts.push(`⚠ 入選的有 ${neg} 檔回測期望值仍為負（候選股中找不到足夠的正值股，用最不差的補滿），這幾檔當沖不建議做。`);
+    if (j.flows_days) parts.push(`法人欄位是外資（不含外資自營商）與投信近 ${j.flows_days} 個交易日買賣超合計，正數＝買超。`);
+    document.getElementById("picks-note").innerHTML = parts.join(" ");
+  }).catch(() => {});
 
   const colorMetric = (r) => (r.unit === "%" || r.metric === "今日漲跌" || r.metric.includes("買賣超")) ? cls(r.value) : "";
   document.getElementById("market").innerHTML = market.map(r =>

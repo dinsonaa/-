@@ -261,6 +261,48 @@ def night() -> dict:
     return {"title": "台指期夜盤", "level": level, "verdict": verdict, "rows": rows}
 
 
+def advice(checks: list[dict], score: int) -> dict:
+    """把檢查表濃縮成一句白話建議：正常操作／縮小部位／觀望。
+    規則（可調）：
+      VIX ≥ 30 → 觀望；VIX 20～30 → 縮小部位
+      方向分數 −1～+1（方向不明）→ 縮小部位；VIX 偏高又方向不明 → 觀望
+      今日 5 檔停利停損回測期望值全部為負 → 觀望（當沖）；部分為負 → 提醒只做期望值為正的"""
+    reasons, level = [], 0          # 0 正常、1 縮小部位、2 觀望
+    vix_c = next((c for c in checks if c["title"].startswith("VIX")), None)
+    v = None
+    if vix_c and vix_c.get("rows"):
+        try:
+            v = float(vix_c["rows"][0]["price"])
+        except (TypeError, ValueError, KeyError):
+            v = None
+    if v is not None and v >= 30:
+        level = 2; reasons.append(f"VIX {v:.1f} ≥ 30，市場恐慌")
+    elif v is not None and v >= 20:
+        level = 1; reasons.append(f"VIX {v:.1f} 超過 20，波動大")
+    if -1 <= score <= 1:
+        reasons.append(f"各項指標方向分歧（分數 {score:+d}）")
+        level = 2 if level >= 1 else 1
+    try:
+        bt = json.loads((DATA / "backtest.json").read_text(encoding="utf-8"))
+        pk = json.loads((DATA / "picks.json").read_text(encoding="utf-8"))
+        evs = [p.get("bt_ev") for p in pk.get("picks", []) if p.get("bt_ev") is not None]
+        if bt.get("generated_at", "")[:10] == f"{now():%Y-%m-%d}" and evs:
+            neg = sum(e <= 0 for e in evs)
+            if neg == len(evs):
+                level = 2; reasons.append(f"今日 {len(evs)} 檔停利停損回測期望值全部為負")
+            elif neg:
+                reasons.append(f"今日 5 檔有 {neg} 檔回測期望值為負（網頁已標 ⚠），只做期望值為正的")
+    except Exception:  # noqa: BLE001
+        pass
+    if level == 2:
+        text = "建議今天觀望，或只用平常一半以下的部位"
+    elif level == 1:
+        text = "建議縮小部位（平常的一半），停損照設好"
+    else:
+        text = "可以照平常部位操作，停損照設好"
+    return {"level": ["go", "reduce", "wait"][level], "text": text, "reasons": reasons}
+
+
 def main() -> None:
     no_trial = "--no-trial" in sys.argv
     old, old_time = {}, ""
@@ -298,9 +340,9 @@ def main() -> None:
     summary = ("偏多開盤" if score >= 3 else "偏空開盤" if score <= -3 else "略偏多" if score == 2 else "略偏空" if score == -2 else "方向不明") + \
               ("；VIX 偏高，當沖縮小部位" if warn else "")
     out = {"generated_at": now().isoformat(timespec="seconds"), "summary": summary, "score": score,
-           "checks": checks, "errors": errors}
+           "advice": advice(checks, score), "checks": checks, "errors": errors}
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(summary)
+    print(summary, "→", out["advice"]["text"], "；".join(out["advice"]["reasons"]))
     for c in checks:
         print(f"- {c['title']}：{c['verdict']}")
     for e in errors:

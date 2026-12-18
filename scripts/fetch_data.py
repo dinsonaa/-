@@ -183,6 +183,60 @@ def twse_institutional(day: dt.date) -> dict:
     return out
 
 
+def _flow_cols(fields: list[str]) -> tuple[int, int, int]:
+    """找出代號、外資（不含外資自營商）買賣超、投信買賣超三個欄位的位置。"""
+    f = [re.sub(r"<[^>]+>|\s", "", x) for x in fields]
+    code = next(i for i, x in enumerate(f) if "代號" in x)
+    foreign = next(i for i, x in enumerate(f) if "外" in x and "買賣超" in x)
+    trust = next(i for i, x in enumerate(f) if "投信" in x and "買賣超" in x)
+    return code, foreign, trust
+
+
+def stock_flows(day: dt.date) -> dict[str, tuple[float, float]]:
+    """指定交易日每檔股票的外資、投信買賣超（股），上市 T86 + 上櫃 dailyTrade。"""
+    out: dict[str, tuple[float, float]] = {}
+    try:
+        j = get_json("https://www.twse.com.tw/rwd/zh/fund/T86",
+                     {"date": day.strftime("%Y%m%d"), "selectType": "ALLBUT0999", "response": "json"}, pause=2.5)
+        if j.get("stat") != "OK":
+            raise RuntimeError(j.get("stat"))
+        c, fo, tr = _flow_cols(j["fields"])
+        for d in j.get("data", []):
+            out[str(d[c]).strip()] = (num(d[fo]) or 0.0, num(d[tr]) or 0.0)
+    except Exception as e:  # noqa: BLE001
+        log(f"上市法人個股 {day}：{type(e).__name__} {e}")
+    try:
+        j = get_json("https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade",
+                     {"type": "Daily", "sect": "EW", "date": f"{day.year}/{day.month:02d}/{day.day:02d}", "response": "json"})
+        t = (j.get("tables") or [{}])[0]
+        if t.get("data"):
+            c, fo, tr = _flow_cols(t["fields"])
+            for d in t["data"]:
+                out[str(d[c]).strip()] = (num(d[fo]) or 0.0, num(d[tr]) or 0.0)
+    except Exception as e:  # noqa: BLE001
+        log(f"上櫃法人個股 {day}：{type(e).__name__} {e}")
+    return out
+
+
+def recent_flows(days: list[dt.date]) -> tuple[dict[str, dict], int]:
+    """最近幾個交易日外資、投信買賣超（張）：5 日合計與最後一天。回傳 (資料, 有資料的天數)。"""
+    agg: dict[str, dict] = {}
+    n_ok = 0
+    for i, d in enumerate(days):
+        f = stock_flows(d)
+        if not f:
+            continue
+        n_ok += 1
+        last = i == len(days) - 1
+        for code, (fo, tr) in f.items():
+            a = agg.setdefault(code, {"foreign_5d": 0.0, "trust_5d": 0.0, "foreign_1d": None, "trust_1d": None})
+            a["foreign_5d"] += fo / 1000; a["trust_5d"] += tr / 1000
+            if last:
+                a["foreign_1d"], a["trust_1d"] = fo / 1000, tr / 1000
+    log(f"法人個股買賣超：{n_ok}/{len(days)} 天有資料，{len(agg)} 檔")
+    return agg, n_ok
+
+
 def twse_day_quotes(day: dt.date) -> dict[str, dict]:
     """證交所指定日期的全部上市股票行情（MI_INDEX）。"""
     j = get_json("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
@@ -542,7 +596,44 @@ def us_link(bars: list[dict], hist: dict[str, float]) -> tuple[float, float, int
     return sxy / sxx, sxy / (sxx * syy) ** 0.5, n
 
 
-def build_picks(daytrade: list[dict], trade_day: dt.date) -> None:
+PICK_COLS = ["rank", "symbol", "name", "close", "score", "foreign_5d", "trust_5d", "bt_ev", "bt_flag", "reason"]
+BT_CACHE = DATA / "backtest_cache.json"
+BT_MAX_AGE = 7      # 停利停損回測結果幾天內有效（60 天的回測，幾天內變化不大）
+
+
+def bt_cache(trade_day: dt.date) -> dict[str, dict]:
+    """backtest_picks.py 存下的各檔回測期望值（只取 BT_MAX_AGE 天內的）。"""
+    try:
+        c = json.loads(BT_CACHE.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+    return {k: v for k, v in c.items()
+            if v.get("date") and (trade_day - dt.date.fromisoformat(v["date"])).days <= BT_MAX_AGE}
+
+
+def select_by_backtest(ranked: list[dict], cache: dict[str, dict], n: int = 5) -> tuple[list[dict], list[dict]]:
+    """依分數排好的名單，排除停利停損回測期望值為負的股票。
+    沒有回測過的先保留（開盤前回測會再篩一次）；不足 n 檔時，用期望值最不差的負值股補上並標示警告。
+    回傳 (入選, 被剔除)。backtest_picks.py 也用同一套規則。"""
+    def ev(x):
+        return (cache.get(x["symbol"]) or {}).get("best_ev")
+    ok = [x for x in ranked if ev(x) is None or ev(x) > 0]
+    bad = [x for x in ranked if ev(x) is not None and ev(x) <= 0]
+    top = ok[:n]
+    if len(top) < n:
+        top += sorted(bad, key=lambda x: -ev(x))[:n - len(top)]
+    chosen = {x["symbol"] for x in top}
+    for x in ranked:
+        e = ev(x)
+        x["bt_ev"] = e
+        x["bt_flag"] = "" if e is None else ("回測期望值為正" if e > 0 else "⚠ 回測期望值為負")
+    top.sort(key=lambda x: (ev(x) is not None and ev(x) <= 0, -x["score"]))   # 負值的排後面
+    floor = min((t["score"] for t in top), default=0)
+    excluded = [x for x in bad if x["symbol"] not in chosen and x["score"] >= floor]   # 分數夠高、因回測被換掉的
+    return top, excluded
+
+
+def build_picks(daytrade: list[dict], trade_day: dt.date, flow_days: list[dt.date] | None = None) -> None:
     """從當沖候選股挑 5 檔給即時當沖頁（富果免費版只能即時訂閱 5 檔）。
 
     分數 = 振幅 ×量能 ×趨勢：
@@ -552,8 +643,17 @@ def build_picks(daytrade: list[dict], trade_day: dt.date) -> None:
       國際：和美股（費半／那指）隔夜連動明顯的股票（相關係數 ≥ 0.3），
             依「前一晚美股漲跌 × 過去連動幅度」推估開盤跳空，每 +1% 分數 ×1.05（最多 ±20%）。
             只在美股已經收盤、台股還沒開盤的早上那次套用。
+      法人：外資＋投信近 5 個交易日買賣超（張）÷ 5 日總成交量，
+            每 +1% 分數 ×1.02（最多 ±20%）；買超加分、賣超扣分。
+    排序後再排除停利停損回測期望值為負的股票（見 select_by_backtest）。
     這是機械式篩選，不是投資建議。"""
     us = us_overnight(trade_day)
+    flows, n_flow = ({}, 0)
+    if flow_days:
+        try:
+            flows, n_flow = recent_flows(flow_days)
+        except Exception as e:  # noqa: BLE001
+            fail("法人個股買賣超", e)
     scored = []
     for r in daytrade:
         atr, vol, v5 = r.get("atr10_pct"), r.get("volume"), r.get("vol5_avg")
@@ -574,6 +674,13 @@ def build_picks(daytrade: list[dict], trade_day: dt.date) -> None:
             implied = link[1] * link[3]
             score *= 1 + 0.05 * max(-4.0, min(4.0, implied))
             why.append(f"和{link[0]}連動（相關 {link[2]:.2f}），昨晚 {link[3]:+.1f}% → 推估開盤 {implied:+.1f}%")
+        fl = flows.get(r["symbol"]) if n_flow else None
+        flow_pct = None
+        if fl:
+            flow_pct = (fl["foreign_5d"] + fl["trust_5d"]) / (v5 * n_flow) * 100
+            score *= 1 + max(-0.2, min(0.2, 0.02 * flow_pct))
+            bs = lambda x: f"{'買' if x >= 0 else '賣'}超 {abs(x):,.0f} 張"  # noqa: E731
+            why.append(f"近 {n_flow} 日外資{bs(fl['foreign_5d'])}、投信{bs(fl['trust_5d'])}（占成交量 {flow_pct:+.1f}%）")
         if r["close"] > (r["ma5"] or 1e12):
             why.append("站上 5 日線")
         if (r["ma5"] or 0) > (r["ma20"] or 1e12):
@@ -582,8 +689,15 @@ def build_picks(daytrade: list[dict], trade_day: dt.date) -> None:
                        "score": round(score, 2), "reason": "、".join(why),
                        "us_link": link[0] if link else None, "us_corr": round(link[2], 2) if link else None,
                        "us_beta": round(link[1], 2) if link else None,
-                       "implied_gap": round(implied, 2) if implied is not None else None})
-    top = sorted(scored, key=lambda x: x["score"], reverse=True)[:5]
+                       "implied_gap": round(implied, 2) if implied is not None else None,
+                       "foreign_5d": round(fl["foreign_5d"]) if fl else None, "trust_5d": round(fl["trust_5d"]) if fl else None,
+                       "foreign_1d": round(fl["foreign_1d"]) if fl and fl["foreign_1d"] is not None else None,
+                       "trust_1d": round(fl["trust_1d"]) if fl and fl["trust_1d"] is not None else None,
+                       "flow_pct": round(flow_pct, 2) if flow_pct is not None else None})
+    ranked = sorted(scored, key=lambda x: x["score"], reverse=True)
+    top, excluded = select_by_backtest(ranked, bt_cache(trade_day))
+    for x in excluded:
+        log(f"  回測期望值為負，剔除 {x['symbol']} {x['name']}（{x['bt_ev']:+.3f}%）")
     log(f"美股隔夜：{'已納入' if us['fresh'] else '未納入（美股還沒開）'} " +
         "、".join(f"{k} {v['pct']}%（歷史 {len(v['hist'])} 天）" for k, v in us["idx"].items()))
     for x in scored:
@@ -592,11 +706,15 @@ def build_picks(daytrade: list[dict], trade_day: dt.date) -> None:
         raise RuntimeError("可挑選的股票不足 5 檔")
     for i, t in enumerate(top, 1):
         t["rank"] = i
-    write_csv("picks.csv", ["rank", "symbol", "name", "close", "score", "reason"], top)
+    write_csv("picks.csv", PICK_COLS, top)
     (DATA / "picks.json").write_text(json.dumps({
         "based_on": trade_day.isoformat(), "generated_at": NOW.isoformat(timespec="minutes"),
         "symbols": [t["symbol"] for t in top], "picks": top,
-        "note": "依振幅、量能、趨勢與美股隔夜連動自動打分的當沖觀察名單，不是投資建議。",
+        "candidates": ranked[:12],   # 開盤前回測用：入選的期望值為負時，從這裡依序遞補
+        "excluded": [{k: x[k] for k in ("symbol", "name", "score", "bt_ev")} for x in excluded],
+        "flows_days": n_flow,
+        "note": "依振幅、量能、趨勢、法人買賣超與美股隔夜連動自動打分，再剔除停利停損回測期望值為負的股票；"
+                "不是投資建議。",
         "us_overnight": {"applied": us["fresh"], **{k: v["pct"] for k, v in us["idx"].items()},
                          "note": "已納入昨晚美股" if us["fresh"] else "美股今晚還沒開盤，明早 08:23 更新時會納入"},
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -767,7 +885,7 @@ def main() -> int:
         fail("當沖候選股", e)
     if dtrows and day:
         try:
-            build_picks(dtrows, day)
+            build_picks(dtrows, day, [r["date"] for r in ohlc[-5:]])
         except Exception as e:  # noqa: BLE001
             fail("今日 5 檔", e)
     if dtrows and day and ((NOW.hour >= 14 and NOW.date() == day) or os.environ.get("FORCE_INTRADAY")):
