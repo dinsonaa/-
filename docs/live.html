@@ -69,7 +69,7 @@
   <div class="card"><div class="muted" id="name">—</div><div class="v" id="price">—</div></div>
   <div class="card"><div class="muted">漲跌（較昨收）</div><div class="v" id="chg">—</div></div>
   <div class="card"><div class="muted">最後成交時間</div><div class="v" id="ltime">—</div></div>
-  <div class="card"><div class="muted">延遲（現在 − 成交時間）</div><div class="v" id="lat">—</div></div>
+  <div class="card"><div class="muted">延遲（現在 − 成交時間）</div><div class="v" id="lat">—</div><div class="muted" id="latnote"></div></div>
   <div class="card"><div class="muted">本頁收到成交筆數</div><div class="v" id="cnt">0</div></div>
   <div class="card"><div class="muted">連線狀態</div><div class="v" id="conn">未連線</div></div>
 </div>
@@ -98,7 +98,7 @@
   addEventListener("pagehide", () => { wantOpen = false; clearTimeout(retryTimer); try { ws && ws.close(); } catch {} });
   let trades = [];        // 本頁收到的逐筆成交 {t: 秒(含小數), p, v}
   let base1m = [];        // REST 載入的今日 1 分 K
-  let prevClose = null, count = 0, lastTradeMs = null;
+  let prevClose = null, count = 0, lastTradeMs = null, lastMsgMs = 0, polling = false;
 
   // ---------- 圖表 ----------
   const dark = matchMedia("(prefers-color-scheme: dark)").matches;
@@ -256,12 +256,36 @@
       $("price").className = "v " + (d > 0 ? "up" : d < 0 ? "down" : "");
     }
   }
+  const streamOK = () => ws && ws.readyState === 1 && subId != null && Date.now() - lastMsgMs < 40000;
   function tick() {
     if (lastTradeMs != null) {
       const s = (Date.now() - lastTradeMs) / 1000;
       $("lat").textContent = s < 60 ? `${s.toFixed(1)} 秒` : s < 3600 ? `${Math.floor(s / 60)} 分` : "超過 1 小時";
+      // 分清楚「真的延遲」和「只是這段時間沒人成交」
+      $("latnote").textContent = streamOK() ? (s > 5 ? "串流正常，只是這段時間沒有新成交" : "即時串流")
+        : polling ? "即時串流未連上，改用備援：每 10 秒更新" : "";
     }
   }
+  // 備援：即時串流沒連上（例如連線數已滿）時，每 10 秒用一般查詢補最新成交，畫面不會停住
+  // （10 秒一次＝每分鐘 6 次，加上 GitHub 盤中預測每分鐘 50 次，仍在富果每分鐘 60 次的限制內）
+  async function poll() {
+    if (!key || streamOK() || document.hidden) { polling = false; return; }
+    polling = true;
+    try {
+      const q = await rest(`/intraday/quote/${encodeURIComponent(symbol)}`);
+      const lt = q.lastTrade || {};
+      const p = lt.price ?? q.lastPrice, t = lt.time ?? q.lastUpdated;
+      if (p == null || t == null || q.symbol && String(q.symbol) !== symbol) return;
+      const ms = toMs(t);
+      if (lastTradeMs != null && ms <= lastTradeMs) return;
+      onTrade({ t: ms / 1000, p: Number(p), v: Number(lt.size || 0) });
+      count++; lastTradeMs = ms; showPrice(Number(p));
+      $("cnt").textContent = count.toLocaleString("zh-TW");
+      $("ltime").textContent = new Date(ms).toLocaleTimeString("zh-TW", { hour12: false, timeZone: "Asia/Taipei" });
+      tick();
+    } catch (e) { /* 被限流或暫時失敗就等下一輪 */ }
+  }
+  setInterval(poll, 10000);
   setInterval(tick, 250);
 
   const toMs = (t) => {
@@ -307,6 +331,7 @@
     ws.onopen = () => ws.send(JSON.stringify({ event: "auth", data: { apikey: key } }));
     ws.onmessage = (ev) => {
       let m; try { m = JSON.parse(ev.data); } catch { return; }
+      lastMsgMs = Date.now(); // 含心跳：用來判斷串流是否還活著
       if (m.event === "authenticated") {
         retry = 0; authed = true; setConn("已驗證");
         subscribe();
