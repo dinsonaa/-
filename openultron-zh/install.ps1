@@ -22,7 +22,7 @@ Need node 'OpenJS.NodeJS.LTS' 'Node.js'
 
 Write-Host '== 2/6 下載 OpenUltron 到 D 槽 =='
 if (Test-Path "$Dir\.git") {
-  git -C $Dir checkout -- src/ultron/ultron_desktop.py src/ultron/server/ultron_brain.py frontend/src/pages/UltronPage.tsx
+  git -C $Dir checkout -- src/ultron/ultron_desktop.py src/ultron/server/ultron_brain.py frontend/src/pages/UltronPage.tsx src/ultron/server/browser_control.py frontend/index.html
   git -C $Dir pull --ff-only
 } else {
   git clone --depth 1 https://github.com/codeWithNitish01/OpenUltron.git $Dir
