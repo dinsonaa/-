@@ -64,3 +64,12 @@
 - `scripts/kronos_forecast.py`＋`.github/workflows/kronos.yml`：每個交易日開盤前用開源模型 [Kronos](https://github.com/shiyu-coder/Kronos)（MIT）預測今日 5 檔與 0050 未來 5 個交易日；盤中 09:30～12:30 每 30 分鐘預測接下來 6 根 5 分 K，並自動對答案（`docs/data/kronos/score.json`）。
 - 結果顯示在研究報告 ⑨ 與預測成績單。
 - 台股微調：用 Colab 免費 GPU 執行 `notebooks/kronos_finetune_tw.ipynb`，練好的模型上傳到 Hugging Face 後，在 `docs/data/kronos/config.json` 加一個模型即可並列比較。
+
+## 固定五檔預測與準確率（每天自動）
+
+`.github/workflows/track.yml` 對 `docs/data/track/baskets.json` 裡固定的股票組（第一組：12/18 推薦的短期五檔）每天預測「隔天」與「5 個交易日後」的漲跌幅，收盤後自動對答案。網頁：`docs/track.html`。
+
+- **時間**：台北 15:50 對答案＋預測下一個交易日；08:15 加入前一晚費城半導體再更新一次；09:00 開盤後鎖定不改。
+- **方法**：技術面脊迴歸（8 個數字、5 檔共用、每天重新訓練）＋ Yahoo 新聞標題偏多偏空的小幅調整＋月營收的小幅調整（只用在 5 日）。成績單分開記「只用技術」和「加上新聞財報」，看得出新聞財報有沒有幫助。
+- **紀錄**：`docs/data/track/log.json`／`log.csv`，每筆都留預測當時的數字，永久保留。
+- **加一組新的**：在 `baskets.json` 的 `baskets` 加一筆（id 不要重複）。

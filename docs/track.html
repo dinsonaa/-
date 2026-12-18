@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>固定五檔預測與準確率</title>
+<style>
+  :root { --up:#d93026; --down:#1e8e3e; --fg:#1f1f1f; --muted:#666; --line:#e3e3e3; --panel:#fafafa; --bg:#fff; --acc:#1a73e8; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#aaa; --line:#333; --panel:#1c1c1c; --bg:#121212; } body { background:var(--bg); } }
+  body { font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; color:var(--fg); margin:0 auto; max-width:1100px; padding:16px; line-height:1.55; }
+  h1 { font-size:1.5rem; margin:0 0 4px; } h2 { font-size:1.15rem; margin:18px 0 6px; } h3 { font-size:1rem; margin:18px 0 6px; }
+  a { color:#4a90e2; }
+  .muted { color:var(--muted); font-size:.85rem; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; position:sticky; top:0; background:var(--bg); padding:6px 0; z-index:2; }
+  .tabs button { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--fg); cursor:pointer; }
+  .tabs button.on { border-color:var(--fg); font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  .card .v { font-size:1.15rem; font-variant-numeric:tabular-nums; }
+  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; font-variant-numeric:tabular-nums; }
+  th, td { border-bottom:1px solid var(--line); padding:4px 6px; text-align:right; }
+  th:first-child, td:first-child, td.t { text-align:left; }
+  td.t { white-space:normal; }
+  .scroll { overflow-x:auto; }
+  .up { color:var(--up); } .down { color:var(--down); }
+  .tag { display:inline-block; font-size:.75rem; padding:0 6px; border-radius:6px; border:1px solid var(--line); margin-right:4px; white-space:nowrap; }
+  .t-偏多 { color:var(--up); border-color:var(--up); } .t-偏空 { color:var(--down); border-color:var(--down); }
+  td b[class^="s-"] { white-space:nowrap; }
+  .s-已核實 { color:var(--down); } .s-待核實 { color:#b06000; } .s-缺資料, .s-有誤 { color:var(--up); }
+  ul { margin:4px 0; padding-left:1.3em; }
+  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; margin:8px 0; }
+  .sec { border-top:1px solid var(--line); margin-top:16px; }
+  .scen { border-left:4px solid var(--line); padding:4px 10px; margin:6px 0; }
+  .scen.偏多 { border-color:var(--up); } .scen.偏空 { border-color:var(--down); } .scen.盤整 { border-color:#999; }
+</style>
+<style>
+  details { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 12px; margin:6px 0; }
+  summary { cursor:pointer; font-weight:600; }
+  .big { font-size:1.6rem; font-weight:700; }
+</style>
+</head>
+<body>
+<h1>固定五檔預測與準確率</h1>
+<div class="muted">同一組股票每天預測「下一個交易日」與「5 個交易日後」的漲跌，收盤後自動對答案。<a href="./">← 回儀表板</a>　<a href="research.html">🔎 今日 5 檔研究報告</a>　<a href="predict.html">🎯 盤中預測成績單</a>　<a href="data/track/log.csv">⬇ 下載全部紀錄（CSV）</a></div>
+<div class="muted" id="asof">載入中…</div>
+<div id="msg"></div>
+<div class="tabs" id="tabs"></div>
+<div id="body"></div>
+<details><summary>預測方法（公開、可重算）</summary><pre id="method" style="white-space:pre-wrap;font:inherit"></pre></details>
+<p class="muted" id="disc"></p>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const f = (x, d = 2) => (x == null || x === "" || isNaN(x) ? "－" : Number(x).toLocaleString("zh-TW", { maximumFractionDigits: d }));
+const sg = (x, d = 2) => (x == null ? "－" : `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${f(x, d)}%</span>`);
+const card = (k, v, sub = "") => `<div class="card"><div class="muted">${k}</div><div class="v">${v}</div>${sub ? `<div class="muted">${sub}</div>` : ""}</div>`;
+const tbl = (head, rows) => `<div class="scroll"><table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i === 0 ? ' class="t"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const pc = (x) => (x == null ? "－" : f(x, 1) + "%");
+const dir = (p) => (p == null ? "－" : p > 0 ? '<b class="up">漲</b>' : p < 0 ? '<b class="down">跌</b>' : "平");
+const ok = (b) => (b == null ? "－" : b ? "✅" : "❌");
+let D, cur = 0;
+
+function score(h, live, bt) {
+  const L = live[h] || { n: 0 }, B = bt[h] || {};
+  const lab = h == 1 ? "隔天" : "5 個交易日後";
+  const liveCards = L.n
+    ? card(`真實紀錄：${lab}方向命中`, `<span class="big">${pc(L.hit)}</span>`, `${L.n} 筆；永遠猜漲是 ${pc(L.hit_always_up)}`) +
+      card("只用技術模型", pc(L.hit_tech), "沒加新聞、財報時的命中率") +
+      card("平均誤差（漲跌幅）", f(L.mae) + " 個百分點", `直接猜「不漲不跌」是 ${f(L.mae_zero)}`) +
+      card("實際落在預估區間", pc(L.in_range), "區間設計成約 68% 會落在裡面") +
+      card("最近 20 筆命中", pc(L.last20_hit))
+    : card(`真實紀錄：${lab}`, "還沒有答案", h == 1 ? "下一個交易日收盤後開始計分" : "5 個交易日後開始計分");
+  const btCards = B.n
+    ? card(`歷史模擬：${lab}方向命中`, pc(B.hit), `${esc(B.from)}～${esc(B.to)}，${B.n} 筆`) +
+      card("同期永遠猜漲", pc(B.hit_always_up)) +
+      card("同期「跟今天同方向」", pc(B.hit_follow_today)) +
+      card("模型最有把握的 3 成", pc(B.big_hit), "預估幅度最大的那些")
+    : "";
+  return `<h3>${lab}</h3><div class="grid">${liveCards}</div>${btCards ? `<div class="muted" style="margin-top:6px">歷史模擬＝用當時以前的資料訓練、再猜之後的日子（只有技術模型；新聞財報無法回溯），只當參考：</div><div class="grid">${btCards}</div>` : ""}`;
+}
+
+function predCells(p) {
+  if (!p) return ["－", "－", "－", "－"];
+  return [`${dir(p.pred_pct)} ${sg(p.pred_pct)}`, `${sg(p.lo_pct, 1)} ～ ${sg(p.hi_pct, 1)}`, `${f(p.pred_close)}<div class="muted">${f(p.lo_close)}～${f(p.hi_close)}</div>`, pc(p.prob_up)];
+}
+
+function detail(s) {
+  const parts = Object.entries(s.preds).map(([h, p]) => {
+    const rows = (p.factors || []).map((x) => [esc(x.name), x.value == null ? "" : f(x.value), sg(x.pct)]);
+    rows.push(["新聞調整", f(s.news_net, 1) + " 則淨偏多", sg(p.adj_news_pct)]);
+    if (h == 5) rows.push(["財報調整（月營收）", esc(s.fund_note), sg(p.adj_fund_pct)]);
+    rows.push(["<b>合計</b>", "", `<b>${sg(p.pred_pct)}</b>`]);
+    return `<div><b>${h == 1 ? "隔天" : "5 日"}</b>　預估目標日 ${esc(p.target_est)}（${esc(p.version)}，${esc(p.made_at)}）
+      ${tbl(["因素", "目前數值", "對預估的影響"], rows)}</div>`;
+  }).join("");
+  const nw = s.news.length ? `<ul>${s.news.map((n) => `<li><span class="tag t-${esc(n.tone)}">${esc(n.tone)}</span><span class="tag">${esc(n.kind)}</span><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a> <span class="muted">${esc((n.time || "").slice(5, 16).replace("T", " "))}</span></li>`).join("")}</ul>` : '<p class="muted">近 3 天 Yahoo 股市沒有新聞</p>';
+  return `<details><summary>${esc(s.symbol)} ${esc(s.name)}：為什麼這樣預測</summary>
+    <p class="muted">20 日波動 ${f(s.sigma_pct)}%／天（一般一天大約會在 ±這個幅度內）${s.us_sox_pct != null ? `；前一晚費城半導體 ${sg(s.us_sox_pct)}` : ""}。因素的影響是相對於過去一年平均狀態。</p>
+    <div class="two">${parts}</div><h3>近 3 天新聞（Yahoo 股市）</h3>${nw}
+    <p class="muted">月營收：${esc(s.fund_note)}${s.month_rev?.note ? "（公司說明：" + esc(s.month_rev.note) + "）" : ""}</p></details>`;
+}
+
+function render() {
+  const b = D.baskets[cur];
+  const stocks = b.stocks.map((s) => [`<b>${esc(s.symbol)}</b> ${esc(s.name)}`, `${f(s.close)}<div class="muted">${esc(s.date)}</div>`, ...predCells(s.preds[1]), ...predCells(s.preds[5])]);
+  const hist = (b.history || []).map((r) => [`${esc(r.symbol)} ${esc(r.name)}`, esc(r.base_date), r.h == 1 ? "隔天" : "5 日", esc(r.actual_date || r.target_est), `${dir(r.pred_pct)} ${sg(r.pred_pct)}`, `${sg(r.lo_pct, 1)}～${sg(r.hi_pct, 1)}`, r.actual_pct == null ? '<span class="muted">待對答案</span>' : sg(r.actual_pct), ok(r.hit), ok(r.hit_tech), r.in_range == null ? "－" : r.in_range ? "是" : "否"]);
+  const bySym = Object.entries(b.live_by_symbol || {}).map(([sym, v]) => {
+    const s = b.stocks.find((x) => x.symbol == sym) || {};
+    return [`${esc(sym)} ${esc(s.name || "")}`, v[1]?.n ? `${pc(v[1].hit)}（${v[1].n}）` : "－", v[5]?.n ? `${pc(v[5].hit)}（${v[5].n}）` : "－", v[1]?.n ? f(v[1].mae) : "－"];
+  });
+  $("body").innerHTML = `
+    <p class="muted">${esc(b.why || "")}</p>
+    <h2>成績單</h2>${score(1, b.live, b.backtest)}${score(5, b.live, b.backtest)}
+    <h2>最新預測</h2>
+    <p class="muted">預估區間＝約 68% 機會落在裡面。收盤後產生、隔天 08:15 會加入前一晚美股再更新一次，09:00 開盤後鎖定，之後只對答案不再改。</p>
+    ${tbl(["股票", "收盤", "隔天預估", "隔天區間", "隔天預估收盤", "上漲機率", "5 日預估", "5 日區間", "5 日預估收盤", "上漲機率"], stocks)}
+    ${b.stocks.map(detail).join("")}
+    <h2>各檔命中率</h2>${tbl(["股票", "隔天方向命中（筆數）", "5 日方向命中（筆數）", "隔天平均誤差"], bySym)}
+    <h2>預測紀錄</h2>${hist.length ? tbl(["股票", "預測日", "期間", "答案日", "預估", "區間", "實際", "方向對", "只用技術", "在區間內"], hist) : '<p class="muted">還沒有紀錄</p>'}`;
+}
+
+fetch("data/track/latest.json?t=" + Date.now()).then((r) => r.json()).then((d) => {
+  D = d;
+  $("asof").textContent = `更新：${d.generated_at.replace("T", " ")}`;
+  if (d.errors?.length) $("msg").innerHTML = `<div class="err">部分資料沒抓到：${d.errors.map(esc).join("；")}</div>`;
+  $("method").textContent = d.method; $("disc").textContent = d.disclaimer;
+  $("tabs").innerHTML = d.baskets.map((b, i) => `<button class="${i == cur ? "on" : ""}" data-i="${i}">${esc(b.name)}</button>`).join("");
+  $("tabs").onclick = (e) => { const i = e.target.dataset?.i; if (i == null) return; cur = +i; [...$("tabs").children].forEach((x, k) => x.classList.toggle("on", k == cur)); render(); };
+  render();
+}).catch((e) => { $("asof").textContent = "還沒有資料：第一次執行後才會出現（" + e + "）"; });
+</script>
+</body>
+</html>
