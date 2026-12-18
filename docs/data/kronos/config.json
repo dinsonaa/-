@@ -7,6 +7,19 @@
    "model": "NeoQuasar/Kronos-small",
    "lookback_daily": 230,
    "enabled": true
+  },
+  {
+   "id": "tw",
+   "name": "Kronos-small 台股微調",
+   "tokenizer": "Dinsonaa/kronos-tw-tokenizer",
+   "model": "Dinsonaa/kronos-tw-small",
+   "lookback_daily": 90,
+   "enabled": true,
+   "notebook_eval": {
+    "note": "Colab 測試期（2025/6 之後、訓練沒看過），隔天收盤誤差比猜不變",
+    "原版": -19.7,
+    "微調版": -7.0
+   }
   }
  ]
 }
