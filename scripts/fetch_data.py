@@ -185,10 +185,13 @@ def twse_institutional(day: dt.date) -> dict:
 
 def _flow_cols(fields: list[str]) -> tuple[int, int, int]:
     """找出代號、外資（不含外資自營商）買賣超、投信買賣超三個欄位的位置。"""
-    f = [re.sub(r"<[^>]+>|\s", "", x) for x in fields]
-    code = next(i for i, x in enumerate(f) if "代號" in x)
-    foreign = next(i for i, x in enumerate(f) if "外" in x and "買賣超" in x)
-    trust = next(i for i, x in enumerate(f) if "投信" in x and "買賣超" in x)
+    f = [re.sub(r"<[^>]+>|\s", "", str(x)) for x in fields]
+    try:
+        code = next(i for i, x in enumerate(f) if "代號" in x)
+        foreign = next(i for i, x in enumerate(f) if "外" in x and "買賣超" in x)
+        trust = next(i for i, x in enumerate(f) if "投信" in x and "買賣超" in x)
+    except StopIteration:
+        raise RuntimeError(f"找不到欄位：{f}") from None
     return code, foreign, trust
 
 
@@ -209,6 +212,8 @@ def stock_flows(day: dt.date) -> dict[str, tuple[float, float]]:
         j = get_json("https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade",
                      {"type": "Daily", "sect": "EW", "date": f"{day.year}/{day.month:02d}/{day.day:02d}", "response": "json"})
         t = (j.get("tables") or [{}])[0]
+        if not t.get("data"):
+            raise RuntimeError(f"沒有資料：{list(j)} {str(j)[:300]}")
         if t.get("data"):
             c, fo, tr = _flow_cols(t["fields"])
             for d in t["data"]:
