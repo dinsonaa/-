@@ -4,7 +4,7 @@
 - 每天 09:05～12:30，每 5 分鐘在那根 1 分 K 的開盤價進場一次（60 天約 2,500 次，全是真實走勢，不是亂數模擬）
 - 往後逐根 1 分 K 看先碰停利還是停損；同一根同時碰到兩邊時，保守算停損
 - 13:24 還沒碰到就用那根收盤價出場（當沖要在收盤前了結）
-- 成本：手續費 0.1425% × 2（未打折）+ 當沖證交稅 0.15% = 來回 0.435%
+- 成本：手續費 0.1425% × 2（未打折）+ 當沖證交稅 0.15% + 滑價每邊 0.1%（SLIPPAGE_PCT 可調）= 來回約 0.635%
 - 停損依各檔波動設定：10 日平均真實振幅（ATR）的 0.3 倍，限制在 0.5%～3%；停利測「等於停損」和「停損的 2 倍」兩種
 - 部位：每筆最多虧 MAX_LOSS 元（預設 2,000），反推可買股數
 
@@ -35,7 +35,8 @@ DATA = ROOT / "docs" / "data"
 API = "https://api.fugle.tw/marketdata/v1.0/stock"
 TPE = dt.timezone(dt.timedelta(hours=8))
 DAYS = 60
-COST = 0.001425 * 2 + 0.0015
+SLIP = float(os.environ.get("SLIPPAGE_PCT") or 0.1) / 100   # 每邊滑價（市價進出常多付 1 檔左右）
+COST = 0.001425 * 2 + 0.0015 + SLIP * 2
 MAX_LOSS = float(os.environ.get("MAX_LOSS") or 2000)
 FIRST, LAST_ENTRY, EXIT = "09:05", "12:30", "13:24"
 
@@ -209,7 +210,7 @@ def main() -> None:
     n_neg = sum(1 for p in picks if (p.get("bt_ev") is not None and p["bt_ev"] <= 0))
     (DATA / "backtest.json").write_text(json.dumps({
         "generated_at": dt.datetime.now(TPE).isoformat(timespec="minutes"), "picks_based_on": pj.get("based_on"),
-        "method": "過去 60 個交易日的 1 分 K；09:05～12:30 每 5 分鐘進場一次做多；同根同時碰到算停損；13:24 未碰到以收盤出場；成本來回 0.435%",
+        "method": f"過去 60 個交易日的 1 分 K；09:05～12:30 每 5 分鐘進場一次做多；同根同時碰到算停損；13:24 未碰到以收盤出場；成本來回 {COST * 100:.3f}%（含滑價每邊 {SLIP * 100:.2f}%）",
         "max_loss": MAX_LOSS, "rows": out, "tested": len(rows_by), "picks_changed": bool(changed),
         "excluded": [{k: x.get(k) for k in ("symbol", "name", "bt_ev")} for x in excluded],
         "negative_picks": n_neg,

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日量化分析報告</title>
+<style>
+  :root { --up:#d93026; --down:#1e8e3e; --fg:#1f1f1f; --muted:#666; --line:#e3e3e3; --panel:#fafafa; --bg:#fff; --acc:#1a73e8; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#aaa; --line:#333; --panel:#1c1c1c; --bg:#121212; } body { background:var(--bg); } }
+  body { font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; color:var(--fg); margin:0 auto; max-width:1100px; padding:16px; line-height:1.55; }
+  h1 { font-size:1.5rem; margin:0 0 4px; } h2 { font-size:1.15rem; margin:18px 0 6px; } h3 { font-size:1rem; margin:18px 0 6px; }
+  a { color:#4a90e2; }
+  .muted { color:var(--muted); font-size:.85rem; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; position:sticky; top:0; background:var(--bg); padding:6px 0; z-index:2; }
+  .tabs button { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--fg); cursor:pointer; }
+  .tabs button.on { border-color:var(--fg); font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  .card .v { font-size:1.15rem; font-variant-numeric:tabular-nums; }
+  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; font-variant-numeric:tabular-nums; }
+  th, td { border-bottom:1px solid var(--line); padding:4px 6px; text-align:right; }
+  th:first-child, td:first-child, td.t { text-align:left; }
+  td.t { white-space:normal; }
+  .scroll { overflow-x:auto; }
+  .up { color:var(--up); } .down { color:var(--down); }
+  .tag { display:inline-block; font-size:.75rem; padding:0 6px; border-radius:6px; border:1px solid var(--line); margin-right:4px; white-space:nowrap; }
+  .t-偏多 { color:var(--up); border-color:var(--up); } .t-偏空 { color:var(--down); border-color:var(--down); }
+  td b[class^="s-"] { white-space:nowrap; }
+  .s-已核實 { color:var(--down); } .s-待核實 { color:#b06000; } .s-缺資料, .s-有誤 { color:var(--up); }
+  ul { margin:4px 0; padding-left:1.3em; }
+  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; margin:8px 0; }
+  .sec { border-top:1px solid var(--line); margin-top:16px; }
+  .scen { border-left:4px solid var(--line); padding:4px 10px; margin:6px 0; }
+  .scen.偏多 { border-color:var(--up); } .scen.偏空 { border-color:var(--down); } .scen.盤整 { border-color:#999; }
+  .banner { padding:10px 14px; border-radius:10px; margin:10px 0; font-weight:600; }
+  .banner.wait { background:#fff4e5; color:#8a4b00; } .banner.go { background:#e8f3ff; color:#0b4a8f; }
+  @media (prefers-color-scheme: dark) { .banner.wait { background:#3a2a10; color:#ffcf8a; } .banner.go { background:#10253a; color:#9cc9ff; } }
+  .k-real { color:#0b6e3f; border-color:#0b6e3f; } .k-model { color:#6a3fb5; border-color:#6a3fb5; }
+  details { border:1px solid var(--line); border-radius:10px; padding:6px 12px; margin:8px 0; background:var(--panel); }
+  summary { cursor:pointer; font-weight:600; }
+</style>
+</head>
+<body>
+<h1>每日量化分析報告</h1>
+<div class="muted">A 國際市場 → B 大盤多空 → C 關注 10 檔 → D 預測與理由 → E 支撐壓力 → F 模擬進出場 → G 風險報酬比 → H 昨日對照 → I 準確率。
+<a href="./">← 回儀表板</a>　<a href="research.html">🔎 研究報告</a>　<a href="track.html">📊 固定五檔準確率</a>　<a href="data/report/log.csv">⬇ 全部預測紀錄（CSV）</a></div>
+<div class="muted" id="asof">載入中…</div>
+<div id="body"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const f = (x, d = 2) => (x == null || x === "" || isNaN(x) ? "－" : Number(x).toLocaleString("zh-TW", { maximumFractionDigits: d }));
+const sg = (x, d = 2) => (x == null ? "－" : `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${f(x, d)}%</span>`);
+const card = (k, v, sub = "") => `<div class="card"><div class="muted">${k}</div><div class="v">${v}</div>${sub ? `<div class="muted">${sub}</div>` : ""}</div>`;
+const tbl = (head, rows) => `<div class="scroll"><table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i === 0 || (typeof c === "string" && c.replace(/<[^>]*>/g, "").length > 18) ? ' class="t"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const REAL = '<span class="tag k-real">實際數據</span>', MODEL = '<span class="tag k-model">模型預測</span>';
+const dirTag = (d) => `<span class="tag t-${esc(d)}">${esc(d)}</span>`;
+const lv = (xs) => (xs && xs.length ? xs.map((x) => `${f(x.price)}${x.touches > 1 ? `（${x.touches} 次）` : ""}`).join("、") : "－");
+
+function secA(a) {
+  let h = `<h2>A. 國際市場總結 ${REAL}</h2><p><b>${esc(a.summary)}</b></p>`;
+  h += `<div class="muted">資料時間：${esc(a.as_of || "－")}${a.stale ? "（超過 20 小時，可能不是最新）" : ""}；來源：鉅亨網報價、FinMind</div>`;
+  h += tbl(["項目", "判斷", "明細", "來源"], (a.checks || []).map((c) => [esc(c.title) + (c.stale ? " ⚠舊資料" : ""), esc(c.verdict),
+    (c.items || []).map((r) => `${esc(r.name)} ${typeof r.price === "number" ? f(r.price) : esc(r.price ?? "")} ${r.pct != null ? sg(r.pct) : ""}`).join("<br>"), esc(c.source)]));
+  if ((a.macro || []).length) h += tbl(["總經", "數值", "變化", "日期", "來源"], a.macro.map((m) => [esc(m.name), esc(m.value), esc(m.chg), esc(m.date), esc(m.source)]));
+  if ((a.calendar || []).length) h += `<h3>近期重大事件</h3>` + tbl(["日期", "時間", "事件", "來源"], a.calendar.map((c) => [esc(c.date), esc(c.time), esc(c.event), esc(c.source)]));
+  h += `<h3>國際財經新聞</h3><div class="muted">${esc(a.news_source)}</div>`;
+  if ((a.news || []).length) h += "<ul>" + a.news.map((n) => `<li>${n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>` : esc(n.title)} <span class="muted">${esc(n.time)}</span></li>`).join("") + "</ul>";
+  return h;
+}
+
+function secB(b) {
+  let h = `<h2>B. 台股大盤多空判斷 ${REAL}＋${MODEL}</h2>`;
+  if (!b.ok) return h + `<p>${esc(b.verdict)}：${esc(b.note)}</p>`;
+  h += `<p>判斷：${dirTag(b.verdict === "盤整" ? "盤整" : b.verdict)}（規則分數 ${b.score > 0 ? "+" : ""}${b.score}，≥ +2 偏多、≤ −2 偏空）</p>`;
+  h += `<div class="grid">${card("加權指數", f(b.close), esc(b.date))}${["5", "10", "20", "60"].map((k) => card(`MA${k}`, f(b.ma[k], 0))).join("")}</div>`;
+  h += "<ul>" + b.why.map((w) => `<li>${esc(w)}</li>`).join("") + "</ul>";
+  if ((b.facts || []).length) h += tbl(["資料", "數值", "日期", "來源"], b.facts.map((x) => [esc(x.name), esc(x.value), esc(x.date), esc(x.source)]));
+  return h;
+}
+
+function secC(stocks) {
+  let h = `<h2>C. 今日值得關注的 10 檔 ${MODEL}</h2><div class="muted">今日 5 檔＋候選名單依選股分數補滿 10 檔；方向、區間、進出場皆為模型產生，不是保證。</div>`;
+  h += tbl(["股票", "來源", "收盤", "方向（分數）", "隔日區間", "最高進場", "停損", "停利", "風險報酬比", "回測每筆", "決策"],
+    stocks.map((s) => s.ok ? [`${esc(s.symbol)} ${esc(s.name)}`, esc(s.group), f(s.close), `${dirTag(s.direction)} ${s.score > 0 ? "+" : ""}${s.score}`,
+      `${f(s.range.low)}～${f(s.range.high)}`, f(s.plan?.max_entry), f(s.plan?.stop), f(s.plan?.take), f(s.plan?.rr),
+      sg(s.backtest?.avg_net_pct), `<b>${esc(s.decision)}</b>`] :
+      [`${esc(s.symbol)} ${esc(s.name)}`, esc(s.group), "－", "－", "－", "－", "－", "－", "－", "－", `<b>觀望</b>（${esc((s.decision_why || []).join("；"))}）`]));
+  return h;
+}
+
+function stockDetail(s) {
+  if (!s.ok) return `<details><summary>${esc(s.symbol)} ${esc(s.name)}：資料不足</summary><p>${esc((s.decision_why || []).join("；"))}</p></details>`;
+  const i = s.indicators, p = s.plan || {}, b = s.backtest || {};
+  return `<details><summary>${esc(s.symbol)} ${esc(s.name)}　${dirTag(s.direction)}　→ ${esc(s.decision)}</summary>
+  <div class="muted">資料日 ${esc(s.data_date)}（${esc("富果 Fugle 日 K")}），預測目標日 ${esc(s.target_date)}。${s.pick_reason ? "入選原因：" + esc(s.pick_reason) : ""}</div>
+  <h3>D. 預測方向及理由 ${MODEL}</h3>
+  <p>${dirTag(s.direction)} 訊號分數 ${s.score > 0 ? "+" : ""}${s.score}（−7～+7，≥ +3 偏多、≤ −3 偏空）；隔日收盤區間 ${f(s.range.low)}～${f(s.range.high)}　<span class="muted">${esc(s.range.note)}</span></p>
+  <ul>${s.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
+  <div class="grid">${card("MA5／10", `${f(i.ma5)}／${f(i.ma10)}`)}${card("MA20／60", `${f(i.ma20)}／${f(i.ma60)}`)}${card("RSI14", f(i.rsi, 1))}${card("KD", `${f(i.k, 0)}／${f(i.d, 0)}`)}
+    ${card("MACD 柱", f(i.macd_hist, 3))}${card("布林上／中／下", `${f(i.bb_up)}／${f(i.bb_mid)}／${f(i.bb_dn)}`)}${card("量比（今日÷20 日均量）", f(s.vol_ratio))}${card("ATR14", f(i.atr))}</div>
+  <h3>E. 支撐與壓力 ${REAL}</h3>
+  <p>支撐：${lv(p.support)}　壓力：${lv(p.resistance)} <span class="muted">（近 120 天轉折高低點，1.5% 內合併）</span></p>
+  <h3>F. 模擬進場、停損、停利 ${MODEL}</h3>
+  <p>隔天開盤買進（開盤高於 <b>${f(p.max_entry)}</b> 不追）；停損 <b>${f(p.stop)}</b>（${sg(p.stop_pct)}）；停利 <b>${f(p.take)}</b>（${sg(p.take_pct)}）；最多持有 5 個交易日，到期收盤出場。只做模擬，不下單。</p>
+  <h3>G. 風險報酬比 ${MODEL}</h3>
+  <p>${f(p.rr)}（扣成本後，可賺 ÷ 可賠；門檻 1.5）</p>
+  <h3>歷史回測（同一套規則，${esc(b.from)}～${esc(b.to)}）</h3>
+  <div class="grid">${card("偏多訊號隔日上漲比例", b.long_hit != null ? f(b.long_hit, 1) + "%" : "－", `${b.long_signals} 次；全部日子上漲比例 ${f(b.base_up_rate, 1)}%`)}
+    ${card("偏空訊號隔日下跌比例", b.short_hit != null ? f(b.short_hit, 1) + "%" : "－", `${b.short_signals} 次`)}
+    ${card("模擬交易", `${b.trades} 筆`, b.trades ? `勝率 ${f(b.win_rate, 1)}%，獲利因子 ${f(b.profit_factor)}` : "")}
+    ${card("每筆平均（含成本滑價）", sg(b.avg_net_pct), b.trades ? `合計 ${sg(b.total_net_pct, 1)}` : "")}</div>
+  <p>決策：<b>${esc(s.decision)}</b>　${esc(s.decision_why.join("；"))}</p>
+  </details>`;
+}
+
+function secH(h) {
+  let o = `<h2>H. 昨日預測與實際結果比較 ${REAL}＋${MODEL}</h2>`;
+  if (!h.ok) return o + `<p class="muted">${esc(h.note)}</p>`;
+  o += `<div class="muted">實際收盤日 ${esc(h.date)}</div>`;
+  return o + tbl(["股票", "預測方向", "預測區間", "前一日收盤", "實際收盤", "實際漲跌", "方向", "區間", "模擬交易"],
+    h.rows.map((e) => [`${esc(e.symbol)} ${esc(e.name)}`, dirTag(e.direction), `${f(e.range_low)}～${f(e.range_high)}`, f(e.close), f(e.actual_close), sg(e.actual_pct),
+      e.hit == null ? "不計（中性）" : e.hit ? "✅ 對" : "❌ 錯", e.in_range ? "✅ 在內" : "❌ 超出",
+      e.trade ? `${esc(e.trade.status)}${e.trade.net_pct != null ? " " + sg(e.trade.net_pct) : ""}` : (e.decision === "模擬進場" ? "持有中" : "沒進場")]));
+}
+
+function secI(i) {
+  const L = i.live, H = i.history;
+  let o = `<h2>I. 模型預測準確率及歷史績效</h2>`;
+  o += `<h3>實際紀錄（從 ${esc(L.since || "－")} 開始，每天存檔後對答案）</h3><div class="grid">
+    ${card("已對答案", `${L.predictions} 筆`)}${card("方向命中率", L.direction_hit != null ? f(L.direction_hit, 1) + "%" : "資料不足", `${L.direction_n} 筆（中性不計）`)}
+    ${card("落在預測區間", L.range_cover != null ? f(L.range_cover, 1) + "%" : "資料不足", "目標約 68%")}
+    ${card("模擬交易", `${L.trades} 筆`, L.trades ? `勝率 ${f(L.trade_win, 1)}%，每筆 ${sg(L.trade_avg)}，合計 ${sg(L.trade_total, 1)}` : "還沒有完成的模擬交易")}</div>`;
+  o += `<h3>歷史回測（今天 10 檔過去一年，含手續費、證交稅、滑價）</h3><div class="grid">
+    ${card("偏多訊號隔日上漲比例", H.long_hit != null ? f(H.long_hit, 1) + "%" : "－", `${H.long_signals} 次；隨便買的上漲比例 ${f(H.base_up_rate, 1)}%`)}
+    ${card("模擬交易", `${H.trades} 筆`, `每筆平均 ${sg(H.avg_net_pct)}`)}</div>`;
+  o += `<p class="muted">${esc(i.note)}</p>`;
+  o += "<p>其他模型成績：" + i.others.map((x) => `<a href="${esc(x.page)}">${esc(x.name)}</a>`).join("、") + "</p>";
+  return o;
+}
+
+fetch(`data/report/latest.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => r.json()).then((d) => {
+  $("asof").textContent = `報告產生時間：${d.generated_at}（台北）`;
+  let h = `<div class="banner ${d.overall.level}">${esc(d.overall.text)}<div class="muted">${esc(d.overall.note)}</div></div>`;
+  h += secA(d.A) + secB(d.B) + secC(d.stocks);
+  h += `<h2>D～G. 個股預測、支撐壓力、模擬進出場、風險報酬比</h2>` + d.stocks.map(stockDetail).join("");
+  h += secH(d.H) + secI(d.I);
+  h += `<h2>成本與規則</h2><p>${esc(d.costs.note)}（來回合計約 ${f(d.costs.round_trip_pct, 3)}%）</p><ul>${d.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
+  if ((d.errors || []).length) h += `<div class="err">抓取問題（相關欄位已標資料不足）：<br>${d.errors.map(esc).join("<br>")}</div>`;
+  $("body").innerHTML = h;
+}).catch((e) => { $("asof").textContent = "還沒有報告（第一次會在下一次研究報告更新後產生）"; });
+</script>
+</body>
+</html>

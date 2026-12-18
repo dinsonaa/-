@@ -37,7 +37,7 @@
 </head>
 <body>
 <h1>今日 5 檔研究報告</h1>
-<div class="muted">每天自動產生，數字都附來源與日期。<a href="./">← 回儀表板</a>　<a href="live.html">📈 即時 K 線</a>　<a href="predict.html">🎯 預測成績單</a></div>
+<div class="muted">每天自動產生，數字都附來源與日期。<a href="./">← 回儀表板</a>　<a href="report.html">🧭 每日量化報告</a>　<a href="live.html">📈 即時 K 線</a>　<a href="predict.html">🎯 預測成績單</a></div>
 <div class="muted" id="asof">載入中…</div>
 <div id="msg"></div>
 <div class="tabs" id="tabs"></div>
@@ -58,7 +58,7 @@ function techHTML(t) {
   const lv = (xs) => xs.length ? xs.map((x) => `${f(x.price)}${x.touches > 1 ? `（${x.touches} 次）` : ""}`).join("、") : "－";
   return `<div class="grid">
     ${card("收盤", f(t.close), esc(t.date))}
-    ${card("日線趨勢", esc(t.daily_trend), `MA5 ${f(t.ma[5])}｜MA20 ${f(t.ma[20])}｜MA60 ${f(t.ma[60])}`)}
+    ${card("日線趨勢", esc(t.daily_trend), `MA5 ${f(t.ma[5])}｜MA10 ${f(t.ma[10])}｜MA20 ${f(t.ma[20])}｜MA60 ${f(t.ma[60])}`)}
     ${card("週線趨勢", esc(t.weekly.trend), `10 週線 ${f(t.weekly.ma10w)}｜30 週線 ${f(t.weekly.ma30w)}`)}
     ${card("RSI 14", f(t.rsi14, 1), t.rsi14 > 70 ? "過熱" : t.rsi14 < 30 ? "超賣" : "中性")}
     ${card("MACD", t.macd_hist > 0 ? '<span class="up">偏多</span>' : '<span class="down">偏空</span>', esc(t.macd_state))}
