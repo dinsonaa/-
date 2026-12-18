@@ -137,7 +137,9 @@ def daily_candles(sym: str, days: int = 364) -> list[dict]:   # 富果一次最�
     j = fugle(f"/historical/candles/{sym}", timeframe="D", **{"from": frm.isoformat(), "to": to.isoformat()},
               fields="open,high,low,close,volume")
     rows = sorted((j or {}).get("data") or [], key=lambda r: r["date"])
-    return [r for r in rows if r["date"] < now().date().isoformat()]   # 只用到昨天，避免盤中半根
+    # 盤中只用到昨天（今天那根還沒收完）；14:00 收盤後可以用到今天
+    cutoff = now().date() + dt.timedelta(days=1) if now().hour >= 14 else now().date()
+    return [r for r in rows if r["date"][:10] < cutoff.isoformat()]
 
 
 def next_bdays(d: dt.date, n: int) -> list[dt.date]:
