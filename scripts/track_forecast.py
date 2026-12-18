@@ -1,0 +1,370 @@
+"""固定股票組的漲跌預測與準確率追蹤（docs/data/track/）。
+
+每個交易日：
+  盤後（約 15:50）：先對答案（之前的預測有收盤價了就算分），再對下一個交易日（1 日）與 5 個交易日後（5 日）做預測。
+  盤前（約 08:15）：美股收盤後，把前一晚費城半導體的漲跌加進去，更新同一筆預測。09:00 開盤後就鎖定，不再修改。
+
+預測怎麼來（全部公開、可重算）：
+  1. 技術模型：用這組 5 檔過去一年的日 K，把「隔天（或 5 天後）漲跌」對 8 個數字做脊迴歸（ridge）：
+     今天漲跌、5 日漲跌、離 20／60 日線多遠、RSI、量比、在 20 日高低區間的位置、前一晚費城半導體漲跌。
+     漲跌都先除以這檔最近 20 天的波動，5 檔可以共用一個模型。
+  2. 新聞調整：Yahoo 股市新聞 RSS 近 3 天標題的偏多／偏空字詞，淨值每 1 則調 ±0.05 個波動單位（最多 ±3 則）。
+  3. 財報調整（只用在 5 日）：最新月營收年增 ≥30% 且月增 ≥0 → +0.05；年增 <0 → −0.05。
+  新聞與財報的調整沒有經過回測，所以權重刻意很小，成績單會分開記「只用技術模型」和「加上新聞財報」兩種分數。
+
+輸出：
+  docs/data/track/log.json   每一筆預測與對答案結果（永久保留）
+  docs/data/track/log.csv    同上，給試算表用
+  docs/data/track/latest.json 網頁用：最新預測、成績單、歷史模擬
+環境變數：FUGLE_API_KEY（日 K）、FINMIND_TOKEN（選用，美股）。
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import research as R  # noqa: E402  共用資料抓取（富果日 K、證交所財報、Yahoo 新聞、FinMind 美股）
+
+OUT = R.DATA / "track"
+HORIZONS = (1, 5)
+FEATS = ["今天漲跌", "5 日漲跌", "離 20 日線", "離 60 日線", "RSI", "量比", "20 日區間位置", "費半前一晚"]
+LAM = 0.05          # 脊迴歸懲罰（乘上樣本數）
+BT_DAYS = 120       # 歷史模擬：最近 120 個交易日
+BT_STEP = 10        # 每 10 天重新訓練一次
+NEWS_W = 0.05
+FUND_W = 0.05
+CHANGE_LOCK = dt.time(9, 0)
+
+
+def now() -> dt.datetime:
+    return R.now()
+
+
+def next_weekday(d: dt.date) -> dt.date:
+    d += dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d += dt.timedelta(days=1)
+    return d
+
+
+def add_weekdays(d: dt.date, n: int) -> dt.date:
+    for _ in range(n):
+        d = next_weekday(d)
+    return d
+
+
+# ---------- 資料 ----------
+def load_rows(sym: str) -> list[dict]:
+    rows = R.candles(sym)
+    t = now()
+    rows = [r for r in rows if r.get("close")]
+    # 收盤資料要 14:30 後才算定案；盤中跑的話把今天那根拿掉
+    if rows and rows[-1]["date"][:10] == t.date().isoformat() and t.time() < dt.time(14, 30):
+        rows = rows[:-1]
+    for r in rows:
+        r["date"] = r["date"][:10]
+    return rows
+
+
+def us_overnight() -> dict[str, float]:
+    """美股日期 → 費城半導體當天漲跌（%）。台股 D 日收盤後的那一晚 = 美股 D 日。"""
+    ser = R.us_series("^SOX")
+    ds = sorted(ser)
+    return {ds[i]: (ser[ds[i]] / ser[ds[i - 1]] - 1) * 100 for i in range(1, len(ds))}
+
+
+# ---------- 特徵 ----------
+def feat(rows: list[dict], i: int, us: dict[str, float]):
+    """第 i 天收盤後可知的特徵（費半用 i 當晚，盤前版才有）。回傳 (特徵, 20 日波動%)。"""
+    if i < 60:
+        return None, None
+    c = [r["close"] for r in rows[: i + 1]]
+    rets = [(c[k] / c[k - 1] - 1) * 100 for k in range(len(c) - 20, len(c))]
+    sig = float(np.std(rets, ddof=1))
+    if not sig or not math.isfinite(sig):
+        return None, None
+    p = c[-1]
+    ma20, ma60 = sum(c[-20:]) / 20, sum(c[-60:]) / 60
+    rsi = R.rsi(c[-61:]) or 50
+    vols = [r.get("volume") or 0 for r in rows[i - 19: i + 1]]
+    v5, v20 = sum(vols[-5:]) / 5, sum(vols) / 20
+    hi = max(r["high"] for r in rows[i - 19: i + 1]); lo = min(r["low"] for r in rows[i - 19: i + 1])
+    x = [
+        rets[-1] / sig,
+        (p / c[-6] - 1) * 100 / (sig * math.sqrt(5)),
+        (p / ma20 - 1) * 100 / sig,
+        (p / ma60 - 1) * 100 / sig / 3,
+        (rsi - 50) / 50,
+        math.log(v5 / v20) if v5 > 0 and v20 > 0 else 0.0,
+        ((p - lo) / (hi - lo) - 0.5) if hi > lo else 0.0,
+        us.get(rows[i]["date"], 0.0) / sig,
+    ]
+    return x, sig
+
+
+def samples(data: dict, us: dict, h: int):
+    X, Y, base, end, sym_of = [], [], [], [], []
+    for sym, rows in data.items():
+        c = [r["close"] for r in rows]
+        for i in range(60, len(rows) - h):
+            x, sig = feat(rows, i, us)
+            if x is None:
+                continue
+            X.append(x); Y.append((c[i + h] / c[i] - 1) * 100 / sig)
+            base.append(rows[i]["date"]); end.append(rows[i + h]["date"]); sym_of.append(sym)
+    return np.array(X), np.array(Y), base, end, sym_of
+
+
+def fit(X: np.ndarray, Y: np.ndarray):
+    mu, sd = X.mean(0), X.std(0)
+    sd[sd == 0] = 1
+    Z = (X - mu) / sd
+    n, k = Z.shape
+    A = Z.T @ Z + LAM * n * np.eye(k)
+    w = np.linalg.solve(A, Z.T @ (Y - Y.mean()))
+    return {"mu": mu, "sd": sd, "w": w, "b": float(Y.mean())}
+
+
+def predict(m, x):
+    z = (np.asarray(x) - m["mu"]) / m["sd"]
+    return float(m["b"] + z @ m["w"]), z * m["w"]
+
+
+def backtest(X, Y, base, end, h: int) -> dict:
+    days = sorted(set(base))[-BT_DAYS:]
+    pred = np.full(len(Y), np.nan)
+    for k in range(0, len(days), BT_STEP):
+        block = days[k: k + BT_STEP]
+        tr = np.array([e < block[0] for e in end])
+        te = np.array([b in block for b in base])
+        if tr.sum() < 200 or not te.any():
+            continue
+        m = fit(X[tr], Y[tr])
+        pred[te] = [predict(m, x)[0] for x in X[te]]
+    ok = ~np.isnan(pred) & (Y != 0)
+    if ok.sum() < 30:
+        return {"n": int(ok.sum()), "note": "樣本不足"}
+    p, y = pred[ok], Y[ok]
+    r1 = X[ok][:, 0]
+    return {
+        "n": int(ok.sum()), "days": len(days), "from": days[0], "to": days[-1],
+        "hit": round(float(np.mean(np.sign(p) == np.sign(y))) * 100, 1),
+        "hit_always_up": round(float(np.mean(y > 0)) * 100, 1),
+        "hit_follow_today": round(float(np.mean(np.sign(r1[r1 != 0]) == np.sign(y[r1 != 0]))) * 100, 1),
+        "rmse_sigma": round(float(np.sqrt(np.mean((p - y) ** 2))), 3),
+        "rmse_zero_sigma": round(float(np.sqrt(np.mean(y ** 2))), 3),
+        "big_hit": round(float(np.mean(np.sign(p[np.abs(p) >= np.quantile(np.abs(p), 0.7)]) ==
+                                       np.sign(y[np.abs(p) >= np.quantile(np.abs(p), 0.7)]))) * 100, 1),
+    }
+
+
+# ---------- 新聞、財報調整 ----------
+def news_adj(items: list[dict]) -> tuple[float, list[dict]]:
+    cut = now() - dt.timedelta(days=3)
+    used, net = [], 0.0
+    for it in items:
+        try:
+            t = dt.datetime.fromisoformat(it["time"]) if it.get("time") else None
+        except ValueError:
+            t = None
+        if t and t < cut:
+            continue
+        s = 1 if it["tone"] == "偏多" else -1 if it["tone"] == "偏空" else 0
+        wt = 0.5 if it.get("kind") == "推測／觀點" else 1.0
+        net += s * wt
+        used.append({"title": it["title"], "link": it.get("link"), "time": it.get("time"), "tone": it["tone"], "kind": it.get("kind")})
+    return max(-3.0, min(3.0, net)), used
+
+
+def fund_adj(f: dict) -> tuple[float, str]:
+    mr = f.get("month_rev") or {}
+    yoy, mom = mr.get("yoy"), mr.get("mom")
+    if yoy is None:
+        return 0.0, "沒有月營收資料"
+    if yoy >= 30 and (mom or 0) >= 0:
+        return 1.0, f"{mr.get('ym')} 營收年增 {yoy}%、月增 {mom}%（偏多）"
+    if yoy < 0:
+        return -1.0, f"{mr.get('ym')} 營收年減 {yoy}%（偏空）"
+    return 0.0, f"{mr.get('ym')} 營收年增 {yoy}%、月增 {mom}%（中性）"
+
+
+def phi(z: float) -> float:
+    return 0.5 * (1 + math.erf(z / math.sqrt(2)))
+
+
+# ---------- 紀錄 ----------
+def load_log() -> list[dict]:
+    p = OUT / "log.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+
+
+def can_write(base: str, existing: dict | None) -> bool:
+    """D 日收盤後到下一個交易日 09:00 前可以寫；09:00 後鎖定。"""
+    t = now(); b = dt.date.fromisoformat(base)
+    nxt = next_weekday(b)
+    if t.date() < b or (t.date() == b and t.time() < dt.time(13, 30)):
+        return False
+    if t.date() > nxt or (t.date() == nxt and t.time() >= CHANGE_LOCK):
+        return False
+    return True
+
+
+def score(log: list[dict], data: dict) -> int:
+    n = 0
+    for r in log:
+        if r.get("actual_close") is not None:
+            continue
+        rows = data.get(r["symbol"]) or []
+        idx = next((i for i, x in enumerate(rows) if x["date"] == r["base_date"]), None)
+        if idx is None or idx + r["h"] >= len(rows):
+            continue
+        a = rows[idx + r["h"]]
+        pct = round((a["close"] / r["base_close"] - 1) * 100, 2)
+        r.update(actual_date=a["date"], actual_close=a["close"], actual_pct=pct,
+                 hit=None if pct == 0 else (pct > 0) == (r["pred_pct"] > 0),
+                 hit_tech=None if pct == 0 else (pct > 0) == (r["pred_tech_pct"] > 0),
+                 in_range=r["lo_pct"] <= pct <= r["hi_pct"],
+                 err_pct=round(abs(pct - r["pred_pct"]), 2), status="已對答案")
+        n += 1
+    return n
+
+
+def summarize(rs: list[dict]) -> dict:
+    done = [r for r in rs if r.get("actual_close") is not None]
+    dirs = [r for r in done if r.get("hit") is not None]
+    if not done:
+        return {"n": 0}
+    mean = lambda xs: round(sum(xs) / len(xs), 2) if xs else None  # noqa: E731
+    return {
+        "n": len(done),
+        "hit": mean([100.0 * r["hit"] for r in dirs]),
+        "hit_tech": mean([100.0 * r["hit_tech"] for r in dirs]),
+        "hit_always_up": mean([100.0 * (r["actual_pct"] > 0) for r in dirs]),
+        "mae": mean([r["err_pct"] for r in done]),
+        "mae_zero": mean([abs(r["actual_pct"]) for r in done]),
+        "in_range": mean([100.0 * r["in_range"] for r in done]),
+        "last20_hit": mean([100.0 * r["hit"] for r in dirs[-20:]]),
+    }
+
+
+def write_csv(log: list[dict]) -> None:
+    cols = ["basket", "symbol", "name", "h", "base_date", "base_close", "made_at", "version", "pred_pct", "lo_pct", "hi_pct",
+            "pred_close", "prob_up", "pred_tech_pct", "adj_news_pct", "adj_fund_pct", "target_est",
+            "actual_date", "actual_close", "actual_pct", "hit", "hit_tech", "in_range", "err_pct"]
+    with (OUT / "log.csv").open("w", encoding="utf-8-sig", newline="") as fh:
+        w = csv.writer(fh); w.writerow(cols)
+        for r in log:
+            w.writerow([r.get(c, "") if r.get(c) is not None else "" for c in cols])
+
+
+# ---------- 主程式 ----------
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    cfg = json.loads((OUT / "baskets.json").read_text(encoding="utf-8"))
+    log = load_log()
+    by_id = {r["id"]: r for r in log}
+    us = us_overnight()
+    m = R.load_market()
+    report = {"generated_at": now().isoformat(timespec="minutes"), "horizons": list(HORIZONS), "feature_names": FEATS,
+              "method": __doc__.split("預測怎麼來（全部公開、可重算）：")[1].split("輸出：")[0].strip(),
+              "disclaimer": "預測只是統計傾向，單日漲跌大多是隨機的；長期穩定猜中方向 55～60% 已經算好。不構成投資建議。",
+              "baskets": []}
+    for bk in cfg["baskets"]:
+        names = {s["symbol"]: s["name"] for s in bk["stocks"]}
+        data = {s: load_rows(s) for s in names}
+        data = {s: r for s, r in data.items() if len(r) >= 80}
+        scored = score(log, data)
+        out_b = {"id": bk["id"], "name": bk["name"], "since": bk.get("since"), "why": bk.get("why"),
+                 "stocks": [], "backtest": {}, "weights": {}, "scored_now": scored}
+        models = {}
+        for h in HORIZONS:
+            X, Y, base, end, _ = samples(data, us, h)
+            if len(Y) < 200:
+                R.errors.append(f"{bk['id']} {h} 日：訓練樣本只有 {len(Y)} 筆"); continue
+            bt = backtest(X, Y, base, end, h)
+            mdl = fit(X, Y)
+            mdl["resid"] = bt.get("rmse_sigma") or float(np.std(Y))
+            models[h] = mdl
+            out_b["backtest"][h] = bt
+            out_b["weights"][h] = [{"name": n, "w": round(float(w), 3)} for n, w in zip(FEATS, mdl["w"])]
+        for sym, rows in data.items():
+            name = names[sym]
+            market = "上櫃" if (m["val"].get(sym) or {}).get("_mkt") == "上櫃" else "上市"
+            f = R.fundamentals(sym, m)
+            net, used = news_adj(R.news(sym, market))
+            fa, fa_note = fund_adj(f)
+            i = len(rows) - 1
+            x, sig = feat(rows, i, us)
+            base, close = rows[i]["date"], rows[i]["close"]
+            us_used = base in us
+            st = {"symbol": sym, "name": name, "market": market, "date": base, "close": close, "sigma_pct": round(sig, 2),
+                  "news": used, "news_net": net, "fund_note": fa_note, "month_rev": f.get("month_rev"),
+                  "us_sox_pct": round(us[base], 2) if us_used else None, "preds": {}}
+            for h, mdl in models.items():
+                rid = f"{bk['id']}|{sym}|{base}|h{h}"
+                old = by_id.get(rid)
+                yt, contrib = predict(mdl, x)
+                an = NEWS_W * net * (1 if h == 1 else 1.5)
+                af = FUND_W * fa if h == 5 else 0.0
+                y = yt + an + af
+                sd = mdl["resid"]
+                cap = ((1.1 ** h) - 1) * 100 / sig        # 漲跌停限制（每天 ±10%）
+                floor_ = (1 - (0.9 ** h)) * 100 / sig
+                lo_s, hi_s = max(y - sd, -floor_), min(y + sd, cap)
+                rec = {
+                    "id": rid, "basket": bk["id"], "symbol": sym, "name": name, "h": h,
+                    "base_date": base, "base_close": close, "target_est": add_weekdays(dt.date.fromisoformat(base), h).isoformat(),
+                    "made_at": now().isoformat(timespec="minutes"),
+                    "version": "盤前（含美股隔夜）" if us_used else "盤後",
+                    "sigma_pct": round(sig, 2),
+                    "pred_tech_pct": round(yt * sig, 2), "adj_news_pct": round(an * sig, 2), "adj_fund_pct": round(af * sig, 2),
+                    "pred_pct": round(y * sig, 2),
+                    "lo_pct": round(lo_s * sig, 2), "hi_pct": round(hi_s * sig, 2),
+                    "prob_up": round(phi(y / sd) * 100, 1),
+                    "pred_close": round(close * (1 + y * sig / 100), 2),
+                    "lo_close": round(close * (1 + lo_s * sig / 100), 2), "hi_close": round(close * (1 + hi_s * sig / 100), 2),
+                    "factors": [{"name": "平均漂移", "pct": round(mdl["b"] * sig, 2)}]
+                               + [{"name": n, "value": round(float(v), 2), "pct": round(float(c) * sig, 2)} for n, v, c in zip(FEATS, x, contrib)],
+                    "news_used": [u["title"] for u in used][:5],
+                    "status": "待對答案",
+                }
+                if old and old.get("actual_close") is None and can_write(base, old):
+                    if old.get("version") != rec["version"] or old["pred_pct"] != rec["pred_pct"]:
+                        rec["first_pred_pct"] = old.get("first_pred_pct", old["pred_pct"])
+                        old.clear(); old.update(rec)
+                    rec = old
+                elif not old and can_write(base, None):
+                    log.append(rec); by_id[rid] = rec
+                else:
+                    rec = old or {**rec, "status": "已過開盤，未列入成績"}
+                st["preds"][h] = rec
+            out_b["stocks"].append(st)
+            print(f"{sym} {name} {base} 收 {close}（20 日波動 {sig:.2f}%，新聞 {len(used)} 則淨 {net:+.1f}，{fa_note}）：" + "；".join(
+                f"{h}日 {p['pred_pct']:+.2f}%（{p['lo_pct']:+.1f}～{p['hi_pct']:+.1f}）" for h, p in st["preds"].items()))
+        mine = [r for r in log if r["basket"] == bk["id"]]
+        out_b["live"] = {h: summarize([r for r in mine if r["h"] == h]) for h in HORIZONS}
+        out_b["live_by_symbol"] = {s: {h: summarize([r for r in mine if r["h"] == h and r["symbol"] == s]) for h in HORIZONS} for s in names}
+        out_b["history"] = sorted(mine, key=lambda r: (r["base_date"], r["symbol"], r["h"]), reverse=True)[:300]
+        report["baskets"].append(out_b)
+    report["errors"] = R.errors
+    log.sort(key=lambda r: (r["basket"], r["base_date"], r["symbol"], r["h"]))
+    (OUT / "log.json").write_text(json.dumps(log, ensure_ascii=False, indent=0), encoding="utf-8")
+    write_csv(log)
+    (OUT / "latest.json").write_text(json.dumps(report, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    for b in report["baskets"]:
+        for h, bt in b["backtest"].items():
+            print(f"[{b['id']}] 歷史模擬 {h} 日：方向命中 {bt.get('hit')}%（永遠猜漲 {bt.get('hit_always_up')}%），n={bt.get('n')}")
+        print(f"[{b['id']}] 權重（1 日）：", b["weights"].get(1))
+    if R.errors:
+        print("錯誤：", *R.errors, sep="\n  ")
+
+
+if __name__ == "__main__":
+    main()

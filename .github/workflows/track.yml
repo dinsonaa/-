@@ -1,0 +1,51 @@
+name: 固定五檔預測與準確率
+
+on:
+  schedule:
+    - cron: "15 0 * * 1-5"   # 台北 08:15：加進前一晚美股，09:00 前鎖定
+    - cron: "40 0 * * 1-5"   # 台北 08:40：備援
+    - cron: "50 7 * * 1-5"   # 台北 15:50：對答案＋預測下一個交易日
+    - cron: "30 9 * * 1-5"   # 台北 17:30：備援
+  push:
+    branches: ["main", "claude/**"]
+    paths: ["scripts/track_forecast.py", "docs/data/track/baskets.json", ".github/workflows/track.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: track
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "requests>=2.31" "numpy>=1.26"
+      - name: 對答案並預測
+        env:
+          FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python scripts/track_forecast.py
+      - name: 存回結果（只有 main）
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "tw-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/track
+          git diff --cached --quiet && { echo "沒有新結果"; exit 0; }
+          git commit -m "五檔預測 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
+          exit 1
+      - name: 測試分支：把結果放到 Actions 的 Artifacts 方便檢查
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: track-output
+          path: docs/data/track
