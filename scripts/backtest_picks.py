@@ -8,7 +8,11 @@
 - 停損依各檔波動設定：10 日平均真實振幅（ATR）的 0.3 倍，限制在 0.5%～3%；停利測「等於停損」和「停損的 2 倍」兩種
 - 部位：每筆最多虧 MAX_LOSS 元（預設 2,000），反推可買股數
 
-輸出：docs/data/backtest.csv、docs/data/backtest.json
+依回測剔除：候選名單依分數往下測（最多 12 檔），期望值（兩種設定取較好的）為負的剔除、由下一檔遞補；
+  找不到 5 檔為正時，用最不差的補滿並在網頁標示警告。結果改寫 picks.json／picks.csv，並記在 backtest_cache.json
+  （7 天內有效，盤後選股也會參考）。
+
+輸出：docs/data/backtest.csv、docs/data/backtest.json、docs/data/backtest_cache.json、docs/data/picks.json
 環境變數：FUGLE_API_KEY（必填）、MAX_LOSS（預設 2000）
 """
 from __future__ import annotations
@@ -22,6 +26,9 @@ import sys
 from pathlib import Path
 
 import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fetch_data import BT_CACHE, BT_MAX_AGE, PICK_COLS, select_by_backtest, write_csv  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
@@ -106,56 +113,109 @@ def atr_pct(sym: str, days: dict) -> float:
     return sum(trs[-10:]) / len(trs[-10:]) if trs else 3.0
 
 
+def backtest_one(sym: str, name: str) -> list[dict]:
+    """一檔股票兩種停利設定的回測結果（列）。"""
+    days = by_day(candles(sym))
+    if len(days) < 10:
+        print(f"{sym} 歷史資料不足（{len(days)} 天）")
+        return []
+    atr = atr_pct(sym, days)
+    sl = min(0.03, max(0.005, round(atr * 0.3, 1) / 100))
+    last = list(days.values())[-1][-1]["close"]
+    risk_per_share = last * sl + last * COST
+    shares = int(MAX_LOSS // risk_per_share) if risk_per_share else 0
+    out = []
+    for label, mult in (("停利 = 停損", 1), ("停利 = 2 倍停損", 2)):
+        r = simulate(days, sl, sl * mult)
+        if not r:
+            continue
+        # 打平所需的停利機率（不計時間到出場）：p·TP − (1−p)·SL − 成本 = 0
+        need = (sl + COST) / (sl * mult + sl)
+        ev = r["avg_net"] * 100
+        verdict = "期望值為正" if ev > 0 else "期望值為負，跟擲硬幣差不多或更差" if ev > -0.2 else "期望值明顯為負"
+        out.append({
+            "symbol": sym, "name": name, "setup": label,
+            "stop_pct": round(sl * 100, 2), "take_pct": round(sl * mult * 100, 2),
+            "days": len(days), "trades": r["trades"],
+            "tp_rate": round(r["tp_rate"] * 100, 1), "sl_rate": round(r["sl_rate"] * 100, 1),
+            "timeout_rate": round(r["timeout_rate"] * 100, 1),
+            "tp_share": round(r["tp_rate"] / (r["tp_rate"] + r["sl_rate"]) * 100, 1) if r["tp_rate"] + r["sl_rate"] else None,
+            "need_tp_rate": round(need * 100, 1),
+            "avg_net_pct": round(ev, 3), "verdict": verdict,
+            "win_rate": round(r["win_rate"] * 100, 1), "profit_factor": round(r["pf"], 2) if r["pf"] is not None else None,
+            "max_dd_pct": round(r["mdd"] * 100, 2),
+            "shares": shares, "max_loss": int(MAX_LOSS), "ref_price": last,
+        })
+        print(f"{sym} {name} {label}：停損 {sl:.1%}，{r['trades']} 次，停利 {r['tp_rate']:.0%}／停損 {r['sl_rate']:.0%}"
+              f"／時間到 {r['timeout_rate']:.0%}，每筆平均 {ev:+.3f}%（含成本）")
+    return out
+
+
 def main() -> None:
     pj = json.loads((DATA / "picks.json").read_text(encoding="utf-8"))
     picks = pj.get("picks") or [{"symbol": s} for s in pj.get("symbols", [])]
-    out = []
-    for p in picks[:5]:
-        sym, name = str(p["symbol"]), p.get("name", "")
+    # 候選名單（依分數排序，最多 12 檔）：先測原本的 5 檔，期望值為負就往下找替補，直到湊滿 5 檔期望值為正
+    by_sym = {str(p["symbol"]): p for p in picks}
+    for c in pj.get("candidates") or []:
+        by_sym.setdefault(str(c["symbol"]), c)
+    ranked = sorted(by_sym.values(), key=lambda x: -(x.get("score") or 0))
+    today = dt.datetime.now(TPE).date().isoformat()
+    try:
+        cache = json.loads(BT_CACHE.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        cache = {}
+    rows_by: dict[str, list[dict]] = {}
+    order = [p for p in ranked if str(p["symbol"]) in {str(x["symbol"]) for x in picks}] + \
+            [p for p in ranked if str(p["symbol"]) not in {str(x["symbol"]) for x in picks}]
+    positives = 0
+    for p in order:
+        if positives >= 5:
+            break
+        sym = str(p["symbol"])
         try:
-            days = by_day(candles(sym))
+            rows = backtest_one(sym, p.get("name", ""))
         except requests.RequestException as e:
             print(f"{sym} 讀取失敗：{e}"); continue
-        if len(days) < 10:
-            print(f"{sym} 歷史資料不足（{len(days)} 天）"); continue
-        atr = atr_pct(sym, days)
-        sl = min(0.03, max(0.005, round(atr * 0.3, 1) / 100))
-        last = list(days.values())[-1][-1]["close"]
-        risk_per_share = last * sl + last * COST
-        shares = int(MAX_LOSS // risk_per_share) if risk_per_share else 0
-        for label, mult in (("停利 = 停損", 1), ("停利 = 2 倍停損", 2)):
-            r = simulate(days, sl, sl * mult)
-            if not r:
-                continue
-            # 打平所需的停利機率（不計時間到出場）：p·TP − (1−p)·SL − 成本 = 0
-            need = (sl + COST) / (sl * mult + sl)
-            ev = r["avg_net"] * 100
-            verdict = "期望值為正" if ev > 0 else "期望值為負，跟擲硬幣差不多或更差" if ev > -0.2 else "期望值明顯為負"
-            out.append({
-                "symbol": sym, "name": name, "setup": label,
-                "stop_pct": round(sl * 100, 2), "take_pct": round(sl * mult * 100, 2),
-                "days": len(days), "trades": r["trades"],
-                "tp_rate": round(r["tp_rate"] * 100, 1), "sl_rate": round(r["sl_rate"] * 100, 1),
-                "timeout_rate": round(r["timeout_rate"] * 100, 1),
-                "tp_share": round(r["tp_rate"] / (r["tp_rate"] + r["sl_rate"]) * 100, 1) if r["tp_rate"] + r["sl_rate"] else None,
-                "need_tp_rate": round(need * 100, 1),
-                "avg_net_pct": round(ev, 3), "verdict": verdict,
-                "win_rate": round(r["win_rate"] * 100, 1), "profit_factor": round(r["pf"], 2) if r["pf"] is not None else None,
-                "max_dd_pct": round(r["mdd"] * 100, 2),
-                "shares": shares, "max_loss": int(MAX_LOSS), "ref_price": last,
-            })
-            print(f"{sym} {name} {label}：停損 {sl:.1%}，{r['trades']} 次，停利 {r['tp_rate']:.0%}／停損 {r['sl_rate']:.0%}"
-                  f"／時間到 {r['timeout_rate']:.0%}，每筆平均 {ev:+.3f}%（含成本）")
+        if not rows:
+            continue
+        rows_by[sym] = rows
+        best = max(r["avg_net_pct"] for r in rows)
+        cache[sym] = {"date": today, "best_ev": best, "name": p.get("name", "")}
+        positives += best > 0
+    BT_CACHE.write_text(json.dumps(dict(sorted(cache.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+    # 依回測結果重選 5 檔，改寫 picks.json / picks.csv（即時當沖頁和盤中預測 08:59 會讀到新名單）
+    excluded = []
+    changed = False
+    if len(ranked) >= 5 and "score" in ranked[0]:
+        fresh = {k: v for k, v in cache.items() if v.get("date") and
+                 (dt.date.fromisoformat(today) - dt.date.fromisoformat(v["date"])).days <= BT_MAX_AGE}
+        top, excluded = select_by_backtest(ranked, fresh)
+        changed = [t["symbol"] for t in top] != [x["symbol"] for x in picks] or any("bt_ev" not in x for x in picks)
+        for i, t in enumerate(top, 1):
+            t["rank"] = i
+        for x in excluded:
+            print(f"剔除 {x['symbol']} {x.get('name', '')}：回測期望值 {x['bt_ev']:+.3f}%")
+        pj.update({"symbols": [t["symbol"] for t in top], "picks": top, "backtest_checked_at": dt.datetime.now(TPE).isoformat(timespec="minutes"),
+                   "excluded": [{k: x.get(k) for k in ("symbol", "name", "score", "bt_ev")} for x in excluded]})
+        (DATA / "picks.json").write_text(json.dumps(pj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        write_csv("picks.csv", PICK_COLS, top)
+        picks = top
+    out = [r for p in picks for r in rows_by.get(str(p["symbol"]), [])]
     cols = ["symbol", "name", "setup", "stop_pct", "take_pct", "days", "trades", "tp_rate", "sl_rate", "timeout_rate",
             "tp_share", "need_tp_rate", "avg_net_pct", "win_rate", "profit_factor", "max_dd_pct", "verdict", "shares", "max_loss", "ref_price"]
     with open(DATA / "backtest.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(out)
+    n_neg = sum(1 for p in picks if (p.get("bt_ev") is not None and p["bt_ev"] <= 0))
     (DATA / "backtest.json").write_text(json.dumps({
         "generated_at": dt.datetime.now(TPE).isoformat(timespec="minutes"), "picks_based_on": pj.get("based_on"),
         "method": "過去 60 個交易日的 1 分 K；09:05～12:30 每 5 分鐘進場一次做多；同根同時碰到算停損；13:24 未碰到以收盤出場；成本來回 0.435%",
-        "max_loss": MAX_LOSS, "rows": out,
+        "max_loss": MAX_LOSS, "rows": out, "tested": len(rows_by), "picks_changed": bool(changed),
+        "excluded": [{k: x.get(k) for k in ("symbol", "name", "bt_ev")} for x in excluded],
+        "negative_picks": n_neg,
         "caveats": ["只測過去 60 天，樣本外未必成立（可能過度擬合）", "沒有計入滑價與排隊成交不到", "同一天多次進場彼此相關，實際獨立樣本比次數少"],
     }, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"測了 {len(rows_by)} 檔；剔除 {len(excluded)} 檔；入選中仍為負的 {n_neg} 檔")
 
 
 if __name__ == "__main__":
