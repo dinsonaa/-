@@ -22,12 +22,16 @@
   .scroll { overflow-x:auto; }
   .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
   .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; }
+  a { color:#4a90e2; }
+  .nav { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .nav a { text-decoration:none; color:#fff; background:#1a73e8; padding:7px 14px; border-radius:8px; font-weight:600; }
+  .nav a:hover { background:#1558b0; }
 </style>
 </head>
 <body>
 <h1>台股動向儀表板</h1>
 <div class="muted" id="asof">載入中…</div>
-<div style="margin:6px 0"><a href="live.html">📈 即時 K 線（富果，逐筆更新）→</a>　<a href="predict.html">🎯 盤中預測成績單 →</a>　<a href="research.html">🔎 今日 5 檔研究報告 →</a></div>
+<nav class="nav"><a href="live.html">📈 即時 K 線</a><a href="predict.html">🎯 盤中預測成績單</a><a href="research.html">🔎 今日 5 檔研究報告</a></nav>
 <div id="errs"></div>
 
 <h2>開盤前檢查表 <span class="muted" id="pre-time"></span></h2>
