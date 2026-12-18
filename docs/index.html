@@ -27,7 +27,7 @@
 <body>
 <h1>台股動向儀表板</h1>
 <div class="muted" id="asof">載入中…</div>
-<div style="margin:6px 0"><a href="live.html">📈 即時 K 線（富果，逐筆更新）→</a>　<a href="predict.html">🎯 盤中預測成績單 →</a></div>
+<div style="margin:6px 0"><a href="live.html">📈 即時 K 線（富果，逐筆更新）→</a>　<a href="predict.html">🎯 盤中預測成績單 →</a>　<a href="research.html">🔎 今日 5 檔研究報告 →</a></div>
 <div id="errs"></div>
 
 <h2>開盤前檢查表 <span class="muted" id="pre-time"></span></h2>
@@ -121,7 +121,7 @@ function table(id, rows, cols, colored = []) {
   }).catch(() => { document.getElementById("preopen").innerHTML = '<span class="muted">還沒有開盤前檢查資料</span>'; });
   load("backtest").then(async (rows) => {
     table("backtest", rows, [["symbol","代號"],["name","名稱"],["setup","設定"],["stop_pct","停損 %"],["take_pct","停利 %"],["trades","重演次數"],
-      ["tp_rate","先碰停利 %"],["sl_rate","先碰停損 %"],["timeout_rate","收盤前都沒碰 %"],["tp_share","分出勝負中停利占 %"],["need_tp_rate","打平需要占 %"],["avg_net_pct","每筆平均 %"],["verdict","判斷"],["shares","可買股數"]], ["avg_net_pct"]);
+      ["tp_rate","先碰停利 %"],["sl_rate","先碰停損 %"],["timeout_rate","收盤前都沒碰 %"],["tp_share","分出勝負中停利占 %"],["need_tp_rate","打平需要占 %"],["avg_net_pct","每筆平均 %"],["win_rate","勝率 %"],["profit_factor","獲利因子"],["max_dd_pct","最大回撤 %"],["verdict","判斷"],["shares","可買股數"]], ["avg_net_pct"]);
     try {
       const j = await (await fetch(`data/backtest.json?t=${Date.now()}`)).json();
       document.getElementById("bt-note").textContent = `方法：${j.method}。「可買股數」= 每筆最多虧 ${Number(j.max_loss).toLocaleString()} 元時，以昨收計算可買的股數（1 張 = 1000 股，不足 1 張用零股）。產生時間 ${j.generated_at.replace("T", " ")}。`;
