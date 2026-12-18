@@ -24,7 +24,7 @@ on:
   workflow_dispatch: {}   # 可在 Actions 頁面按「Run workflow」手動更新
   push:
     branches: ["claude/**"]
-    paths: ["scripts/**", ".github/workflows/update-data.yml"]
+    paths: ["scripts/fetch_*.py", "scripts/scheduler.py", ".github/workflows/update-data.yml"]
 
 permissions:
   contents: write
@@ -58,14 +58,14 @@ jobs:
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
           FORCE_INTRADAY: "1"
-        run: python scripts/fetch_data.py
+        run: python scripts/fetch_data.py && python scripts/fetch_extra.py
       - name: 顯示結果
         if: always()
         run: |
           cat docs/data/status.json || true
           git --no-pager diff --stat
           if [ "${{ github.ref }}" != "refs/heads/main" ]; then
-            for f in picks daytrade; do echo "== $f"; head -25 docs/data/$f.csv; done
+            python -c "import json;x=json.load(open('docs/data/extra.json'));[print(k, json.dumps(v, ensure_ascii=False)[:300]) for k,v in x.items()];print('CAL', [(e['date'],e['event']) for e in x.get('calendar',[])])"
             tail -4 docs/data/taiex.csv; head -3 docs/data/taiex.csv; head -4 docs/data/intraday_1m.csv
           fi
       - name: 測試用：上傳結果檔
