@@ -45,10 +45,17 @@ function MoveToD($src, $name) {
   New-Item -ItemType Directory -Force (Split-Path $src) | Out-Null
   New-Item -ItemType Junction -Path $src -Target $dst | Out-Null
 }
-Get-Process 'ollama*' -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process 'ollama*' -ErrorAction SilentlyContinue | ForEach-Object {
+  try { $_ | Stop-Process -Force -ErrorAction Stop } catch { }
+}
 Start-Sleep 2
-MoveToD "$env:LOCALAPPDATA\Programs\Ollama"      'ollama-program'
-MoveToD "$env:USERPROFILE\.ollama"               'ollama-models'
+if (Get-Process 'ollama*' -ErrorAction SilentlyContinue) {
+  Write-Host '  Ollama 正以系統管理員身分執行、關不掉，這次先不搬 Ollama。' -ForegroundColor Yellow
+  Write-Host '  請重新開機後再按一次「更新 Ultron」。' -ForegroundColor Yellow
+} else {
+  MoveToD "$env:LOCALAPPDATA\Programs\Ollama"    'ollama-program'
+  MoveToD "$env:USERPROFILE\.ollama"             'ollama-models'
+}
 MoveToD "$env:USERPROFILE\.cache\huggingface"    'huggingface'
 MoveToD "$env:LOCALAPPDATA\uv"                   'uv-cache'
 MoveToD "$env:APPDATA\uv"                        'uv-python'
