@@ -115,7 +115,9 @@ BRAIN += [
         """    if headers:  # a provider directly: some reject reasoning_effort
         body.pop("reasoning_effort")
         if "generativelanguage.googleapis.com" in url:  # OpenUltron-zh: Gemini 少思考
-            body["reasoning_effort"] = os.environ.get("ULTRON_GEMINI_EFFORT", "low")""",
+            body["reasoning_effort"] = os.environ.get("ULTRON_GEMINI_EFFORT", "low")
+        elif "integrate.api.nvidia.com" in url:  # OpenUltron-zh: 不思考，0.4 秒回答
+            body["reasoning_effort"] = os.environ.get("ULTRON_NVIDIA_EFFORT", "none")""",
         "gemini effort",
     ),
     (
@@ -134,6 +136,13 @@ BRAIN += [
             r.raise_for_status()
             for line in r.iter_lines():""",
         "log error body",
+    ),
+    (
+        '''    if not headers:  # OmniRoute; providers differ on reasoning_effort, so only there
+        body["reasoning_effort"] = "none"''',
+        '''    if not headers or "integrate.api.nvidia.com" in url:  # OpenUltron-zh: NVIDIA 也不思考
+        body["reasoning_effort"] = "none"''',
+        "nvidia effort chat",
     ),
     ('" Sorry, something went wrong there."', '" 抱歉，出了點問題，請再說一次。"', "error msg"),
 ]
