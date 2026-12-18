@@ -107,6 +107,25 @@ BRAIN = [
     ("        + _GUARD_OUTRO\n    )", "        + _GUARD_OUTRO\n        + _ZH_RULE\n    )", "zh rule use"),
 ]
 
+# Gemini 預設會先「思考」很久，超過 20 秒就被判定逾時: 降低思考量並放寬等待
+BRAIN += [
+    (
+        """    if headers:  # a provider directly: some reject reasoning_effort
+        body.pop("reasoning_effort")""",
+        """    if headers:  # a provider directly: some reject reasoning_effort
+        body.pop("reasoning_effort")
+        if "generativelanguage.googleapis.com" in url:  # OpenUltron-zh: Gemini 少思考
+            body["reasoning_effort"] = os.environ.get("ULTRON_GEMINI_EFFORT", "low")""",
+        "gemini effort",
+    ),
+    (
+        "timeout=httpx.Timeout(60, read=20)",
+        'timeout=httpx.Timeout(60, read=float(os.environ.get("ULTRON_READ_TIMEOUT", "45")))',
+        "read timeout",
+    ),
+    ('" Sorry, something went wrong there."', '" 抱歉，出了點問題，請再說一次。"', "error msg"),
+]
+
 HUD = [
     (
         "  lang: 'en-IN' | 'en-GB' | 'en-US' | 'hi-IN';",
