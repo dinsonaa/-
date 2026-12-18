@@ -1,0 +1,12 @@
+{
+ "models": [
+  {
+   "id": "base",
+   "name": "Kronos-small 原版",
+   "tokenizer": "NeoQuasar/Kronos-Tokenizer-base",
+   "model": "NeoQuasar/Kronos-small",
+   "lookback_daily": 230,
+   "enabled": true
+  }
+ ]
+}
