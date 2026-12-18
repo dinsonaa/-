@@ -54,7 +54,22 @@ if (Get-Process 'ollama*' -ErrorAction SilentlyContinue) {
   Write-Host '  請重新開機後再按一次「更新 Ultron」。' -ForegroundColor Yellow
 } else {
   MoveToD "$env:LOCALAPPDATA\Programs\Ollama"    'ollama-program'
-  MoveToD "$env:USERPROFILE\.ollama"             'ollama-models'
+  # 模型用 Ollama 官方的 OLLAMA_MODELS 指到 D 槽（junction 會讓 Ollama 讀不到模型清單）
+  $oh = "$env:USERPROFILE\.ollama"; $om = "$Data\ollama-models\models"
+  $oi = Get-Item $oh -Force -ErrorAction SilentlyContinue
+  if ($oi -and $oi.LinkType -eq 'Junction') {
+    cmd /c rmdir "$oh"
+    New-Item -ItemType Directory -Force $oh | Out-Null
+    Get-ChildItem "$Data\ollama-models" -Force | Where-Object Name -ne 'models' |
+      Copy-Item -Destination $oh -Recurse -Force
+  } elseif (Test-Path "$oh\models") {
+    New-Item -ItemType Directory -Force $om | Out-Null
+    robocopy "$oh\models" $om /E /MOVE /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+    if (Test-Path "$oh\models") { Remove-Item "$oh\models" -Recurse -Force }
+  }
+  New-Item -ItemType Directory -Force $om | Out-Null
+  [Environment]::SetEnvironmentVariable('OLLAMA_MODELS', $om, 'User')
+  $env:OLLAMA_MODELS = $om
 }
 MoveToD "$env:USERPROFILE\.cache\huggingface"    'huggingface'
 MoveToD "$env:LOCALAPPDATA\uv"                   'uv-cache'
