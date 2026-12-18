@@ -88,13 +88,16 @@ $lines = @(); if (Test-Path $Keys) { $lines = @(Get-Content $Keys -Encoding UTF8
 function SetKey($k, $v) {
   $script:lines = @($script:lines | Where-Object { $_ -notmatch "^\s*$k=" }) + "$k=$v"
 }
-if (-not ($lines -match '^\s*GEMINI_API_KEY=.+')) {
+$hasProvider = $lines -match '^\s*ULTRON_PROVIDER=.+'
+if (-not $hasProvider -and -not ($lines -match '^\s*GEMINI_API_KEY=.+')) {
   $sec = Read-Host '請貼上 Gemini API key（Google AI Studio 申請，輸入時不顯示）' -AsSecureString
   $key = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
   if ($key.Trim()) { SetKey 'GEMINI_API_KEY' $key.Trim() }
 }
-SetKey 'ULTRON_PROVIDER'      'gemini'
-SetKey 'ULTRON_BRAIN_MODEL'   'gemini-flash-latest'
+if (-not $hasProvider) {  # 已選過大腦（例如 NVIDIA）就不覆蓋
+  SetKey 'ULTRON_PROVIDER'    'gemini'
+  SetKey 'ULTRON_BRAIN_MODEL' 'gemini-flash-latest'
+}
 SetKey 'ULTRON_STT_LANGUAGE'  'zh'
 SetKey 'ULTRON_DESKTOP_STT'   'small'
 SetKey 'ULTRON_VOICE'         'zh-TW-YunJheNeural'
