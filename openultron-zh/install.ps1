@@ -1,9 +1,11 @@
-﻿# OpenUltron 繁體中文版安裝到 D 槽
-# 用法: 雙擊「安裝.cmd」（同資料夾）
+﻿# OpenUltron 繁體中文版：安裝 / 更新（裝在 D 槽）
+# 第一次: 雙擊「安裝.cmd」。之後更新: 雙擊桌面「更新 Ultron」。
 $ErrorActionPreference = 'Stop'
 $Dir   = 'D:\OpenUltron'
+$Tools = 'D:\OpenUltron-zh'
 $Here  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Keys  = Join-Path $env:USERPROFILE '.openjarvis\cloud-keys.env'
+$Raw   = 'https://raw.githubusercontent.com/dinsonaa/-/refs/heads/claude/fervent-mccarthy-1clskj/openultron-zh'
 
 function Need($exe, $id, $name) {
   if (Get-Command $exe -ErrorAction SilentlyContinue) { Write-Host "$name 已安裝"; return }
@@ -11,41 +13,46 @@ function Need($exe, $id, $name) {
   winget install --id $id -e --accept-source-agreements --accept-package-agreements
   $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
   if (-not (Get-Command $exe -ErrorAction SilentlyContinue)) {
-    throw "$name 裝好了但還找不到，請關掉視窗再執行一次「安裝.cmd」。"
+    throw "$name 裝好了但還找不到，請關掉視窗再執行一次。"
   }
 }
 
-Write-Host '== 1/6 檢查工具 =='
-Need git  'Git.Git'           'Git'
-Need uv   'astral-sh.uv'      'uv'
-Need node 'OpenJS.NodeJS.LTS' 'Node.js'
-Need ollama 'Ollama.Ollama'   'Ollama（Gemini 忙線時的備用大腦）'
+Write-Host '== 1/7 關閉執行中的 Ultron =='
+Get-CimInstance Win32_Process |
+  Where-Object { $_.CommandLine -like "*$Dir\*" -and $_.ProcessId -ne $PID } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
-Write-Host '== 2/6 下載 OpenUltron 到 D 槽 =='
+Write-Host '== 2/7 檢查工具 =='
+Need git    'Git.Git'           'Git'
+Need uv     'astral-sh.uv'      'uv'
+Need node   'OpenJS.NodeJS.LTS' 'Node.js'
+Need ollama 'Ollama.Ollama'     'Ollama（Gemini 忙線時的備用大腦）'
+
+Write-Host '== 3/7 下載 / 更新 OpenUltron =='
 if (Test-Path "$Dir\.git") {
-  git -C $Dir checkout -- src/ultron/ultron_desktop.py src/ultron/server/ultron_brain.py frontend/src/pages/UltronPage.tsx src/ultron/server/browser_control.py frontend/index.html
+  git -C $Dir checkout -- .
   git -C $Dir pull --ff-only
 } else {
   git clone --depth 1 https://github.com/codeWithNitish01/OpenUltron.git $Dir
 }
 if ($LASTEXITCODE) { throw 'git 失敗' }
 
-Write-Host '== 3/6 Python 套件（較久） =='
+Write-Host '== 4/7 Python 套件 =='
 Push-Location $Dir
 uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser
 if ($LASTEXITCODE) { throw 'uv sync 失敗' }
 
-Write-Host '== 4/6 套用中文化 =='
+Write-Host '== 5/7 套用中文化 =='
 & "$Dir\.venv\Scripts\python.exe" "$Here\zh_patch.py" $Dir
 if ($LASTEXITCODE) { throw '中文化失敗' }
 
-Write-Host '== 5/6 前端套件 =='
+Write-Host '== 6/7 前端套件 =='
 Push-Location "$Dir\frontend"
 npm install
 if ($LASTEXITCODE) { throw 'npm install 失敗' }
 Pop-Location; Pop-Location
 
-Write-Host '== 6/6 設定 Gemini 與中文語音 =='
+Write-Host '== 7/7 設定 =='
 New-Item -ItemType Directory -Force (Split-Path $Keys) | Out-Null
 $lines = @(); if (Test-Path $Keys) { $lines = @(Get-Content $Keys -Encoding UTF8) }
 function SetKey($k, $v) {
@@ -63,13 +70,34 @@ SetKey 'ULTRON_DESKTOP_STT'   'small'
 SetKey 'ULTRON_VOICE'         'zh-TW-YunJheNeural'
 [IO.File]::WriteAllLines($Keys, [string[]]$lines, (New-Object Text.UTF8Encoding $false))
 
-Write-Host '下載備用本機模型 qwen3.5:2b（約 2 GB）...'
-ollama pull qwen3.5:2b
+if (-not ((ollama list) -match 'qwen3.5:2b')) {
+  Write-Host '下載備用本機模型 qwen3.5:2b（約 2 GB，只有第一次）...'
+  ollama pull qwen3.5:2b
+}
 
-$lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Ultron 中文.lnk'
-$s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+# 更新工具放到 D:\OpenUltron-zh
+New-Item -ItemType Directory -Force $Tools | Out-Null
+if ((Resolve-Path $Here).Path -ne (Resolve-Path $Tools).Path) {
+  Copy-Item "$Here\install.ps1", "$Here\zh_patch.py", "$Here\zh_ui.py" $Tools -Force
+}
+$upd = @"
+@echo off
+chcp 65001 >nul
+echo 下載最新中文化檔案...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "foreach (`$f in 'install.ps1','zh_patch.py','zh_ui.py') { Invoke-WebRequest ('$Raw/' + `$f) -OutFile ('%~dp0' + `$f) -UseBasicParsing }"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1"
+pause
+"@
+[IO.File]::WriteAllText("$Tools\update.cmd", $upd.Replace("`n", "`r`n"), (New-Object Text.UTF8Encoding $false))
+
+$sh = New-Object -ComObject WScript.Shell
+$desk = [Environment]::GetFolderPath('Desktop')
+$s = $sh.CreateShortcut("$desk\Ultron 中文.lnk")
 $s.TargetPath = "$Dir\Start Ultron.cmd"; $s.WorkingDirectory = $Dir; $s.Save()
+$s = $sh.CreateShortcut("$desk\更新 Ultron.lnk")
+$s.TargetPath = "$Tools\update.cmd"; $s.WorkingDirectory = $Tools; $s.Save()
 
 Write-Host ''
-Write-Host '完成！桌面捷徑「Ultron 中文」或 D:\OpenUltron\Start Ultron.cmd 啟動。'
-Write-Host '先說英文 "Ultron"，再說中文指令，例如：Ultron，現在幾點？'
+Write-Host '完成！正在啟動 Ultron...'
+Write-Host '以後要更新：雙擊桌面「更新 Ultron」。'
+Start-Process "$Dir\Start Ultron.cmd" -WorkingDirectory $Dir

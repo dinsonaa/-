@@ -237,6 +237,10 @@ def apply(repo: Path) -> None:
                 )
     for f, pairs in targets:
         _patch(f, pairs)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import zh_ui
+
+    zh_ui.translate(repo)
     print("中文化完成。")
 
 
