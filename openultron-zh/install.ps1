@@ -10,7 +10,7 @@ $Raw   = 'https://raw.githubusercontent.com/dinsonaa/-/refs/heads/claude/fervent
 function Need($exe, $id, $name) {
   if (Get-Command $exe -ErrorAction SilentlyContinue) { Write-Host "$name 已安裝"; return }
   Write-Host "安裝 $name ..."
-  winget install --id $id -e --accept-source-agreements --accept-package-agreements
+  winget install --id $id -e --location "D:\Tools\$exe" --accept-source-agreements --accept-package-agreements
   $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
   if (-not (Get-Command $exe -ErrorAction SilentlyContinue)) {
     throw "$name 裝好了但還找不到，請關掉視窗再執行一次。"
@@ -27,6 +27,36 @@ Need git    'Git.Git'           'Git'
 Need uv     'astral-sh.uv'      'uv'
 Need node   'OpenJS.NodeJS.LTS' 'Node.js'
 Need ollama 'Ollama.Ollama'     'Ollama（Gemini 忙線時的備用大腦）'
+
+Write-Host '== 把資料搬到 D 槽 =='
+# 資料夾搬到 D:\OpenUltron-data，原位置留 junction（程式照舊路徑讀，實際在 D 槽）
+$Data = 'D:\OpenUltron-data'
+function MoveToD($src, $name) {
+  $dst = Join-Path $Data $name
+  $item = Get-Item $src -Force -ErrorAction SilentlyContinue
+  if ($item -and $item.LinkType -eq 'Junction') { return }
+  New-Item -ItemType Directory -Force $dst | Out-Null
+  if ($item) {
+    Write-Host "  搬移 $src -> $dst"
+    robocopy $src $dst /E /MOVE /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw "搬移失敗: $src" }
+    if (Test-Path $src) { Remove-Item $src -Recurse -Force }
+  }
+  New-Item -ItemType Directory -Force (Split-Path $src) | Out-Null
+  New-Item -ItemType Junction -Path $src -Target $dst | Out-Null
+}
+Get-Process 'ollama*' -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep 2
+MoveToD "$env:LOCALAPPDATA\Programs\Ollama"      'ollama-program'
+MoveToD "$env:USERPROFILE\.ollama"               'ollama-models'
+MoveToD "$env:USERPROFILE\.cache\huggingface"    'huggingface'
+MoveToD "$env:LOCALAPPDATA\uv"                   'uv-cache'
+MoveToD "$env:APPDATA\uv"                        'uv-python'
+MoveToD "$env:LOCALAPPDATA\npm-cache"            'npm-cache'
+MoveToD "$env:LOCALAPPDATA\ms-playwright"        'ms-playwright'
+MoveToD "$env:USERPROFILE\.openjarvis"           'openjarvis'
+$ollamaApp = "$env:LOCALAPPDATA\Programs\Ollama\ollama app.exe"
+if (Test-Path $ollamaApp) { Start-Process $ollamaApp; Start-Sleep 3 }
 
 Write-Host '== 3/7 下載 / 更新 OpenUltron =='
 if (Test-Path "$Dir\.git") {
