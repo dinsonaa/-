@@ -24,7 +24,7 @@ on:
   workflow_dispatch: {}   # 可在 Actions 頁面按「Run workflow」手動更新
   push:
     branches: ["claude/**"]
-    paths: ["scripts/**", ".github/workflows/update-data.yml"]
+    paths: ["scripts/fetch_*.py", "scripts/scheduler.py", ".github/workflows/update-data.yml"]
 
 permissions:
   contents: write
