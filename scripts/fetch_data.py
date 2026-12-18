@@ -215,7 +215,16 @@ def stock_flows(day: dt.date) -> dict[str, tuple[float, float]]:
         if not t.get("data"):
             raise RuntimeError(f"沒有資料：{list(j)} {str(j)[:300]}")
         if t.get("data"):
-            c, fo, tr = _flow_cols(t["fields"])
+            fields = [str(x).strip() for x in t["fields"]]
+            if len(fields) == 24 and fields[0] == "代號" and fields.count("買賣超股數") == 7:
+                # 櫃買的欄位名稱沒有寫法人別，依固定順序：外資及陸資(不含外資自營商)、外資自營商、外資及陸資合計、
+                # 投信、自營商(自行買賣)、自營商(避險)、自營商合計，各 3 欄（買進、賣出、買賣超），最後是三大法人合計
+                c, fo, tr = 0, 4, 13
+                d0 = next((d for d in t["data"] if num(d[10])), None)
+                if d0 and abs((num(d0[4]) or 0) + (num(d0[7]) or 0) - (num(d0[10]) or 0)) > 1:
+                    raise RuntimeError(f"欄位順序和預期不同：{d0}")
+            else:
+                c, fo, tr = _flow_cols(fields)
             for d in t["data"]:
                 out[str(d[c]).strip()] = (num(d[fo]) or 0.0, num(d[tr]) or 0.0)
     except Exception as e:  # noqa: BLE001
