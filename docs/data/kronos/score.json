@@ -1,7 +1,8 @@
 {
- "updated_at": "2026-12-18T14:13+08:00",
+ "updated_at": "2026-12-18T15:16+08:00",
  "models": {
-  "base": "Kronos-small 原版"
+  "base": "Kronos-small 原版",
+  "tw": "Kronos-small 台股微調"
  },
  "daily": {},
  "intraday": {},
