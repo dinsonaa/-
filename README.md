@@ -58,3 +58,9 @@
 - **結果**：盤中每 5 分鐘更新 `docs/data/predict/latest.json`（收盤後才存回 GitHub）；收盤總結在 `docs/data/predict/<日期>.json`。
 - **需要的設定**：GitHub 的 Settings → Secrets and variables → Actions 新增 `FUGLE_API_KEY`（富果金鑰）。
 - **手動測試**：Actions → 「盤中預測今日 5 檔」→ Run workflow，`force_minutes` 填 3，就會立刻跑 3 分鐘。
+
+## Kronos AI K 線預測
+
+- `scripts/kronos_forecast.py`＋`.github/workflows/kronos.yml`：每個交易日開盤前用開源模型 [Kronos](https://github.com/shiyu-coder/Kronos)（MIT）預測今日 5 檔與 0050 未來 5 個交易日；盤中 09:30～12:30 每 30 分鐘預測接下來 6 根 5 分 K，並自動對答案（`docs/data/kronos/score.json`）。
+- 結果顯示在研究報告 ⑨ 與預測成績單。
+- 台股微調：用 Colab 免費 GPU 執行 `notebooks/kronos_finetune_tw.ipynb`，練好的模型上傳到 Hugging Face 後，在 `docs/data/kronos/config.json` 加一個模型即可並列比較。
