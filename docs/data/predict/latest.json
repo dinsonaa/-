@@ -1,0 +1,170 @@
+{
+ "date": "2026-12-18",
+ "updated_at": "2026-12-18T13:25:01+08:00",
+ "final": true,
+ "horizon_sec": 60,
+ "sample_sec": 6.0,
+ "overall": {
+  "evals": 4897,
+  "mae_ticks": 1.1618,
+  "naive_mae_ticks": 1.1104,
+  "improve_pct": -4.62
+ },
+ "model": {
+  "beta": {
+   "動能": 0.112,
+   "回歸VWAP": 0.0,
+   "均線趨勢": -0.0,
+   "盤口": -0.151,
+   "微價格": 0.57,
+   "成交流": 0.223,
+   "五檔深度": -0.206
+  },
+  "lam_k": 0.1,
+  "shrink": 1.0,
+  "band_k": 0.83,
+  "samples": 3000
+ },
+ "symbols": [
+  {
+   "symbol": "2313",
+   "name": "華通",
+   "tick": 0.5,
+   "evals": 980,
+   "mae": 0.428,
+   "naive_mae": 0.4117,
+   "improve_pct": -3.96,
+   "calls": 150,
+   "dir_hit": 0.587,
+   "band_cover": 0.869,
+   "open": 190,
+   "high": 193,
+   "low": 179.5,
+   "close": 189,
+   "prev_close": 186,
+   "vwap": 185.5,
+   "now": {
+    "price": 189,
+    "pred": 189.0,
+    "band": [
+     188.0,
+     190.0
+    ],
+    "vwap": 185.5
+   },
+   "advice": "偏多：價格在 VWAP 185.5 之上、均線向上；回測 VWAP 守住可視為支撐，跌破 183.0 轉弱"
+  },
+  {
+   "symbol": "3443",
+   "name": "創意",
+   "tick": 5.0,
+   "evals": 980,
+   "mae": 9.3076,
+   "naive_mae": 8.6786,
+   "improve_pct": -7.25,
+   "calls": 262,
+   "dir_hit": 0.599,
+   "band_cover": 0.664,
+   "open": 7125,
+   "high": 7185,
+   "low": 6620,
+   "close": 6695,
+   "prev_close": 6895,
+   "vwap": 6881.5,
+   "now": {
+    "price": 6695,
+    "pred": 6695.0,
+    "band": [
+     6685.0,
+     6705.0
+    ],
+    "vwap": 6881.5
+   },
+   "advice": "偏空：價格在 VWAP 6880.0 之下、均線向下；反彈到 VWAP 易遇壓，站回 6880.0 才轉強"
+  },
+  {
+   "symbol": "3661",
+   "name": "世芯-KY",
+   "tick": 5.0,
+   "evals": 979,
+   "mae": 7.376,
+   "naive_mae": 7.0735,
+   "improve_pct": -4.28,
+   "calls": 213,
+   "dir_hit": 0.61,
+   "band_cover": 0.667,
+   "open": 4625,
+   "high": 4775,
+   "low": 4500,
+   "close": 4595,
+   "prev_close": 4480,
+   "vwap": 4643.09,
+   "now": {
+    "price": 4595,
+    "pred": 4595.0,
+    "band": [
+     4585.0,
+     4605.0
+    ],
+    "vwap": 4643.09
+   },
+   "advice": "盤整：價格在 VWAP 4645.0 下方、均線向上；布林 4535.0～4595.0，等突破；碰布林上緣，偏熱"
+  },
+  {
+   "symbol": "4958",
+   "name": "臻鼎-KY",
+   "tick": 0.5,
+   "evals": 979,
+   "mae": 0.5711,
+   "naive_mae": 0.5633,
+   "improve_pct": -1.38,
+   "calls": 201,
+   "dir_hit": 0.599,
+   "band_cover": 0.835,
+   "open": 317.5,
+   "high": 321,
+   "low": 290.5,
+   "close": 291,
+   "prev_close": 309,
+   "vwap": 301.73,
+   "now": {
+    "price": 291,
+    "pred": 291.5,
+    "band": [
+     290.0,
+     292.5
+    ],
+    "vwap": 301.73
+   },
+   "advice": "偏空：價格在 VWAP 301.5 之下、均線向下；反彈到 VWAP 易遇壓，站回 301.5 才轉強；碰布林下緣，偏冷"
+  },
+  {
+   "symbol": "2344",
+   "name": "華邦電",
+   "tick": 0.5,
+   "evals": 979,
+   "mae": 0.2368,
+   "naive_mae": 0.2257,
+   "improve_pct": -4.88,
+   "calls": 119,
+   "dir_hit": 0.852,
+   "band_cover": 0.969,
+   "open": 112.5,
+   "high": 113,
+   "low": 102,
+   "close": 102.5,
+   "prev_close": 112.5,
+   "vwap": 106.91,
+   "now": {
+    "price": 102.5,
+    "pred": 102.5,
+    "band": [
+     101.5,
+     103.0
+    ],
+    "vwap": 106.91
+   },
+   "advice": "盤整：價格在 VWAP 107.0 下方、均線走平；布林 102.5～103.5，等突破"
+  }
+ ]
+}
