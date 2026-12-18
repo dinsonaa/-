@@ -1,0 +1,182 @@
+"""OpenUltron 繁體中文化修改（可重複執行，已改過會自動跳過）。
+
+用法: python zh_patch.py D:\\OpenUltron
+
+修改內容:
+- 桌面語音辨識改用中文 (ULTRON_STT_LANGUAGE，預設 zh)
+- 中文句子也會唸出來、依中文標點分句
+- 中文的回音判斷、打斷、「停」等指令
+- 回覆一律繁體中文 (系統提示)
+- HUD 視窗新增「中文（台灣）」並設為預設
+喚醒詞仍為英文 "Ultron"。原檔會備份為 *.bak-zh。
+"""
+
+from __future__ import annotations
+
+import shutil
+import sys
+from pathlib import Path
+
+MARKER = "OpenUltron-zh patch"
+
+DESKTOP = [
+    # 1. 喚醒詞前綴: 中文辨識可能把 Ultron 寫成「奧創」
+    (
+        '_ULTRON = r"(ultron|',
+        f'# {MARKER}\n_ULTRON = r"(奧創|奥创|歐創|奧聰|ultron|',
+        "wake spellings",
+    ),
+    # 2. 停止指令 / 幻聽
+    (
+        "cancel|ruko|bas|chup)\\b\\W*$\", re.I",
+        "cancel|ruko|bas|chup|停|停止|停下|閉嘴|安靜|取消|夠了|別說了)\\W*$\", re.I",
+        "stop words",
+    ),
+    (
+        'r"^\\W*(thank you|thanks for watching|you|bye|\\.+|okay)\\W*$", re.I',
+        'r"^\\W*(thank you|thanks for watching|you|bye|\\.+|okay|謝謝觀看|謝謝收看|謝謝大家|'
+        '字幕由.*提供|請不吝點贊.*|明鏡與點點欄目.*|訂閱.*頻道.*)\\W*$", re.I',
+        "hallucinations",
+    ),
+    # 3. 辨識提示改繁體中文 (讓 Whisper 輸出繁體)
+    (
+        '_STT_HINTS = "Ultron, bug bounty',
+        '_STT_HINTS_ZH = "以下是繁體中文的句子。Ultron，提醒我，行事曆，天氣，Gmail，YouTube，Chrome，打開，關閉。"\n'
+        '_STT_HINTS = "Ultron, bug bounty',
+        "zh hints",
+    ),
+    # 4. 回音/打斷: 中文以兩字詞組比對
+    (
+        '''def _words(text: str) -> list[str]:
+    return [w for w in re.findall(r"[a-z0-9']+", text.lower()) if len(w) > 2]''',
+        '''def _words(text: str) -> list[str]:
+    t = text.lower()
+    out = [w for w in re.findall(r"[a-z0-9']+", t) if len(w) > 2]
+    for run in re.findall(r"[\\u4e00-\\u9fff]+", t):  # 中文: 兩字一組
+        out += [run[i : i + 2] for i in range(max(1, len(run) - 1))]
+    return out''',
+        "cjk words",
+    ),
+    # 5. 全中文句子也要唸
+    (
+        'if re.search(r"[a-z0-9]", text, re.I):',
+        'if re.search(r"[a-z0-9\\u4e00-\\u9fff]", text, re.I):',
+        "say cjk",
+    ),
+    # 6. 依中文標點分句 (中文句號後面沒有空白)
+    (
+        r'while m := re.match(r"^([\s\S]*?[.!?…।])(\s+)", pending):',
+        r'while m := re.match(r"^([\s\S]*?(?:[.!?…।](?=\s)|[。！？；]))\s*", pending):',
+        "zh sentence split",
+    ),
+    # 7. 辨識語言
+    (
+        '''            language="en",
+            beam_size=5,
+            vad_filter=True,
+            initial_prompt=_STT_HINTS,''',
+        '''            language=os.environ.get("ULTRON_STT_LANGUAGE", "zh") or None,
+            beam_size=5,
+            vad_filter=True,
+            initial_prompt=_STT_HINTS_ZH
+            if os.environ.get("ULTRON_STT_LANGUAGE", "zh").startswith("zh")
+            else _STT_HINTS,''',
+        "stt language",
+    ),
+    # 8. 中文化固定台詞
+    ('self.app.mouth.say("Yes, sir?")', 'self.app.mouth.say("在，請說。")', "yes sir", 2),
+    ('self.mouth.say("Ultron online.")', 'self.mouth.say("Ultron 已上線。")', "online"),
+    (
+        '"Sorry sir, I can\'t reach my brain right now."',
+        '"抱歉，我現在連不上大腦。"',
+        "brain fail",
+    ),
+]
+
+BRAIN = [
+    (
+        "def _guard_prompt() -> str:",
+        f"# {MARKER}\n_ZH_RULE = (\n"
+        '    " Always reply in Traditional Chinese (繁體中文, Taiwan usage), never Simplified, "\n'
+        '    "unless the user explicitly asks for another language. Keep names like Ultron, "\n'
+        '    "Gmail or YouTube as they are."\n'
+        ")\n\n\ndef _guard_prompt() -> str:",
+        "zh rule",
+    ),
+    ("        + _GUARD_OUTRO\n    )", "        + _GUARD_OUTRO\n        + _ZH_RULE\n    )", "zh rule use"),
+]
+
+HUD = [
+    (
+        "  lang: 'en-IN' | 'en-GB' | 'en-US' | 'hi-IN';",
+        f"  lang: 'en-IN' | 'en-GB' | 'en-US' | 'hi-IN' | 'zh-TW'; // {MARKER}",
+        "hud lang type",
+    ),
+    ("  lang: 'en-IN',", "  lang: 'zh-TW',", "hud default"),
+    (
+        "    s.lang === 'hi-IN'\n      ? 'Reply in simple spoken Hindi",
+        "    s.lang === 'zh-TW'\n"
+        "      ? 'Always reply in spoken Traditional Chinese (繁體中文, Taiwan usage), never Simplified.'\n"
+        "      : s.lang === 'hi-IN'\n      ? 'Reply in simple spoken Hindi",
+        "hud prompt",
+    ),
+    (
+        '                <option value="en-IN">English (India)</option>',
+        '                <option value="zh-TW">中文（台灣）</option>\n'
+        '                <option value="en-IN">English (India)</option>',
+        "hud option",
+    ),
+    (
+        "        const v = hindi ? speechSynthesis.getVoices().find((x) => x.lang === 'hi-IN') : pickBrowserVoice(s.browserVoice);",
+        "        const zhv = s.lang === 'zh-TW' && !s.browserVoice\n"
+        "          ? speechSynthesis.getVoices().find((x) => /zh-TW/i.test(x.lang) && /Natural/i.test(x.name)) ||\n"
+        "            speechSynthesis.getVoices().find((x) => /zh-TW/i.test(x.lang))\n"
+        "          : undefined;\n"
+        "        const v = hindi ? speechSynthesis.getVoices().find((x) => x.lang === 'hi-IN') : zhv || pickBrowserVoice(s.browserVoice);",
+        "hud zh voice",
+    ),
+]
+
+
+def _patch(path: Path, pairs: list[tuple]) -> None:
+    text = path.read_text(encoding="utf-8")
+    if MARKER in text:
+        print(f"已改過，跳過: {path.name}")
+        return
+    for old, new, label, *want in pairs:
+        text = text.replace(old, new)
+    bak = path.with_suffix(path.suffix + ".bak-zh")
+    if not bak.exists():
+        shutil.copy2(path, bak)
+    path.write_text(text, encoding="utf-8")
+    print(f"已修改: {path}")
+
+
+def apply(repo: Path) -> None:
+    targets = [
+        (repo / "src/ultron/ultron_desktop.py", DESKTOP),
+        (repo / "src/ultron/server/ultron_brain.py", BRAIN),
+        (repo / "frontend/src/pages/UltronPage.tsx", HUD),
+    ]
+    for f, _ in targets:
+        if not f.exists():
+            raise SystemExit(f"找不到檔案: {f}")
+    # 先全部檢查再寫入，避免只改一半
+    for f, pairs in targets:
+        text = f.read_text(encoding="utf-8")
+        if MARKER in text:
+            continue
+        for old, _, label, *want in pairs:
+            if text.count(old) != (want[0] if want else 1):
+                raise SystemExit(
+                    f"修改失敗 ({f.name} / {label}): OpenUltron 可能已更新，需要更新修改檔。"
+                )
+    for f, pairs in targets:
+        _patch(f, pairs)
+    print("中文化完成。")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("用法: python zh_patch.py <OpenUltron 資料夾>")
+    apply(Path(sys.argv[1]))
