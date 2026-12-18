@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T22:39+08:00",
+ "generated_at": "2026-12-18T22:56+08:00",
  "picks_based_on": "2026-12-18",
  "disclaimer": "研究輔助用途；數字皆附來源與日期，自動規則可能出錯；不構成投資建議、不保證獲利。",
  "symbols": [
@@ -565,6 +565,10 @@
     "eps_ytd": null,
     "eps_annualized": null,
     "industry": "半導體業",
+    "revenue_ytd_k": 15706314.0,
+    "gross_margin": 31.1,
+    "op_margin": 16.5,
+    "net_margin": 20.2,
     "debt_ratio": 30.0,
     "current_ratio": 175.0,
     "month_rev": {
@@ -2166,7 +2170,5 @@
    ]
   }
  ],
- "errors": [
-  "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci：522 Server Error: <none> for url: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci"
- ]
+ "errors": []
 }
