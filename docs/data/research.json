@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T18:32+08:00",
+ "generated_at": "2026-12-18T18:33+08:00",
  "picks_based_on": "2026-12-18",
  "disclaimer": "研究輔助用途；數字皆附來源與日期，自動規則可能出錯；不構成投資建議、不保證獲利。",
  "symbols": [
@@ -2287,7 +2287,5 @@
    ]
   }
  ],
- "errors": [
-  "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci：HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out."
- ]
+ "errors": []
 }
