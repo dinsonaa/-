@@ -48,6 +48,10 @@
 <div class="scroll"><table id="model"></table></div>
 <div class="muted">權重為正＝訊號說漲，模型就預測漲；越大代表模型越相信它。每天收盤後模型會用當天資料再學一次。</div>
 
+<h2>AI K 線模型（Kronos）成績</h2>
+<div class="muted">開源 K 線基礎模型 Kronos 的預測，同樣和「猜價格不變」比。日 K：開盤前預測未來 1～5 個交易日收盤；盤中：09:30～12:30 每 30 分鐘預測接下來 6 根 5 分 K。區間命中的目標是 80%。</div>
+<div id="kr"></div>
+
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -123,6 +127,21 @@ async function main() {
     ]));
   }
 }
+async function kronos() {
+  const sc = await getJSON("data/kronos/score.json").catch(() => null);
+  if (!sc) { $("kr").innerHTML = '<p class="muted">還沒有成績（第一次預測後隔天開始有）。</p>'; return; }
+  let h = "";
+  for (const [kind, label, unit] of [["daily", "日 K（第幾個交易日後）", "天"], ["intraday", "盤中 5 分 K（第幾根後）", "根"]]) {
+    for (const [mid, hs] of Object.entries(sc[kind] || {})) {
+      h += `<h3 style="font-size:1rem">${label}｜${esc(sc.models[mid] || mid)}</h3><div class="scroll"><table>` +
+        "<tr><th class='t'>預測距離</th><th>次數</th><th>誤差 %</th><th>猜不變誤差 %</th><th>改善</th><th>方向命中</th><th>區間命中</th></tr>" +
+        Object.entries(hs).map(([k, x]) => `<tr><td class="t">${k} ${unit}</td><td>${x.n}</td><td>${f(x.mae_pct, 3)}</td><td>${f(x.naive_mae_pct, 3)}</td><td>${imp(x.improve_pct)}</td><td>${pct(x.dir_hit)}</td><td>${pct(x.band_cover, 0)}</td></tr>`).join("") +
+        "</table></div>";
+    }
+  }
+  $("kr").innerHTML = h || '<p class="muted">還沒有可以對答案的預測（日 K 要等隔天收盤、盤中要等 30 分鐘後）。</p>';
+}
+kronos();
 main().catch((e) => { $("msg").innerHTML = `<div class="err">讀取失敗：${esc(e.message)}</div>`; });
 </script>
 </body>

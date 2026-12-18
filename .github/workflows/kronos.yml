@@ -1,0 +1,102 @@
+name: Kronos AI K 線預測
+
+on:
+  # 跟著盤中預測一起啟動（那邊有多重保險），再加自己的備援排程
+  workflow_run:
+    workflows: ["盤中預測今日 5 檔"]
+    types: [requested]
+  schedule:
+    - cron: "33 0 * * 1-5"    # 台北 08:33
+    - cron: "58 0 * * 1-5"    # 台北 08:58
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "daily＝只做日 K；all＝日 K＋盤中（正常）；score＝只重算成績"
+        required: false
+        default: "all"
+      force:
+        description: "測試用：1＝不管時間直接跑一輪盤中"
+        required: false
+        default: ""
+  push:
+    branches: ["claude/**"]
+    paths: ["scripts/kronos_forecast.py", ".github/workflows/kronos.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kronos
+  cancel-in-progress: false
+
+env:
+  KRONOS_COMMIT: 67b630e67f6a18c9e9be918d9b4337c960db1e9a
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: 檢查時間
+        id: when
+        run: |
+          hm=$(TZ=Asia/Taipei date +%H%M); ev="${{ github.event_name }}"
+          if [ "$ev" != "workflow_dispatch" ] && [ "$ev" != "push" ] && [ "$hm" -ge 1300 ]; then
+            echo "現在 $hm，太晚了，略過"; echo "skip=true" >> "$GITHUB_OUTPUT"
+          else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.when.outputs.skip != 'true'
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref || 'main' }}
+      - uses: actions/setup-python@v5
+        if: steps.when.outputs.skip != 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/kronos.yml
+      - uses: actions/cache@v4
+        if: steps.when.outputs.skip != 'true'
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('docs/data/kronos/config.json') }}
+          restore-keys: hf-
+      - name: 安裝（CPU 版 PyTorch）與 Kronos 原始碼
+        if: steps.when.outputs.skip != 'true'
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "numpy<3" pandas requests einops==0.8.1 safetensors "huggingface_hub>=0.33,<1"
+          git clone -q https://github.com/shiyu-coder/Kronos.git Kronos && git -C Kronos checkout -q "$KRONOS_COMMIT"
+      - name: 日 K 預測（未來 5 個交易日）
+        if: steps.when.outputs.skip != 'true' && inputs.mode != 'score'
+        env:
+          FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
+        run: |
+          if [ -f "docs/data/kronos/daily/$(TZ=Asia/Taipei date +%F).json" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ "${{ github.event_name }}" != "push" ]; then
+            echo "今天的日 K 預測已經做過"
+          else
+            python scripts/kronos_forecast.py daily
+          fi
+      - name: 存檔（日 K）
+        if: steps.when.outputs.skip != 'true' && github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/kronos && (git diff --cached --quiet || git commit -qm "Kronos 日 K 預測 $(TZ=Asia/Taipei date +%F)")
+          for i in 1 2 3 4; do git pull --rebase -q && git push -q && break; sleep $((i * 5)); done
+      - name: 盤中 5 分 K 預測（09:30～12:30 每 30 分鐘，對答案到 13:25）
+        if: steps.when.outputs.skip != 'true' && github.event_name != 'push' && (inputs.mode == '' || inputs.mode == 'all' || inputs.mode == 'score')
+        env:
+          FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          mode=intraday; [ "${{ inputs.mode }}" = "score" ] && mode=score
+          python scripts/kronos_forecast.py $mode &
+          pid=$!
+          save() {
+            git add docs/data/kronos && (git diff --cached --quiet || git commit -qm "Kronos 盤中預測 $(TZ=Asia/Taipei date +'%F %H:%M')")
+            for i in 1 2 3 4; do git pull --rebase -q && git push -q && return 0; sleep $((i * 5)); done
+          }
+          while kill -0 $pid 2>/dev/null; do sleep 60; [ $(( $(date +%s) / 60 % 15 )) -eq 0 ] && save; done
+          wait $pid; rc=$?
+          save
+          exit $rc
