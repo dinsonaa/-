@@ -1,0 +1,498 @@
+{
+ "generated_at": "2026-12-19T00:44+08:00",
+ "trade_date": "2026-12-18",
+ "margin": {
+  "date": "2026-12-18",
+  "margin_lots": 8473853.0,
+  "margin_chg": -56938.0,
+  "short_lots": 187985.0,
+  "short_chg": 1404.0,
+  "short_margin_ratio": 2.22,
+  "margin_amount_yi": 4219.6,
+  "margin_amount_chg_yi": -25.6
+ },
+ "sbl": {
+  "date": "2026-12-18",
+  "sold_lots": 120147,
+  "balance_lots": 17370305,
+  "balance_chg_lots": -63572,
+  "top": [
+   {
+    "symbol": "00685L",
+    "name": "群益臺灣加權正2",
+    "sold_lots": 47604
+   },
+   {
+    "symbol": "00631L",
+    "name": "元大台灣50正2",
+    "sold_lots": 24254
+   },
+   {
+    "symbol": "00406A",
+    "name": "主動中信台灣收益",
+    "sold_lots": 4413
+   },
+   {
+    "symbol": "0050",
+    "name": "元大台灣50",
+    "sold_lots": 3849
+   },
+   {
+    "symbol": "1802",
+    "name": "台玻",
+    "sold_lots": 2915
+   }
+  ]
+ },
+ "futures_inst": {
+  "date": "2026-12-18",
+  "rows": [
+   {
+    "who": "外資",
+    "long_oi": 3820,
+    "short_oi": 108451,
+    "net_oi": -104631,
+    "net_deal": -2883
+   },
+   {
+    "who": "投信",
+    "long_oi": 103940,
+    "short_oi": 3391,
+    "net_oi": 100549,
+    "net_deal": 773
+   },
+   {
+    "who": "自營商",
+    "long_oi": 1688,
+    "short_oi": 3859,
+    "net_oi": -2171,
+    "net_deal": -1021
+   }
+  ]
+ },
+ "options": {
+  "date": "2026-12-18",
+  "pc_volume": 86.6,
+  "pc_oi": 56.1,
+  "call_oi": 189182,
+  "put_oi": 106166,
+  "foreign_call_net": 16103,
+  "foreign_put_net": -1993,
+  "inst_date": "2026-12-18"
+ },
+ "tpex": {
+  "date": "2026-12-18",
+  "close": 300.16,
+  "chg": -3.46,
+  "pct": -1.14,
+  "foreign_yi": 60.66,
+  "trust_yi": 10.57,
+  "dealer_yi": -1.1,
+  "inst_date": "2026-12-18"
+ },
+ "macro": {
+  "us10y": {
+   "date": "2026-12-17",
+   "value": 4.99,
+   "chg_bp": 9
+  },
+  "fed": {
+   "rate": 4.25,
+   "since": "2026-12-10",
+   "prev": 4.0
+  },
+  "ndx": {
+   "price": 27669.98,
+   "pct": 0.96,
+   "time": "12/19 00:30"
+  }
+ },
+ "calendar": [
+  {
+   "date": "2026-12-27 前後",
+   "time": "下午 4:00",
+   "event": "台灣景氣燈號（上月）",
+   "source": "推估：國發會通常每月 27 日前後公布",
+   "estimated": true,
+   "why": "景氣循環位置：藍燈低迷、紅燈過熱"
+  },
+  {
+   "date": "2027-01-07～09",
+   "time": "下午 4:00",
+   "event": "台灣出口統計（上月）",
+   "source": "推估：財政部通常每月 7～9 日公布",
+   "estimated": true,
+   "why": "電子與半導體出口景氣"
+  },
+  {
+   "date": "2027-01-08",
+   "time": "晚上 9:30（夏令 8:30）",
+   "event": "美國非農就業",
+   "source": "推估：通常是每月第一個星期五，以美國勞工統計局公布為準",
+   "estimated": true,
+   "why": "就業強弱影響 Fed 降息或升息預期"
+  },
+  {
+   "date": "2027-01-10～15",
+   "time": "晚上 9:30（夏令 8:30）",
+   "event": "美國 CPI 通膨",
+   "source": "推估：通常在每月 10～15 日，以美國勞工統計局公布為準",
+   "estimated": true,
+   "why": "通膨高 → 利率難降 → 科技股估值壓力"
+  },
+  {
+   "date": "2027-01-27 前後",
+   "time": "下午 4:00",
+   "event": "台灣景氣燈號（上月）",
+   "source": "推估：國發會通常每月 27 日前後公布",
+   "estimated": true,
+   "why": "景氣循環位置：藍燈低迷、紅燈過熱"
+  },
+  {
+   "date": "2027-01-28",
+   "time": "凌晨 3:00 前後",
+   "event": "美國聯準會（FOMC）利率決策",
+   "source": "聯準會官網",
+   "estimated": false,
+   "why": "影響全球資金與科技股估值，公布後台指期夜盤常大幅波動"
+  }
+ ],
+ "news": {
+  "count": 142,
+  "watch": [
+   {
+    "date": "2026-12-17",
+    "symbol": "2330",
+    "name": "台積電",
+    "title": "台積公司宣布計畫於美國德州設立先進晶圓廠",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "2330",
+    "name": "台積電",
+    "title": "本公司代子公司TSMC Arizona公告取得不動產",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "3017",
+    "name": "奇鋐",
+    "title": "奇鋐科技提醒投資人慎防投資詐騙",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "3037",
+    "name": "欣興",
+    "title": "本公司取得廠務工程之相關資料",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司矽品精密工業(股)公司公告取得廠務工程",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司矽品精密工業(股)公司公告取得廠務工程",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "2382",
+    "name": "廣達",
+    "title": "代子公司研精舍, QDL(HK), QDL, QAL, QIL\r\n公告盈餘分配案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代中國信託商業銀行日本子行The Tokyo Star Bank, Limited\r\n公告MZU TMK Corporate Bond投資案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代台灣人壽公告核准投資\r\nCD&R Fund XIII, L.P.",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "2330",
+    "name": "台積電",
+    "title": "本公司代子公司 Emerging Fund, L.P.公告處分有價證券",
+    "watch": true
+   }
+  ],
+  "latest": [
+   {
+    "date": "2026-12-17",
+    "symbol": "2330",
+    "name": "台積電",
+    "title": "台積公司宣布計畫於美國德州設立先進晶圓廠",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "2330",
+    "name": "台積電",
+    "title": "本公司代子公司TSMC Arizona公告取得不動產",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "3017",
+    "name": "奇鋐",
+    "title": "奇鋐科技提醒投資人慎防投資詐騙",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "3037",
+    "name": "欣興",
+    "title": "本公司取得廠務工程之相關資料",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司矽品精密工業(股)公司公告取得廠務工程",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司矽品精密工業(股)公司公告取得廠務工程",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "2382",
+    "name": "廣達",
+    "title": "代子公司研精舍, QDL(HK), QDL, QAL, QIL\r\n公告盈餘分配案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代中國信託商業銀行日本子行The Tokyo Star Bank, Limited\r\n公告MZU TMK Corporate Bond投資案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代台灣人壽公告核准投資\r\nCD&R Fund XIII, L.P.",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "2330",
+    "name": "台積電",
+    "title": "本公司代子公司 Emerging Fund, L.P.公告處分有價證券",
+    "watch": true
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "7843",
+    "name": "英柏得",
+    "title": "公告本公司股票即將終止興櫃交易並轉至臺灣證券交易所\r\n上巿交易",
+    "watch": false
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "6278",
+    "name": "台表科",
+    "title": "本公司受邀參加國票綜合證券舉辦之線上法人說明會",
+    "watch": false
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "6655",
+    "name": "科定",
+    "title": "公告本公司受邀參加中國信託證券舉辦之法人說明會",
+    "watch": false
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "6585",
+    "name": "鼎基",
+    "title": "澄清媒體報導",
+    "watch": false
+   },
+   {
+    "date": "2026-12-17",
+    "symbol": "9934",
+    "name": "成霖",
+    "title": "本公司受邀參加宏遠證券舉辦之線上法人說明會",
+    "watch": false
+   }
+  ]
+ },
+ "revenue": [
+  {
+   "symbol": "2330",
+   "name": "台積電",
+   "month": "2026-11",
+   "revenue_yi": 5619.1,
+   "mom": -4.3,
+   "yoy": 63.5,
+   "published": "2026-12-10"
+  },
+  {
+   "symbol": "2454",
+   "name": "聯發科",
+   "month": "2026-11",
+   "revenue_yi": 715.1,
+   "mom": 29.9,
+   "yoy": 52.5,
+   "published": "2026-12-11"
+  },
+  {
+   "symbol": "3661",
+   "name": "世芯-KY",
+   "month": "2026-11",
+   "revenue_yi": 105.4,
+   "mom": 2.8,
+   "yoy": 520.9,
+   "published": "2026-12-10"
+  },
+  {
+   "symbol": "3443",
+   "name": "創意",
+   "month": "2026-11",
+   "revenue_yi": 86.0,
+   "mom": 2.0,
+   "yoy": 118.5,
+   "published": "2026-12-07"
+  },
+  {
+   "symbol": "6669",
+   "name": "緯穎",
+   "month": "2026-11",
+   "revenue_yi": 1715.7,
+   "mom": 3.9,
+   "yoy": 77.1,
+   "published": "2026-12-08"
+  },
+  {
+   "symbol": "2382",
+   "name": "廣達",
+   "month": "2026-11",
+   "revenue_yi": 3702.4,
+   "mom": 4.8,
+   "yoy": 91.9,
+   "published": "2026-12-08"
+  },
+  {
+   "symbol": "2317",
+   "name": "鴻海",
+   "month": "2026-11",
+   "revenue_yi": 12608.0,
+   "mom": -3.4,
+   "yoy": 49.3,
+   "published": "2026-12-05"
+  },
+  {
+   "symbol": "3711",
+   "name": "日月光投控",
+   "month": "2026-11",
+   "revenue_yi": 950.3,
+   "mom": 7.2,
+   "yoy": 61.6,
+   "published": "2026-12-10"
+  },
+  {
+   "symbol": "3037",
+   "name": "欣興",
+   "month": "2026-11",
+   "revenue_yi": 197.5,
+   "mom": 4.0,
+   "yoy": 71.1,
+   "published": "2026-12-09"
+  },
+  {
+   "symbol": "3017",
+   "name": "奇鋐",
+   "month": "2026-11",
+   "revenue_yi": 241.3,
+   "mom": 9.2,
+   "yoy": 38.8,
+   "published": "2026-12-08"
+  },
+  {
+   "symbol": "2308",
+   "name": "台達電",
+   "month": "2026-11",
+   "revenue_yi": 719.6,
+   "mom": -3.6,
+   "yoy": 42.4,
+   "published": "2026-12-09"
+  },
+  {
+   "symbol": "2881",
+   "name": "富邦金",
+   "month": "2026-11",
+   "revenue_yi": 147.0,
+   "mom": 19.0,
+   "yoy": -72.2,
+   "published": "2026-12-16"
+  },
+  {
+   "symbol": "2891",
+   "name": "中信金",
+   "month": "2026-11",
+   "revenue_yi": 163.8,
+   "mom": -7.1,
+   "yoy": -31.4,
+   "published": "2026-12-11"
+  },
+  {
+   "symbol": "2412",
+   "name": "中華電",
+   "month": "2026-11",
+   "revenue_yi": 233.4,
+   "mom": -1.7,
+   "yoy": 8.8,
+   "published": "2026-12-11"
+  },
+  {
+   "symbol": "3189",
+   "name": "景碩",
+   "month": "2026-11",
+   "revenue_yi": 54.7,
+   "mom": 1.9,
+   "yoy": 55.4,
+   "published": "2026-12-05"
+  },
+  {
+   "symbol": "2368",
+   "name": "金像電",
+   "month": "2026-11",
+   "revenue_yi": 93.7,
+   "mom": -5.5,
+   "yoy": 71.8,
+   "published": "2026-12-09"
+  },
+  {
+   "symbol": "2345",
+   "name": "智邦",
+   "month": "2026-11",
+   "revenue_yi": 466.0,
+   "mom": 4.3,
+   "yoy": 106.6,
+   "published": "2026-12-07"
+  }
+ ],
+ "errors": []
+}
