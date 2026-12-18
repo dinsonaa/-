@@ -10,6 +10,9 @@ on:
     - cron: "35 0 * * 1-5"
     - cron: "5 8 * * 1-5"
   workflow_dispatch: {}
+  push:   # 分支測試：改到報告程式時跑一次（不存回）
+    branches: ["claude/**"]
+    paths: ["scripts/daily_report.py", "scripts/research.py", ".github/workflows/research.yml"]
 
 permissions:
   contents: write
@@ -25,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'push' && github.ref || 'main' }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -35,11 +38,21 @@ jobs:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
         run: python scripts/research.py
+      - name: 產生每日量化報告（A～I，含 10 檔、模擬進出場、昨日對照）
+        continue-on-error: true   # 報告失敗也不影響研究報告存檔
+        env:
+          FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
+        run: python scripts/daily_report.py
+      - name: 分支測試：顯示報告摘要
+        if: github.event_name == 'push'
+        run: |
+          python -c "import json;d=json.load(open('docs/data/report/latest.json'));print(d['overall']);print(d['A']['summary'], len(d['A']['news']));print(d['B'].get('verdict'), d['B'].get('why'));[print(s['symbol'], s.get('direction'), s.get('score'), s.get('plan',{}) and s['plan'].get('rr'), (s.get('backtest') or {}).get('avg_net_pct'), s['decision']) for s in d['stocks']];print(d['I']['history']);print(d['errors'])"
       - name: 存回結果
+        if: github.event_name != 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/research.json
+          git add docs/data/research.json docs/data/report
           git diff --cached --quiet && exit 0
           git commit -m "研究報告 $(TZ=Asia/Taipei date +'%Y-%m-%d %H:%M')"
           for i in 1 2 3 4; do git pull --rebase -q && git push -q && exit 0; sleep $((i * 5)); done

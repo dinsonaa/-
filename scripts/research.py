@@ -199,7 +199,7 @@ def technical(sym: str, rows: list[dict]) -> dict:
         return {"ok": False, "note": f"日 K 只有 {len(rows)} 根，不足以計算（需要至少 30 根）"}
     c = [r["close"] for r in rows]; p = c[-1]
     etf = sym.startswith("00"); t = tick(p, etf)
-    ma = {n: sma(c, n) for n in (5, 20, 60, 120)}
+    ma = {n: sma(c, n) for n in (5, 10, 20, 60, 120)}
     ma20_prev = sum(c[-25:-5]) / 20 if len(c) >= 25 else None
     # 週線：依 ISO 週合併
     wk: dict = {}
