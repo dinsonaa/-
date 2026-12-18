@@ -93,7 +93,9 @@
   let key = localStorage.getItem("fugleKey") || "";
   let symbol = (new URLSearchParams(location.search).get("s") || localStorage.getItem("fugleSym") || "2330").trim();
   let tf = 60;
-  let ws = null, retry = 0, retryTimer = null, wantOpen = false, authed = false, subId = null;
+  let ws = null, retry = 0, retryTimer = null, wantOpen = false, authed = false, subId = null, busyTry = 0;
+  // 關分頁或重新整理時主動斷線，富果才會馬上釋放這條連線
+  addEventListener("pagehide", () => { wantOpen = false; clearTimeout(retryTimer); try { ws && ws.close(); } catch {} });
   let trades = [];        // 本頁收到的逐筆成交 {t: 秒(含小數), p, v}
   let base1m = [];        // REST 載入的今日 1 分 K
   let prevClose = null, count = 0, lastTradeMs = null;
@@ -309,13 +311,21 @@
         retry = 0; authed = true; setConn("已驗證");
         subscribe();
       } else if (m.event === "subscribed") {
-        subId = m.data?.id ?? null; setConn("即時接收中"); showMsg("");
+        subId = m.data?.id ?? null; busyTry = 0; setConn("即時接收中"); showMsg("");
       } else if (m.event === "error") {
         const t = m.data?.message || "未知錯誤";
         if (m.code === 1003 || /maximum number of connections/i.test(t)) {
-          // 免費方案同時只能有一條即時連線：不要一直重連去搶
-          wantOpen = false; setConn("連線數已滿");
-          showMsg("富果的即時連線數已滿：同一把金鑰同時只能開一條即時連線。請關掉其他開著這頁的分頁或裝置，再按「切換」重新連線。");
+          // 同一把金鑰只能有一條即時連線。剛重新整理或剛關掉的分頁，富果要一陣子才放掉舊連線，
+          // 所以每 20 秒自動再試，最多 15 次（約 5 分鐘），不用手動按
+          wantOpen = false;
+          if (++busyTry <= 15) {
+            setConn(`連線數已滿，20 秒後自動重試（${busyTry}/15）`);
+            showMsg("富果的即時連線數已滿：同一把金鑰同時只能開一條即時連線。若別的分頁或手機也開著這頁，請關掉；剛關掉的舊連線約 1～2 分鐘會釋放，這頁會自動重連。");
+            retryTimer = setTimeout(connect, 20000);
+          } else {
+            setConn("連線數已滿");
+            showMsg("試了 5 分鐘還是滿的：應該有別的分頁或裝置正開著這頁。關掉它後再按「切換」。");
+          }
           return;
         }
         showMsg(`富果回報錯誤：${t}`);
@@ -380,7 +390,7 @@
     setConn("未連線"); showMsg("已清除這台裝置上的金鑰。", "ok");
     $("keybox").style.display = "block";
   };
-  const switchTo = (s) => { s = String(s).trim().toUpperCase(); if (!/^[0-9A-Z]{4,6}$/.test(s)) { showMsg("代號格式不對（例如 2330、0050、00878）"); return; } symbol = s; start(); };
+  const switchTo = (s) => { s = String(s).trim().toUpperCase(); if (!/^[0-9A-Z]{4,6}$/.test(s)) { showMsg("代號格式不對（例如 2330、0050、00878）"); return; } symbol = s; busyTry = 0; start(); };
   $("go").onclick = () => switchTo($("sym").value);
   $("sym").addEventListener("keydown", (e) => { if (e.key === "Enter") switchTo($("sym").value); });
   const addQuick = (list) => { $("quick").textContent = ""; for (const s of list) {
