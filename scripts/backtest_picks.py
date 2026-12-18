@@ -83,8 +83,13 @@ def simulate(days: dict, sl: float, tp: float) -> dict:
     if not n:
         return {}
     avg = sum(net) / n
+    # 獲利因子 = 賺的總和 ÷ 賠的總和；最大回撤 = 依時間順序累加每筆報酬時，從高點回落最多的幅度
+    gain, loss = sum(x for x in net if x > 0), -sum(x for x in net if x < 0)
+    cum = peak = mdd = 0.0
+    for x in net:
+        cum += x; peak = max(peak, cum); mdd = max(mdd, peak - cum)
     return {"trades": n, "tp_rate": n_tp / n, "sl_rate": n_sl / n, "timeout_rate": n_to / n, "avg_net": avg,
-            "win_rate": sum(1 for x in net if x > 0) / n}
+            "win_rate": sum(1 for x in net if x > 0) / n, "pf": gain / loss if loss else None, "mdd": mdd}
 
 
 def atr_pct(sym: str, days: dict) -> float:
@@ -135,18 +140,21 @@ def main() -> None:
                 "tp_share": round(r["tp_rate"] / (r["tp_rate"] + r["sl_rate"]) * 100, 1) if r["tp_rate"] + r["sl_rate"] else None,
                 "need_tp_rate": round(need * 100, 1),
                 "avg_net_pct": round(ev, 3), "verdict": verdict,
+                "win_rate": round(r["win_rate"] * 100, 1), "profit_factor": round(r["pf"], 2) if r["pf"] is not None else None,
+                "max_dd_pct": round(r["mdd"] * 100, 2),
                 "shares": shares, "max_loss": int(MAX_LOSS), "ref_price": last,
             })
             print(f"{sym} {name} {label}：停損 {sl:.1%}，{r['trades']} 次，停利 {r['tp_rate']:.0%}／停損 {r['sl_rate']:.0%}"
                   f"／時間到 {r['timeout_rate']:.0%}，每筆平均 {ev:+.3f}%（含成本）")
     cols = ["symbol", "name", "setup", "stop_pct", "take_pct", "days", "trades", "tp_rate", "sl_rate", "timeout_rate",
-            "tp_share", "need_tp_rate", "avg_net_pct", "verdict", "shares", "max_loss", "ref_price"]
+            "tp_share", "need_tp_rate", "avg_net_pct", "win_rate", "profit_factor", "max_dd_pct", "verdict", "shares", "max_loss", "ref_price"]
     with open(DATA / "backtest.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(out)
     (DATA / "backtest.json").write_text(json.dumps({
         "generated_at": dt.datetime.now(TPE).isoformat(timespec="minutes"), "picks_based_on": pj.get("based_on"),
         "method": "過去 60 個交易日的 1 分 K；09:05～12:30 每 5 分鐘進場一次做多；同根同時碰到算停損；13:24 未碰到以收盤出場；成本來回 0.435%",
         "max_loss": MAX_LOSS, "rows": out,
+        "caveats": ["只測過去 60 天，樣本外未必成立（可能過度擬合）", "沒有計入滑價與排隊成交不到", "同一天多次進場彼此相關，實際獨立樣本比次數少"],
     }, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

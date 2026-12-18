@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日 5 檔研究報告</title>
+<style>
+  :root { --up:#d93026; --down:#1e8e3e; --fg:#1f1f1f; --muted:#666; --line:#e3e3e3; --panel:#fafafa; --bg:#fff; --acc:#1a73e8; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#aaa; --line:#333; --panel:#1c1c1c; --bg:#121212; } body { background:var(--bg); } }
+  body { font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; color:var(--fg); margin:0 auto; max-width:1100px; padding:16px; line-height:1.55; }
+  h1 { font-size:1.5rem; margin:0 0 4px; } h2 { font-size:1.15rem; margin:18px 0 6px; } h3 { font-size:1rem; margin:18px 0 6px; }
+  a { color:inherit; }
+  .muted { color:var(--muted); font-size:.85rem; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; position:sticky; top:0; background:var(--bg); padding:6px 0; z-index:2; }
+  .tabs button { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--fg); cursor:pointer; }
+  .tabs button.on { border-color:var(--fg); font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  .card .v { font-size:1.15rem; font-variant-numeric:tabular-nums; }
+  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; font-variant-numeric:tabular-nums; }
+  th, td { border-bottom:1px solid var(--line); padding:4px 6px; text-align:right; }
+  th:first-child, td:first-child, td.t { text-align:left; }
+  td.t { white-space:normal; }
+  .scroll { overflow-x:auto; }
+  .up { color:var(--up); } .down { color:var(--down); }
+  .tag { display:inline-block; font-size:.75rem; padding:0 6px; border-radius:6px; border:1px solid var(--line); margin-right:4px; white-space:nowrap; }
+  .t-偏多 { color:var(--up); border-color:var(--up); } .t-偏空 { color:var(--down); border-color:var(--down); }
+  td b[class^="s-"] { white-space:nowrap; }
+  .s-已核實 { color:var(--down); } .s-待核實 { color:#b06000; } .s-缺資料, .s-有誤 { color:var(--up); }
+  ul { margin:4px 0; padding-left:1.3em; }
+  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; margin:8px 0; }
+  .sec { border-top:1px solid var(--line); margin-top:16px; }
+  .scen { border-left:4px solid var(--line); padding:4px 10px; margin:6px 0; }
+  .scen.偏多 { border-color:var(--up); } .scen.偏空 { border-color:var(--down); } .scen.盤整 { border-color:#999; }
+</style>
+</head>
+<body>
+<h1>今日 5 檔研究報告</h1>
+<div class="muted">每天自動產生，數字都附來源與日期。<a href="./">← 回儀表板</a>　<a href="live.html">📈 即時 K 線</a>　<a href="predict.html">🎯 預測成績單</a></div>
+<div class="muted" id="asof">載入中…</div>
+<div id="msg"></div>
+<div class="tabs" id="tabs"></div>
+<div id="body"></div>
+<p class="muted" id="disc"></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const f = (x, d = 2) => (x == null || x === "" || isNaN(x) ? "－" : Number(x).toLocaleString("zh-TW", { maximumFractionDigits: d }));
+const sg = (x, d = 1) => (x == null ? "－" : `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${f(x, d)}%</span>`);
+const card = (k, v, sub = "") => `<div class="card"><div class="muted">${k}</div><div class="v">${v}</div>${sub ? `<div class="muted">${sub}</div>` : ""}</div>`;
+const tbl = (head, rows) => `<div class="scroll"><table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i === 0 || (typeof c === "string" && c.replace(/<[^>]*>/g, "").length > 18) ? ' class="t"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const yi = (k) => (k == null ? "－" : (k / 1e5).toLocaleString("zh-TW", { maximumFractionDigits: 1 }) + " 億");
+
+function techHTML(t) {
+  if (!t.ok) return `<p class="muted">${esc(t.note)}</p>`;
+  const lv = (xs) => xs.length ? xs.map((x) => `${f(x.price)}${x.touches > 1 ? `（${x.touches} 次）` : ""}`).join("、") : "－";
+  return `<div class="grid">
+    ${card("收盤", f(t.close), esc(t.date))}
+    ${card("日線趨勢", esc(t.daily_trend), `MA5 ${f(t.ma[5])}｜MA20 ${f(t.ma[20])}｜MA60 ${f(t.ma[60])}`)}
+    ${card("週線趨勢", esc(t.weekly.trend), `10 週線 ${f(t.weekly.ma10w)}｜30 週線 ${f(t.weekly.ma30w)}`)}
+    ${card("RSI 14", f(t.rsi14, 1), t.rsi14 > 70 ? "過熱" : t.rsi14 < 30 ? "超賣" : "中性")}
+    ${card("MACD", t.macd_hist > 0 ? '<span class="up">偏多</span>' : '<span class="down">偏空</span>', esc(t.macd_state))}
+    ${card("一日平均波動 ATR", f(t.atr_pct) + "%", `約 ${f(t.atr14)} 元`)}
+    ${card("60 日趨勢線斜率", sg(t.trendline.slope_pct_per_day, 3) + "／天", "線性回歸")}
+    ${card("距一年高點", sg(t.from_hi52_pct), `高 ${f(t.hi52)}／低 ${f(t.lo52)}`)}
+  </div>
+  <p>支撐：<b>${lv(t.support)}</b>　壓力：<b>${lv(t.resistance)}</b>　量能（5 日 ÷ 20 日）：${f(t.vol_ratio_5_20)} 倍</p>
+  ${t.scenarios.map((s) => `<div class="scen ${s.name}"><b>${s.name}</b>：如果 ${esc(s.when)} → ${esc(s.then)}<br><span class="muted">失效條件：${esc(s.invalid)}｜要追蹤：${esc(s.watch)}</span></div>`).join("")}
+  <p class="muted">${esc(t.note)}</p>`;
+}
+function newsHTML(ns) {
+  if (!ns.length) return `<p class="muted">近 7 天沒有新聞（或抓取失敗，見資料查核）。</p>`;
+  return tbl(["時間", "標題", "分類", "語氣"], ns.map((n) => [
+    esc((n.time || "").slice(5, 16).replace("T", " ")),
+    `<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>${n.event.length ? `<br><span class="tag">事件：${esc(n.event.join("、"))}</span>` : ""}`,
+    `<span class="tag">${esc(n.kind)}</span>`, `<span class="tag t-${esc(n.tone)}">${esc(n.tone)}</span>${n.keywords.length ? `<span class="muted">${esc(n.keywords.join("、"))}</span>` : ""}`,
+  ])) + `<p class="muted">分類由標題關鍵字自動判斷，只是初篩：「推測／觀點」要等公司公告或數據證實；語氣不等於對股價的影響。</p>`;
+}
+function fundHTML(fd) {
+  if (!fd || fd.eps_ytd == null && !fd.month_rev) return `<p class="muted">沒有取得財報資料（上櫃股票或資料未公布）。</p>`;
+  const m = fd.month_rev || {};
+  return `<div class="grid">
+    ${card(`${fd.year || ""} 前 ${fd.quarter || "?"} 季 EPS`, f(fd.eps_ytd), `年化約 ${f(fd.eps_annualized)} 元`)}
+    ${card("毛利率", f(fd.gross_margin, 1) + "%", `營益率 ${f(fd.op_margin, 1)}%｜淨利率 ${f(fd.net_margin, 1)}%`)}
+    ${card("今年累計營收", yi(fd.revenue_ytd_k), "財報（千元換算）")}
+    ${card("負債比", f(fd.debt_ratio, 1) + "%", `流動比 ${f(fd.current_ratio, 0)}%`)}
+    ${card(`${esc(m.ym || "")} 月營收`, yi(m.revenue_k), `年增 ${sg(m.yoy)}｜月增 ${sg(m.mom)}`)}
+    ${card("今年累計營收年增", sg(m.cum_yoy), esc(m.note && m.note !== "-" ? m.note : ""))}
+  </div><p class="muted">產業：${esc(fd.industry || "－")}。財報數字是今年累計，不是單季；只有最新一季，無法看多季趨勢。</p>`;
+}
+function valHTML(v) {
+  const s = v.self || {}, st = v.stats || {};
+  let h = `<div class="grid">
+    ${card("本益比", f(s.pe), v.pe_rank_pct != null ? `高於同業 ${v.pe_rank_pct}% 的公司` : "")}
+    ${card("股價淨值比", f(s.pb), `同業中位 ${f(st.pb_med)}`)}
+    ${card("殖利率", f(s.yield) + "%", `同業中位 ${f(st.yield_med)}%`)}
+    ${card("同業本益比", `${f(st.pe_p25)}～${f(st.pe_p75)}`, `中位 ${f(st.pe_med)}｜${st.count || 0} 家`)}
+  </div>`;
+  if (v.peers && v.peers.length) h += tbl(["同業（資本額大→小）", "本益比", "淨值比", "殖利率 %"], v.peers.map((p) => [`${esc(p.symbol)} ${esc(p.name)}`, f(p.pe), f(p.pb), f(p.yield)]));
+  return h + `<p class="muted">${esc(v.note || "")}</p>`;
+}
+function scenHTML(sc, price) {
+  if (!sc.ok) return `<p class="muted">${esc(sc.note)}</p>`;
+  let h = tbl(["情境", "EPS", "本益比", "試算價", "相對目前", "假設"], sc.cases.map((c) => [c.name, f(c.eps), f(c.pe), `<b>${f(c.value, 1)}</b>`, sg(c.vs_price_pct), esc(c.assume)]));
+  h += `<h3>敏感度：EPS 變動 × 本益比（${esc(sc.formula)}）</h3>` + tbl(["EPS 變動", ...sc.grid.pe_labels.map((l, i) => `${l}<br>${f(sc.grid.pe_cols[i])} 倍`)],
+    sc.grid.rows.map((r) => [`${r.eps_chg > 0 ? "+" : ""}${r.eps_chg}%`, ...r.values.map((x) => `<span class="${price && x > price ? "up" : "down"}">${f(x, 1)}</span>`)]));
+  return h + `<p class="muted">${esc(sc.note)} 紅色＝高於目前股價，綠色＝低於。</p>`;
+}
+function counterHTML(c) {
+  return `<ul>${c.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><b>要追蹤的指標</b><ul>${c.watch.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p class="muted">${esc(c.note)}</p>`;
+}
+function eventsHTML(ev) {
+  return tbl(["日期", "類型", "內容", "來源"], ev.map((e) => [esc(e.date || "－") + (e.days != null ? `<br><span class="muted">${e.days >= 0 ? e.days + " 天後" : -e.days + " 天前"}</span>` : ""),
+    `<span class="tag">${esc(e.type)}</span>`, e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.what)}</a>` : esc(e.what), esc(e.source)]));
+}
+function auditHTML(a) {
+  return tbl(["項目", "數值", "來源", "資料日期", "狀態", "說明"], a.map((x) => [esc(x.item), esc(x.value ?? "－"), esc(x.source), esc((x.date || "－").replace("T", " ")), `<b class="s-${esc(x.status)}">${esc(x.status)}</b>`, esc(x.note)]));
+}
+
+function render(s) {
+  const t = s.technical || {};
+  $("body").innerHTML = `
+    <h2>${esc(s.symbol)} ${esc(s.name)} <span class="muted">${esc(s.market)}｜${esc(s.industry || "")}</span></h2>
+    ${s.pick_reason ? `<div class="muted">入選原因：${esc(s.pick_reason)}</div>` : ""}
+    <div class="sec"><h3>① 技術分析（日線＋週線）</h3>${techHTML(t)}</div>
+    <div class="sec"><h3>② 反方審查：可能想錯的地方</h3>${counterHTML(s.counter)}</div>
+    <div class="sec"><h3>③ 新聞整理（近 7 天）</h3>${newsHTML(s.news || [])}</div>
+    <div class="sec"><h3>④ 財報與基本面</h3>${fundHTML(s.fundamentals)}</div>
+    <div class="sec"><h3>⑤ 同業估值比較</h3>${valHTML(s.valuation || {})}</div>
+    <div class="sec"><h3>⑥ 估值情境與敏感度</h3>${scenHTML(s.scenarios || {}, t.close)}</div>
+    <div class="sec"><h3>⑦ 事件日曆</h3>${eventsHTML(s.events || [])}</div>
+    <div class="sec"><h3>⑧ 資料查核</h3>${auditHTML(s.audit || [])}</div>`;
+}
+
+fetch(`data/research.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+  $("asof").textContent = `產生時間 ${d.generated_at.replace("T", " ")}｜名單依據 ${d.picks_based_on} 收盤`;
+  $("disc").textContent = d.disclaimer;
+  if (d.errors && d.errors.length) $("msg").innerHTML = `<div class="err">有 ${d.errors.length} 個資料來源抓取失敗（相關欄位會顯示缺資料）：${d.errors.map(esc).join("；")}</div>`;
+  const want = location.hash.slice(1);
+  let cur = d.symbols.find((s) => s.symbol === want) || d.symbols[0];
+  const draw = () => {
+    $("tabs").innerHTML = "";
+    for (const s of d.symbols) {
+      const b = document.createElement("button"); b.textContent = `${s.symbol} ${s.name}`; if (s === cur) b.className = "on";
+      b.onclick = () => { cur = s; history.replaceState(null, "", "#" + s.symbol); draw(); }; $("tabs").append(b);
+    }
+    render(cur);
+  };
+  draw();
+}).catch((e) => { $("asof").textContent = ""; $("msg").innerHTML = `<div class="err">還沒有研究報告（${esc(e.message)}）。每天早上更新今日 5 檔後會自動產生。</div>`; });
+</script>
+</body>
+</html>
