@@ -213,6 +213,29 @@ DESKTOP += [
     ),
 ]
 
+# Pilot 模式: 雲端模型不思考（否則字數花光、沒產生任何操作），NVIDIA 先用較強的操作模型
+PILOT = [
+    (
+        """    if not headers:  # OmniRoute: Pilot's own model first, the brain's if that fails
+        body["reasoning_effort"] = "none"
+        tries.insert(0, {**body, "model": MODEL})""",
+        '''    if not headers:  # OmniRoute: Pilot's own model first, the brain's if that fails
+        body["reasoning_effort"] = "none"
+        tries.insert(0, {**body, "model": MODEL})
+    elif "integrate.api.nvidia.com" in url:  # OpenUltron-zh: no thinking, stronger model first
+        body["reasoning_effort"] = "none"
+        tries.insert(0, {**body, "model": MODEL.removeprefix("nvidia/")})
+    elif "generativelanguage.googleapis.com" in url:  # OpenUltron-zh
+        body["reasoning_effort"] = "low"''',
+        "pilot effort",
+    ),
+    (
+        '"I couldn\'t work out what to do next, so I stopped."',
+        '"我不知道下一步該怎麼做，所以先停下來了。"',
+        "pilot stop msg",
+    ),
+]
+
 # 一律用 Chrome 開 (HUD 視窗與 Pilot 瀏覽器)，沒有 Chrome 才用 Edge
 DESKTOP += [
     (
@@ -295,6 +318,7 @@ def apply(repo: Path) -> None:
         (repo / "frontend/src/pages/UltronPage.tsx", HUD),
         (repo / "src/ultron/server/browser_control.py", BROWSER),
         (repo / "frontend/index.html", HTML),
+        (repo / "src/ultron/server/pilot_mode.py", PILOT),
     ]
     for f, _ in targets:
         if not f.exists():
