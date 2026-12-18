@@ -65,7 +65,7 @@ jobs:
           cat docs/data/status.json || true
           git --no-pager diff --stat
           if [ "${{ github.ref }}" != "refs/heads/main" ]; then
-            python -c "import json;x=json.load(open('docs/data/extra.json'));[print(k, json.dumps(v, ensure_ascii=False)[:700]) for k,v in x.items()]"
+            python -c "import json;x=json.load(open('docs/data/extra.json'));[print(k, json.dumps(v, ensure_ascii=False)[:300]) for k,v in x.items()];print('CAL', [(e['date'],e['event']) for e in x.get('calendar',[])])"
             tail -4 docs/data/taiex.csv; head -3 docs/data/taiex.csv; head -4 docs/data/intraday_1m.csv
           fi
       - name: 測試用：上傳結果檔
