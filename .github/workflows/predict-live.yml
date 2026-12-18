@@ -10,6 +10,10 @@ on:
     - cron: "25 0 * * 1-5"
     - cron: "8 1 * * 1-5"
     - cron: "35 1 * * 1-5"
+  # 第二道保險：儀表板資料（含今日 5 檔）更新完就接著啟動；中午後完成的會在第一步被略過
+  workflow_run:
+    workflows: ["更新台股儀表板資料"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       force_minutes:
@@ -86,6 +90,12 @@ jobs:
           git diff --cached --quiet && exit 0
           git -c user.name="tw-data-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "開盤前檢查（試撮）$(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
           for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
+      - name: 等到 08:59 並拉最新的今日 5 檔
+        if: steps.when.outputs.skip != 'true' && inputs.force_minutes == ''
+        run: |
+          now=$(date +%s); target=$(TZ=Asia/Taipei date -d "08:59" +%s)
+          if [ "$now" -lt "$target" ]; then sleep $((target - now)); fi
+          git pull --rebase --autostash -q || true
       - name: 盤中預測（09:00～13:25）
         if: steps.when.outputs.skip != 'true'
         env:
