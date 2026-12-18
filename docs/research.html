@@ -163,20 +163,30 @@ function kronosHTML(sym) {
   return h + `<p class="muted">這是統計模型的機率性預測，台股沒有專門訓練過（微調版上線後會並列比較）；請搭配 🎯 成績單看它實際準不準。</p>`;
 }
 
+function intlHTML(i) {
+  if (!i.ok) return `<p class="muted">${esc(i.note || "美股資料暫缺（見資料查核）")}</p>`;
+  return `<p><b>連動程度：${esc(i.strength)}</b>　${esc(i.note)}</p>` +
+    tbl(["美股指數", "樣本天數", "開盤跳空：每 1% 對應", "開盤相關係數", "全天漲跌相關係數", "最近一晚", "依關係推估開盤"],
+      i.indexes.map((x) => [esc(x.name), x.pairs, `${x.beta_gap > 0 ? "+" : ""}${f(x.beta_gap)}%`, f(x.corr_gap), f(x.corr_day),
+        `${esc(x.last_date)}<br>${sg(x.last_pct, 2)}`, sg(x.implied_gap_pct, 2)])) +
+    `<p class="muted">算法：過去一年每個交易日，拿前一晚美股指數漲跌，對照這檔隔天「開盤跳空」與「全天漲跌」做迴歸。相關係數 0.5 以上算高。全天的相關通常比開盤低，代表美股主要影響開盤，盤中還是看台股自己。</p>`;
+}
+
 function render(s) {
   const t = s.technical || {};
   $("body").innerHTML = `
     <h2>${esc(s.symbol)} ${esc(s.name)} <span class="muted">${esc(s.market)}｜${esc(s.industry || "")}</span></h2>
     ${s.pick_reason ? `<div class="muted">入選原因：${esc(s.pick_reason)}</div>` : ""}
     <div class="sec"><h3>① 技術分析（日線＋週線）</h3>${techHTML(t)}</div>
-    <div class="sec"><h3>② 反方審查：可能想錯的地方</h3>${counterHTML(s.counter)}</div>
-    <div class="sec"><h3>③ 新聞整理（近 7 天）</h3>${newsHTML(s.news || [])}</div>
-    <div class="sec"><h3>④ 財報與基本面</h3>${fundHTML(s.fundamentals)}</div>
-    <div class="sec"><h3>⑤ 同業估值比較</h3>${valHTML(s.valuation || {})}</div>
-    <div class="sec"><h3>⑥ 估值情境與敏感度</h3>${scenHTML(s.scenarios || {}, t.close)}</div>
-    <div class="sec"><h3>⑦ 事件日曆</h3>${eventsHTML(s.events || [])}</div>
-    <div class="sec"><h3>⑧ 資料查核</h3>${auditHTML(s.audit || [])}</div>
-    <div class="sec"><h3>⑨ AI K 線預測（Kronos）</h3>${kronosHTML(s.symbol)}</div>`;
+    <div class="sec"><h3>② 國際連動（美股隔夜對這檔的影響）</h3>${intlHTML(s.intl || {})}</div>
+    <div class="sec"><h3>③ 反方審查：可能想錯的地方</h3>${counterHTML(s.counter)}</div>
+    <div class="sec"><h3>④ 新聞整理（近 7 天）</h3>${newsHTML(s.news || [])}</div>
+    <div class="sec"><h3>⑤ 財報與基本面</h3>${fundHTML(s.fundamentals)}</div>
+    <div class="sec"><h3>⑥ 同業估值比較</h3>${valHTML(s.valuation || {})}</div>
+    <div class="sec"><h3>⑦ 估值情境與敏感度</h3>${scenHTML(s.scenarios || {}, t.close)}</div>
+    <div class="sec"><h3>⑧ 事件日曆</h3>${eventsHTML(s.events || [])}</div>
+    <div class="sec"><h3>⑨ 資料查核</h3>${auditHTML(s.audit || [])}</div>
+    <div class="sec"><h3>⑩ AI K 線預測（Kronos）</h3>${kronosHTML(s.symbol)}</div>`;
 }
 
 Promise.all([getJ("data/kronos/daily_latest.json"), getJ("data/kronos/score.json")]).then(async ([dl, sc]) => {

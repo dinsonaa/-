@@ -255,6 +255,81 @@ def technical(sym: str, rows: list[dict]) -> dict:
     }
 
 
+# ---------- 國際連動：美股隔夜 → 台股隔天 ----------
+US_IDX = [("^SOX", "費城半導體"), ("^IXIC", "那斯達克")]
+
+
+def us_series(sym: str) -> dict[str, float]:
+    params = {"dataset": "USStockPrice", "data_id": sym, "start_date": str(now().date() - dt.timedelta(days=400))}
+    if os.environ.get("FINMIND_TOKEN"):
+        params["token"] = os.environ["FINMIND_TOKEN"]
+    j = getj("https://api.finmindtrade.com/api/v4/data", params=params) or {}
+    rows = sorted(j.get("data") or [], key=lambda r: r["date"])
+    if not rows:
+        errors.append(f"FinMind {sym}：{j.get('msg', '沒有資料')}")
+    return {r["date"]: float(r["Close"]) for r in rows if r.get("Close")}
+
+
+def ols(x: list[float], y: list[float]):
+    n = len(x)
+    if n < 30:
+        return None, None
+    mx, my = sum(x) / n, sum(y) / n
+    sxx = sum((a - mx) ** 2 for a in x); syy = sum((b - my) ** 2 for b in y)
+    sxy = sum((a - mx) * (b - my) for a, b in zip(x, y))
+    if not sxx or not syy:
+        return None, None
+    return sxy / sxx, sxy / math.sqrt(sxx * syy)
+
+
+def intl_link(rows: list[dict], us: dict[str, dict[str, float]]) -> dict:
+    out = {"ok": False, "indexes": []}
+    if len(rows) < 60:
+        out["note"] = "日 K 不足"; return out
+    for code, name in US_IDX:
+        ser = us.get(code) or {}
+        ud = sorted(ser)
+        if len(ud) < 60:
+            continue
+        uret = {ud[i]: ser[ud[i]] / ser[ud[i - 1]] - 1 for i in range(1, len(ud))}
+        xs, gap, day = [], [], []
+        j = 0
+        for i in range(1, len(rows)):
+            t = rows[i]["date"][:10]
+            while j + 1 < len(ud) and ud[j + 1] < t:
+                j += 1
+            u = ud[j]
+            if u >= t or u not in uret:
+                continue
+            # 美股那一晚必須在台股前一個交易日之後（避免同一晚重複對到兩天）
+            if u < rows[i - 1]["date"][:10]:
+                continue
+            pc = rows[i - 1]["close"]
+            xs.append(uret[u] * 100); gap.append((rows[i]["open"] / pc - 1) * 100); day.append((rows[i]["close"] / pc - 1) * 100)
+        bg, cg = ols(xs, gap); bd, cd = ols(xs, day)
+        if bg is None:
+            continue
+        last_u = ud[-1]
+        lr = uret.get(last_u)
+        out["indexes"].append({
+            "code": code, "name": name, "pairs": len(xs),
+            "beta_gap": round(bg, 2), "corr_gap": round(cg, 2), "beta_day": round(bd, 2), "corr_day": round(cd, 2),
+            "last_date": last_u, "last_pct": round(lr * 100, 2) if lr is not None else None,
+            "implied_gap_pct": round(bg * lr * 100, 2) if lr is not None else None,
+        })
+    if out["indexes"]:
+        best = max(out["indexes"], key=lambda r: abs(r["corr_gap"]))
+        c = abs(best["corr_gap"])
+        out.update(ok=True, best=best["name"],
+                   strength="高" if c >= 0.5 else "中" if c >= 0.3 else "低",
+                   note=(f"開盤跳空和前一晚「{best['name']}」最相關（相關係數 {best['corr_gap']}）："
+                         f"{best['name']}每漲 1%，這檔隔天開盤平均約 {best['beta_gap']:+.2f}%。"
+                         + (f"最近一晚（{best['last_date']}）{best['name']} {best['last_pct']:+.2f}%，依過去關係對應開盤約 {best['implied_gap_pct']:+.2f}%。"
+                            if best.get("implied_gap_pct") is not None else "")
+                         + "這是過去一年的平均關係，不是保證。"))
+    return out
+
+
 # ---------- 新聞 ----------
 POS = ["創高", "新高", "大漲", "漲停", "成長", "增加", "上修", "調升", "買超", "受惠", "大單", "獲利增", "轉盈", "強攻", "攻上", "看好", "優於預期"]
 NEG = ["大跌", "跌停", "衰退", "減少", "下修", "調降", "賣超", "虧損", "轉虧", "利空", "砍單", "示警", "不如預期", "重挫", "疲弱", "調節"]
@@ -408,6 +483,12 @@ def counter(sym: str, tech: dict, f: dict, v: dict, nw: list, pick: dict, events
         if tech["from_hi52_pct"] > -3:
             pts.append("接近一年高點，上方套牢賣壓雖少，但也沒有過去價格可參考支撐")
         watch.append(f"支撐 {tech['s1']} 是否守住（跌破代表多方論點失效）")
+    il = (pick.get("_intl") or {})
+    if il.get("ok"):
+        best = max(il["indexes"], key=lambda r: abs(r["corr_gap"]))
+        if il["strength"] != "低" and best.get("implied_gap_pct") is not None and best["implied_gap_pct"] <= -1:
+            pts.append(f"和美股連動{il['strength']}，最近一晚{best['name']} {best['last_pct']:+.2f}%，依過去關係開盤約 {best['implied_gap_pct']:+.2f}%")
+        watch.append(f"每晚的{best['name']}（這檔和它連動{il['strength']}）")
     mr = f.get("month_rev") or {}
     if mr.get("yoy") is not None and mr["yoy"] < 0:
         pts.append(f"{mr['ym']} 營收年減 {abs(mr['yoy'])}%，基本面沒有跟上股價")
@@ -519,12 +600,14 @@ def main() -> None:
     picks = {p["symbol"]: p for p in pj.get("picks", [])}
     syms = pj.get("symbols") or list(picks)
     m = load_market()
+    us = {code: us_series(code) for code, _ in US_IDX}
     out = []
     for sym in syms:
         pick = picks.get(sym, {})
         market = "上櫃" if (m["val"].get(sym) or {}).get("_mkt") == "上櫃" else "上市"
         rows = candles(sym)
         tech = technical(sym, rows)
+        intl = intl_link(rows, us)
         f = fundamentals(sym, m)
         v = valuation(sym, f.get("industry"), m)
         nw = news(sym, market)
@@ -532,8 +615,8 @@ def main() -> None:
         sc = scenarios(tech.get("close"), f, v)
         out.append({"symbol": sym, "name": pick.get("name") or (m["val"].get(sym) or {}).get("Name") or sym,
                     "market": market, "industry": f.get("industry"), "pick_reason": pick.get("reason"),
-                    "technical": tech, "news": nw, "fundamentals": f, "valuation": v, "scenarios": sc,
-                    "counter": counter(sym, tech, f, v, nw, pick, ev), "events": ev,
+                    "technical": tech, "intl": intl, "news": nw, "fundamentals": f, "valuation": v, "scenarios": sc,
+                    "counter": counter(sym, tech, f, v, nw, {**pick, "_intl": intl}, ev), "events": ev,
                     "audit": audit(sym, tech, f, v, nw, m)})
         print(f"{sym} {out[-1]['name']}：技術 {tech.get('daily_trend')}／新聞 {len(nw)}／EPS {f.get('eps_ytd')}／PE {v.get('self', {}).get('pe')}")
     (DATA / "research.json").write_text(json.dumps({
