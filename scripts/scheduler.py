@@ -80,6 +80,8 @@ def mark_done(session: str, sessions: dict) -> None:
 
 def fetch() -> dict:
     rc = sh(sys.executable, "scripts/fetch_data.py", check=False)
+    # 補充資料（融資融券、選擇權、櫃買、總經、行事曆、月營收、重大訊息）；失敗不影響主資料
+    sh(sys.executable, "scripts/fetch_extra.py", check=False)
     st = read_status()
     log(f"fetch_data 結束碼 {rc}，交易日 {st.get('trade_date')}，錯誤 {len(st.get('errors', []))} 個")
     return st

@@ -73,7 +73,26 @@
 <h2>近期重要事件</h2>
 <div class="scroll"><table id="events"></table></div>
 
-<p class="muted">資料來源：證交所、櫃買中心、FinMind（期交所資料）、鉅亨網、Yahoo 財經。每個交易日 08:23、15:37 由 GitHub Actions 自動更新。台股慣例：紅漲綠跌。</p>
+<h2>籌碼補充 <span class="muted" id="x-time"></span></h2>
+<div class="grid" id="x-chips"></div>
+<h3>期貨三大法人（台指期未平倉，口）</h3>
+<div class="scroll"><table id="x-fut"></table></div>
+<h3>借券賣出最多的 5 檔</h3>
+<div class="scroll"><table id="x-sbl"></table></div>
+
+<h2>國際與總經</h2>
+<div class="grid" id="x-macro"></div>
+
+<h2>經濟行事曆 <span class="muted">（FOMC 取自聯準會官網；其他官方網站擋自動程式，標「推估」的是通常公布時間）</span></h2>
+<div class="scroll"><table id="x-cal"></table></div>
+
+<h2>重點個股月營收 <span class="muted">（公開資訊觀測站資料，經 FinMind）</span></h2>
+<div class="scroll"><table id="x-rev"></table></div>
+
+<h2>重大訊息 <span class="muted">（公開資訊觀測站，經證交所 OpenAPI；先列你關注的股票）</span></h2>
+<div class="scroll"><table id="x-news"></table></div>
+
+<p class="muted">資料來源：證交所、櫃買中心、公開資訊觀測站、FinMind（期交所資料）、鉅亨網、聯準會。每個交易日 08:23、15:37 由 GitHub Actions 自動更新，早報 08:47、晚報 19:47 前完成。台股慣例：紅漲綠跌。</p>
 
 <script>
 const parseCSV = (text) => {
@@ -94,12 +113,41 @@ const load = async (n) => parseCSV(await (await fetch(`data/${n}.csv?t=${Date.no
 const cls = (v) => { const n = parseFloat(v); return isNaN(n) || n === 0 ? "" : n > 0 ? "up" : "down"; };
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+const card = (label, value, unit = "", note = "", color = "") =>
+  `<div class="card"><div class="muted">${esc(label)}</div><div class="v ${color}">${value ?? "—"} <span class="muted">${esc(unit)}</span></div><div class="muted">${esc(note)}</div></div>`;
+const sgn = (v, d = 0) => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toLocaleString("zh-TW", { maximumFractionDigits: d });
+const md = (d) => d ? d.slice(5).replace("-", "/") : "";
+function drawExtra(x) {
+  document.getElementById("x-time").textContent = `更新 ${x.generated_at.replace("T", " ")}`;
+  const c = [], m = x.margin, b = x.sbl, o = x.options, t = x.tpex;
+  if (m) {
+    c.push(card(`融資餘額（${md(m.date)}）`, (m.margin_amount_yi ?? "—").toLocaleString(), "億元", `增減 ${sgn(m.margin_amount_chg_yi, 1)} 億；${sgn(m.margin_chg)} 張`, cls(m.margin_amount_chg_yi)));
+    c.push(card(`融券餘額（${md(m.date)}）`, m.short_lots?.toLocaleString(), "張", `增減 ${sgn(m.short_chg)} 張；券資比 ${m.short_margin_ratio}%`, cls(m.short_chg)));
+  }
+  if (b) c.push(card(`借券賣出（${md(b.date)}）`, b.sold_lots?.toLocaleString(), "張", `借券賣出餘額 ${b.balance_lots?.toLocaleString()} 張（${sgn(b.balance_chg_lots)}）`));
+  if (o && o.pc_oi != null) c.push(card(`選擇權 Put/Call 比（${md(o.date)}）`, o.pc_oi, "%", `未平倉口數比；成交量比 ${o.pc_volume}%。高於 100% 常被視為偏多的避險部位`));
+  if (o && o.foreign_call_net != null) c.push(card(`外資選擇權（${md(o.inst_date)}）`, `買權 ${sgn(o.foreign_call_net)}`, "口", `賣權 ${sgn(o.foreign_put_net)} 口（正數 = 淨買方）`));
+  if (t) c.push(card(`櫃買指數（${md(t.date)}）`, t.close, "點", `${sgn(t.chg, 2)}（${sgn(t.pct, 2)}%）；外資 ${sgn(t.foreign_yi, 2)} 億、投信 ${sgn(t.trust_yi, 2)} 億、自營商 ${sgn(t.dealer_yi, 2)} 億`, cls(t.chg)));
+  document.getElementById("x-chips").innerHTML = c.join("");
+  if (x.futures_inst) table("x-fut", x.futures_inst.rows.map((r) => ({ ...r, who: r.who + `（${md(x.futures_inst.date)}）` })),
+    [["who","法人"],["long_oi","多單"],["short_oi","空單"],["net_oi","淨部位"],["net_deal","今日淨增減"]], ["net_oi","net_deal"]);
+  if (b) table("x-sbl", b.top, [["symbol","代號"],["name","名稱"],["sold_lots","借券賣出（張）"]]);
+  const g = x.macro || {}, mc = [];
+  if (g.ndx) mc.push(card("那斯達克 100", g.ndx.price?.toLocaleString(), "", `${sgn(g.ndx.pct, 2)}%（${g.ndx.time}）`, cls(g.ndx.pct)));
+  if (g.us10y) mc.push(card(`美國 10 年期公債殖利率（${md(g.us10y.date)}）`, g.us10y.value, "%", `${sgn(g.us10y.chg_bp)} 個基點；殖利率升 → 科技股估值壓力`, cls(g.us10y.chg_bp)));
+  if (g.fed) mc.push(card("Fed 政策利率（上限）", g.fed.rate, "%", `${g.fed.since} 起${g.fed.prev != null && g.fed.prev !== g.fed.rate ? `（前次 ${g.fed.prev}%）` : ""}`));
+  document.getElementById("x-macro").innerHTML = mc.join("") || '<span class="muted">暫無資料</span>';
+  if (x.calendar) table("x-cal", x.calendar.map((e) => ({ ...e, event: e.event + (e.estimated ? "（推估）" : "") })), [["date","日期（台北）"],["time","時間"],["event","事件"],["why","為什麼重要"],["source","來源"]]);
+  if (x.revenue) table("x-rev", x.revenue, [["symbol","代號"],["name","名稱"],["month","月份"],["revenue_yi","營收（億）"],["mom","月增 %"],["yoy","年增 %"]], ["mom","yoy"]);
+  if (x.news) table("x-news", (x.news.watch.length ? x.news.watch : x.news.latest), [["date","日期"],["symbol","代號"],["name","公司"],["title","主旨"]]);
+}
+
 function table(id, rows, cols, colored = []) {
   const el = document.getElementById(id);
   el.innerHTML = `<tr>${cols.map(([k, label]) => `<th class="${k==='reason'||k==='why'||k==='event'?'t':''}">${label}</th>`).join("")}</tr>` +
     rows.map(r => `<tr>${cols.map(([k]) => {
       const v = r[k] ?? ""; const c = colored.includes(k) ? cls(v) : "";
-      const wrap = ["reason", "trigger", "why", "event", "current", "threshold", "action"].includes(k) ? "wrap" : "";
+      const wrap = ["reason", "trigger", "why", "event", "current", "threshold", "action", "title", "source"].includes(k) ? "wrap" : "";
       return `<td class="${c} ${wrap}">${esc(v)}</td>`;
     }).join("")}</tr>`).join("");
 }
@@ -172,6 +220,7 @@ function table(id, rows, cols, colored = []) {
   daytrade.forEach(r => { r.chg = (r.close && r.prev_close) ? ((r.close / r.prev_close - 1) * 100).toFixed(2) : ""; });
   table("daytrade", daytrade, [["symbol","代號"],["name","名稱"],["market","市場"],["close","收盤"],["chg","漲跌 %"],["open","開"],["high","高"],["low","低"],["atr10_pct","10 日振幅 %"],["ma5","5 日線"],["ma20","月線"],["volume","成交量（張）"],["vol5_avg","5 日均量"]], ["chg"]);
   table("events", events, [["date","日期"],["event","事件"],["why","為什麼重要"]]);
+  fetch(`data/extra.json?t=${Date.now()}`).then((r) => r.json()).then(drawExtra).catch(() => {});
 })();
 </script>
 </body>
