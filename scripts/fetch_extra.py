@@ -72,12 +72,13 @@ def margin(days: list[dt.date]) -> dict:
         fin, sht, money = rows.get("融資(交易單位)"), rows.get("融券(交易單位)"), rows.get("融資金額(仟元)")
         if not fin or not sht:
             continue
-        fb, ft = fd.num(fin[3]), fd.num(fin[4])
-        sb, st = fd.num(sht[3]), fd.num(sht[4])
+        # 欄位：項目、買進、賣出、現金(券)償還、前日餘額、今日餘額
+        fb, ft = fd.num(fin[4]), fd.num(fin[5])
+        sb, st = fd.num(sht[4]), fd.num(sht[5])
         out = {"date": d.isoformat(), "margin_lots": ft, "margin_chg": ft - fb, "short_lots": st, "short_chg": st - sb,
                "short_margin_ratio": round(st / ft * 100, 2) if ft else None}
         if money:
-            mb, mt = fd.num(money[3]), fd.num(money[4])
+            mb, mt = fd.num(money[4]), fd.num(money[5])
             out.update(margin_amount_yi=round(mt / 1e5, 1), margin_amount_chg_yi=round((mt - mb) / 1e5, 1))
         return out
     raise RuntimeError("最近 3 個交易日都還沒有融資融券資料")
@@ -93,6 +94,7 @@ def sbl(days: list[dt.date]) -> dict:
         i_sell = f.index("當日賣出")
         i_bal = f.index("當日餘額", i_sell)
         i_prev = i_sell - 1
+        j["data"] = [r for r in j["data"] if r[0].strip() and "合計" not in r[1]]  # 去掉最後的合計列
         sold = sum(fd.num(r[i_sell]) or 0 for r in j["data"])
         bal = sum(fd.num(r[i_bal]) or 0 for r in j["data"])
         prev = sum(fd.num(r[i_prev]) or 0 for r in j["data"])
