@@ -119,6 +119,50 @@ function auditHTML(a) {
   return tbl(["項目", "數值", "來源", "資料日期", "狀態", "說明"], a.map((x) => [esc(x.item), esc(x.value ?? "－"), esc(x.source), esc((x.date || "－").replace("T", " ")), `<b class="s-${esc(x.status)}">${esc(x.status)}</b>`, esc(x.note)]));
 }
 
+// ---------- ⑨ Kronos AI K 線預測 ----------
+let KR = { daily: null, intra: null, score: null };
+const getJ = (u) => fetch(`${u}?t=${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+function fan(hist, x) {
+  // 近 30 天收盤＋未來 5 天 10%～90% 區間與中位數
+  const W = 520, H = 170, P = 30;
+  const n = hist.length, m = x.p50.length, all = hist.map((h) => h[1]).concat(x.p10, x.p90);
+  const lo = Math.min(...all), hi = Math.max(...all), sx = (i) => P + (i / (n + m - 1)) * (W - P - 8), sy = (v) => 8 + (1 - (v - lo) / (hi - lo || 1)) * (H - 24);
+  const line = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join("");
+  const last = [n - 1, hist[n - 1][1]];
+  const up = [last, ...x.p90.map((v, j) => [n + j, v])], dn = [last, ...x.p10.map((v, j) => [n + j, v])].reverse();
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto">
+    <path d="${line(up)}${line(dn).replace("M", "L")}Z" fill="#1a73e833" stroke="none"/>
+    <path d="${line(hist.map((h, i) => [i, h[1]]))}" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <path d="${line([last, ...x.p50.map((v, j) => [n + j, v])])}" fill="none" stroke="#1a73e8" stroke-width="2" stroke-dasharray="4 3"/>
+    <line x1="${sx(n - 1)}" x2="${sx(n - 1)}" y1="4" y2="${H - 14}" stroke="#888" stroke-dasharray="2 3"/>
+    <text x="2" y="14" font-size="10" fill="#888">${f(hi)}</text><text x="2" y="${H - 16}" font-size="10" fill="#888">${f(lo)}</text>
+    <text x="${sx(0)}" y="${H - 2}" font-size="10" fill="#888">${esc(hist[0][0].slice(5))}</text>
+    <text x="${sx(n - 1) - 24}" y="${H - 2}" font-size="10" fill="#888">${esc(hist[n - 1][0].slice(5))}</text></svg>`;
+}
+function kronosHTML(sym) {
+  const d = KR.daily;
+  if (!d) return `<p class="muted">還沒有 AI 預測（每個交易日開盤前自動產生）。</p>`;
+  let h = `<div class="muted">Kronos 是開源的 K 線基礎模型（全球 45 個交易所資料訓練）。每次抽樣 ${d.samples} 條可能走勢，取中位數當預測、10%～90% 當區間；做於 ${esc(d.made_at.replace("T", " "))}，用到 ${esc(Object.values(d.models)[0]?.symbols?.[sym]?.last_date || "")} 收盤。</div>`;
+  for (const [mid, mm] of Object.entries(d.models)) {
+    const x = mm.symbols[sym];
+    if (!x) continue;
+    const sc = KR.score?.daily?.[mid]?.["1"];
+    h += `<h3>${esc(mm.name)}　<span class="muted">${sc ? `過去成績：隔天誤差比猜不變 <b style="color:${sc.improve_pct > 0 ? "var(--down)" : "var(--up)"}">${sc.improve_pct > 0 ? "少 " + f(sc.improve_pct, 1) + "%（較準）" : "多 " + f(-sc.improve_pct, 1) + "%（較差）"}</b>（${sc.n} 次）` : "還沒有足夠的成績"}</span></h3>
+      <div class="two"><div>${fan(x.history, x)}</div><div>${tbl(["", "中位數", "10%～90% 區間", "上漲機率"], x.p50.map((v, j) => [`第 ${j + 1} 個交易日`, `<b>${f(v)}</b> ${sg((v / x.last_close - 1) * 100)}`, `${f(x.p10[j])}～${f(x.p90[j])}`, f(x.prob_up[j] * 100, 0) + "%"]))}</div></div>`;
+  }
+  const rs = (KR.intra?.rounds || []).filter((r) => r.symbol === sym);
+  if (rs.length) {
+    const byModel = {};
+    for (const r of rs) byModel[r.model] = r;   // 每個模型最新一輪
+    h += `<h3>盤中：接下來 30 分鐘（5 分 K）</h3>`;
+    for (const r of Object.values(byModel)) {
+      h += `<div class="muted">${esc(d.models[r.model]?.name || r.model)}，${esc(r.made_at)} 預測（用到 ${esc(r.last_bar)} 那根，收 ${f(r.last_close)}）</div>` +
+        tbl(["時間", "中位數", "區間", "上漲機率", "實際"], r.times.map((t, j) => [t, f(r.p50[j]), `${f(r.p10[j])}～${f(r.p90[j])}`, f(r.prob_up[j] * 100, 0) + "%", r.actual ? f(r.actual[j]) : "－"]));
+    }
+  }
+  return h + `<p class="muted">這是統計模型的機率性預測，台股沒有專門訓練過（微調版上線後會並列比較）；請搭配 🎯 成績單看它實際準不準。</p>`;
+}
+
 function render(s) {
   const t = s.technical || {};
   $("body").innerHTML = `
@@ -131,10 +175,15 @@ function render(s) {
     <div class="sec"><h3>⑤ 同業估值比較</h3>${valHTML(s.valuation || {})}</div>
     <div class="sec"><h3>⑥ 估值情境與敏感度</h3>${scenHTML(s.scenarios || {}, t.close)}</div>
     <div class="sec"><h3>⑦ 事件日曆</h3>${eventsHTML(s.events || [])}</div>
-    <div class="sec"><h3>⑧ 資料查核</h3>${auditHTML(s.audit || [])}</div>`;
+    <div class="sec"><h3>⑧ 資料查核</h3>${auditHTML(s.audit || [])}</div>
+    <div class="sec"><h3>⑨ AI K 線預測（Kronos）</h3>${kronosHTML(s.symbol)}</div>`;
 }
 
-fetch(`data/research.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+Promise.all([getJ("data/kronos/daily_latest.json"), getJ("data/kronos/score.json")]).then(async ([dl, sc]) => {
+  KR.daily = dl; KR.score = sc;
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
+  KR.intra = await getJ(`data/kronos/intraday/${today}.json`);
+}).then(() => fetch(`data/research.json?t=${Date.now()}`, { cache: "no-store" })).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
   $("asof").textContent = `產生時間 ${d.generated_at.replace("T", " ")}｜名單依據 ${d.picks_based_on} 收盤`;
   $("disc").textContent = d.disclaimer;
   if (d.errors && d.errors.length) $("msg").innerHTML = `<div class="err">有 ${d.errors.length} 個資料來源抓取失敗（相關欄位會顯示缺資料）：${d.errors.map(esc).join("；")}</div>`;
