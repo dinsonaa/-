@@ -22,6 +22,12 @@
   .stats .v { font-size:1.3rem; font-variant-numeric:tabular-nums; }
   .up { color:var(--up); } .down { color:var(--down); }
   #chart { height:460px; }
+  #chartbox { position:relative; }
+  #chartbox.big #chart { height:calc(100vh - 60px); }
+  #chartbox.big { position:fixed; inset:0; z-index:10; border-radius:0; background:var(--bg); }
+  #legend { position:absolute; left:14px; top:12px; z-index:3; font-size:.8rem; pointer-events:none; font-variant-numeric:tabular-nums; line-height:1.4; }
+  #chartbox.draw #chart { cursor:crosshair; }
+  #chartbox.big #bigbtn { position:absolute; right:14px; top:10px; z-index:4; }
   .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; margin:8px 0; }
   .ok { background:#e8f5e9; color:#1e5e2a; padding:8px 10px; border-radius:8px; font-size:.85rem; margin:8px 0; }
   #keybox { display:none; }
@@ -52,6 +58,7 @@
   <button data-tf="5" class="tf">5 秒</button>
   <button data-tf="60" class="tf on">1 分</button>
   <button data-tf="300" class="tf">5 分</button>
+  <button data-tf="900" class="tf">15 分</button>
   <span style="flex:1"></span>
   <button id="keyclear" class="muted">清除金鑰</button>
 </div>
@@ -61,6 +68,12 @@
   <label><input type="checkbox" data-ind="vwap" checked> <span style="color:#f2a900">VWAP</span></label>
   <label><input type="checkbox" data-ind="ema" checked> <span style="color:#1a73e8">EMA5</span>／<span style="color:#9334e6">EMA20</span></label>
   <label><input type="checkbox" data-ind="bb"> <span style="color:#888">布林通道 20,2</span></label>
+  <label><input type="checkbox" data-ind="lv" checked> 昨收／今高低／漲跌停</label>
+  <label><input type="checkbox" data-ind="rsi"> <span style="color:#e8710a">RSI 14</span></label>
+  <span style="flex:1"></span>
+  <button id="drawbtn" title="按下後在圖上點一下，就在那個價位畫一條水平線；價格穿過時會提醒">✏️ 畫線＋提醒</button>
+  <button id="drawclear">清除畫線</button>
+  <button id="bigbtn">⛶ 放大</button>
 </div>
 
 <div id="msg"></div>
@@ -74,7 +87,7 @@
   <div class="card"><div class="muted">連線狀態</div><div class="v" id="conn">未連線</div></div>
 </div>
 
-<div class="card"><div id="chart"></div></div>
+<div class="card" id="chartbox"><div id="legend"></div><div id="chart"></div></div>
 <div class="card" style="margin-top:10px">
   <div class="muted">盤中提示（以 1 分 K 計算，每 5 分鐘更新；<span id="adv-time">—</span>）</div>
   <div id="advice" style="margin-top:4px">等待資料…</div>
@@ -113,7 +126,13 @@
     upColor: "#d93026", downColor: "#1e8e3e", borderUpColor: "#d93026", borderDownColor: "#1e8e3e",
     wickUpColor: "#d93026", wickDownColor: "#1e8e3e",
   });
-  const vol = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "vol" });
+  const vol = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "vol", lastValueVisible: false, priceLineVisible: false });
+  // 主圖刻度把昨收、今高、今低也算進去，參考線才會落在 K 棒區、不會壓到成交量
+  candles.applyOptions({ autoscaleInfoProvider: (orig) => {
+    const r = orig(); if (!r || !indOn.lv) return r;
+    const xs = [prevClose, dayHi, dayLo].filter((x) => x != null);
+    return { ...r, priceRange: { minValue: Math.min(r.priceRange.minValue, ...xs), maxValue: Math.max(r.priceRange.maxValue, ...xs) } };
+  } });
   chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
   const lineOpt = (color, style = 0) => ({ color, lineWidth: 1.5, lineStyle: style, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
   const ind = {
@@ -121,7 +140,96 @@
     ema: [chart.addLineSeries(lineOpt("#1a73e8")), chart.addLineSeries(lineOpt("#9334e6"))],
     bb: [chart.addLineSeries(lineOpt("#888", 2)), chart.addLineSeries(lineOpt("#888", 2)), chart.addLineSeries(lineOpt("#888", 2))],
   };
-  const indOn = JSON.parse(localStorage.getItem("indOn") || '{"vwap":true,"ema":true,"bb":false}');
+  // RSI 畫在圖的最下方一條（自己的刻度），打開時主圖往上縮
+  const rsiS = chart.addLineSeries({ ...lineOpt("#e8710a"), priceScaleId: "rsi", lastValueVisible: true });
+  chart.priceScale("rsi").applyOptions({ scaleMargins: { top: 0.82, bottom: 0.02 } });
+  rsiS.createPriceLine({ price: 70, color: "#e8710a66", lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+  rsiS.createPriceLine({ price: 30, color: "#e8710a66", lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+  ind.rsi = [rsiS];
+  const indOn = Object.assign({ lv: true }, JSON.parse(localStorage.getItem("indOn") || '{"vwap":true,"ema":true,"bb":false}'));
+  function layoutScales() {
+    const r = indOn.rsi;
+    chart.priceScale("right").applyOptions({ scaleMargins: { top: 0.08, bottom: r ? 0.38 : 0.25 } });
+    chart.priceScale("vol").applyOptions({ scaleMargins: { top: r ? 0.64 : 0.8, bottom: r ? 0.2 : 0 } });
+  }
+  function rsiArr(c, n = 14) {
+    const out = []; let g = 0, l = 0;
+    for (let i = 0; i < c.length; i++) {
+      if (i === 0) { out.push(null); continue; }
+      const d = c[i] - c[i - 1], up = Math.max(d, 0), dn = Math.max(-d, 0);
+      if (i <= n) { g += up / n; l += dn / n; out.push(i < n ? null : l === 0 ? 100 : 100 - 100 / (1 + g / l)); }
+      else { g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; out.push(l === 0 ? 100 : 100 - 100 / (1 + g / l)); }
+    }
+    return out;
+  }
+
+  // ---------- 參考價位線：昨收、今高、今低、漲停、跌停 ----------
+  let refLines = [], dayHi = null, dayLo = null, limUp = null, limDn = null;
+  function drawRefLines() {
+    refLines.forEach((l) => candles.removePriceLine(l)); refLines = [];
+    if (!indOn.lv) return;
+    const add = (price, color, title, style = 2) => price != null && refLines.push(candles.createPriceLine({ price, color, lineWidth: 1, lineStyle: style, axisLabelVisible: true, title }));
+    add(prevClose, "#888", "昨收");
+    add(dayHi, "#d9302699", "今高", 1); add(dayLo, "#1e8e3e99", "今低", 1);
+    add(limUp, "#d93026", "漲停", 0); add(limDn, "#1e8e3e", "跌停", 0);
+  }
+
+  // ---------- 自己畫的水平線＋穿越提醒（依代號存在這台裝置）----------
+  let drawMode = false, userLines = [], lastP = null;
+  const ulKey = () => "lines:" + symbol;
+  function loadUserLines() {
+    userLines.forEach((u) => candles.removePriceLine(u.line)); userLines = [];
+    for (const price of JSON.parse(localStorage.getItem(ulKey()) || "[]")) addUserLine(price, false);
+  }
+  function addUserLine(price, save = true) {
+    const line = candles.createPriceLine({ price, color: "#1a73e8", lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: "提醒" });
+    userLines.push({ price, line });
+    if (save) localStorage.setItem(ulKey(), JSON.stringify(userLines.map((u) => u.price)));
+  }
+  function beep() {
+    try { const a = new AudioContext(), o = a.createOscillator(); o.connect(a.destination); o.frequency.value = 880; o.start(); o.stop(a.currentTime + 0.25); } catch {}
+  }
+  function checkCross(p) {
+    if (lastP != null) for (const u of userLines) {
+      if ((lastP < u.price && p >= u.price) || (lastP > u.price && p <= u.price)) {
+        const t = `${symbol} ${p >= u.price ? "向上穿過" : "向下跌破"} ${u.price}（現價 ${p}）`;
+        showMsg("🔔 " + t, "ok"); beep();
+        if (window.Notification && Notification.permission === "granted") new Notification("價位提醒", { body: t });
+      }
+    }
+    lastP = p;
+  }
+
+  // ---------- 滑鼠移到 K 棒上顯示數值 ----------
+  function legendFor(b, i) {
+    if (!b) { $("legend").textContent = ""; return; }
+    const r = lastCalc, f2 = (x) => (x == null ? "—" : rt(x));
+    const prev = i > 0 ? bars[i - 1].close : prevClose, ch = prev ? ((b.close - prev) / prev) * 100 : null;
+    const cl = b.close >= b.open ? "up" : "down";
+    let h = `<span class="${cl}">開 ${f2(b.open)} 高 ${f2(b.high)} 低 ${f2(b.low)} 收 ${f2(b.close)}${ch == null ? "" : `（${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%）`}</span>　量 ${Math.round(b.volume).toLocaleString("zh-TW")}`;
+    const parts = [];
+    if (r && indOn.vwap && r.vwap[i] != null) parts.push(`<span style="color:#f2a900">VWAP ${f2(r.vwap[i])}</span>`);
+    if (r && indOn.ema) parts.push(`<span style="color:#1a73e8">EMA5 ${f2(r.e5[i])}</span>`, `<span style="color:#9334e6">EMA20 ${f2(r.e20[i])}</span>`);
+    if (r && indOn.bb && r.up[i] != null) parts.push(`<span style="color:#888">布林 ${f2(r.lo[i])}～${f2(r.up[i])}</span>`);
+    if (r && indOn.rsi && r.rsi[i] != null) parts.push(`<span style="color:#e8710a">RSI ${r.rsi[i].toFixed(1)}</span>`);
+    if (parts.length) h += "<br>" + parts.join("　");
+    $("legend").innerHTML = h;
+  }
+  let lastCalc = null, hoverT = null;
+  chart.subscribeCrosshairMove((pm) => {
+    hoverT = pm && pm.time != null ? pm.time : null;
+    const i = hoverT == null ? bars.length - 1 : bars.findIndex((b) => b.time === hoverT);
+    legendFor(bars[i], i);
+  });
+  chart.subscribeClick((pm) => {
+    if (!drawMode || !pm.point) return;
+    const price = candles.coordinateToPrice(pm.point.y);
+    if (price == null) return;
+    TK = tickOf(price, symbol);
+    addUserLine(Number(rt(price)));
+    drawMode = false; $("chartbox").classList.remove("draw"); $("drawbtn").classList.remove("on");
+    if (window.Notification && Notification.permission === "default") Notification.requestPermission();
+  });
   let bars = [];          // 目前週期的 K 棒（含 pv 供 VWAP）
 
   const bucket = (tSec) => Math.floor((tSec + TZ) / tf) * tf;
@@ -175,6 +283,10 @@
     ind.vwap[0].setData(indOn.vwap ? pts(r.vwap) : []);
     ind.ema[0].setData(indOn.ema ? pts(r.e5) : []); ind.ema[1].setData(indOn.ema ? pts(r.e20) : []);
     ind.bb[0].setData(indOn.bb ? pts(r.up) : []); ind.bb[1].setData(indOn.bb ? pts(r.mid) : []); ind.bb[2].setData(indOn.bb ? pts(r.lo) : []);
+    r.rsi = rsiArr(bars.map((b) => b.close));
+    ind.rsi[0].setData(indOn.rsi ? pts(r.rsi) : []);
+    lastCalc = r;
+    if (hoverT == null) legendFor(bars[bars.length - 1], bars.length - 1);
   }
   setInterval(() => refreshInd(false), 1000);
 
@@ -226,6 +338,10 @@
   }
   let current = null;
   function onTrade(x) {
+    checkCross(x.p);
+    if (dayHi == null || x.p > dayHi || x.p < dayLo) {
+      dayHi = dayHi == null ? x.p : Math.max(dayHi, x.p); dayLo = dayLo == null ? x.p : Math.min(dayLo, x.p); drawRefLines();
+    }
     trades.push(x);
     if (trades.length > 200000) trades = trades.slice(-150000);
     const k = bucket(x.t);
@@ -308,6 +424,10 @@
     try {
       const q = await rest(`/intraday/quote/${encodeURIComponent(symbol)}`);
       prevClose = q.previousClose ?? q.referencePrice ?? null;
+      dayHi = q.highPrice ?? null; dayLo = q.lowPrice ?? null; limUp = limDn = null;
+      const ref = q.lastPrice ?? q.closePrice ?? prevClose;
+      if (ref) { TK = tickOf(ref, symbol); candles.applyOptions({ priceFormat: { type: "price", precision: TK < 0.1 ? 2 : TK < 1 ? 1 : 0, minMove: TK } }); }
+      rest(`/intraday/ticker/${encodeURIComponent(symbol)}`).then((t) => { limUp = t.limitUpPrice ?? null; limDn = t.limitDownPrice ?? null; drawRefLines(); }).catch(() => {});
       $("name").textContent = `${symbol} ${q.name || ""}`;
       const last = q.lastPrice ?? q.closePrice;
       if (last != null) showPrice(last);
@@ -398,6 +518,7 @@
     showMsg("");
     const ok = await loadBase();
     if (ok === false) { $("keybox").style.display = "block"; return; }
+    lastP = null; drawRefLines(); loadUserLines();
     rebuild(); updateAdvice();
     if (ws && authed && ws.readyState === 1) subscribe(); // 沿用同一條連線，免費方案只能開一條
     else connect();
@@ -431,8 +552,13 @@
   }).catch(() => {});
   document.querySelectorAll("#inds input").forEach((cb) => {
     cb.checked = !!indOn[cb.dataset.ind];
-    cb.onchange = () => { indOn[cb.dataset.ind] = cb.checked; localStorage.setItem("indOn", JSON.stringify(indOn)); refreshInd(true); };
+    cb.onchange = () => { indOn[cb.dataset.ind] = cb.checked; localStorage.setItem("indOn", JSON.stringify(indOn)); layoutScales(); drawRefLines(); refreshInd(true); };
   });
+  layoutScales();
+  $("drawbtn").onclick = () => { drawMode = !drawMode; $("chartbox").classList.toggle("draw", drawMode); $("drawbtn").classList.toggle("on", drawMode); if (drawMode) showMsg("在圖上點一下要畫線的價位", "ok"); };
+  $("drawclear").onclick = () => { localStorage.removeItem(ulKey()); loadUserLines(); };
+  $("bigbtn").onclick = () => { const on = $("chartbox").classList.toggle("big"); $("bigbtn").textContent = on ? "✕ 縮小" : "⛶ 放大"; if (on) $("chartbox").append($("bigbtn")); else $("drawclear").after($("bigbtn")); };
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && $("chartbox").classList.contains("big")) $("bigbtn").click(); });
   document.querySelectorAll(".tf").forEach((b) => b.onclick = () => {
     document.querySelectorAll(".tf").forEach((x) => x.classList.remove("on"));
     b.classList.add("on"); tf = Number(b.dataset.tf); rebuild();
