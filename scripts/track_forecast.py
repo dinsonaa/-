@@ -315,6 +315,9 @@ def main() -> None:
                 af = FUND_W * fa if h == 5 else 0.0
                 y = yt + an + af
                 sd = mdl["resid"]
+                cap = ((1.1 ** h) - 1) * 100 / sig        # 漲跌停限制（每天 ±10%）
+                floor_ = (1 - (0.9 ** h)) * 100 / sig
+                lo_s, hi_s = max(y - sd, -floor_), min(y + sd, cap)
                 rec = {
                     "id": rid, "basket": bk["id"], "symbol": sym, "name": name, "h": h,
                     "base_date": base, "base_close": close, "target_est": add_weekdays(dt.date.fromisoformat(base), h).isoformat(),
@@ -323,10 +326,10 @@ def main() -> None:
                     "sigma_pct": round(sig, 2),
                     "pred_tech_pct": round(yt * sig, 2), "adj_news_pct": round(an * sig, 2), "adj_fund_pct": round(af * sig, 2),
                     "pred_pct": round(y * sig, 2),
-                    "lo_pct": round((y - sd) * sig, 2), "hi_pct": round((y + sd) * sig, 2),
+                    "lo_pct": round(lo_s * sig, 2), "hi_pct": round(hi_s * sig, 2),
                     "prob_up": round(phi(y / sd) * 100, 1),
                     "pred_close": round(close * (1 + y * sig / 100), 2),
-                    "lo_close": round(close * (1 + (y - sd) * sig / 100), 2), "hi_close": round(close * (1 + (y + sd) * sig / 100), 2),
+                    "lo_close": round(close * (1 + lo_s * sig / 100), 2), "hi_close": round(close * (1 + hi_s * sig / 100), 2),
                     "factors": [{"name": "平均漂移", "pct": round(mdl["b"] * sig, 2)}]
                                + [{"name": n, "value": round(float(v), 2), "pct": round(float(c) * sig, 2)} for n, v, c in zip(FEATS, x, contrib)],
                     "news_used": [u["title"] for u in used][:5],
@@ -343,7 +346,7 @@ def main() -> None:
                     rec = old or {**rec, "status": "已過開盤，未列入成績"}
                 st["preds"][h] = rec
             out_b["stocks"].append(st)
-            print(f"{sym} {name} {base} 收 {close}：" + "；".join(
+            print(f"{sym} {name} {base} 收 {close}（20 日波動 {sig:.2f}%，新聞 {len(used)} 則淨 {net:+.1f}，{fa_note}）：" + "；".join(
                 f"{h}日 {p['pred_pct']:+.2f}%（{p['lo_pct']:+.1f}～{p['hi_pct']:+.1f}）" for h, p in st["preds"].items()))
         mine = [r for r in log if r["basket"] == bk["id"]]
         out_b["live"] = {h: summarize([r for r in mine if r["h"] == h]) for h in HORIZONS}
@@ -358,6 +361,7 @@ def main() -> None:
     for b in report["baskets"]:
         for h, bt in b["backtest"].items():
             print(f"[{b['id']}] 歷史模擬 {h} 日：方向命中 {bt.get('hit')}%（永遠猜漲 {bt.get('hit_always_up')}%），n={bt.get('n')}")
+        print(f"[{b['id']}] 權重（1 日）：", b["weights"].get(1))
     if R.errors:
         print("錯誤：", *R.errors, sep="\n  ")
 
