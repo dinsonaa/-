@@ -465,7 +465,8 @@ def build_daytrade(quotes: dict) -> list[dict]:
     out = []
     for code, q in top:
         try:
-            bars, market = tw_daily(code, quotes, days=60)
+            bars, market = tw_daily(code, quotes, days=150)   # 約 100 個交易日，也拿來算和美股的連動
+            DT_BARS[code] = bars
             c = [b["close"] for b in bars]
             trs = []
             for i in range(max(1, len(bars) - 10), len(bars)):
@@ -489,6 +490,58 @@ def build_daytrade(quotes: dict) -> list[dict]:
     return out
 
 
+DT_BARS: dict[str, list[dict]] = {}
+US_LINK = [("費城半導體", "GI:SOX:INDEX", "^SOX"), ("那斯達克", "GI:IXIC:INDEX", "^IXIC")]
+
+
+def us_overnight(trade_day: dt.date) -> dict:
+    """美股前一晚漲跌與一年歷史（算連動用）。
+    fresh＝美股這次收盤在台股 trade_day 收盤之後，也就是「下一個台股交易日開盤前的那一晚」。
+    早上 08:23 那次會是 True；下午收盤後那次美股還沒開，會是 False（明早再更新）。"""
+    out = {"fresh": False, "idx": {}}
+    try:
+        q = cnyes_quotes([c for _, c, _ in US_LINK])
+    except Exception as e:  # noqa: BLE001
+        fail("美股隔夜", e); q = {}
+    tw_close = dt.datetime.combine(trade_day, dt.time(13, 30), TZ)
+    for name, code, fm in US_LINK:
+        try:
+            hist = {r["date"]: float(r["Close"]) for r in finmind("USStockPrice", fm, NOW.date() - dt.timedelta(days=200)) if r.get("Close")}
+        except Exception as e:  # noqa: BLE001
+            fail(f"美股歷史 {fm}", e); hist = {}
+        x = q.get(code) or {}
+        out["idx"][name] = {"pct": num(x.get("pct")), "time": x.get("time"), "hist": hist}
+        if x.get("time") and x["time"] > tw_close:
+            out["fresh"] = True
+    return out
+
+
+def us_link(bars: list[dict], hist: dict[str, float]) -> tuple[float, float, int] | None:
+    """前一晚美股漲跌（%）對台股隔天開盤跳空（%）的迴歸斜率與相關係數。"""
+    ud = sorted(hist)
+    if len(ud) < 40 or len(bars) < 40:
+        return None
+    ur = {ud[i]: hist[ud[i]] / hist[ud[i - 1]] - 1 for i in range(1, len(ud))}
+    xs, ys, j = [], [], 0
+    for i in range(1, len(bars)):
+        t, pt = bars[i]["date"].isoformat(), bars[i - 1]["date"].isoformat()
+        while j + 1 < len(ud) and ud[j + 1] < t:
+            j += 1
+        u = ud[j]
+        if not (pt <= u < t) or u not in ur or not bars[i - 1]["close"] or not bars[i]["open"]:
+            continue
+        xs.append(ur[u] * 100); ys.append((bars[i]["open"] / bars[i - 1]["close"] - 1) * 100)
+    n = len(xs)
+    if n < 30:
+        return None
+    mx, my = sum(xs) / n, sum(ys) / n
+    sxx = sum((a - mx) ** 2 for a in xs); syy = sum((b - my) ** 2 for b in ys)
+    sxy = sum((a - mx) * (b - my) for a, b in zip(xs, ys))
+    if not sxx or not syy:
+        return None
+    return sxy / sxx, sxy / (sxx * syy) ** 0.5, n
+
+
 def build_picks(daytrade: list[dict], trade_day: dt.date) -> None:
     """從當沖候選股挑 5 檔給即時當沖頁（富果免費版只能即時訂閱 5 檔）。
 
@@ -496,7 +549,11 @@ def build_picks(daytrade: list[dict], trade_day: dt.date) -> None:
       振幅：10 日平均真實振幅 %（上限 12），振幅大，當沖才有價差可賺
       量能：今日量 ÷ 5 日均量（上限 3），有人氣、進出容易
       趨勢：收盤 > 5 日線、5 日線 > 月線、今日收紅，各加分
+      國際：和美股（費半／那指）隔夜連動明顯的股票（相關係數 ≥ 0.3），
+            依「前一晚美股漲跌 × 過去連動幅度」推估開盤跳空，每 +1% 分數 ×1.05（最多 ±20%）。
+            只在美股已經收盤、台股還沒開盤的早上那次套用。
     這是機械式篩選，不是投資建議。"""
+    us = us_overnight(trade_day)
     scored = []
     for r in daytrade:
         atr, vol, v5 = r.get("atr10_pct"), r.get("volume"), r.get("vol5_avg")
@@ -507,13 +564,30 @@ def build_picks(daytrade: list[dict], trade_day: dt.date) -> None:
             + 0.5 * (r["close"] > (r["prev_close"] or 1e12))
         score = min(atr, 12) * (0.5 + 0.5 * min(vr, 3)) * (1 + 0.15 * trend)
         why = [f"振幅 {atr:.1f}%", f"量是 5 日均量 {vr:.1f} 倍"]
+        link = None
+        for name, v in us["idx"].items():
+            lk = us_link(DT_BARS.get(r["symbol"], []), v["hist"])
+            if lk and (link is None or abs(lk[1]) > abs(link[2])):
+                link = (name, lk[0], lk[1], v["pct"])
+        implied = None
+        if link and link[2] >= 0.3 and us["fresh"] and link[3] is not None:
+            implied = link[1] * link[3]
+            score *= 1 + 0.05 * max(-4.0, min(4.0, implied))
+            why.append(f"和{link[0]}連動（相關 {link[2]:.2f}），昨晚 {link[3]:+.1f}% → 推估開盤 {implied:+.1f}%")
         if r["close"] > (r["ma5"] or 1e12):
             why.append("站上 5 日線")
         if (r["ma5"] or 0) > (r["ma20"] or 1e12):
             why.append("5 日線在月線上")
         scored.append({"symbol": r["symbol"], "name": r["name"], "close": r["close"],
-                       "score": round(score, 2), "reason": "、".join(why)})
+                       "score": round(score, 2), "reason": "、".join(why),
+                       "us_link": link[0] if link else None, "us_corr": round(link[2], 2) if link else None,
+                       "us_beta": round(link[1], 2) if link else None,
+                       "implied_gap": round(implied, 2) if implied is not None else None})
     top = sorted(scored, key=lambda x: x["score"], reverse=True)[:5]
+    log(f"美股隔夜：{'已納入' if us['fresh'] else '未納入（美股還沒開）'} " +
+        "、".join(f"{k} {v['pct']}%（歷史 {len(v['hist'])} 天）" for k, v in us["idx"].items()))
+    for x in scored:
+        log(f"  {x['symbol']} {x['name']} 分數 {x['score']} 連動 {x['us_link']} 相關 {x['us_corr']} 斜率 {x['us_beta']} 推估 {x['implied_gap']}")
     if len(top) < 5:
         raise RuntimeError("可挑選的股票不足 5 檔")
     for i, t in enumerate(top, 1):
@@ -522,7 +596,9 @@ def build_picks(daytrade: list[dict], trade_day: dt.date) -> None:
     (DATA / "picks.json").write_text(json.dumps({
         "based_on": trade_day.isoformat(), "generated_at": NOW.isoformat(timespec="minutes"),
         "symbols": [t["symbol"] for t in top], "picks": top,
-        "note": "依振幅、量能、趨勢自動打分的當沖觀察名單，不是投資建議。",
+        "note": "依振幅、量能、趨勢與美股隔夜連動自動打分的當沖觀察名單，不是投資建議。",
+        "us_overnight": {"applied": us["fresh"], **{k: v["pct"] for k, v in us["idx"].items()},
+                         "note": "已納入昨晚美股" if us["fresh"] else "美股今晚還沒開盤，明早 08:23 更新時會納入"},
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
