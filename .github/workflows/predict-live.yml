@@ -40,6 +40,10 @@ jobs:
           hm=$(TZ=Asia/Taipei date +%H%M)
           if [ -z "${{ inputs.force_minutes }}" ] && [ "$hm" -ge 1200 ]; then
             echo "現在 $hm，已過中午，這次略過"; echo "skip=true" >> "$GITHUB_OUTPUT"
+          # 太早開始的（例如半夜手動更新資料後被連帶叫醒）撐不到 13:25：GitHub 單次上限 330 分鐘，
+          # 07:55 前開始的會在收盤前被砍掉，還會占住位置讓早上的那班排隊。交給排程接力 08:44 那班。
+          elif [ -z "${{ inputs.force_minutes }}" ] && [ "$hm" -lt 0755 ]; then
+            echo "現在 $hm，太早（撐不到收盤），這次略過"; echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi

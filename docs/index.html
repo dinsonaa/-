@@ -156,7 +156,14 @@ function table(id, rows, cols, colored = []) {
   try {
     const status = await (await fetch(`data/status.json?t=${Date.now()}`)).json();
     document.getElementById("asof").textContent = `最後更新：${status.updated_at.replace("T", " ")}（台北時間）・交易日 ${status.trade_date}`;
-    if (status.errors?.length) document.getElementById("errs").innerHTML =
+    // 資料是不是落後：平日 16:00 後應該已有今天的收盤；其他時間應該是前一個平日
+    const tpe = new Date(Date.now() + 8 * 3600e3), wd = tpe.getUTCDay(), hm = tpe.getUTCHours() * 100 + tpe.getUTCMinutes();
+    const exp = new Date(tpe); if (!(wd >= 1 && wd <= 5 && hm >= 1600)) do exp.setUTCDate(exp.getUTCDate() - 1); while ([0, 6].includes(exp.getUTCDay()));
+    const expDay = exp.toISOString().slice(0, 10);
+    const stale = status.trade_date && status.trade_date < expDay;
+    if (stale) document.getElementById("errs").insertAdjacentHTML("beforeend",
+      `<p class="err">⚠ 資料停在 ${esc(status.trade_date)}，照時間應該已經有 ${expDay} 的收盤資料（若那天休市可以忽略）。下面的數字可能是舊的。</p>`);
+    if (status.errors?.length) document.getElementById("errs").innerHTML +=
       `<p class="err">這次有 ${status.errors.length} 項資料沒抓到，先沿用上一次的數字：${status.errors.map(esc).join("；")}</p>`;
   } catch { document.getElementById("asof").textContent = ""; }
 

@@ -134,8 +134,12 @@ def main() -> int:
         sessions = read_status().get("sessions", {})
         st = fetch()
         missing_inst = any(e.startswith("三大法人") for e in st.get("errors", []))
-        retry = (not run_now and session == "post" and st.get("trade_date") == today
-                 and missing_inst and now().time() < POST_DEADLINE)
+        # 盤後：證交所還沒出今天的收盤（交易日還停在昨天）或三大法人還沒公布 → 先不算完成，10 分鐘後再抓。
+        # 以前只有「三大法人缺」才重試，證交所晚出收盤時會把昨天的資料當成今天的盤後更新，直接結束。
+        # 休市日交易日不會變，重試到 17:30 就停，不影響其他東西。
+        not_out = st.get("trade_date") != today and t.weekday() < 5
+        retry = (not run_now and session == "post" and (missing_inst or not_out)
+                 and now().time() < POST_DEADLINE)
         if not retry and not run_now:
             mark_done(session, sessions)
         else:
@@ -144,7 +148,7 @@ def main() -> int:
         save(f"資料更新 {now():%Y-%m-%d %H:%M}")
         if not retry:
             break
-        log("三大法人還沒公布，10 分鐘後重試")
+        log(("今天的收盤資料還沒出來" if not_out else "三大法人還沒公布") + "，10 分鐘後重試")
         time.sleep(600)
 
     if session == "pre":
