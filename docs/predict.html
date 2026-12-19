@@ -86,12 +86,14 @@ async function main() {
       ["平均誤差（跳）", f(o.mae_ticks, 3)],
       ["猜不變的誤差（跳）", f(o.naive_mae_ticks, 3)],
       ["比猜不變改善", imp(o.improve_pct)],
+      ["平方誤差版改善", o.rmse_improve_pct == null ? "－" : imp(o.rmse_improve_pct)],
     ].map(([k, v]) => `<div class="card"><div class="muted">${k}</div><div class="v">${v}</div></div>`).join("");
     table($("today"), ["股票", "對答案次數", "誤差", "猜不變誤差", "改善", "有喊方向", "方向命中", "區間命中", "現價", "VWAP", "建議"],
       (latest.symbols || []).map((x) => [
         `${esc(x.symbol)} ${esc(x.name)}`, x.evals, f(x.mae, 3), f(x.naive_mae, 3), imp(x.improve_pct),
-        x.calls ?? "－", pct(x.dir_hit), pct(x.band_cover, 0), f(x.now, 2), f(x.vwap, 2), `<span style="white-space:normal">${esc(x.advice || "－")}</span>`,
+        x.calls ?? "－", pct(x.dir_hit), pct(x.band_cover, 0), f(x.now?.price ?? x.close, 2), f(x.vwap, 2), `<span style="white-space:normal">${esc(x.advice || "－")}</span>`,
       ]));
+    if (latest.cost_note) $("cards").insertAdjacentHTML("afterend", `<p class="muted">${esc(latest.cost_note)}</p>`);
     if (!sum && latest.model) sum = { model: latest.model, signals: Object.keys(latest.model.beta || {}), history: [] };
   }
   const hist = (sum && sum.history) || [];
@@ -120,7 +122,7 @@ async function main() {
   }
   const m = sum && sum.model;
   if (m && m.beta) {
-    $("modelnote").textContent = `用最近 ${m.samples} 筆樣本學出來；收斂強度 λ=${m.lam_k}，保守係數 ${m.shrink}（0＝完全不信模型，1＝全信），區間寬度 ${m.band_k}。`;
+    $("modelnote").textContent = `用最近 ${m.samples} 筆樣本學出來；收斂強度 λ=${m.lam_k}，保守係數 ${m.shrink}（0＝完全不信模型，1＝全信）${m.zone != null ? `，預測小於 ${m.zone} 跳就猜不變` : ""}，區間寬度 ${m.band_k}。保守係數和不動區用最近 600 筆的「平均絕對誤差」挑，和成績單同一把尺。`;
     const vals = Object.values(m.beta).map(Math.abs), mx = Math.max(...vals, 1e-9);
     table($("model"), ["訊號", "權重", ""], Object.entries(m.beta).map(([k, b]) => [
       esc(k), f(b, 3),

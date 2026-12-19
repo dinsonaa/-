@@ -8,6 +8,7 @@
   1. 技術模型：用這組 5 檔過去一年的日 K，把「隔天（或 5 天後）漲跌」對 8 個數字做脊迴歸（ridge）：
      今天漲跌、5 日漲跌、離 20／60 日線多遠、RSI、量比、在 20 日高低區間的位置、前一晚費城半導體漲跌。
      漲跌都先除以這檔最近 20 天的波動，5 檔可以共用一個模型。
+     再乘上「樣本外校準倍數」（0～1）：用滾動歷史模擬的樣本外預測估出來；模型沒用時接近 0，預測退回「不變」。
   2. 新聞調整：Yahoo 股市新聞 RSS 近 3 天標題的偏多／偏空字詞，淨值每 1 則調 ±0.05 個波動單位（最多 ±3 則）。
   3. 財報調整（只用在 5 日）：最新月營收年增 ≥30% 且月增 ≥0 → +0.05；年增 <0 → −0.05。
   新聞與財報的調整沒有經過回測，所以權重刻意很小，成績單會分開記「只用技術模型」和「加上新聞財報」兩種分數。
@@ -137,9 +138,32 @@ def predict(m, x):
     return float(m["b"] + z @ m["w"]), z * m["w"]
 
 
+def metrics(p: np.ndarray, y: np.ndarray, r1: np.ndarray) -> dict:
+    big = np.abs(p) >= np.quantile(np.abs(p), 0.7)
+    called = p != 0
+    return {
+        "hit": round(float(np.mean(np.sign(p[called]) == np.sign(y[called]))) * 100, 1) if called.any() else None,
+        "hit_always_up": round(float(np.mean(y > 0)) * 100, 1),
+        "hit_follow_today": round(float(np.mean(np.sign(r1[r1 != 0]) == np.sign(y[r1 != 0]))) * 100, 1),
+        "rmse_sigma": round(float(np.sqrt(np.mean((p - y) ** 2))), 3),
+        "rmse_zero_sigma": round(float(np.sqrt(np.mean(y ** 2))), 3),
+        "big_hit": round(float(np.mean(np.sign(p[big & called]) == np.sign(y[big & called]))) * 100, 1) if (big & called).any() else None,
+    }
+
+
+def shrink_of(p: np.ndarray, y: np.ndarray) -> float:
+    """樣本外校準：預測乘上多少（0～1）平方誤差最小。0 = 模型沒有用，乾脆猜不變。"""
+    pp = float(p @ p)
+    return float(min(1.0, max(0.0, (p @ y) / pp))) if pp > 0 else 0.0
+
+
 def backtest(X, Y, base, end, h: int) -> dict:
+    """滾動式歷史模擬：每次只用「答案已經揭曉」的資料訓練，預測下一段。
+    另外做「樣本外校準」：每一段的預測，乘上用「更早那幾段」的樣本外預測估出來的倍數（0～1）。
+    模型沒用時倍數會接近 0，預測自動退回「不變」，不會比猜不變還差。"""
     days = sorted(set(base))[-BT_DAYS:]
     pred = np.full(len(Y), np.nan)
+    cal = np.full(len(Y), np.nan)
     for k in range(0, len(days), BT_STEP):
         block = days[k: k + BT_STEP]
         tr = np.array([e < block[0] for e in end])
@@ -148,21 +172,25 @@ def backtest(X, Y, base, end, h: int) -> dict:
             continue
         m = fit(X[tr], Y[tr])
         pred[te] = [predict(m, x)[0] for x in X[te]]
+        # 校準只能用「這段開始前已經對完答案」的樣本外預測
+        seen = ~np.isnan(pred) & np.array([e < block[0] for e in end]) & ~te
+        if seen.sum() >= 30:
+            cal[te] = pred[te] * shrink_of(pred[seen], Y[seen])
     ok = ~np.isnan(pred) & (Y != 0)
     if ok.sum() < 30:
         return {"n": int(ok.sum()), "note": "樣本不足"}
-    p, y = pred[ok], Y[ok]
-    r1 = X[ok][:, 0]
-    return {
-        "n": int(ok.sum()), "days": len(days), "from": days[0], "to": days[-1],
-        "hit": round(float(np.mean(np.sign(p) == np.sign(y))) * 100, 1),
-        "hit_always_up": round(float(np.mean(y > 0)) * 100, 1),
-        "hit_follow_today": round(float(np.mean(np.sign(r1[r1 != 0]) == np.sign(y[r1 != 0]))) * 100, 1),
-        "rmse_sigma": round(float(np.sqrt(np.mean((p - y) ** 2))), 3),
-        "rmse_zero_sigma": round(float(np.sqrt(np.mean(y ** 2))), 3),
-        "big_hit": round(float(np.mean(np.sign(p[np.abs(p) >= np.quantile(np.abs(p), 0.7)]) ==
-                                       np.sign(y[np.abs(p) >= np.quantile(np.abs(p), 0.7)]))) * 100, 1),
-    }
+    p, y, r1 = pred[ok], Y[ok], X[ok][:, 0]
+    out = {"n": int(ok.sum()), "days": len(days), "from": days[0], "to": days[-1],
+           "independent_days": len(set(np.array(base)[ok])),
+           "n_note": "同一天 5 檔一起漲跌，真正獨立的樣本接近「天數」而不是筆數",
+           **metrics(p, y, r1)}
+    okc = ok & ~np.isnan(cal)
+    if okc.sum() >= 30:
+        out["calibrated"] = {"n": int(okc.sum()), **metrics(cal[okc], Y[okc], X[okc][:, 0])}
+        out["raw_same_rows"] = {"n": int(okc.sum()), **metrics(pred[okc], Y[okc], X[okc][:, 0])}
+    # 上線用的倍數：全部樣本外預測估一次
+    out["shrink"] = round(shrink_of(p, y), 3)
+    return out
 
 
 # ---------- 新聞、財報調整 ----------
@@ -228,8 +256,8 @@ def score(log: list[dict], data: dict) -> int:
         a = rows[idx + r["h"]]
         pct = round((a["close"] / r["base_close"] - 1) * 100, 2)
         r.update(actual_date=a["date"], actual_close=a["close"], actual_pct=pct,
-                 hit=None if pct == 0 else (pct > 0) == (r["pred_pct"] > 0),
-                 hit_tech=None if pct == 0 else (pct > 0) == (r["pred_tech_pct"] > 0),
+                 hit=None if pct == 0 or r["pred_pct"] == 0 else (pct > 0) == (r["pred_pct"] > 0),
+                 hit_tech=None if pct == 0 or r["pred_tech_pct"] == 0 else (pct > 0) == (r["pred_tech_pct"] > 0),
                  in_range=r["lo_pct"] <= pct <= r["hi_pct"],
                  err_pct=round(abs(pct - r["pred_pct"]), 2), status="已對答案")
         n += 1
@@ -242,10 +270,12 @@ def summarize(rs: list[dict]) -> dict:
     if not done:
         return {"n": 0}
     mean = lambda xs: round(sum(xs) / len(xs), 2) if xs else None  # noqa: E731
+    tech = [r for r in done if r.get("hit_tech") is not None]
     return {
         "n": len(done),
+        "days": len({r["base_date"] for r in done}),
         "hit": mean([100.0 * r["hit"] for r in dirs]),
-        "hit_tech": mean([100.0 * r["hit_tech"] for r in dirs]),
+        "hit_tech": mean([100.0 * r["hit_tech"] for r in tech]),
         "hit_always_up": mean([100.0 * (r["actual_pct"] > 0) for r in dirs]),
         "mae": mean([r["err_pct"] for r in done]),
         "mae_zero": mean([abs(r["actual_pct"]) for r in done]),
@@ -290,7 +320,9 @@ def main() -> None:
                 R.errors.append(f"{bk['id']} {h} 日：訓練樣本只有 {len(Y)} 筆"); continue
             bt = backtest(X, Y, base, end, h)
             mdl = fit(X, Y)
-            mdl["resid"] = bt.get("rmse_sigma") or float(np.std(Y))
+            mdl["shrink"] = bt.get("shrink", 1.0)
+            cal_rmse = (bt.get("calibrated") or {}).get("rmse_sigma")
+            mdl["resid"] = cal_rmse or bt.get("rmse_sigma") or float(np.std(Y))
             models[h] = mdl
             out_b["backtest"][h] = bt
             out_b["weights"][h] = [{"name": n, "w": round(float(w), 3)} for n, w in zip(FEATS, mdl["w"])]
@@ -310,7 +342,9 @@ def main() -> None:
             for h, mdl in models.items():
                 rid = f"{bk['id']}|{sym}|{base}|h{h}"
                 old = by_id.get(rid)
-                yt, contrib = predict(mdl, x)
+                yt_raw, contrib = predict(mdl, x)
+                yt = yt_raw * mdl["shrink"]          # 樣本外校準後的技術面預測
+                contrib = contrib * mdl["shrink"]
                 an = NEWS_W * net * (1 if h == 1 else 1.5)
                 af = FUND_W * fa if h == 5 else 0.0
                 y = yt + an + af
@@ -324,13 +358,13 @@ def main() -> None:
                     "made_at": now().isoformat(timespec="minutes"),
                     "version": "盤前（含美股隔夜）" if us_used else "盤後",
                     "sigma_pct": round(sig, 2),
-                    "pred_tech_pct": round(yt * sig, 2), "adj_news_pct": round(an * sig, 2), "adj_fund_pct": round(af * sig, 2),
+                    "pred_tech_pct": round(yt * sig, 2), "pred_tech_raw_pct": round(yt_raw * sig, 2), "shrink": mdl["shrink"], "adj_news_pct": round(an * sig, 2), "adj_fund_pct": round(af * sig, 2),
                     "pred_pct": round(y * sig, 2),
                     "lo_pct": round(lo_s * sig, 2), "hi_pct": round(hi_s * sig, 2),
                     "prob_up": round(phi(y / sd) * 100, 1),
                     "pred_close": round(close * (1 + y * sig / 100), 2),
                     "lo_close": round(close * (1 + lo_s * sig / 100), 2), "hi_close": round(close * (1 + hi_s * sig / 100), 2),
-                    "factors": [{"name": "平均漂移", "pct": round(mdl["b"] * sig, 2)}]
+                    "factors": [{"name": "平均漂移", "pct": round(mdl["b"] * mdl["shrink"] * sig, 2)}]
                                + [{"name": n, "value": round(float(v), 2), "pct": round(float(c) * sig, 2)} for n, v, c in zip(FEATS, x, contrib)],
                     "news_used": [u["title"] for u in used][:5],
                     "status": "待對答案",
@@ -360,7 +394,10 @@ def main() -> None:
     (OUT / "latest.json").write_text(json.dumps(report, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     for b in report["baskets"]:
         for h, bt in b["backtest"].items():
-            print(f"[{b['id']}] 歷史模擬 {h} 日：方向命中 {bt.get('hit')}%（永遠猜漲 {bt.get('hit_always_up')}%），n={bt.get('n')}")
+            c = bt.get("calibrated") or {}; r0 = bt.get("raw_same_rows") or {}
+            print(f"[{b['id']}] 歷史模擬 {h} 日：方向命中 {bt.get('hit')}%（永遠猜漲 {bt.get('hit_always_up')}%），n={bt.get('n')}，"
+                  f"獨立天數 {bt.get('independent_days')}；誤差（波動單位）未校準 {r0.get('rmse_sigma')}、校準後 {c.get('rmse_sigma')}、"
+                  f"猜不變 {c.get('rmse_zero_sigma')}；上線倍數 {bt.get('shrink')}")
         print(f"[{b['id']}] 權重（1 日）：", b["weights"].get(1))
     if R.errors:
         print("錯誤：", *R.errors, sep="\n  ")

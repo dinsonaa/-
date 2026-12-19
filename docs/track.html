@@ -72,10 +72,13 @@ function score(h, live, bt) {
       card("最近 20 筆命中", pc(L.last20_hit))
     : card(`真實紀錄：${lab}`, "還沒有答案", h == 1 ? "下一個交易日收盤後開始計分" : "5 個交易日後開始計分");
   const btCards = B.n
-    ? card(`歷史模擬：${lab}方向命中`, pc(B.hit), `${esc(B.from)}～${esc(B.to)}，${B.n} 筆`) +
+    ? card(`歷史模擬：${lab}方向命中`, pc(B.hit), `${esc(B.from)}～${esc(B.to)}，${B.n} 筆` + (B.independent_days ? `（獨立的只有約 ${B.independent_days} 天，5 檔常一起漲跌）` : "")) +
       card("同期永遠猜漲", pc(B.hit_always_up)) +
       card("同期「跟今天同方向」", pc(B.hit_follow_today)) +
-      card("模型最有把握的 3 成", pc(B.big_hit), "預估幅度最大的那些")
+      card("模型最有把握的 3 成", pc(B.big_hit), "預估幅度最大的那些") +
+      (B.calibrated ? card("誤差：模型 vs 猜不變", `${f(B.calibrated.rmse_sigma)} / ${f(B.calibrated.rmse_zero_sigma)}`,
+        `以波動為單位，越小越好；校準前 ${f(B.raw_same_rows?.rmse_sigma)}。` +
+        (B.shrink != null ? `現在預測乘上 ${f(B.shrink)}（樣本外估出；0＝模型沒用、退回猜不變）` : "")) : "")
     : "";
   return `<h3>${lab}</h3><div class="grid">${liveCards}</div>${btCards ? `<div class="muted" style="margin-top:6px">歷史模擬＝用當時以前的資料訓練、再猜之後的日子（只有技術模型；新聞財報無法回溯），只當參考：</div><div class="grid">${btCards}</div>` : ""}`;
 }

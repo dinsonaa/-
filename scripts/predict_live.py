@@ -37,6 +37,10 @@ CYCLE = 6.0       # 每輪抓 5 檔的間隔（秒）
 WIN = 3000        # 回歸用最近幾筆樣本
 SIGNALS = ["動能", "回歸VWAP", "均線趨勢", "盤口", "微價格", "成交流", "五檔深度"]
 SHR = (0.0, 0.25, 0.5, 1.0)
+# 不動區：預測移動小於這麼多跳就直接猜「不變」。60 秒內約 4 成時間價格完全不動，
+# 成績單用「平均絕對誤差」比，這時最好的猜法是中位數（多半是 0），只會把小訊號放大成誤差。
+ZONES = (0.0, 0.25, 0.5, 0.75, 1.0)
+CANDS = [(k, z) for k in SHR for z in ZONES]
 LAMS = (0.1, 0.5, 2.0, 8.0, 32.0)
 
 S = requests.Session()
@@ -86,12 +90,21 @@ beta = np.zeros(len(SIGNALS))
 lam_k = 2.0
 band_k = 1.28
 shrink = 1.0
-shr_err = {k: deque(maxlen=600) for k in SHR}
+zone = 0.0
+# 以前用「平方誤差」挑保守係數，但成績單比的是「絕對誤差」，兩者最好的答案不同（12/18 平方誤差贏、絕對誤差輸）。
+# 現在保守係數和不動區一起用最近 600 筆的「絕對誤差」挑，跟成績單用同一把尺。
+shr_err = {c: deque(maxlen=600) for c in CANDS}
+
+
+def shaped(raw: float, c=None) -> float:
+    k, z = c if c else (shrink, zone)
+    v = k * raw
+    return 0.0 if abs(v) < z else v
 history: list = []      # 每天的總結（只留最近 30 天）
 
 
 def load_state() -> int:
-    global lam_k, band_k, shrink, history
+    global lam_k, band_k, shrink, zone, history
     if not STATE.exists():
         return 0
     st = json.loads(STATE.read_text())
@@ -99,6 +112,7 @@ def load_state() -> int:
     for a, b in st.get("XY", []):
         XY.append((np.array([a[idx[m]] if m in idx else 0.0 for m in SIGNALS]), b))
     lam_k, band_k, shrink = st.get("lam_k", lam_k), st.get("band_k", band_k), st.get("shrink", shrink)
+    zone = st.get("zone", zone)
     history = st.get("history", [])
     return len(XY)
 
@@ -108,14 +122,14 @@ def save_summary() -> None:
     (OUT / "summary.json").write_text(json.dumps({
         "updated_at": now().isoformat(timespec="seconds"), "signals": SIGNALS,
         "model": {"beta": {m: round(float(b), 3) for m, b in zip(SIGNALS, beta)}, "lam_k": lam_k,
-                  "shrink": shrink, "band_k": round(band_k, 3), "samples": len(XY)},
+                  "shrink": shrink, "zone": zone, "band_k": round(band_k, 3), "samples": len(XY)},
         "history": history[-60:],
     }, ensure_ascii=False, indent=1))
 
 
 def save_state() -> None:
     STATE.write_text(json.dumps({
-        "signals": SIGNALS, "lam_k": lam_k, "band_k": round(band_k, 4), "shrink": shrink,
+        "signals": SIGNALS, "lam_k": lam_k, "band_k": round(band_k, 4), "shrink": shrink, "zone": zone,
         "beta": {m: round(float(b), 4) for m, b in zip(SIGNALS, beta)},
         "XY": [[[round(float(v), 4) for v in a], round(float(b), 4)] for a, b in XY],
         "history": history[-60:],
@@ -199,7 +213,7 @@ class Sym:
         return np.clip(x, -10, 10), vwap
 
     def step(self, q: dict, t: float) -> None:
-        global band_k, shrink
+        global band_k, shrink, zone
         p = q.get("lastPrice")
         if p is None:
             return
@@ -214,13 +228,14 @@ class Sym:
             it = self.pending.popleft()
             y = (p - it["p0"]) / self.tick
             XY.append((it["x"], y))
-            for k in SHR:
-                shr_err[k].append((k * it["raw"] - y) ** 2)
-            if len(shr_err[1.0]) >= 120:
-                shrink = min(SHR, key=lambda k: sum(shr_err[k]))
+            for c in CANDS:
+                shr_err[c].append(abs(shaped(it["raw"], c) - y))
+            if len(shr_err[CANDS[0]]) >= 120:
+                shrink, zone = min(CANDS, key=lambda c: sum(shr_err[c]))
             e = it["pred"] - y
             st = self.stat
             st["n"] += 1; st["ens_abs"] += abs(e) * self.tick; st["naive_abs"] += abs(y) * self.tick
+            st["ens_sq"] = st.get("ens_sq", 0.0) + e * e; st["naive_sq"] = st.get("naive_sq", 0.0) + y * y
             inside = abs(e) <= it["half"]
             st["cover"] += inside
             band_k = max(0.5, min(3.0, band_k * (0.995 if inside else 1.02)))   # 目標約 80% 落在區間內
@@ -233,7 +248,7 @@ class Sym:
         # 新預測
         x, vwap = self.features(q, t)
         raw = float(x @ beta)
-        pred = shrink * raw
+        pred = shaped(raw)
         half = band_k * self.sigma(t) * math.sqrt(H)
         self.pending.append({"t": t, "p0": p, "x": x, "raw": raw, "pred": pred, "half": half})
         self.last = {"price": p, "pred": rnd(p + pred * self.tick, self.tick),
@@ -248,6 +263,9 @@ class Sym:
             "symbol": self.code, "name": self.name, "tick": self.tick, "evals": st["n"],
             "mae": round(ens, 4), "naive_mae": round(naive, 4),
             "improve_pct": round((1 - ens / naive) * 100, 2) if naive else None,
+            # 平方誤差版（跳）：會放大大誤差；兩種都比「猜不變」才完整
+            "rmse_ticks": round(math.sqrt(st.get("ens_sq", 0) / n), 4),
+            "naive_rmse_ticks": round(math.sqrt(st.get("naive_sq", 0) / n), 4),
             "calls": st["calls"], "dir_hit": round(st["hits"] / st["moves"], 3) if st["moves"] else None,
             "band_cover": round(st["cover"] / n, 3),
             "open": q.get("openPrice"), "high": q.get("highPrice"), "low": q.get("lowPrice"),
@@ -301,13 +319,19 @@ def write(symbols: list[Sym], final: bool) -> dict:
     tot_n = sum(x["evals"] for x in per) or 1
     ens = sum(x["mae"] / (x["tick"] or 1) * x["evals"] for x in per) / tot_n
     naive = sum(x["naive_mae"] / (x["tick"] or 1) * x["evals"] for x in per) / tot_n
+    rmse = round(math.sqrt(sum(x["rmse_ticks"] ** 2 * x["evals"] for x in per) / tot_n), 4)
+    naive_rmse = round(math.sqrt(sum(x["naive_rmse_ticks"] ** 2 * x["evals"] for x in per) / tot_n), 4)
     rep = {
         "date": f"{now():%Y-%m-%d}", "updated_at": now().isoformat(timespec="seconds"), "final": final,
         "horizon_sec": H, "sample_sec": CYCLE,
         "overall": {"evals": sum(x["evals"] for x in per), "mae_ticks": round(ens, 4), "naive_mae_ticks": round(naive, 4),
-                    "improve_pct": round((1 - ens / naive) * 100, 2) if naive else None},
+                    "improve_pct": round((1 - ens / naive) * 100, 2) if naive else None,
+                    "rmse_ticks": rmse, "naive_rmse_ticks": naive_rmse,
+                    "rmse_improve_pct": round((1 - rmse / naive_rmse) * 100, 2) if naive_rmse else None},
+        "cost_note": "1 跳通常只占股價 0.05～0.3%，當沖來回成本約 0.44%（手續費 ×2＋當沖稅）再加滑價，"
+                     "所以就算 60 秒預測完全準，也不足以單靠它賺錢；這裡只用來檢驗訊號。",
         "model": {"beta": {m: round(float(b), 3) for m, b in zip(SIGNALS, beta)}, "lam_k": lam_k,
-                  "shrink": shrink, "band_k": round(band_k, 3), "samples": len(XY)},
+                  "shrink": shrink, "zone": zone, "band_k": round(band_k, 3), "samples": len(XY)},
         "symbols": per,
     }
     (OUT / "latest.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
@@ -357,7 +381,7 @@ def main() -> None:
             rep = write(symbols, final=False); save_state(); last_report = time.time()
             o = rep["overall"]
             log(f"累計 {o['evals']} 次：誤差 {o['mae_ticks']} 跳 vs 不變 {o['naive_mae_ticks']} 跳（{o['improve_pct']}%）"
-                f"｜折扣 {shrink}｜懲罰 {lam_k}")
+                f"｜折扣 {shrink}｜不動區 {zone} 跳｜懲罰 {lam_k}")
         time.sleep(max(0.0, CYCLE - (time.time() - t0)))
     rep = write(symbols, final=True)
     if not force:
