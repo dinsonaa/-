@@ -21,7 +21,12 @@ on:
     - cron: "30 8 * * 1-5"    # 台北 16:30
     - cron: "30 9 * * 1-5"    # 台北 17:30
     - cron: "0 11 * * 1-5"    # 台北 19:00：晚報前最後檢查，盤後還沒更新就立刻補跑
-  workflow_dispatch: {}   # 可在 Actions 頁面按「Run workflow」手動更新
+  workflow_dispatch:      # 可在 Actions 頁面按「Run workflow」手動更新（立刻抓一次）
+    inputs:
+      mode:
+        description: "now＝立刻抓一次；scheduled＝照時間表（排程接力用，等到 08:23／15:37，做過就略過）"
+        required: false
+        default: "now"
   push:
     branches: ["claude/**"]
     paths: ["scripts/fetch_*.py", "scripts/scheduler.py", ".github/workflows/update-data.yml"]
@@ -48,7 +53,7 @@ jobs:
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
-          RUN_NOW: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+          RUN_NOW: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'scheduled' && '1' || '' }}
         run: |
           git config user.name "tw-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

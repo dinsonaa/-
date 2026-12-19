@@ -43,6 +43,9 @@ jobs:
           hm=$(TZ=Asia/Taipei date +%H%M); ev="${{ github.event_name }}"
           if [ "$ev" != "workflow_dispatch" ] && [ "$ev" != "push" ] && [ "$hm" -ge 1300 ]; then
             echo "現在 $hm，太晚了，略過"; echo "skip=true" >> "$GITHUB_OUTPUT"
+          # 半夜被連帶叫醒的撐不到 13:25（單次上限 330 分鐘），交給早上的那班
+          elif { [ "$ev" = "workflow_run" ] || [ "$ev" = "schedule" ]; } && [ "$hm" -lt 0755 ]; then
+            echo "現在 $hm，太早（撐不到收盤），略過"; echo "skip=true" >> "$GITHUB_OUTPUT"
           else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
         if: steps.when.outputs.skip != 'true'
