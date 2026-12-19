@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""排程接力：GitHub 的 cron 對這個 repo 很不準（12/17、12/18 盤前資料 10 點多才更新、盤後到晚上 8～10 點），
+"""排程接力（keeper）：GitHub 的 cron 對這個 repo 很不準（12/17、12/18 盤前資料 10 點多才更新、盤後到晚上 8～10 點），
 所以改成「一直有一班在等」：這支程式在 GitHub 上待命，到了下面表裡的時間，就用 workflow_dispatch 叫醒對應的工作；
 快到 GitHub 單次 6 小時上限前，再叫醒下一班自己（GITHUB_TOKEN 觸發的 workflow_dispatch 是 GitHub 允許的例外）。
 
