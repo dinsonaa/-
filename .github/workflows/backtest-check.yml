@@ -1,0 +1,29 @@
+name: 停利停損回測（分支測試）
+
+# 改到 scripts/backtest_picks.py 時，在分支上跑一次並印出結果（含樣本外驗證），不存回 main。
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["scripts/backtest_picks.py", ".github/workflows/backtest-check.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "requests>=2.31"
+      - name: 回測（結果只印在這裡）
+        env:
+          FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
+        run: |
+          python scripts/backtest_picks.py
+          python -c "import json;d=json.load(open('docs/data/backtest.json'));print(json.dumps({k:d[k] for k in ('validation','all_negative','mean_gross_pct','cost_pct','summary')},ensure_ascii=False,indent=1))"

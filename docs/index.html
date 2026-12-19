@@ -60,6 +60,7 @@
 <div class="scroll"><table id="stocks"></table></div>
 
 <h2>今日當沖觀察 5 檔 <span class="muted">（依振幅、量能、趨勢、法人買賣超自動打分，並剔除停利停損回測期望值為負的；非投資建議；即時頁會自動載入）</span></h2>
+<div id="bt-banner"></div>
 <div class="muted" id="picks-note"></div>
 <div class="scroll"><table id="picks"></table></div>
 
@@ -185,6 +186,11 @@ function table(id, rows, cols, colored = []) {
     try {
       const j = await (await fetch(`data/backtest.json?t=${Date.now()}`)).json();
       document.getElementById("bt-note").textContent = `方法：${j.method}。「可買股數」= 每筆最多虧 ${Number(j.max_loss).toLocaleString()} 元時，以昨收計算可買的股數（1 張 = 1000 股，不足 1 張用零股）。產生時間 ${j.generated_at.replace("T", " ")}。`;
+      const v = j.validation;
+      if (v?.stocks) document.getElementById("bt-note").insertAdjacentHTML("beforeend",
+        `<br>樣本外檢查（${v.stocks} 檔，前 ${v.is_days} 天挑設定、後 ${v.oos_days} 天驗證）：前段平均每筆 ${v.mean_is_ev}%、後段 ${v.mean_oos_ev}%；` +
+        `前段賺錢的 ${v.is_positive} 檔，後段有 ${v.oos_positive} 檔賺錢。`);
+      if (j.all_negative && j.summary) document.getElementById("bt-banner").innerHTML = `<p class="err">⛔ ${esc(j.summary)}</p>`;
     } catch {}
   }).catch(() => {});
   load("picks").then((p) => {

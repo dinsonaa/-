@@ -8,7 +8,11 @@
 - 停損依各檔波動設定：10 日平均真實振幅（ATR）的 0.3 倍，限制在 0.5%～3%；停利測「等於停損」和「停損的 2 倍」兩種
 - 部位：每筆最多虧 MAX_LOSS 元（預設 2,000），反推可買股數
 
-依回測剔除：候選名單依分數往下測（最多 12 檔），期望值（兩種設定取較好的）為負的剔除、由下一檔遞補；
+樣本外檢查（避免「用同一段資料挑又驗」）：60 天切成前 40 天（挑設定）和後 20 天（驗證）。
+  用前 40 天挑出較好的停利設定，再看它在後 20 天的表現。拿來選股的期望值取「60 天最好的」和「後 20 天驗證」兩者較低的，
+  只在兩段都賺錢時才算正。全部候選股合起來，也會檢查「前 40 天賺的，後 20 天是不是也比較好」（backtest.json 的 validation）。
+
+依回測剔除：候選名單依分數往下測（最多 12 檔），期望值（上面那個較保守的數字）為負的剔除、由下一檔遞補；
   找不到 5 檔為正時，用最不差的補滿並在網頁標示警告。結果改寫 picks.json／picks.csv，並記在 backtest_cache.json
   （7 天內有效，盤後選股也會參考）。
 
@@ -35,6 +39,7 @@ DATA = ROOT / "docs" / "data"
 API = "https://api.fugle.tw/marketdata/v1.0/stock"
 TPE = dt.timezone(dt.timedelta(hours=8))
 DAYS = 60
+IS_DAYS = 40        # 前 40 天挑設定，後 20 天驗證
 SLIP = float(os.environ.get("SLIPPAGE_PCT") or 0.1) / 100   # 每邊滑價（市價進出常多付 1 檔左右）
 COST = 0.001425 * 2 + 0.0015 + SLIP * 2
 MAX_LOSS = float(os.environ.get("MAX_LOSS") or 2000)
@@ -115,8 +120,11 @@ def atr_pct(sym: str, days: dict) -> float:
 
 
 def backtest_one(sym: str, name: str) -> list[dict]:
-    """一檔股票兩種停利設定的回測結果（列）。"""
+    """一檔股票兩種停利設定的回測結果（列）。每列另外附前 40 天、後 20 天的期望值。"""
     days = by_day(candles(sym))
+    keys = list(days)
+    d_is = {d: days[d] for d in keys[:IS_DAYS]} if len(keys) > IS_DAYS + 5 else {}
+    d_oos = {d: days[d] for d in keys[IS_DAYS:]} if d_is else {}
     if len(days) < 10:
         print(f"{sym} 歷史資料不足（{len(days)} 天）")
         return []
@@ -130,6 +138,7 @@ def backtest_one(sym: str, name: str) -> list[dict]:
         r = simulate(days, sl, sl * mult)
         if not r:
             continue
+        r_is, r_oos = (simulate(d_is, sl, sl * mult), simulate(d_oos, sl, sl * mult)) if d_is else ({}, {})
         # 打平所需的停利機率（不計時間到出場）：p·TP − (1−p)·SL − 成本 = 0
         need = (sl + COST) / (sl * mult + sl)
         ev = r["avg_net"] * 100
@@ -146,6 +155,11 @@ def backtest_one(sym: str, name: str) -> list[dict]:
             "win_rate": round(r["win_rate"] * 100, 1), "profit_factor": round(r["pf"], 2) if r["pf"] is not None else None,
             "max_dd_pct": round(r["mdd"] * 100, 2),
             "shares": shares, "max_loss": int(MAX_LOSS), "ref_price": last,
+            # 新增：扣成本前每筆平均（看「方法本身有沒有賺」，還是只是成本吃掉）、前 40／後 20 天
+            "gross_pct": round((r["avg_net"] + COST) * 100, 3),
+            "is_ev_pct": round(r_is["avg_net"] * 100, 3) if r_is else None,
+            "oos_ev_pct": round(r_oos["avg_net"] * 100, 3) if r_oos else None,
+            "oos_trades": r_oos.get("trades") if r_oos else None,
         })
         print(f"{sym} {name} {label}：停損 {sl:.1%}，{r['trades']} 次，停利 {r['tp_rate']:.0%}／停損 {r['sl_rate']:.0%}"
               f"／時間到 {r['timeout_rate']:.0%}，每筆平均 {ev:+.3f}%（含成本）")
@@ -180,8 +194,13 @@ def main() -> None:
         if not rows:
             continue
         rows_by[sym] = rows
-        best = max(r["avg_net_pct"] for r in rows)
-        cache[sym] = {"date": today, "best_ev": best, "name": p.get("name", "")}
+        full_best = max(r["avg_net_pct"] for r in rows)
+        pick = max((r for r in rows if r["is_ev_pct"] is not None), key=lambda r: r["is_ev_pct"], default=None)
+        is_ev, oos_ev = (pick["is_ev_pct"], pick["oos_ev_pct"]) if pick else (None, None)
+        # 選股用的期望值：60 天最好的 和 樣本外驗證 取較低的（兩段都賺才算正）
+        best = min(full_best, oos_ev) if oos_ev is not None else full_best
+        cache[sym] = {"date": today, "best_ev": best, "name": p.get("name", ""),
+                      "full_best_ev": full_best, "is_ev": is_ev, "oos_ev": oos_ev}
         positives += best > 0
     BT_CACHE.write_text(json.dumps(dict(sorted(cache.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
@@ -204,19 +223,46 @@ def main() -> None:
         picks = top
     out = [r for p in picks for r in rows_by.get(str(p["symbol"]), [])]
     cols = ["symbol", "name", "setup", "stop_pct", "take_pct", "days", "trades", "tp_rate", "sl_rate", "timeout_rate",
-            "tp_share", "need_tp_rate", "avg_net_pct", "win_rate", "profit_factor", "max_dd_pct", "verdict", "shares", "max_loss", "ref_price"]
+            "tp_share", "need_tp_rate", "avg_net_pct", "win_rate", "profit_factor", "max_dd_pct", "verdict", "shares", "max_loss", "ref_price",
+            "gross_pct", "is_ev_pct", "oos_ev_pct", "oos_trades"]
     with open(DATA / "backtest.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(out)
     n_neg = sum(1 for p in picks if (p.get("bt_ev") is not None and p["bt_ev"] <= 0))
+    # 樣本外驗證（全部測過的股票合起來）：前 40 天賺的，後 20 天有沒有比較好？
+    pairs = [(c["is_ev"], c["oos_ev"]) for s, c in cache.items() if s in rows_by and c.get("is_ev") is not None and c.get("oos_ev") is not None]
+    mean = lambda xs: round(sum(xs) / len(xs), 3) if xs else None  # noqa: E731
+    pos = [o for i, o in pairs if i > 0]; neg = [o for i, o in pairs if i <= 0]
+    validation = {
+        "stocks": len(pairs), "is_days": IS_DAYS, "oos_days": DAYS - IS_DAYS,
+        "mean_is_ev": mean([i for i, _ in pairs]), "mean_oos_ev": mean([o for _, o in pairs]),
+        "is_positive": len(pos), "oos_ev_if_is_positive": mean(pos), "oos_ev_if_is_negative": mean(neg),
+        "oos_positive": sum(1 for _, o in pairs if o > 0),
+        "note": "前 40 天挑設定、後 20 天驗證。若「前 40 天賺的」在後 20 天沒有比較好，代表回測選股主要是在挑雜訊。",
+    }
+    gross = [r["gross_pct"] for rs in rows_by.values() for r in rs]
+    all_neg = bool(rows_by) and all(max(r["avg_net_pct"] for r in rs) <= 0 for rs in rows_by.values())
     (DATA / "backtest.json").write_text(json.dumps({
         "generated_at": dt.datetime.now(TPE).isoformat(timespec="minutes"), "picks_based_on": pj.get("based_on"),
         "method": f"過去 60 個交易日的 1 分 K；09:05～12:30 每 5 分鐘進場一次做多；同根同時碰到算停損；13:24 未碰到以收盤出場；成本來回 {COST * 100:.3f}%（含滑價每邊 {SLIP * 100:.2f}%）",
         "max_loss": MAX_LOSS, "rows": out, "tested": len(rows_by), "picks_changed": bool(changed),
         "excluded": [{k: x.get(k) for k in ("symbol", "name", "bt_ev")} for x in excluded],
         "negative_picks": n_neg,
-        "caveats": ["只測過去 60 天，樣本外未必成立（可能過度擬合）", "沒有計入滑價與排隊成交不到", "同一天多次進場彼此相關，實際獨立樣本比次數少"],
+        "validation": validation,
+        "all_negative": all_neg,
+        "mean_gross_pct": mean(gross), "cost_pct": round(COST * 100, 3),
+        "summary": (f"測了 {len(rows_by)} 檔，全部扣成本後每筆都虧（扣成本前平均 {mean(gross)}%，來回成本 {COST * 100:.3f}%）："
+                    "這套「隨時進場、固定停利停損」的當沖方法本身沒有優勢，今天不建議照這份名單當沖。") if all_neg else "",
+        "caveats": ["只測過去 60 天；選股用的期望值已改成「60 天」和「後 20 天樣本外」較低的那個，但樣本外只有 20 天，仍可能是運氣",
+                    "滑價用固定每邊估計；沒有計入排隊成交不到", "同一天多次進場彼此相關，實際獨立樣本比次數少",
+                    "進場時間是每 5 分鐘固定一次，沒有進場訊號；回測量的是「這檔股票適不適合這種當沖」，不是某個買點準不準"],
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"測了 {len(rows_by)} 檔；剔除 {len(excluded)} 檔；入選中仍為負的 {n_neg} 檔")
+    print("樣本外驗證：", json.dumps(validation, ensure_ascii=False))
+    for s_, c in cache.items():
+        if s_ in rows_by:
+            print(f"  {s_} {c.get('name', '')}：60 天最好 {c['full_best_ev']:+.3f}%，前 40 天挑的設定 {c['is_ev']}% → 後 20 天 {c['oos_ev']}%，選股用 {c['best_ev']:+.3f}%")
+    if all_neg:
+        print("全部為負：", f"扣成本前平均 {mean(gross)}%，成本 {COST * 100:.3f}%")
 
 
 if __name__ == "__main__":
