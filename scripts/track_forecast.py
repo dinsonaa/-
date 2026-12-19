@@ -157,7 +157,7 @@ def shrink_of(p: np.ndarray, y: np.ndarray) -> float:
     return float(min(1.0, max(0.0, (p @ y) / pp))) if pp > 0 else 0.0
 
 
-def backtest(X, Y, base, end, h: int) -> dict:
+def backtest(X, Y, base, end, h: int, _inner: bool = False) -> dict:
     """滾動式歷史模擬：每次只用「答案已經揭曉」的資料訓練，預測下一段。
     另外做「樣本外校準」：每一段的預測，乘上用「更早那幾段」的樣本外預測估出來的倍數（0～1）。
     模型沒用時倍數會接近 0，預測自動退回「不變」，不會比猜不變還差。"""
@@ -190,6 +190,11 @@ def backtest(X, Y, base, end, h: int) -> dict:
         out["raw_same_rows"] = {"n": int(okc.sum()), **metrics(pred[okc], Y[okc], X[okc][:, 0])}
     # 上線用的倍數：全部樣本外預測估一次
     out["shrink"] = round(shrink_of(p, y), 3)
+    if not _inner:
+        # 對照：拿掉「前一晚費半」再做一次。前一晚美股在台股收盤後才發生，它帶來的漲跌大多在隔天「開盤跳空」就反映了，
+        # 收盤時買進的人吃不到。兩者的差距 ≈ 命中率裡「開盤前才知道、來不及用收盤價買」的部分。
+        nu = backtest(X[:, :7], Y, base, end, h, _inner=True)
+        out["without_us"] = {k: nu.get(k) for k in ("hit", "rmse_sigma", "rmse_zero_sigma", "big_hit")}
     return out
 
 
@@ -397,7 +402,7 @@ def main() -> None:
             c = bt.get("calibrated") or {}; r0 = bt.get("raw_same_rows") or {}
             print(f"[{b['id']}] 歷史模擬 {h} 日：方向命中 {bt.get('hit')}%（永遠猜漲 {bt.get('hit_always_up')}%），n={bt.get('n')}，"
                   f"獨立天數 {bt.get('independent_days')}；誤差（波動單位）未校準 {r0.get('rmse_sigma')}、校準後 {c.get('rmse_sigma')}、"
-                  f"猜不變 {c.get('rmse_zero_sigma')}；上線倍數 {bt.get('shrink')}")
+                  f"猜不變 {c.get('rmse_zero_sigma')}；上線倍數 {bt.get('shrink')}；不含前一晚美股 {bt.get('without_us')}")
         print(f"[{b['id']}] 權重（1 日）：", b["weights"].get(1))
     if R.errors:
         print("錯誤：", *R.errors, sep="\n  ")
