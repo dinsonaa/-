@@ -4,7 +4,11 @@
 - 每天 09:05～12:30，每 5 分鐘在那根 1 分 K 的開盤價進場一次（60 天約 2,500 次，全是真實走勢，不是亂數模擬）
 - 往後逐根 1 分 K 看先碰停利還是停損；同一根同時碰到兩邊時，保守算停損
 - 13:24 還沒碰到就用那根收盤價出場（當沖要在收盤前了結）
-- 成本：手續費 0.1425% × 2（未打折）+ 當沖證交稅 0.15% + 滑價每邊 0.1%（SLIPPAGE_PCT 可調）= 來回約 0.635%
+- 成本：手續費 0.1425% × 2（未打折）+ 當沖證交稅 0.15% + 滑價每邊「0.1% 和半個跳動單位取大的」
+  （市價買在賣價、賣在買價，一來一回至少多付 1 跳；低價股 1 跳就可能 0.2～0.5%，固定 0.1% 會太樂觀；
+  SLIPPAGE_PCT 可調 0.1% 這個下限）
+- 成交價：停損、停利價對齊跳動單位；開盤直接跳過停損價時用開盤價出場（不是停損價）；
+  跌停鎖死（那一分鐘最高價就是跌停價）時賣不掉，等到下一根還有成交的再出場
 - 停損依各檔波動設定：10 日平均真實振幅（ATR）的 0.3 倍，限制在 0.5%～3%；停利測「等於停損」和「停損的 2 倍」兩種
 - 部位：每筆最多虧 MAX_LOSS 元（預設 2,000），反推可買股數
 
@@ -41,7 +45,32 @@ TPE = dt.timezone(dt.timedelta(hours=8))
 DAYS = 60
 IS_DAYS = 40        # 前 40 天挑設定，後 20 天驗證
 SLIP = float(os.environ.get("SLIPPAGE_PCT") or 0.1) / 100   # 每邊滑價（市價進出常多付 1 檔左右）
-COST = 0.001425 * 2 + 0.0015 + SLIP * 2
+FEE_TAX = 0.001425 * 2 + 0.0015          # 手續費 ×2 + 當沖證交稅
+COST = FEE_TAX + SLIP * 2                 # 以 0.1% 滑價計的「最低」來回成本；每檔實際用 cost_for(價格)
+
+
+def tick(price: float, etf: bool = False) -> float:
+    """證交所升降單位。"""
+    if etf:
+        return 0.01 if price < 50 else 0.05
+    for lim, t in ((10, 0.01), (50, 0.05), (100, 0.1), (500, 0.5), (1000, 1.0)):
+        if price < lim:
+            return t
+    return 5.0
+
+
+def slip_for(price: float, etf: bool = False) -> float:
+    """每邊滑價：0.1%（或 SLIPPAGE_PCT）和「半個跳動單位 ÷ 價格」取大的（一來一回至少 1 跳的買賣價差）。"""
+    return max(SLIP, 0.5 * tick(price, etf) / price) if price else SLIP
+
+
+def cost_for(price: float, etf: bool = False) -> float:
+    return FEE_TAX + 2 * slip_for(price, etf)
+
+
+def to_tick(x: float, t: float, up: bool) -> float:
+    k = x / t
+    return round((math.ceil(k - 1e-9) if up else math.floor(k + 1e-9)) * t, 4)
 MAX_LOSS = float(os.environ.get("MAX_LOSS") or 2000)
 FIRST, LAST_ENTRY, EXIT = "09:05", "12:30", "13:24"
 
@@ -60,39 +89,52 @@ def candles(sym: str) -> list[dict]:
     return rows
 
 
-def by_day(rows: list[dict]) -> dict[str, list[dict]]:
+def by_day(rows: list[dict], keep: int = DAYS) -> dict[str, list[dict]]:
     days: dict[str, list[dict]] = {}
     for x in rows:
         d, hm = x["date"][:10], x["date"][11:16]
         days.setdefault(d, []).append({**x, "hm": hm})
-    keep = sorted(days)[-DAYS:]
+    keep = sorted(days)[-keep:]
     return {d: days[d] for d in keep}
 
 
-def simulate(days: dict, sl: float, tp: float) -> dict:
+def simulate(days: dict, sl: float, tp: float, etf: bool = False, prev_close: dict | None = None) -> dict:
+    """prev_close：{日期: 前一天收盤}，用來算跌停價（沒有就不檢查跌停鎖死）。"""
     n = n_tp = n_sl = n_to = 0
     net = []
-    for bars in days.values():
+    prev_close = prev_close or {}
+    for day, bars in days.items():
+        pc = prev_close.get(day)
+        lim_dn = to_tick(pc * 0.9, tick(pc * 0.9, etf), up=True) if pc else None
         for i, b in enumerate(bars):
             if b["hm"] < FIRST or b["hm"] > LAST_ENTRY or int(b["hm"][3:]) % 5:
                 continue
             entry = b["open"]
-            up, dn = entry * (1 + tp), entry * (1 - sl)
-            result, exit_px = None, None
-            for c in bars[i:]:
+            t = tick(entry, etf)
+            # 停損往下、停利往上對齊跳動單位（掛單只能掛在跳動單位上）
+            up, dn = to_tick(entry * (1 + tp), t, up=True), to_tick(entry * (1 - sl), t, up=False)
+            result, exit_px, pending_sl = None, None, False
+            for k, c in enumerate(bars[i:]):
                 if c["hm"] > EXIT:
                     break
-                hit_dn, hit_up = c["low"] <= dn, c["high"] >= up
-                if hit_dn:                      # 同一根兩邊都碰到也算停損（保守）
-                    result, exit_px = "sl", dn; break
-                if hit_up:
+                locked = lim_dn is not None and c["high"] <= lim_dn + 1e-9   # 整分鐘都在跌停價：賣不掉
+                if pending_sl and not locked:
+                    result, exit_px = "sl", c["open"]; break
+                if c["low"] <= dn:              # 同一根兩邊都碰到也算停損（保守）
+                    if locked:
+                        pending_sl = True; exit_px = c["close"]; continue
+                    # 進場那根之後，開盤就跳過停損價 → 只能用開盤價賣
+                    result, exit_px = "sl", (min(c["open"], dn) if k else dn); break
+                if c["high"] >= up:
                     result, exit_px = "tp", up; break
                 exit_px = c["close"]
             if exit_px is None:
                 continue
+            if pending_sl and result is None:
+                result = "sl"
             n += 1
             n_tp += result == "tp"; n_sl += result == "sl"; n_to += result is None
-            net.append((exit_px / entry - 1) - COST)
+            net.append((exit_px / entry - 1) - cost_for(entry, etf))
     if not n:
         return {}
     avg = sum(net) / n
@@ -121,7 +163,11 @@ def atr_pct(sym: str, days: dict) -> float:
 
 def backtest_one(sym: str, name: str) -> list[dict]:
     """一檔股票兩種停利設定的回測結果（列）。每列另外附前 40 天、後 20 天的期望值。"""
-    days = by_day(candles(sym))
+    all_days = by_day(candles(sym), keep=DAYS + 1)
+    ks = list(all_days)
+    prev_close = {ks[i]: all_days[ks[i - 1]][-1]["close"] for i in range(1, len(ks))}
+    days = {d: all_days[d] for d in ks[-DAYS:]}
+    etf = sym.startswith("00")
     keys = list(days)
     d_is = {d: days[d] for d in keys[:IS_DAYS]} if len(keys) > IS_DAYS + 5 else {}
     d_oos = {d: days[d] for d in keys[IS_DAYS:]} if d_is else {}
@@ -131,16 +177,18 @@ def backtest_one(sym: str, name: str) -> list[dict]:
     atr = atr_pct(sym, days)
     sl = min(0.03, max(0.005, round(atr * 0.3, 1) / 100))
     last = list(days.values())[-1][-1]["close"]
-    risk_per_share = last * sl + last * COST
+    cost = cost_for(last, etf)
+    risk_per_share = last * sl + last * cost
     shares = int(MAX_LOSS // risk_per_share) if risk_per_share else 0
     out = []
     for label, mult in (("停利 = 停損", 1), ("停利 = 2 倍停損", 2)):
-        r = simulate(days, sl, sl * mult)
+        r = simulate(days, sl, sl * mult, etf, prev_close)
         if not r:
             continue
-        r_is, r_oos = (simulate(d_is, sl, sl * mult), simulate(d_oos, sl, sl * mult)) if d_is else ({}, {})
+        r_is, r_oos = ((simulate(d_is, sl, sl * mult, etf, prev_close), simulate(d_oos, sl, sl * mult, etf, prev_close))
+                       if d_is else ({}, {}))
         # 打平所需的停利機率（不計時間到出場）：p·TP − (1−p)·SL − 成本 = 0
-        need = (sl + COST) / (sl * mult + sl)
+        need = (sl + cost) / (sl * mult + sl)
         ev = r["avg_net"] * 100
         verdict = "期望值為正" if ev > 0 else "期望值為負，跟擲硬幣差不多或更差" if ev > -0.2 else "期望值明顯為負"
         out.append({
@@ -156,7 +204,8 @@ def backtest_one(sym: str, name: str) -> list[dict]:
             "max_dd_pct": round(r["mdd"] * 100, 2),
             "shares": shares, "max_loss": int(MAX_LOSS), "ref_price": last,
             # 新增：扣成本前每筆平均（看「方法本身有沒有賺」，還是只是成本吃掉）、前 40／後 20 天
-            "gross_pct": round((r["avg_net"] + COST) * 100, 3),
+            "gross_pct": round((r["avg_net"] + cost) * 100, 3),
+            "cost_pct": round(cost * 100, 3), "tick": tick(last, etf),
             "is_ev_pct": round(r_is["avg_net"] * 100, 3) if r_is else None,
             "oos_ev_pct": round(r_oos["avg_net"] * 100, 3) if r_oos else None,
             "oos_trades": r_oos.get("trades") if r_oos else None,
@@ -224,7 +273,7 @@ def main() -> None:
     out = [r for p in picks for r in rows_by.get(str(p["symbol"]), [])]
     cols = ["symbol", "name", "setup", "stop_pct", "take_pct", "days", "trades", "tp_rate", "sl_rate", "timeout_rate",
             "tp_share", "need_tp_rate", "avg_net_pct", "win_rate", "profit_factor", "max_dd_pct", "verdict", "shares", "max_loss", "ref_price",
-            "gross_pct", "is_ev_pct", "oos_ev_pct", "oos_trades"]
+            "gross_pct", "is_ev_pct", "oos_ev_pct", "oos_trades", "cost_pct", "tick"]
     with open(DATA / "backtest.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(out)
     n_neg = sum(1 for p in picks if (p.get("bt_ev") is not None and p["bt_ev"] <= 0))
@@ -243,17 +292,20 @@ def main() -> None:
     all_neg = bool(rows_by) and all(max(r["avg_net_pct"] for r in rs) <= 0 for rs in rows_by.values())
     (DATA / "backtest.json").write_text(json.dumps({
         "generated_at": dt.datetime.now(TPE).isoformat(timespec="minutes"), "picks_based_on": pj.get("based_on"),
-        "method": f"過去 60 個交易日的 1 分 K；09:05～12:30 每 5 分鐘進場一次做多；同根同時碰到算停損；13:24 未碰到以收盤出場；成本來回 {COST * 100:.3f}%（含滑價每邊 {SLIP * 100:.2f}%）",
+        "method": (f"過去 60 個交易日的 1 分 K；09:05～12:30 每 5 分鐘進場一次做多；同根同時碰到算停損；13:24 未碰到以收盤出場；"
+                   f"停損停利對齊跳動單位，跳空跳過停損用開盤價、跌停鎖死賣不掉要等；"
+                   f"成本來回至少 {COST * 100:.3f}%（滑價每邊 {SLIP * 100:.2f}% 和半個跳動單位取大的，來回至少 1 跳，每檔不同）"),
         "max_loss": MAX_LOSS, "rows": out, "tested": len(rows_by), "picks_changed": bool(changed),
         "excluded": [{k: x.get(k) for k in ("symbol", "name", "bt_ev")} for x in excluded],
         "negative_picks": n_neg,
         "validation": validation,
         "all_negative": all_neg,
-        "mean_gross_pct": mean(gross), "cost_pct": round(COST * 100, 3),
-        "summary": (f"測了 {len(rows_by)} 檔，全部扣成本後每筆都虧（扣成本前平均 {mean(gross)}%，來回成本 {COST * 100:.3f}%）："
+        "mean_gross_pct": mean(gross), "cost_pct": mean([r["cost_pct"] for rs in rows_by.values() for r in rs]),
+        "summary": (f"測了 {len(rows_by)} 檔，全部扣成本後每筆都虧（扣成本前平均 {mean(gross)}%，"
+                    f"來回成本平均 {mean([r['cost_pct'] for rs in rows_by.values() for r in rs])}%）："
                     "這套「隨時進場、固定停利停損」的當沖方法本身沒有優勢，今天不建議照這份名單當沖。") if all_neg else "",
         "caveats": ["只測過去 60 天；選股用的期望值已改成「60 天」和「後 20 天樣本外」較低的那個，但樣本外只有 20 天，仍可能是運氣",
-                    "滑價用固定每邊估計；沒有計入排隊成交不到", "同一天多次進場彼此相關，實際獨立樣本比次數少",
+                    "滑價用「每邊 0.1% 和半個跳動單位取大的」估計；沒有計入排隊成交不到（停利掛單可能排不到）", "同一天多次進場彼此相關，實際獨立樣本比次數少",
                     "進場時間是每 5 分鐘固定一次，沒有進場訊號；回測量的是「這檔股票適不適合這種當沖」，不是某個買點準不準"],
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"測了 {len(rows_by)} 檔；剔除 {len(excluded)} 檔；入選中仍為負的 {n_neg} 檔")
@@ -262,7 +314,7 @@ def main() -> None:
         if s_ in rows_by:
             print(f"  {s_} {c.get('name', '')}：60 天最好 {c['full_best_ev']:+.3f}%，前 40 天挑的設定 {c['is_ev']}% → 後 20 天 {c['oos_ev']}%，選股用 {c['best_ev']:+.3f}%")
     if all_neg:
-        print("全部為負：", f"扣成本前平均 {mean(gross)}%，成本 {COST * 100:.3f}%")
+        print("全部為負：", f"扣成本前平均 {mean(gross)}%")
 
 
 if __name__ == "__main__":
