@@ -283,8 +283,8 @@ def update_holidays() -> None:
             j = fd.get_json("https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule",
                             {"date": f"{y}0101", "response": "json"}, pause=2.5)
             data = j.get("data") or []
-            if j.get("stat") != "OK" or not data:
-                raise RuntimeError(f"{y} 年還沒有資料：{j.get('stat')}")
+            if str(j.get("stat", "")).upper() != "OK" or not data:
+                raise RuntimeError(f"{y} 年還沒有資料：{j.get('stat')} {list(j)} {str(j)[:200]}")
             c, parsed = cal.parse_schedule(data, y)
             # 證交所這個查詢有時會回傳別年的表：只收真的是這一年的日期
             c = {k: v for k, v in c.items() if k.startswith(f"{y}-")}
