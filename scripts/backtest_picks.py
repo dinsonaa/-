@@ -273,7 +273,7 @@ def main() -> None:
     out = [r for p in picks for r in rows_by.get(str(p["symbol"]), [])]
     cols = ["symbol", "name", "setup", "stop_pct", "take_pct", "days", "trades", "tp_rate", "sl_rate", "timeout_rate",
             "tp_share", "need_tp_rate", "avg_net_pct", "win_rate", "profit_factor", "max_dd_pct", "verdict", "shares", "max_loss", "ref_price",
-            "gross_pct", "is_ev_pct", "oos_ev_pct", "oos_trades"]
+            "gross_pct", "is_ev_pct", "oos_ev_pct", "oos_trades", "cost_pct", "tick"]
     with open(DATA / "backtest.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(out)
     n_neg = sum(1 for p in picks if (p.get("bt_ev") is not None and p["bt_ev"] <= 0))
