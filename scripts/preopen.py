@@ -261,6 +261,21 @@ def night() -> dict:
     return {"title": "台指期夜盤", "level": level, "verdict": verdict, "rows": rows}
 
 
+def scope_note() -> str:
+    """方向分數只適合看「開盤跳空」：規則驗證（validation.json，每週六更新）顯示開盤後到收盤的方向約五成。"""
+    try:
+        p = json.loads((DATA / "validation.json").read_text(encoding="utf-8"))["sections"]["preopen"]
+        gap, oc = p.get("hit_gap_pct"), p.get("hit_tx_open_close_pct")
+        night = ((p.get("baselines") or {}).get("night_sign_gap_same_days") or {}).get("hit")
+        if gap is not None and oc is not None:
+            return (f"這個分數只看開盤會開高或開低：過去一年有方向的日子猜對 {gap:g}%"
+                    + (f"（只看夜盤也有 {night:g}%）" if night is not None else "")
+                    + f"；開盤後到收盤只猜對 {oc:g}%，不能拿來決定盤中做多或做空。")
+    except Exception:  # noqa: BLE001
+        pass
+    return "這個分數只看開盤會開高或開低；開盤後到收盤的方向跟擲硬幣差不多，不能拿來決定盤中做多或做空。"
+
+
 def advice(checks: list[dict], score: int) -> dict:
     """把檢查表濃縮成一句白話建議：正常操作／縮小部位／觀望。
     規則（可調）：
@@ -337,10 +352,10 @@ def main() -> None:
     checks.sort(key=lambda c: order.index(c["title"]) if c["title"] in order else 9)
     score = sum({"up": 1, "down": -1}.get(c["level"], 0) for c in checks)
     warn = any(c["level"] == "warn" or (c["title"].startswith("VIX") and c["level"] == "down") for c in checks)
-    summary = ("偏多開盤" if score >= 3 else "偏空開盤" if score <= -3 else "略偏多" if score == 2 else "略偏空" if score == -2 else "方向不明") + \
-              ("；VIX 偏高，當沖縮小部位" if warn else "")
+    summary = ("開盤可能偏高" if score >= 3 else "開盤可能偏低" if score <= -3 else "開盤可能略高" if score == 2
+               else "開盤可能略低" if score == -2 else "開盤方向不明") + ("；VIX 偏高，當沖縮小部位" if warn else "")
     out = {"generated_at": now().isoformat(timespec="seconds"), "summary": summary, "score": score,
-           "advice": advice(checks, score), "checks": checks, "errors": errors}
+           "scope_note": scope_note(), "advice": advice(checks, score), "checks": checks, "errors": errors}
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(summary, "→", out["advice"]["text"], "；".join(out["advice"]["reasons"]))
     for c in checks:
