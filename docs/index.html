@@ -30,6 +30,7 @@
   .advice.go { background:#e6f4ea; color:#0d652d; } .advice.reduce { background:#fff4e5; color:#8a4b00; } .advice.wait { background:#fce8e6; color:#a50e0e; }
   .advice .muted { font-weight:400; color:inherit; opacity:.85; }
   tr.neg td { background:rgba(217,48,38,.07); }
+  #picks-wrap.watch { opacity:.6; }
   #today { border-radius:12px; padding:12px 14px; margin:10px 0 4px; border:1px solid var(--line); background:var(--panel); }
   #today .head { font-size:1.15rem; font-weight:700; margin-bottom:6px; }
   #today ul { margin:4px 0 0; padding-left:1.2em; } #today li { margin:2px 0; }
@@ -77,8 +78,9 @@
 
 <h2>今日當沖觀察 5 檔 <span class="muted">（依振幅、量能、趨勢、法人買賣超自動打分，並剔除停利停損回測期望值為負的；非投資建議；即時頁會自動載入）</span></h2>
 <div id="bt-banner"></div>
+<div id="picks-valid"></div>
 <div class="muted" id="picks-note"></div>
-<div class="scroll"><table id="picks"></table></div>
+<div class="scroll" id="picks-wrap"><table id="picks"></table></div>
 
 <details class="sec"><summary>今日 5 檔停利停損回測 <span class="muted">（過去 60 個交易日的 1 分 K 重演，只做多、含成本；點開看細節）</span></summary>
 <div class="muted" id="bt-note"></div>
@@ -243,6 +245,17 @@ function table(id, rows, cols, colored = []) {
     p.forEach((r) => { r.f5 = lots(r.foreign_5d); r.t5 = lots(r.trust_5d); r.ev = r.bt_ev === "" || r.bt_ev == null ? "未測" : `${+r.bt_ev > 0 ? "+" : ""}${(+r.bt_ev).toFixed(3)}%`; });
     table("picks", p, [["rank","#"],["symbol","代號"],["name","名稱"],["close","昨收"],["score","分數"],["f5","外資 5 日（張）"],["t5","投信 5 日（張）"],["ev","回測每筆期望值"],["bt_flag","回測判斷"],["reason","理由"]], ["f5","t5","ev"]);
     document.querySelectorAll("#picks tr").forEach((tr, i) => { if (i && p[i - 1] && p[i - 1].bt_ev !== "" && +p[i - 1].bt_ev <= 0) tr.classList.add("neg"); });
+  }).catch(() => {});
+  // 規則驗證（validation.json，每週六更新）：分數前 5 名過去一年扣成本後還是虧，就整區變淡、當成觀察名單
+  fetch(`data/validation.json?t=${Date.now()}`).then((r) => r.json()).then((v) => {
+    const k = v?.sections?.picks;
+    if (!k || k.top5_net == null) return;
+    const bad = k.top5_net < 0;
+    document.getElementById("picks-valid").innerHTML = `<p class="${bad ? "err" : "muted"}">` +
+      `過去一年驗證（${k.days} 天）：分數前 5 名隔天開盤買、收盤賣，平均每筆 ${k.top5_open_to_close > 0 ? "+" : ""}${k.top5_open_to_close}%，` +
+      `扣掉手續費和當沖稅後 ${k.top5_net > 0 ? "+" : ""}${k.top5_net}%。` +
+      (bad ? "這份清單只當觀察名單，不要照著當沖。" : "") + `</p>`;
+    if (bad) document.getElementById("picks-wrap").classList.add("watch");
   }).catch(() => {});
   fetch(`data/picks.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
     const parts = [];
