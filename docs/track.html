@@ -33,6 +33,15 @@
   .sec { border-top:1px solid var(--line); margin-top:16px; }
   .scen { border-left:4px solid var(--line); padding:4px 10px; margin:6px 0; }
   .scen.偏多 { border-color:var(--up); } .scen.偏空 { border-color:var(--down); } .scen.盤整 { border-color:#999; }
+  /* 手機（600px 以下）：字和間距小一點、卡片兩欄、表格可以左右滑 */
+  @media (max-width: 600px) {
+    body { padding:10px; } h1 { font-size:1.25rem; } h2 { font-size:1.02rem; }
+    table { font-size:.8rem; } th, td { padding:4px 4px; }
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } .card .v { font-size:1.05rem; }
+    .two { grid-template-columns:1fr !important; }
+    .tabs { flex-wrap:nowrap; overflow-x:auto; } .tabs button { white-space:nowrap; padding:5px 9px; }
+    td.t, .wrap, td:last-child { white-space:normal; }
+  }
 </style>
 <style>
   details { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 12px; margin:6px 0; }

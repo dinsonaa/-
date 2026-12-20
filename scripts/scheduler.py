@@ -109,6 +109,16 @@ def preopen(trial: bool) -> None:
     save(f"開盤前檢查表 {now():%Y-%m-%d %H:%M}")
 
 
+def health() -> None:
+    """資料健康檢查（scripts/health.py）：每次跑完都更新 health.json，早晚報與看板會讀。失敗不影響其他。"""
+    try:
+        sync()
+        subprocess.run([sys.executable, "scripts/health.py"], cwd=ROOT, check=False)
+        save(f"資料健康檢查 {now():%Y-%m-%d %H:%M}")
+    except BaseException as e:  # noqa: BLE001
+        log(f"資料健康檢查失敗：{e}")
+
+
 def main() -> int:
     run_now = bool(os.environ.get("RUN_NOW"))
     t = now()
@@ -126,6 +136,7 @@ def main() -> int:
         session = "post"
     else:
         log("今天的盤前、盤後更新都已完成，這次略過")
+        health()   # 18:50 那班：晚報 19:47 前再確認一次各份資料
         return 0
 
     if not run_now:
@@ -162,6 +173,7 @@ def main() -> int:
         if not run_now and now().time() < dt.time(9, 0):
             sleep_until(TRIAL_AT)
             preopen(trial=True)
+    health()
     return 0
 
 
