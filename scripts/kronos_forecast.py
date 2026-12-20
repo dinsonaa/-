@@ -32,6 +32,8 @@ OUT = ROOT / "docs" / "data" / "kronos"
 FUGLE = "https://api.fugle.tw/marketdata/v1.0/stock"
 KEY = os.environ.get("FUGLE_API_KEY", "").strip()
 sys.path.insert(0, os.environ.get("KRONOS_DIR", str(ROOT / "Kronos")))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tw_calendar as cal  # noqa: E402
 
 DAILY_H, INTRA_H = 5, 6
 DAILY_N, INTRA_N = 20, 16
@@ -146,7 +148,7 @@ def next_bdays(d: dt.date, n: int) -> list[dt.date]:
     out = []
     while len(out) < n:
         d += dt.timedelta(days=1)
-        if d.weekday() < 5:
+        if cal.is_trading_day(d):
             out.append(d)
     return out
 
@@ -315,8 +317,8 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     cfg = load_cfg()
     force = os.environ.get("FORCE") == "1"
-    if now().weekday() >= 5 and not force:
-        log("週末不開盤"); return
+    if not cal.is_trading_day(now().date()) and not force:
+        log(f"今天休市（{cal.holiday_name(now().date()) or '週末'}）"); return
     if mode == "daily":
         run_daily(cfg); score()
     elif mode == "intraday":

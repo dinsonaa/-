@@ -14,6 +14,7 @@ on:
   workflow_run:
     workflows: ["更新台股儀表板資料"]
     types: [completed]
+    branches: [main]   # 分支上的測試跑完不要連帶啟動
   workflow_dispatch:
     inputs:
       force_minutes:
@@ -49,14 +50,19 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.when.outputs.skip != 'true'
+      - name: 休市日略過
+        id: open
+        if: steps.when.outputs.skip != 'true' && inputs.force_minutes == ''
+        run: |
+          python3 -c "import sys,datetime as d;sys.path.insert(0,'scripts');import tw_calendar as c;t=d.datetime.now(d.timezone(d.timedelta(hours=8))).date();o=c.is_trading_day(t);print('closed='+('false' if o else 'true'));print('今天開盤' if o else '今天休市：'+str(c.holiday_name(t) or '週末'),file=sys.stderr)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
-        if: steps.when.outputs.skip != 'true'
+        if: steps.when.outputs.skip != 'true' && steps.open.outputs.closed != 'true'
         with:
           python-version: "3.12"
-      - if: steps.when.outputs.skip != 'true'
+      - if: steps.when.outputs.skip != 'true' && steps.open.outputs.closed != 'true'
         run: pip install "requests>=2.31" "numpy>=1.26"
       - name: 今日 5 檔停利停損回測，剔除期望值為負的並遞補（開盤前，馬上存回讓網頁看得到）
-        if: steps.when.outputs.skip != 'true' && github.ref == 'refs/heads/main' && inputs.force_minutes == ''
+        if: steps.when.outputs.skip != 'true' && steps.open.outputs.closed != 'true' && github.ref == 'refs/heads/main' && inputs.force_minutes == ''
         continue-on-error: true
         env:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
@@ -69,7 +75,7 @@ jobs:
           git commit -m "停利停損回測 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
           for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
       - name: 開盤前檢查表（美股、VIX、夜盤）
-        if: steps.when.outputs.skip != 'true' && github.ref == 'refs/heads/main' && inputs.force_minutes == ''
+        if: steps.when.outputs.skip != 'true' && steps.open.outputs.closed != 'true' && github.ref == 'refs/heads/main' && inputs.force_minutes == ''
         continue-on-error: true
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
@@ -80,7 +86,7 @@ jobs:
           git -c user.name="tw-data-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "開盤前檢查 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
           for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
       - name: 開盤前檢查表（08:57 試撮漲跌家數）
-        if: steps.when.outputs.skip != 'true' && github.ref == 'refs/heads/main' && inputs.force_minutes == ''
+        if: steps.when.outputs.skip != 'true' && steps.open.outputs.closed != 'true' && github.ref == 'refs/heads/main' && inputs.force_minutes == ''
         continue-on-error: true
         env:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
@@ -95,13 +101,13 @@ jobs:
           git -c user.name="tw-data-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "開盤前檢查（試撮）$(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
           for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
       - name: 等到 08:59 並拉最新的今日 5 檔
-        if: steps.when.outputs.skip != 'true' && inputs.force_minutes == ''
+        if: steps.when.outputs.skip != 'true' && steps.open.outputs.closed != 'true' && inputs.force_minutes == ''
         run: |
           now=$(date +%s); target=$(TZ=Asia/Taipei date -d "08:59" +%s)
           if [ "$now" -lt "$target" ]; then sleep $((target - now)); fi
           git pull --rebase --autostash -q || true
       - name: 盤中預測（09:00～13:25）
-        if: steps.when.outputs.skip != 'true'
+        if: steps.when.outputs.skip != 'true' && steps.open.outputs.closed != 'true'
         env:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
           FORCE_MINUTES: ${{ inputs.force_minutes }}
@@ -112,7 +118,7 @@ jobs:
           fi
           python scripts/predict_live.py
       - name: 存回結果與學習狀態
-        if: always() && steps.when.outputs.skip != 'true' && github.ref == 'refs/heads/main'
+        if: always() && steps.when.outputs.skip != 'true' && steps.open.outputs.closed != 'true' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "tw-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
