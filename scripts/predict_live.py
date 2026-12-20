@@ -22,6 +22,9 @@ from pathlib import Path
 import numpy as np
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tw_calendar as cal  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
 OUT = DATA / "predict"
@@ -350,8 +353,8 @@ def main() -> None:
         stop, start = now() + dt.timedelta(minutes=force), now()
     if now() >= stop:
         log("已過收盤時間，不執行"); return
-    if now().weekday() >= 5 and not force:
-        log("週末不開盤"); return
+    if not cal.is_trading_day(now().date()) and not force:
+        log(f"今天休市（{cal.holiday_name(now().date()) or '週末'}）"); return
     symbols = [Sym(c, n) for c, n in load_symbols()]
     if now() < start:
         log(f"等待開盤（{start:%H:%M:%S}）"); time.sleep((start - now()).total_seconds())

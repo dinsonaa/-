@@ -5,6 +5,7 @@ on:
   workflow_run:
     workflows: ["更新台股儀表板資料"]
     types: [completed]
+    branches: [main]   # 分支上的測試跑完不要連帶重做 main 的報告
   schedule:
     # 備援：台北 08:35、16:05（週一到週五）
     - cron: "35 0 * * 1-5"
@@ -29,16 +30,43 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'push' && github.ref || 'main' }}
+      - name: 要不要做（資料沒變、休市、或盤中就略過）
+        id: need
+        if: github.event_name == 'workflow_run' || github.event_name == 'schedule'
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime as dt, json, sys
+          sys.path.insert(0, "scripts")
+          import tw_calendar as cal
+          tz = dt.timezone(dt.timedelta(hours=8)); now = dt.datetime.now(tz)
+          def ts(p, k):
+              try: return dt.datetime.fromisoformat(json.load(open(p, encoding="utf-8"))[k])
+              except Exception: return None
+          st, rs = ts("docs/data/status.json", "updated_at"), ts("docs/data/research.json", "generated_at")
+          why = None
+          if st and rs and rs >= st:
+              why = f"資料 {st:%m-%d %H:%M} 之後已經做過（{rs:%m-%d %H:%M}）"
+          elif (cal.is_trading_day(now.date()) and dt.time(9, 0) <= now.time() <= dt.time(13, 30)
+                and rs and rs.date() == now.date()):
+              # 今天已經有報告了，盤中不重做：富果每分鐘 60 次的額度留給盤中預測（每分鐘約 50 次）
+              why = "今天已有報告，盤中不重做（富果額度留給盤中預測）"
+          print("skip=" + ("true" if why else "false"))
+          print(f"略過：{why}" if why else "需要重做", file=sys.stderr)
+          PY
       - uses: actions/setup-python@v5
+        if: steps.need.outputs.skip != 'true'
         with:
           python-version: "3.12"
       - run: pip install "requests>=2.31"
+        if: steps.need.outputs.skip != 'true'
       - name: 產生研究報告
+        if: steps.need.outputs.skip != 'true'
         env:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
         run: python scripts/research.py
       - name: 產生每日量化報告（A～I，含 10 檔、模擬進出場、昨日對照）
+        if: steps.need.outputs.skip != 'true'
         continue-on-error: true   # 報告失敗也不影響研究報告存檔
         env:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
@@ -48,7 +76,7 @@ jobs:
         run: |
           python -c "import json;d=json.load(open('docs/data/report/latest.json'));print(d['overall']);print(d['A']['summary'], len(d['A']['news']));print(d['B'].get('verdict'), d['B'].get('why'));[print(s['symbol'], s.get('direction'), s.get('score'), s.get('plan',{}) and s['plan'].get('rr'), (s.get('backtest') or {}).get('avg_net_pct'), s['decision']) for s in d['stocks']];print(d['I']['history']);print(d['errors'])"
       - name: 存回結果
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && steps.need.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898+github-actions[bot]@users.noreply.github.com"

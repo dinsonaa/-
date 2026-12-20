@@ -31,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import research as R  # noqa: E402  共用：富果日 K、tick、支撐壓力、RSI
+import tw_calendar as cal  # noqa: E402
 
 DATA = R.DATA
 OUT = DATA / "report"
@@ -58,10 +59,8 @@ def rjson(p: Path, default=None):
 
 
 def next_weekday(d: dt.date) -> dt.date:
-    d += dt.timedelta(days=1)
-    while d.weekday() >= 5:
-        d += dt.timedelta(days=1)
-    return d
+    """下一個交易日（跳過週末和證交所公布的休市日）。"""
+    return cal.next_trading_day(d)
 
 
 def round_trip_cost() -> float:

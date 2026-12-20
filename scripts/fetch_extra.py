@@ -30,6 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fetch_data as fd  # noqa: E402
+import tw_calendar as cal  # noqa: E402
 
 DATA = fd.DATA
 OUT = DATA / "extra.json"
@@ -264,6 +265,107 @@ def econ_calendar() -> list[dict]:
     return keep
 
 
+# ---------------------------------------------------------------- 休市日與重要事件
+HOLIDAYS = DATA / "holidays.json"
+
+
+def update_holidays() -> None:
+    """證交所「市場開休市日期」（今年＋明年）→ docs/data/holidays.json。抓不到的那一年沿用舊資料。"""
+    try:
+        old = json.loads(HOLIDAYS.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        old = {}
+    closed = dict(old.get("closed") or {})
+    years = set(old.get("years") or [])
+    rows_out = dict(old.get("rows") or {})
+    for y in (NOW.year, NOW.year + 1):
+        try:
+            j = fd.get_json("https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule",
+                            {"date": f"{y}0101", "response": "json"}, pause=2.5)
+            data = j.get("data") or []
+            if j.get("stat") != "OK" or not data:
+                raise RuntimeError(f"{y} 年還沒有資料：{j.get('stat')}")
+            c, parsed = cal.parse_schedule(data, y)
+            # 證交所這個查詢有時會回傳別年的表：只收真的是這一年的日期
+            c = {k: v for k, v in c.items() if k.startswith(f"{y}-")}
+            if not c:
+                raise RuntimeError(f"{y} 年解析不到休市日：{data[:3]}")
+            closed = {k: v for k, v in closed.items() if not k.startswith(f"{y}-")} | c
+            years.add(str(y))
+            rows_out[str(y)] = parsed
+            fd.log(f"休市日 {y}：{len(c)} 天（平日）")
+        except Exception as e:  # noqa: BLE001
+            fail(f"休市日 {y}", e)
+    if not years:
+        return
+    HOLIDAYS.write_text(json.dumps({"updated_at": NOW.isoformat(timespec="minutes"),
+                                    "source": "證交所 市場開休市日期",
+                                    "years": sorted(years), "closed": dict(sorted(closed.items())),
+                                    "rows": rows_out}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    cal._cache = None
+
+
+def build_events(calendar_rows: list[dict]) -> None:
+    """近期重要事件 events.csv（早報、晚報會讀）＝ 你手寫的 events_manual.csv（只留還沒過的）
+    ＋ 經濟行事曆 ＋ 台指期結算日 ＋ 休市日。過去的事件自動拿掉。欄位維持 date,event,why，另加 source。"""
+    today = NOW.date()
+    horizon = today + dt.timedelta(days=45)
+    rows: list[dict] = []
+
+    def first_date(s: str) -> dt.date | None:
+        try:
+            return dt.date.fromisoformat(str(s)[:10])
+        except ValueError:
+            return None
+
+    def still_on(s: str) -> bool:
+        d = first_date(s)
+        if d is None:
+            return True
+        m = re.search(r"～(\d{1,2})", str(s))
+        end = d.replace(day=int(m.group(1))) if m and int(m.group(1)) >= d.day else d
+        return end >= today
+
+    for r in fd.read_csv("events_manual.csv"):
+        if r.get("date") and still_on(r["date"]):
+            rows.append({"date": r["date"], "event": r.get("event", ""), "why": r.get("why", ""), "source": "人工"})
+    for e in calendar_rows or []:
+        if still_on(e["date"]):
+            rows.append({"date": e["date"], "event": e["event"] + ("（推估）" if e.get("estimated") else ""),
+                         "why": e.get("why", ""), "source": e.get("source", "")})
+    for k in range(3):
+        y, m = today.year + (today.month - 1 + k) // 12, (today.month - 1 + k) % 12 + 1
+        d = cal.settlement_day(y, m)
+        if today <= d <= horizon:
+            rows.append({"date": d.isoformat(), "event": f"台指期 {m} 月合約結算",
+                         "why": "結算前後大戶調整部位，指數波動常變大", "source": "規則：每月第三個星期三，遇休市順延"})
+    for d, name in cal.closed_days().items():
+        dd = dt.date.fromisoformat(d)
+        if today <= dd <= horizon:
+            rows.append({"date": d, "event": f"台股休市（{name}）", "why": "當天不開盤，前一個交易日留意持股過節風險",
+                         "source": "證交所市場開休市日期"})
+    rows.sort(key=lambda r: (first_date(r["date"]) or dt.date.max, r["event"]))
+    if rows:
+        fd.write_csv("events.csv", ["date", "event", "why", "source"], rows)
+
+
+def recs_meta() -> None:
+    """推薦清單（人工）最後一次修改的日期：內容一變就記下今天。看板用它顯示「幾月幾日整理」。"""
+    import hashlib
+
+    p, mp = DATA / "recs.csv", DATA / "recs_meta.json"
+    if not p.exists():
+        return
+    h = hashlib.sha1(p.read_bytes()).hexdigest()
+    try:
+        m = json.loads(mp.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        m = {}
+    if m.get("sha1") != h:
+        m = {"sha1": h, "updated": NOW.date().isoformat()}
+        mp.write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 # ---------------------------------------------------------------- 個股基本面
 def watch_symbols() -> list[tuple[str, str]]:
     syms = [(r["symbol"], r["name"]) for r in fd.read_csv("stocks.csv")]
@@ -331,6 +433,7 @@ def main() -> int:
             old = json.loads(OUT.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             old = {}
+    update_holidays()
     days = trade_days()
     if not days:
         fd.log("沒有 taiex.csv，略過補充資料")
@@ -359,6 +462,14 @@ def main() -> int:
         run("revenue", revenues, old.get("revenue", []))
     else:
         out["revenue"] = old.get("revenue", [])
+    try:
+        build_events(out.get("calendar") or [])
+    except Exception as e:  # noqa: BLE001
+        fail("近期重要事件", e)
+    try:
+        recs_meta()
+    except Exception as e:  # noqa: BLE001
+        fail("推薦清單日期", e)
     out["errors"] = ERRORS
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     fd.log(f"寫入 extra.json，{len(ERRORS)} 個錯誤")
