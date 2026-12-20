@@ -388,6 +388,23 @@ def cnyes_txf() -> dict | None:
 CNYES_KEYS = {"price": "6", "change": "11", "pct": "56", "time": "200007"}
 
 
+def us_quote_label(t: dt.datetime) -> str:
+    """鉅亨美股報價的時間 → 「M/D 美股收盤」或「M/D HH:MM 美股盤中」。
+    盤後更新跑太晚（台北深夜）時，抓到的是美股盤中價，不能標成收盤（12/19 00:42 那次就標錯了）。
+    美股正常交易 09:30～16:00（紐約時間，自動處理夏令時間）；國定假日不另外判斷。"""
+    from zoneinfo import ZoneInfo
+    et = t.astimezone(ZoneInfo("America/New_York"))
+    if et.weekday() < 5 and dt.time(9, 30) <= et.time() < dt.time(16, 0):
+        tp = t.astimezone(TZ)
+        return f"美股盤中（台北 {md(tp.date())} {tp:%H:%M}，還沒收盤）"
+    d = et.date()
+    if et.time() < dt.time(9, 30) or et.weekday() >= 5:   # 開盤前或週末：價格是上一個交易日收盤
+        d -= dt.timedelta(days=1)
+        while d.weekday() >= 5:
+            d -= dt.timedelta(days=1)
+    return f"{md(d)} 美股收盤"
+
+
 def cnyes_quotes(symbols: list[str]) -> dict[str, dict]:
     """鉅亨網報價：美股、費半、匯率。欄位 6=價格、11=漲跌、56=漲跌幅%、200007=時間。"""
     j = get_json("https://ws.api.cnyes.com/ws/api/v1/quote/quotes/" + ",".join(symbols))
@@ -906,8 +923,7 @@ def main() -> int:
         try:
             if csym in cq and cq[csym]["pct"] is not None:
                 q = cq[csym]
-                us_day = (q["time"] - dt.timedelta(hours=13)).date()  # 美股收盤時間換回美國日期
-                extra[metric] = (metric, r2(float(q["pct"])), "%", f"{md(us_day)} 美股收盤 {q['price']:.2f}{unit}")
+                extra[metric] = (metric, r2(float(q["pct"])), "%", f"{us_quote_label(q['time'])} {q['price']:.2f}{unit}")
                 continue
             rows = finmind("USStockPrice", fsym, NOW.date() - dt.timedelta(days=10))
             last, prev = rows[-1], rows[-2]

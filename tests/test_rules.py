@@ -141,6 +141,16 @@ class NightSessionTest(unittest.TestCase):
         self.assertEqual(ns["next_day_close"], 38757)
 
 
+class UsQuoteLabelTest(unittest.TestCase):
+    def test_intraday_not_called_close(self):
+        import datetime as dt
+        import fetch_data as fd
+        tz = fd.TZ
+        self.assertIn("盤中", fd.us_quote_label(dt.datetime(2026, 12, 19, 0, 42, tzinfo=tz)))
+        self.assertEqual(fd.us_quote_label(dt.datetime(2026, 12, 19, 5, 10, tzinfo=tz)), "12/18 美股收盤")
+        self.assertEqual(fd.us_quote_label(dt.datetime(2026, 12, 21, 8, 23, tzinfo=tz)), "12/18 美股收盤")   # 週一早上是週五收盤
+
+
 class ParsersTest(unittest.TestCase):
     def test_fetch_data_helpers(self):
         import datetime as dt
