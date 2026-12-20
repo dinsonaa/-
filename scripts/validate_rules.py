@@ -129,6 +129,14 @@ def last_before(d: dict, day: str):
 
 
 # ---------------------------------------------------------------- 1. 開盤前檢查表
+def fut_oc(b: dict | None) -> float | None:
+    """台指期日盤 8:45 開盤到 13:45 收盤的點數（真的能在開盤時下單的價格）。"""
+    try:
+        return float(b["close"]) - float(b["open"]) if b else None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def night_convention(bars: dict, days: list[str]) -> dict:
     """檢查 FinMind 的夜盤日期是「接著的交易日」還是「開始那天」。
     夜盤記在 d、且在日盤 d 之前 → 夜盤收盤 ≈ 日盤 d 開盤；夜盤在日盤 d 之後 → 夜盤開盤 ≈ 日盤 d 收盤。"""
@@ -212,6 +220,7 @@ def validate_preopen(tx: list[dict]) -> dict:
         rows.append({"date": d, "score": score, "level": level, "night_pct": night_pct, "us_avg": us_avg,
                      "gap": (t["open"] / prev["close"] - 1) * 100, "day": (t["close"] / prev["close"] - 1) * 100,
                      "oc": (t["close"] / t["open"] - 1) * 100,
+                     "fut_oc": fut_oc(bars.get(("position", d))),
                      "range": (t["high"] - t["low"]) / prev["close"] * 100})
     if len(rows) < 60:
         raise RuntimeError(f"能重建的日子太少（{len(rows)} 天）")
@@ -246,6 +255,14 @@ def validate_preopen(tx: list[dict]) -> dict:
     hit_oc = rate([(r["score"] > 0) == (r["oc"] > 0) for r in dirs])
     baselines["night_sign_oc_same_days"] = naive("night_pct", "oc", directional)
     baselines["always_up_oc"] = rate([r["oc"] > 0 for r in rows])
+    fd = [r for r in dirs if r["fut_oc"] is not None]
+    hit_fut = rate([(r["score"] > 0) == (r["fut_oc"] > 0) for r in fd])
+    pts = [(1 if r["score"] > 0 else -1) * r["fut_oc"] for r in fd]
+    paper = {"days": len(fd), "hit": hit_fut, "avg_pts": mean(pts), "total_pts": round(sum(pts), 1) if pts else None,
+             "cost_pts_per_trade": 4, "net_total_pts": round(sum(pts) - 4 * len(pts), 1) if pts else None,
+             "night_sign_hit": naive("night_pct", "fut_oc", lambda r: directional(r) and r["fut_oc"] is not None)["hit"]}
+    baselines["tx_open_to_close"] = paper
+    log(f"台指期 8:45 開盤照分數方向進場、收盤出場：{paper}")
     log(f"開盤後到收盤：分數方向猜對 {hit_oc}%，對照 {baselines['night_sign_oc_same_days']}，每天都猜漲 {baselines['always_up_oc']}%")
     levels = [grp(lambda r, k=k: r["level"] == k, n) for k, n in ((0, "建議照平常部位"), (1, "建議縮小部位"), (2, "建議觀望"))]
     vol_ok = None
