@@ -127,7 +127,8 @@ class NightSessionTest(unittest.TestCase):
     def test_compares_with_previous_day_session(self):
         """FinMind 記為 12/18 的夜盤是 12/17 晚上到 12/18 清晨，要跟 12/17 日盤比，不是 12/18 日盤。"""
         import fetch_data as fd
-        rows = [{"date": "2026-12-17", "trading_session": "position", "contract_date": "202701", "close": 38529},
+        rows = [{"date": "2026-12-17", "trading_session": "position", "contract_date": "202701", "close": 38529,
+                 "settlement_price": 38510},
                 {"date": "2026-12-18", "trading_session": "after_market", "contract_date": "202701", "close": 40075},
                 {"date": "2026-12-18", "trading_session": "position", "contract_date": "202701", "close": 38757}]
         orig = fd.finmind
@@ -139,6 +140,7 @@ class NightSessionTest(unittest.TestCase):
         self.assertEqual(ns["day_close"], 38529)
         self.assertEqual(str(ns["day_date"]), "2026-12-17")
         self.assertEqual(ns["next_day_close"], 38757)
+        self.assertEqual(ns["day_settle"], 38510)   # 漲跌跟結算價比，和期交所、鉅亨一致
 
 
 class UsQuoteLabelTest(unittest.TestCase):

@@ -370,6 +370,8 @@ def night_session(start: dt.date) -> dict | None:
     return {"date": dt.date.fromisoformat(last_day), "contract": n["contract_date"],
             "close": num(n["close"]), "day_close": num(day["close"]) if day else None,
             "day_date": dt.date.fromisoformat(day["date"]) if day else None,
+            # 期交所的漲跌是跟「結算價」比，不是最後一筆成交價（12/18：成交 38757、結算 38729）；鉅亨也用結算價
+            "day_settle": (num(day.get("settlement_price")) or None) if day else None,
             "next_day_close": num(nxt["close"]) if nxt else None}
 
 
@@ -880,10 +882,11 @@ def main() -> int:
             prev = ns.get("day_date")
             span = f"{md(prev)} 晚上到 {md(ns['date'])} 清晨" if prev else f"歸屬 {md(ns['date'])} 交易日"
             note = f"夜盤（{int(ns['contract'][4:])} 月合約，{span}）"
-            if ns["day_close"]:
-                diff = ns["close"] - ns["day_close"]
-                # 「較日盤收盤」這段格式不要改：preopen.py 的備援會用正規表達式讀它
-                note += f"，較日盤收盤 {ns['day_close']:.0f} {'漲' if diff >= 0 else '跌'} {abs(diff):.0f} 點"
+            ref, ref_name = (ns["day_settle"], "結算價") if ns.get("day_settle") else (ns["day_close"], "收盤")
+            if ref:
+                diff = ns["close"] - ref
+                # 「較日盤結算價／較日盤收盤 數字 漲／跌 數字 點」這段格式不要改：preopen.py 的備援會用正規表達式讀它
+                note += f"，較日盤{ref_name} {ref:.0f} {'漲' if diff >= 0 else '跌'} {abs(diff):.0f} 點"
             if ns.get("next_day_close"):
                 d2 = ns["next_day_close"] - ns["close"]
                 note += (f"；之後 {md(ns['date'])} 日盤已收 {ns['next_day_close']:.0f}（比這個夜盤{'漲' if d2 >= 0 else '跌'} {abs(d2):.0f} 點），"
