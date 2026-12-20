@@ -113,6 +113,34 @@ class HealthTest(unittest.TestCase):
         self.assertTrue(all("ok" in x for x in h["items"]))
 
 
+class ValuationTest(unittest.TestCase):
+    def test_scenarios_use_own_band_and_trailing_eps(self):
+        import research as R
+        v = {"self": {"pe": 20.0}, "own": {"p20": 15.0, "p50": 18.0, "p80": 22.0, "years": 3.0}, "stats": {}}
+        sc = R.scenarios(240.0, {"eps_annualized": 99}, v)
+        self.assertEqual(sc["cases"][0]["eps"], 12.0)           # 240 ÷ 20，不是年化 EPS
+        self.assertEqual([c["value"] for c in sc["cases"]], [180.0, 216.0, 264.0])
+        self.assertFalse(sc["too_wide"])
+
+
+class NightSessionTest(unittest.TestCase):
+    def test_compares_with_previous_day_session(self):
+        """FinMind 記為 12/18 的夜盤是 12/17 晚上到 12/18 清晨，要跟 12/17 日盤比，不是 12/18 日盤。"""
+        import fetch_data as fd
+        rows = [{"date": "2026-12-17", "trading_session": "position", "contract_date": "202701", "close": 38529},
+                {"date": "2026-12-18", "trading_session": "after_market", "contract_date": "202701", "close": 40075},
+                {"date": "2026-12-18", "trading_session": "position", "contract_date": "202701", "close": 38757}]
+        orig = fd.finmind
+        fd.finmind = lambda *a, **k: rows
+        try:
+            ns = fd.night_session(None)
+        finally:
+            fd.finmind = orig
+        self.assertEqual(ns["day_close"], 38529)
+        self.assertEqual(str(ns["day_date"]), "2026-12-17")
+        self.assertEqual(ns["next_day_close"], 38757)
+
+
 class ParsersTest(unittest.TestCase):
     def test_fetch_data_helpers(self):
         import datetime as dt

@@ -1,0 +1,1103 @@
+{
+ "generated_at": "2026-12-20T23:33:15+08:00",
+ "eval_start": "2015-01-01",
+ "split": "2021-01-01",
+ "data_end": "2026-12-18",
+ "night_convention": {
+  "checked": 13214,
+  "median_gap_night_close_to_day_open_pct": 0.182,
+  "median_gap_night_open_to_day_close_pct": 0.602,
+  "night_belongs_to": "next_day"
+ },
+ "night_signal_hits": {
+  "gap": {
+   "days": 898,
+   "hit_pct": 95.7
+  },
+  "open_to_close": {
+   "days": 898,
+   "hit_pct": 68.2
+  },
+  "tx_open_to_close": {
+   "days": 898,
+   "hit_pct": 47.9
+  }
+ },
+ "costs": {
+  "etf_fee_pct": 0.1425,
+  "etf_tax_pct": 0.1,
+  "etf_slip": "1 tick/side",
+  "fut_fee_tax_pct_per_side": 0.01,
+  "fut_slip_pts_per_side": 1.0
+ },
+ "paper_capital": 1000000,
+ "results": [
+  {
+   "key": "hold",
+   "label": "買進持有 0050（基準）",
+   "kind": "etf",
+   "start": "2015-01-01",
+   "full": {
+    "days": 2910,
+    "total_pct": 629.49,
+    "cagr_pct": 18.78,
+    "vol_pct": 20.57,
+    "sharpe": 0.94,
+    "max_dd_pct": -32.75,
+    "t_stat": 3.19,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": 3.19,
+    "trades": 0
+   },
+   "dev": {
+    "days": 1468,
+    "total_pct": 110.33,
+    "cagr_pct": 13.61,
+    "vol_pct": 16.13,
+    "sharpe": 0.87,
+    "max_dd_pct": -28.78,
+    "t_stat": 2.1,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": 2.1,
+    "trades": 0
+   },
+   "holdout": {
+    "days": 1442,
+    "total_pct": 246.84,
+    "cagr_pct": 24.28,
+    "vol_pct": 24.27,
+    "sharpe": 1.02,
+    "max_dd_pct": -32.75,
+    "t_stat": 2.43,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": 2.43,
+    "trades": 0
+   },
+   "passes": true,
+   "by_year_pct": {
+    "2015": -7.22,
+    "2016": 19.3,
+    "2017": 17.96,
+    "2018": -6.0,
+    "2019": 32.66,
+    "2020": 29.18,
+    "2021": 23.82,
+    "2022": -19.94,
+    "2023": 24.95,
+    "2024": 49.28,
+    "2025": 36.71,
+    "2026": 37.2
+   }
+  },
+  {
+   "key": "ma20",
+   "label": "0050 站上月線（20 日均線）才拿",
+   "kind": "etf",
+   "start": "2015-01-01",
+   "full": {
+    "days": 2910,
+    "total_pct": 118.82,
+    "cagr_pct": 7.02,
+    "vol_pct": 13.25,
+    "sharpe": 0.58,
+    "max_dd_pct": -29.88,
+    "t_stat": 1.96,
+    "base": {
+     "days": 2910,
+     "total_pct": 629.49,
+     "cagr_pct": 18.78,
+     "vol_pct": 20.57,
+     "sharpe": 0.94,
+     "max_dd_pct": -32.75,
+     "t_stat": 3.19
+    },
+    "t_vs_base": -2.51,
+    "trades": 151,
+    "win_rate_pct": 32.5,
+    "avg_net_pct": 0.653
+   },
+   "dev": {
+    "days": 1468,
+    "total_pct": 20.59,
+    "cagr_pct": 3.27,
+    "vol_pct": 11.09,
+    "sharpe": 0.35,
+    "max_dd_pct": -29.88,
+    "t_stat": 0.83,
+    "base": {
+     "days": 1468,
+     "total_pct": 110.33,
+     "cagr_pct": 13.61,
+     "vol_pct": 16.13,
+     "sharpe": 0.87,
+     "max_dd_pct": -28.78,
+     "t_stat": 2.1
+    },
+    "t_vs_base": -2.09,
+    "trades": 75,
+    "win_rate_pct": 30.7,
+    "avg_net_pct": 0.513
+   },
+   "holdout": {
+    "days": 1442,
+    "total_pct": 81.45,
+    "cagr_pct": 10.97,
+    "vol_pct": 15.13,
+    "sharpe": 0.76,
+    "max_dd_pct": -20.56,
+    "t_stat": 1.83,
+    "base": {
+     "days": 1442,
+     "total_pct": 246.84,
+     "cagr_pct": 24.28,
+     "vol_pct": 24.27,
+     "sharpe": 1.02,
+     "max_dd_pct": -32.75,
+     "t_stat": 2.43
+    },
+    "t_vs_base": -1.65,
+    "trades": 76,
+    "win_rate_pct": 34.2,
+    "avg_net_pct": 0.791
+   },
+   "passes": false,
+   "by_year_pct": {
+    "2015": -25.9,
+    "2016": 9.57,
+    "2017": 4.2,
+    "2018": -14.19,
+    "2019": 28.93,
+    "2020": 28.85,
+    "2021": 2.04,
+    "2022": 5.41,
+    "2023": -2.51,
+    "2024": 20.8,
+    "2025": 22.56,
+    "2026": 16.87
+   }
+  },
+  {
+   "key": "ma60",
+   "label": "0050 站上季線（60 日均線）才拿",
+   "kind": "etf",
+   "start": "2015-01-01",
+   "full": {
+    "days": 2910,
+    "total_pct": 275.51,
+    "cagr_pct": 12.14,
+    "vol_pct": 14.56,
+    "sharpe": 0.86,
+    "max_dd_pct": -23.59,
+    "t_stat": 2.92,
+    "base": {
+     "days": 2910,
+     "total_pct": 629.49,
+     "cagr_pct": 18.78,
+     "vol_pct": 20.57,
+     "sharpe": 0.94,
+     "max_dd_pct": -32.75,
+     "t_stat": 3.19
+    },
+    "t_vs_base": -1.6,
+    "trades": 80,
+    "win_rate_pct": 31.2,
+    "avg_net_pct": 2.14
+   },
+   "dev": {
+    "days": 1468,
+    "total_pct": 41.87,
+    "cagr_pct": 6.19,
+    "vol_pct": 11.35,
+    "sharpe": 0.59,
+    "max_dd_pct": -21.25,
+    "t_stat": 1.41,
+    "base": {
+     "days": 1468,
+     "total_pct": 110.33,
+     "cagr_pct": 13.61,
+     "vol_pct": 16.13,
+     "sharpe": 0.87,
+     "max_dd_pct": -28.78,
+     "t_stat": 2.1
+    },
+    "t_vs_base": -1.54,
+    "trades": 41,
+    "win_rate_pct": 26.8,
+    "avg_net_pct": 1.532
+   },
+   "holdout": {
+    "days": 1442,
+    "total_pct": 164.68,
+    "cagr_pct": 18.54,
+    "vol_pct": 17.22,
+    "sharpe": 1.07,
+    "max_dd_pct": -23.59,
+    "t_stat": 2.57,
+    "base": {
+     "days": 1442,
+     "total_pct": 246.84,
+     "cagr_pct": 24.28,
+     "vol_pct": 24.27,
+     "sharpe": 1.02,
+     "max_dd_pct": -32.75,
+     "t_stat": 2.43
+    },
+    "t_vs_base": -0.88,
+    "trades": 39,
+    "win_rate_pct": 35.9,
+    "avg_net_pct": 2.778
+   },
+   "passes": false,
+   "by_year_pct": {
+    "2015": -15.19,
+    "2016": 13.13,
+    "2017": 12.95,
+    "2018": -14.31,
+    "2019": 18.54,
+    "2020": 28.88,
+    "2021": 3.1,
+    "2022": -8.59,
+    "2023": 15.79,
+    "2024": 30.06,
+    "2025": 36.98,
+    "2026": 36.15
+   }
+  },
+  {
+   "key": "ma120",
+   "label": "0050 站上半年線才拿",
+   "kind": "etf",
+   "start": "2015-01-01",
+   "full": {
+    "days": 2910,
+    "total_pct": 380.81,
+    "cagr_pct": 14.57,
+    "vol_pct": 15.66,
+    "sharpe": 0.95,
+    "max_dd_pct": -21.7,
+    "t_stat": 3.22,
+    "base": {
+     "days": 2910,
+     "total_pct": 629.49,
+     "cagr_pct": 18.78,
+     "vol_pct": 20.57,
+     "sharpe": 0.94,
+     "max_dd_pct": -32.75,
+     "t_stat": 3.19
+    },
+    "t_vs_base": -1.15,
+    "trades": 51,
+    "win_rate_pct": 25.5,
+    "avg_net_pct": 4.387
+   },
+   "dev": {
+    "days": 1468,
+    "total_pct": 51.68,
+    "cagr_pct": 7.41,
+    "vol_pct": 11.59,
+    "sharpe": 0.68,
+    "max_dd_pct": -20.46,
+    "t_stat": 1.63,
+    "base": {
+     "days": 1468,
+     "total_pct": 110.33,
+     "cagr_pct": 13.61,
+     "vol_pct": 16.13,
+     "sharpe": 0.87,
+     "max_dd_pct": -28.78,
+     "t_stat": 2.1
+    },
+    "t_vs_base": -1.34,
+    "trades": 30,
+    "win_rate_pct": 16.7,
+    "avg_net_pct": 2.345
+   },
+   "holdout": {
+    "days": 1442,
+    "total_pct": 216.99,
+    "cagr_pct": 22.34,
+    "vol_pct": 18.91,
+    "sharpe": 1.16,
+    "max_dd_pct": -21.7,
+    "t_stat": 2.78,
+    "base": {
+     "days": 1442,
+     "total_pct": 246.84,
+     "cagr_pct": 24.28,
+     "vol_pct": 24.27,
+     "sharpe": 1.02,
+     "max_dd_pct": -32.75,
+     "t_stat": 2.43
+    },
+    "t_vs_base": -0.43,
+    "trades": 21,
+    "win_rate_pct": 38.1,
+    "avg_net_pct": 7.304
+   },
+   "passes": false,
+   "by_year_pct": {
+    "2015": -11.15,
+    "2016": 15.51,
+    "2017": 17.53,
+    "2018": -13.27,
+    "2019": 17.35,
+    "2020": 23.55,
+    "2021": 10.35,
+    "2022": -13.19,
+    "2023": 11.43,
+    "2024": 42.58,
+    "2025": 32.53,
+    "2026": 57.16
+   }
+  },
+  {
+   "key": "ma200",
+   "label": "0050 站上 200 日均線才拿",
+   "kind": "etf",
+   "start": "2015-01-01",
+   "full": {
+    "days": 2910,
+    "total_pct": 350.41,
+    "cagr_pct": 13.92,
+    "vol_pct": 16.62,
+    "sharpe": 0.87,
+    "max_dd_pct": -24.4,
+    "t_stat": 2.95,
+    "base": {
+     "days": 2910,
+     "total_pct": 629.49,
+     "cagr_pct": 18.78,
+     "vol_pct": 20.57,
+     "sharpe": 0.94,
+     "max_dd_pct": -32.75,
+     "t_stat": 3.19
+    },
+    "t_vs_base": -1.36,
+    "trades": 29,
+    "win_rate_pct": 31.0,
+    "avg_net_pct": 7.265
+   },
+   "dev": {
+    "days": 1468,
+    "total_pct": 49.89,
+    "cagr_pct": 7.2,
+    "vol_pct": 12.54,
+    "sharpe": 0.62,
+    "max_dd_pct": -23.62,
+    "t_stat": 1.49,
+    "base": {
+     "days": 1468,
+     "total_pct": 110.33,
+     "cagr_pct": 13.61,
+     "vol_pct": 16.13,
+     "sharpe": 0.87,
+     "max_dd_pct": -28.78,
+     "t_stat": 2.1
+    },
+    "t_vs_base": -1.45,
+    "trades": 16,
+    "win_rate_pct": 31.2,
+    "avg_net_pct": 4.337
+   },
+   "holdout": {
+    "days": 1442,
+    "total_pct": 200.48,
+    "cagr_pct": 21.2,
+    "vol_pct": 19.92,
+    "sharpe": 1.07,
+    "max_dd_pct": -24.4,
+    "t_stat": 2.55,
+    "base": {
+     "days": 1442,
+     "total_pct": 246.84,
+     "cagr_pct": 24.28,
+     "vol_pct": 24.27,
+     "sharpe": 1.02,
+     "max_dd_pct": -32.75,
+     "t_stat": 2.43
+    },
+    "t_vs_base": -0.6,
+    "trades": 13,
+    "win_rate_pct": 30.8,
+    "avg_net_pct": 10.868
+   },
+   "passes": false,
+   "by_year_pct": {
+    "2015": -2.74,
+    "2016": 11.74,
+    "2017": 17.96,
+    "2018": -15.64,
+    "2019": 19.97,
+    "2020": 15.52,
+    "2021": 13.42,
+    "2022": -12.01,
+    "2023": 16.02,
+    "2024": 49.28,
+    "2025": 29.49,
+    "2026": 34.26
+   }
+  },
+  {
+   "key": "oi_vs_ma60",
+   "label": "外資台指期淨部位比 60 日平均沒那麼空才拿 0050",
+   "kind": "etf",
+   "start": "2018-08-28",
+   "full": {
+    "days": 2017,
+    "total_pct": 107.73,
+    "cagr_pct": 9.56,
+    "vol_pct": 13.5,
+    "sharpe": 0.74,
+    "max_dd_pct": -24.68,
+    "t_stat": 2.1,
+    "base": {
+     "days": 2017,
+     "total_pct": 424.55,
+     "cagr_pct": 23.01,
+     "vol_pct": 22.85,
+     "sharpe": 1.02,
+     "max_dd_pct": -32.75,
+     "t_stat": 2.89
+    },
+    "t_vs_base": -2.04,
+    "trades": 109,
+    "win_rate_pct": 45.9,
+    "avg_net_pct": 0.758
+   },
+   "dev": {
+    "days": 575,
+    "total_pct": 27.1,
+    "cagr_pct": 11.08,
+    "vol_pct": 12.78,
+    "sharpe": 0.89,
+    "max_dd_pct": -18.24,
+    "t_stat": 1.34,
+    "base": {
+     "days": 575,
+     "total_pct": 51.24,
+     "cagr_pct": 19.88,
+     "vol_pct": 18.83,
+     "sharpe": 1.06,
+     "max_dd_pct": -28.78,
+     "t_stat": 1.6
+    },
+    "t_vs_base": -0.93,
+    "trades": 35,
+    "win_rate_pct": 42.9,
+    "avg_net_pct": 0.753
+   },
+   "holdout": {
+    "days": 1442,
+    "total_pct": 63.44,
+    "cagr_pct": 8.96,
+    "vol_pct": 13.78,
+    "sharpe": 0.69,
+    "max_dd_pct": -24.68,
+    "t_stat": 1.65,
+    "base": {
+     "days": 1442,
+     "total_pct": 246.84,
+     "cagr_pct": 24.28,
+     "vol_pct": 24.27,
+     "sharpe": 1.02,
+     "max_dd_pct": -32.75,
+     "t_stat": 2.43
+    },
+    "t_vs_base": -1.82,
+    "trades": 74,
+    "win_rate_pct": 47.3,
+    "avg_net_pct": 0.76
+   },
+   "passes": false,
+   "by_year_pct": {
+    "2018": -2.82,
+    "2019": 19.66,
+    "2020": 9.3,
+    "2021": 7.45,
+    "2022": -17.71,
+    "2023": 10.34,
+    "2024": 21.09,
+    "2025": 20.37,
+    "2026": 14.92
+   }
+  },
+  {
+   "key": "oi_gt_-85000",
+   "label": "外資台指期淨空單少於 8.5 萬口才拿 0050（看板規則）",
+   "kind": "etf",
+   "start": "2018-06-05",
+   "full": {
+    "days": 2076,
+    "total_pct": 481.88,
+    "cagr_pct": 23.83,
+    "vol_pct": 21.22,
+    "sharpe": 1.11,
+    "max_dd_pct": -32.75,
+    "t_stat": 3.2,
+    "base": {
+     "days": 2076,
+     "total_pct": 443.28,
+     "cagr_pct": 22.81,
+     "vol_pct": 22.62,
+     "sharpe": 1.02,
+     "max_dd_pct": -32.75,
+     "t_stat": 2.93
+    },
+    "t_vs_base": 0.19,
+    "trades": 7,
+    "win_rate_pct": 42.9,
+    "avg_net_pct": 71.207
+   },
+   "dev": {
+    "days": 634,
+    "total_pct": 56.23,
+    "cagr_pct": 19.4,
+    "vol_pct": 18.31,
+    "sharpe": 1.06,
+    "max_dd_pct": -28.78,
+    "t_stat": 1.68,
+    "base": {
+     "days": 634,
+     "total_pct": 56.64,
+     "cagr_pct": 19.53,
+     "vol_pct": 18.31,
+     "sharpe": 1.07,
+     "max_dd_pct": -28.78,
+     "t_stat": 1.69
+    },
+    "t_vs_base": -0.66,
+    "trades": 1,
+    "win_rate_pct": 100.0,
+    "avg_net_pct": 501.495
+   },
+   "holdout": {
+    "days": 1442,
+    "total_pct": 272.46,
+    "cagr_pct": 25.83,
+    "vol_pct": 22.38,
+    "sharpe": 1.14,
+    "max_dd_pct": -32.75,
+    "t_stat": 2.72,
+    "base": {
+     "days": 1442,
+     "total_pct": 246.84,
+     "cagr_pct": 24.28,
+     "vol_pct": 24.27,
+     "sharpe": 1.02,
+     "max_dd_pct": -32.75,
+     "t_stat": 2.43
+    },
+    "t_vs_base": 0.21,
+    "trades": 6,
+    "win_rate_pct": 33.3,
+    "avg_net_pct": -0.507
+   },
+   "passes": true,
+   "by_year_pct": {
+    "2018": -8.84,
+    "2019": 32.66,
+    "2020": 29.18,
+    "2021": 23.82,
+    "2022": -19.94,
+    "2023": 24.95,
+    "2024": 49.28,
+    "2025": 36.71,
+    "2026": 47.33
+   }
+  },
+  {
+   "key": "ma_walkforward",
+   "label": "0050 均線天數每年用前 3 年挑（往前走）",
+   "kind": "etf",
+   "start": "2018-01-01",
+   "full": {
+    "days": 2176,
+    "total_pct": 237.56,
+    "cagr_pct": 15.13,
+    "vol_pct": 16.6,
+    "sharpe": 0.93,
+    "max_dd_pct": -23.53,
+    "t_stat": 2.74,
+    "base": {
+     "days": 2176,
+     "total_pct": 458.71,
+     "cagr_pct": 22.05,
+     "vol_pct": 22.34,
+     "sharpe": 1.0,
+     "max_dd_pct": -32.75,
+     "t_stat": 2.95
+    },
+    "t_vs_base": -1.36,
+    "trades": 0
+   },
+   "dev": {
+    "days": 734,
+    "total_pct": 22.31,
+    "cagr_pct": 7.16,
+    "vol_pct": 13.38,
+    "sharpe": 0.58,
+    "max_dd_pct": -23.53,
+    "t_stat": 1.0,
+    "base": {
+     "days": 734,
+     "total_pct": 61.09,
+     "cagr_pct": 17.78,
+     "vol_pct": 17.97,
+     "sharpe": 1.0,
+     "max_dd_pct": -28.78,
+     "t_stat": 1.71
+    },
+    "t_vs_base": -1.45,
+    "trades": 0
+   },
+   "holdout": {
+    "days": 1442,
+    "total_pct": 175.99,
+    "cagr_pct": 19.41,
+    "vol_pct": 18.01,
+    "sharpe": 1.08,
+    "max_dd_pct": -21.7,
+    "t_stat": 2.57,
+    "base": {
+     "days": 1442,
+     "total_pct": 246.84,
+     "cagr_pct": 24.28,
+     "vol_pct": 24.27,
+     "sharpe": 1.02,
+     "max_dd_pct": -32.75,
+     "t_stat": 2.43
+    },
+    "t_vs_base": -0.78,
+    "trades": 0
+   },
+   "passes": false,
+   "by_year_pct": {
+    "2018": -15.64,
+    "2019": 17.35,
+    "2020": 23.55,
+    "2021": 2.04,
+    "2022": 5.41,
+    "2023": -2.51,
+    "2024": 49.28,
+    "2025": 29.49,
+    "2026": 36.15
+   },
+   "picks": {
+    "2018": "ma200",
+    "2019": "ma120",
+    "2020": "ma120",
+    "2021": "ma20",
+    "2022": "ma20",
+    "2023": "ma20",
+    "2024": "ma200",
+    "2025": "ma200",
+    "2026": "ma60"
+   }
+  },
+  {
+   "key": "overnight",
+   "label": "台指期只抱夜間：收盤買、隔天開盤賣",
+   "kind": "fut",
+   "start": "2015-01-05",
+   "full": {
+    "days": 2915,
+    "total_pct": 200.17,
+    "cagr_pct": 9.97,
+    "vol_pct": 14.86,
+    "sharpe": 0.71,
+    "max_dd_pct": -27.79,
+    "t_stat": 2.43,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": 2.43,
+    "trades": 2915,
+    "win_rate_pct": 55.4,
+    "avg_net_pct": 0.042
+   },
+   "dev": {
+    "days": 1468,
+    "total_pct": 21.65,
+    "cagr_pct": 3.42,
+    "vol_pct": 10.33,
+    "sharpe": 0.38,
+    "max_dd_pct": -27.79,
+    "t_stat": 0.91,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": 0.91,
+    "trades": 1468,
+    "win_rate_pct": 55.6,
+    "avg_net_pct": 0.015
+   },
+   "holdout": {
+    "days": 1447,
+    "total_pct": 146.75,
+    "cagr_pct": 17.03,
+    "vol_pct": 18.33,
+    "sharpe": 0.95,
+    "max_dd_pct": -23.98,
+    "t_stat": 2.28,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": 2.28,
+    "trades": 1447,
+    "win_rate_pct": 55.1,
+    "avg_net_pct": 0.069
+   },
+   "passes": true,
+   "by_year_pct": {
+    "2015": -3.98,
+    "2016": 3.85,
+    "2017": 7.64,
+    "2018": -12.12,
+    "2019": 8.18,
+    "2020": 19.21,
+    "2021": 17.43,
+    "2022": -8.2,
+    "2023": 12.48,
+    "2024": 9.17,
+    "2025": 19.12,
+    "2026": 56.48
+   }
+  },
+  {
+   "key": "intraday_long",
+   "label": "台指期只做日盤多單：開盤買、收盤賣（對照）",
+   "kind": "fut",
+   "start": "2015-01-05",
+   "full": {
+    "days": 2915,
+    "total_pct": -72.29,
+    "cagr_pct": -10.5,
+    "vol_pct": 13.38,
+    "sharpe": -0.76,
+    "max_dd_pct": -73.18,
+    "t_stat": -2.59,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": -2.59,
+    "trades": 2915,
+    "win_rate_pct": 49.5,
+    "avg_net_pct": -0.04
+   },
+   "dev": {
+    "days": 1468,
+    "total_pct": -42.17,
+    "cagr_pct": -8.97,
+    "vol_pct": 11.84,
+    "sharpe": -0.73,
+    "max_dd_pct": -46.85,
+    "t_stat": -1.77,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": -1.77,
+    "trades": 1468,
+    "win_rate_pct": 49.3,
+    "avg_net_pct": -0.035
+   },
+   "holdout": {
+    "days": 1447,
+    "total_pct": -52.09,
+    "cagr_pct": -12.03,
+    "vol_pct": 14.78,
+    "sharpe": -0.79,
+    "max_dd_pct": -55.54,
+    "t_stat": -1.9,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": -1.9,
+    "trades": 1447,
+    "win_rate_pct": 49.6,
+    "avg_net_pct": -0.046
+   },
+   "passes": false,
+   "by_year_pct": {
+    "2015": -20.81,
+    "2016": -4.41,
+    "2017": -8.59,
+    "2018": -10.34,
+    "2019": -0.07,
+    "2020": -6.71,
+    "2021": -6.16,
+    "2022": -23.75,
+    "2023": -1.67,
+    "2024": -0.21,
+    "2025": -6.01,
+    "2026": -27.39
+   }
+  },
+  {
+   "key": "night_follow",
+   "label": "跟夜盤方向（夜盤漲跌 ≥0.5%）開盤進、收盤出＝94.5% 那個訊號實際拿來交易",
+   "kind": "fut",
+   "start": "2015-01-05",
+   "full": {
+    "days": 2915,
+    "total_pct": -35.57,
+    "cagr_pct": -3.73,
+    "vol_pct": 9.09,
+    "sharpe": -0.37,
+    "max_dd_pct": -37.13,
+    "t_stat": -1.27,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": -1.27,
+    "trades": 898,
+    "win_rate_pct": 46.1,
+    "avg_net_pct": -0.044
+   },
+   "dev": {
+    "days": 1468,
+    "total_pct": -20.48,
+    "cagr_pct": -3.86,
+    "vol_pct": 6.17,
+    "sharpe": -0.61,
+    "max_dd_pct": -25.67,
+    "t_stat": -1.47,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": -1.47,
+    "trades": 200,
+    "win_rate_pct": 43.0,
+    "avg_net_pct": -0.109
+   },
+   "holdout": {
+    "days": 1447,
+    "total_pct": -18.97,
+    "cagr_pct": -3.6,
+    "vol_pct": 11.31,
+    "sharpe": -0.27,
+    "max_dd_pct": -23.75,
+    "t_stat": -0.64,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": -0.64,
+    "trades": 698,
+    "win_rate_pct": 47.0,
+    "avg_net_pct": -0.025
+   },
+   "passes": false,
+   "by_year_pct": {
+    "2015": 0.0,
+    "2016": 0.0,
+    "2017": -1.47,
+    "2018": -7.97,
+    "2019": -7.1,
+    "2020": -5.6,
+    "2021": -3.34,
+    "2022": -2.09,
+    "2023": -0.26,
+    "2024": 2.71,
+    "2025": -3.5,
+    "2026": -13.39
+   }
+  },
+  {
+   "key": "sox_follow",
+   "label": "跟費半方向（漲跌 ≥1%）開盤進、收盤出",
+   "kind": "fut",
+   "start": "2015-01-05",
+   "full": {
+    "days": 2915,
+    "total_pct": -33.41,
+    "cagr_pct": -3.45,
+    "vol_pct": 11.03,
+    "sharpe": -0.26,
+    "max_dd_pct": -46.62,
+    "t_stat": -0.9,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": -0.9,
+    "trades": 1546,
+    "win_rate_pct": 46.6,
+    "avg_net_pct": -0.022
+   },
+   "dev": {
+    "days": 1468,
+    "total_pct": -14.03,
+    "cagr_pct": -2.56,
+    "vol_pct": 9.38,
+    "sharpe": -0.23,
+    "max_dd_pct": -19.27,
+    "t_stat": -0.56,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": -0.56,
+    "trades": 667,
+    "win_rate_pct": 47.8,
+    "avg_net_pct": -0.019
+   },
+   "holdout": {
+    "days": 1447,
+    "total_pct": -22.54,
+    "cagr_pct": -4.35,
+    "vol_pct": 12.49,
+    "sharpe": -0.29,
+    "max_dd_pct": -35.81,
+    "t_stat": -0.7,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": -0.7,
+    "trades": 879,
+    "win_rate_pct": 45.6,
+    "avg_net_pct": -0.024
+   },
+   "passes": false,
+   "by_year_pct": {
+    "2015": -2.42,
+    "2016": 1.11,
+    "2017": -4.23,
+    "2018": -7.06,
+    "2019": -0.99,
+    "2020": -1.14,
+    "2021": -19.2,
+    "2022": 3.18,
+    "2023": -2.88,
+    "2024": 10.64,
+    "2025": -13.33,
+    "2026": -0.22
+   }
+  },
+  {
+   "key": "gap_fade",
+   "label": "反向操作開盤跳空（≥0.5%）開盤進、收盤出",
+   "kind": "fut",
+   "start": "2015-01-05",
+   "full": {
+    "days": 2915,
+    "total_pct": -49.51,
+    "cagr_pct": -5.74,
+    "vol_pct": 10.34,
+    "sharpe": -0.52,
+    "max_dd_pct": -52.94,
+    "t_stat": -1.77,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": -1.77,
+    "trades": 1184,
+    "win_rate_pct": 48.6,
+    "avg_net_pct": -0.052
+   },
+   "dev": {
+    "days": 1468,
+    "total_pct": -28.27,
+    "cagr_pct": -5.54,
+    "vol_pct": 8.48,
+    "sharpe": -0.63,
+    "max_dd_pct": -29.49,
+    "t_stat": -1.52,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": -1.52,
+    "trades": 421,
+    "win_rate_pct": 46.6,
+    "avg_net_pct": -0.074
+   },
+   "holdout": {
+    "days": 1447,
+    "total_pct": -29.61,
+    "cagr_pct": -5.93,
+    "vol_pct": 11.93,
+    "sharpe": -0.45,
+    "max_dd_pct": -35.77,
+    "t_stat": -1.09,
+    "base": {
+     "total_pct": 0.0,
+     "cagr_pct": 0.0,
+     "sharpe": null,
+     "max_dd_pct": 0.0
+    },
+    "t_vs_base": -1.09,
+    "trades": 763,
+    "win_rate_pct": 49.8,
+    "avg_net_pct": -0.041
+   },
+   "passes": false,
+   "by_year_pct": {
+    "2015": -7.66,
+    "2016": 0.47,
+    "2017": 1.66,
+    "2018": -8.8,
+    "2019": -0.57,
+    "2020": -16.13,
+    "2021": -3.25,
+    "2022": -13.39,
+    "2023": -5.32,
+    "2024": -6.22,
+    "2025": -3.43,
+    "2026": -2.04
+   }
+  }
+ ]
+}

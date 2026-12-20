@@ -37,7 +37,8 @@
 </head>
 <body>
 <h1>盤中預測成績單</h1>
-<div class="muted">每個交易日 09:00～13:25 由 GitHub Actions 自動跑：每 6 秒預測每檔「60 秒後的價格」，60 秒後拿實際成交價對答案。
+<div class="muted">每個交易日 09:00～13:25 由 GitHub Actions 自動跑：每 6 秒預測每檔「15 分鐘後的價格」，15 分鐘後拿實際成交價對答案（12/18 以前是 60 秒後）。
+預測的移動超過當沖成本時才算「可交易訊號」，到期後用實際移動扣成本算賺賠。
 比較基準是「猜價格不變」，誤差比它小才算有用。<a href="./">← 回儀表板</a>　<a href="live.html">📈 即時 K 線</a>　<a href="research.html">🔎 研究報告</a></div>
 <div class="muted" id="asof">載入中…</div>
 <div id="msg"></div>
@@ -96,19 +97,22 @@ async function main() {
       ["猜不變的誤差（跳）", f(o.naive_mae_ticks, 3)],
       ["比猜不變改善", imp(o.improve_pct)],
       ["平方誤差版改善", o.rmse_improve_pct == null ? "－" : imp(o.rmse_improve_pct)],
+      ["可交易訊號", o.trades == null ? "－" : `${o.trades} 次`],
+      ["訊號扣成本後每次", o.trade_avg_pct == null ? "－" : `<span class="${o.trade_avg_pct > 0 ? "good" : "bad"}">${o.trade_avg_pct > 0 ? "+" : ""}${f(o.trade_avg_pct, 3)}%</span>`],
     ].map(([k, v]) => `<div class="card"><div class="muted">${k}</div><div class="v">${v}</div></div>`).join("");
-    table($("today"), ["股票", "對答案次數", "誤差", "猜不變誤差", "改善", "有喊方向", "方向命中", "區間命中", "現價", "VWAP", "建議"],
+    table($("today"), ["股票", "對答案次數", "誤差", "猜不變誤差", "改善", "有喊方向", "方向命中", "區間命中", "可交易訊號", "扣成本後每次", "現價", "VWAP", "建議"],
       (latest.symbols || []).map((x) => [
         `${esc(x.symbol)} ${esc(x.name)}`, x.evals, f(x.mae, 3), f(x.naive_mae, 3), imp(x.improve_pct),
-        x.calls ?? "－", pct(x.dir_hit), pct(x.band_cover, 0), f(x.now?.price ?? x.close, 2), f(x.vwap, 2), `<span style="white-space:normal">${esc(x.advice || "－")}</span>`,
+        x.calls ?? "－", pct(x.dir_hit), pct(x.band_cover, 0), x.trades ?? "－", x.trade_avg_pct == null ? "－" : `${x.trade_avg_pct > 0 ? "+" : ""}${f(x.trade_avg_pct, 3)}%`, f(x.now?.price ?? x.close, 2), f(x.vwap, 2), `<span style="white-space:normal">${esc(x.advice || "－")}</span>`,
       ]));
     if (latest.cost_note) $("cards").insertAdjacentHTML("afterend", `<p class="muted">${esc(latest.cost_note)}</p>`);
     if (!sum && latest.model) sum = { model: latest.model, signals: Object.keys(latest.model.beta || {}), history: [] };
   }
   const hist = (sum && sum.history) || [];
   if (hist.length) {
-    table($("hist"), ["日期", "對答案次數", "誤差（跳）", "猜不變（跳）", "改善", "股票"],
-      hist.slice().reverse().map((h) => [esc(h.date), h.evals, f(h.mae_ticks, 3), f(h.naive_mae_ticks, 3), imp(h.improve_pct), esc((h.symbols || []).join("、"))]));
+    table($("hist"), ["日期", "預測距離", "對答案次數", "誤差（跳）", "猜不變（跳）", "改善", "可交易訊號", "扣成本後每次", "股票"],
+      hist.slice().reverse().map((h) => [esc(h.date), (h.horizon_sec || 60) >= 600 ? "15 分鐘" : "60 秒", h.evals, f(h.mae_ticks, 3), f(h.naive_mae_ticks, 3), imp(h.improve_pct),
+        h.trades ?? "－", h.trade_avg_pct == null ? "－" : `${h.trade_avg_pct > 0 ? "+" : ""}${f(h.trade_avg_pct, 3)}%`, esc((h.symbols || []).join("、"))]));
     if (!window.Chart) $("chart").parentElement.style.display = "none";
     else {
       let cum = 0, n = 0;
