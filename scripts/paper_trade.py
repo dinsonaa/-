@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""每天的模擬交易紀錄（紙上交易，不會下任何單）。
+
+早上（台指期 08:45 開盤前）：用回測同一套規則（paper_lib.py）決定今天每個策略的部位，
+寫進 docs/data/paper/log.csv，狀態 pending。commit 的時間就是「開盤前就決定了」的證明；
+決定的時間晚於開盤（台指期 08:45、0050 09:00）會標成 late，不算成績。
+之後每次執行：把資料已經出來的 pending 補上實際開盤、收盤價和扣成本後的損益，
+再把每個策略從第一天到現在的成績寫到 docs/data/paper/summary.json。
+
+  python scripts/paper_trade.py            # 自動：開盤前寫決定＋補成績；其他時間只補成績
+  python scripts/paper_trade.py --dry-run  # 只印出現在會做的決定，不寫檔（分支測試用）
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import paper_lib as P  # noqa: E402
+import tw_calendar as cal  # noqa: E402
+
+OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "paper"
+LOG = OUT / "log.csv"
+SUMMARY = OUT / "summary.json"
+FIELDS = ["date", "strategy", "decided_at", "position", "inputs", "status", "entry", "exit", "gross_pct", "cost_pct", "net_pct"]
+ETF_KEYS = ["hold", "ma20", "ma60", "ma200", "oi_gt_-85000", "oi_vs_ma60"]
+FUT_KEYS = ["overnight", "night_follow", "sox_follow", "gap_fade"]
+LABELS = {"hold": "0050 買進持有（基準）", "ma20": "0050 站上月線才拿", "ma60": "0050 站上季線才拿", "ma200": "0050 站上 200 日線才拿",
+          "oi_gt_-85000": "外資淨空單 < 8.5 萬口才拿 0050", "oi_vs_ma60": "外資淨部位比 60 日平均沒那麼空才拿 0050",
+          "overnight": "台指期收盤買、隔天開盤賣", "night_follow": "跟夜盤方向做日盤", "sox_follow": "跟費半方向做日盤",
+          "gap_fade": "反向操作開盤跳空"}
+DEADLINE = {"etf": dt.time(9, 0), "fut": dt.time(8, 45)}
+
+
+def now() -> dt.datetime:
+    return dt.datetime.now(P.TZ)
+
+
+def read_log() -> list[dict]:
+    if not LOG.exists():
+        return []
+    with LOG.open(encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def write_log(rows: list[dict]) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    rows.sort(key=lambda r: (r["date"], (ETF_KEYS + FUT_KEYS).index(r["strategy"])))
+    with LOG.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+
+
+# ---------------------------------------------------------------- 開盤前的決定
+def us_session_expected(today: dt.date) -> dt.date:
+    """台股 today 開盤前最後一個美股交易日（不管美國假日）。"""
+    d = today - dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= dt.timedelta(days=1)
+    return d
+
+
+def sox_pct(today: dt.date) -> tuple[float | None, str]:
+    want = us_session_expected(today).isoformat()
+    try:
+        closes = P.us_closes("^SOX", (today - dt.timedelta(days=20)).isoformat())
+        if closes and max(closes) >= want:
+            ks = sorted(k for k in closes if k < today.isoformat())
+            return (closes[ks[-1]] / closes[ks[-2]] - 1) * 100, f"FinMind {ks[-1]}"
+    except Exception as e:  # noqa: BLE001
+        print("費半 FinMind 失敗：", e)
+    try:  # 鉅亨網報價（和看板的開盤前檢查表同一個來源）
+        j = P.requests.get("https://ws.api.cnyes.com/ws/api/v1/quote/quotes/GI:SOX:INDEX", timeout=20).json()
+        x = (j.get("data") or [{}])[0]
+        t = dt.datetime.fromtimestamp(int(x.get("200007") or 0), P.TZ)
+        prev_close = dt.datetime.combine(cal.prev_trading_day(today), dt.time(13, 30), P.TZ)
+        if x.get("56") is not None and t > prev_close:
+            return float(x["56"]), f"鉅亨 {t:%m/%d %H:%M}"
+    except Exception as e:  # noqa: BLE001
+        print("費半 鉅亨 失敗：", e)
+    return None, "費半資料還沒出來"
+
+
+def tx_prev_and_night(today: dt.date) -> tuple[dict | None, str]:
+    prev = cal.prev_trading_day(today).isoformat()
+    day, night = P.tx_sessions((today - dt.timedelta(days=12)).isoformat())
+    bars = [b for b in day.values() if b["date"] == prev]
+    if not bars:
+        return None, f"台指期 {prev} 日盤資料還沒出來"
+    b = max(bars, key=lambda x: x["volume"])
+    row = {"contract": b["contract"], "prev_close": b["close"], "night_close": None}
+    n = night.get((today.isoformat(), b["contract"]))  # FinMind 把夜盤記在接著的交易日（回測已檢查）
+    if n:
+        row["night_close"], src = n["close"], f"FinMind 夜盤 {n['close']:.0f}"
+    else:
+        try:
+            j = P.requests.get("https://ws.api.cnyes.com/ws/api/v1/charting/history",
+                               params={"resolution": "1", "symbol": "TWF:TXF:FUTURES", "quote": "1"}, timeout=20).json()
+            d = j.get("data") or {}
+            k = max(range(len(d.get("t") or [])), key=lambda i: d["t"][i])
+            t = dt.datetime.fromtimestamp(d["t"][k], P.TZ)
+            if t.date() == today and t.time() <= dt.time(5, 1):
+                row["night_close"], src = float(d["c"][k]), f"鉅亨夜盤 {t:%H:%M} {d['c'][k]}"
+            else:
+                src = f"鉅亨最新一筆在 {t:%m/%d %H:%M}，不是今天的夜盤收盤"
+        except Exception as e:  # noqa: BLE001
+            src = f"夜盤讀取失敗：{e}"
+    return row, f"合約 {b['contract']} 前收 {b['close']:.0f}；{src}"
+
+
+def decide(today: dt.date, log: list[dict]) -> list[dict]:
+    t = now()
+    out = []
+    prev = cal.prev_trading_day(today).isoformat()
+    bars = P.etf_bars("0050", (today - dt.timedelta(days=420)).isoformat())
+    oi = P.foreign_oi((today - dt.timedelta(days=200)).isoformat())
+    sigs = P.etf_signals(bars, oi)
+    fresh = bars[-1]["date"] == prev
+    last_pos = {}
+    for r in log:
+        if r["strategy"] in ETF_KEYS and r["position"] != "":
+            last_pos[r["strategy"]] = r["position"]
+    for k in ETF_KEYS:
+        s = sigs[k][-1]
+        note = f"0050 {bars[-1]['date']} 收 {bars[-1]['raw_close']}"
+        if k.startswith("oi"):
+            note += f"；外資淨部位 {oi.get(bars[-1]['date'], '缺')} 口"
+        if k == "hold":
+            s = 1
+        elif not fresh or s is None:
+            s = int(last_pos[k]) if k in last_pos else (s or 0)
+            note += "；0050 資料還沒更新到前一個交易日，沿用前一天部位"
+        status = "late" if t.time() > DEADLINE["etf"] else "pending"
+        out.append({"date": today.isoformat(), "strategy": k, "decided_at": t.isoformat(timespec="seconds"),
+                    "position": str(s), "inputs": note, "status": status})
+    txr, txnote = tx_prev_and_night(today)
+    sp, spnote = sox_pct(today)
+    for k in FUT_KEYS:
+        status = "late" if t.time() > DEADLINE["fut"] else "pending"
+        if k == "overnight":
+            pos, note = "1", "今天收盤買、下個交易日開盤賣"
+        elif k == "gap_fade":
+            pos, note = "", "規則：開盤比昨收高 ≥0.5% 做空、低 ≥0.5% 做多，收盤出場（部位開盤時才定）"
+        elif k == "night_follow":
+            if not txr or txr["night_close"] is None:
+                pos, note, status = "0", txnote, "skip"
+            else:
+                pos = str(P.fut_signal(k, txr, None))
+                note = f"{txnote}；夜盤 {(txr['night_close'] / txr['prev_close'] - 1) * 100:+.2f}%"
+        else:
+            pos = "0" if sp is None else str(P.fut_signal(k, {}, sp))
+            note = f"費半 {sp:+.2f}%（{spnote}）" if sp is not None else spnote
+            if sp is None:
+                status = "skip"
+        out.append({"date": today.isoformat(), "strategy": k, "decided_at": t.isoformat(timespec="seconds"),
+                    "position": pos, "inputs": note, "status": status})
+    return out
+
+
+# ---------------------------------------------------------------- 收盤後補成績
+def fill(log: list[dict]) -> int:
+    pend = [r for r in log if r["status"] in ("pending", "late") and not r.get("net_pct")]
+    if not pend:
+        return 0
+    start = (dt.date.fromisoformat(min(r["date"] for r in pend)) - dt.timedelta(days=30)).isoformat()
+    bars = {b["date"]: b for b in P.etf_bars("0050", start)}
+    bdates = sorted(bars)
+    day, _ = P.tx_sessions(start)
+    by_date: dict[str, list[dict]] = {}
+    for b in day.values():
+        by_date.setdefault(b["date"], []).append(b)
+    prev_pos: dict[str, int] = {}
+    n = 0
+    for r in sorted(log, key=lambda x: x["date"]):
+        k = r["strategy"]
+        if k in ETF_KEYS:
+            pos = int(r["position"] or 0)
+            if r in pend and r["date"] in bars:
+                b = bars[r["date"]]
+                i = bdates.index(r["date"])
+                p = bars[bdates[i - 1]] if i > 0 else None
+                pp = prev_pos.get(k, 0)
+                over = (b["raw_open"] / (p["raw_close"] * b["event_ratio"]) - 1) if p else 0.0
+                cost = 0.0
+                if pos != pp:
+                    cost = P.etf_cost_pct(b["raw_open"], "buy" if pos == 1 else "sell") / 100
+                m = (1 + pp * over) * (1 - cost) * (1 + pos * (b["raw_close"] / b["raw_open"] - 1))
+                r.update({"entry": f"{b['raw_open']:g}", "exit": f"{b['raw_close']:g}",
+                          "gross_pct": f"{((1 + pp * over) * (1 + pos * (b['raw_close'] / b['raw_open'] - 1)) - 1) * 100:.4f}",
+                          "cost_pct": f"{cost * 100:.4f}", "net_pct": f"{(m - 1) * 100:.4f}"})
+                n += 1
+            prev_pos[k] = pos
+            continue
+        if r not in pend:
+            continue
+        today_bars = by_date.get(r["date"])
+        if not today_bars:
+            continue
+        if k == "overnight":
+            b = max(today_bars, key=lambda x: x["volume"])
+            nxt = cal.next_trading_day(dt.date.fromisoformat(r["date"])).isoformat()
+            nb = day.get((nxt, b["contract"]))
+            if not nb:
+                continue
+            c = P.fut_cost_pct(b["close"]) / 100
+            g = nb["open"] / b["close"] - 1
+            r.update({"entry": f"{b['close']:g}", "exit": f"{nb['open']:g}", "gross_pct": f"{g * 100:.4f}",
+                      "cost_pct": f"{2 * c * 100:.4f}", "net_pct": f"{(g - 2 * c) * 100:.4f}"})
+            n += 1
+            continue
+        b = max(today_bars, key=lambda x: x["volume"])
+        pv = cal.prev_trading_day(dt.date.fromisoformat(r["date"])).isoformat()
+        pb = day.get((pv, b["contract"]))
+        if not pb:
+            continue
+        if k == "gap_fade":
+            r["position"] = str(P.fut_signal(k, {"open": b["open"], "prev_close": pb["close"]}, None))
+        s = int(r["position"] or 0)
+        c = P.fut_cost_pct(b["open"]) / 100 if s else 0.0
+        g = s * (b["close"] / b["open"] - 1)
+        r.update({"entry": f"{b['open']:g}", "exit": f"{b['close']:g}", "gross_pct": f"{g * 100:.4f}",
+                  "cost_pct": f"{2 * c * 100:.4f}", "net_pct": f"{(g - 2 * c) * 100:.4f}"})
+        n += 1
+    return n
+
+
+def summarize(log: list[dict]) -> dict:
+    out = {"generated_at": now().isoformat(timespec="seconds"), "capital_ntd": P.PAPER_CAPITAL,
+           "note": "紙上交易，沒有真的下單。只算開盤前就寫下決定、而且已經有收盤資料的日子（late 和 skip 不算）。",
+           "strategies": {}}
+    for k in ETF_KEYS + FUT_KEYS:
+        rows = [r for r in log if r["strategy"] == k and r["status"] == "pending" and r.get("net_pct")]
+        eq, peak, mdd, trades, wins = 1.0, 1.0, 0.0, 0, 0
+        for r in sorted(rows, key=lambda x: x["date"]):
+            x = float(r["net_pct"]) / 100
+            eq *= 1 + x
+            peak = max(peak, eq)
+            mdd = min(mdd, eq / peak - 1)
+            if k in FUT_KEYS and r["position"] not in ("", "0"):
+                trades += 1
+                wins += x > 0
+        out["strategies"][k] = {"label": LABELS[k], "days": len(rows), "total_pct": round((eq - 1) * 100, 3),
+                                "equity_ntd": round(P.PAPER_CAPITAL * eq), "max_dd_pct": round(mdd * 100, 3),
+                                **({"trades": trades, "win_rate_pct": round(wins / trades * 100, 1) if trades else None}
+                                   if k in FUT_KEYS else {}),
+                                "first": rows[0]["date"] if rows else None, "last": rows[-1]["date"] if rows else None}
+    return out
+
+
+def main() -> int:
+    dry = "--dry-run" in sys.argv
+    t = now()
+    today = t.date()
+    log = read_log()
+    if dry:
+        d = today if cal.is_trading_day(today) else cal.next_trading_day(today)
+        for r in decide(d, log):
+            print(r["strategy"], r["position"], r["status"], r["inputs"])
+        return 0
+    if cal.is_trading_day(today) and t.time() < dt.time(9, 0) and not any(r["date"] == today.isoformat() for r in log):
+        new = decide(today, log)
+        log += new
+        print(f"{today} 開盤前決定：", [(r["strategy"], r["position"], r["status"]) for r in new])
+    try:
+        print("補上成績", fill(log), "筆")
+    except Exception as e:  # noqa: BLE001
+        print("補成績失敗（下次再補）：", e)
+    write_log(log)
+    SUMMARY.write_text(json.dumps(summarize(log), ensure_ascii=False, indent=1), encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

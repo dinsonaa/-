@@ -1,0 +1,55 @@
+name: 每日模擬交易紀錄
+
+# 紙上交易，不會下任何單。
+# main：早上看板資料更新完（約 08:23）就寫下今天各策略的部位（commit 時間＝開盤前決定的證明），
+#       之後每次跑都把已經有收盤資料的日子補上損益，寫到 docs/data/paper/log.csv、summary.json。
+# 分支：只印出現在會做的決定，不存任何東西。
+on:
+  workflow_run:
+    workflows: ["更新台股儀表板資料"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "28 0 * * 1-5"   # 台北 08:28（備用；這個 repo 的排程常常沒準時叫醒）
+    - cron: "30 9 * * 1-5"   # 台北 17:30 補成績
+  workflow_dispatch: {}
+  push:
+    branches: ["claude/**"]
+    paths: ["scripts/paper_trade.py", "scripts/paper_lib.py", ".github/workflows/paper-trade.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-trade
+  cancel-in-progress: false
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 分支測試：只印出今天會做的決定
+        if: github.ref != 'refs/heads/main'
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python scripts/paper_trade.py --dry-run
+      - name: 寫決定、補成績、存回 main
+        if: github.ref == 'refs/heads/main'
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: |
+          git config user.name "tw-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase -q origin main || true
+          python scripts/paper_trade.py
+          git add docs/data/paper/log.csv docs/data/paper/summary.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "模擬交易紀錄 $(TZ=Asia/Taipei date +'%m/%d %H:%M')"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q && exit 0; sleep $((i * 5)); done
+          exit 1
