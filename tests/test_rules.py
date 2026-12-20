@@ -60,6 +60,43 @@ class SameTickEverywhere(unittest.TestCase):
             self.assertEqual(e, tw_rules.tick(p, True), p)
 
 
+class CalendarTest(unittest.TestCase):
+    """休市日（docs/data/holidays.json，證交所公布）。"""
+
+    def test_holidays(self):
+        import datetime as dt
+        import tw_calendar as cal
+        D = dt.date
+        self.assertFalse(cal.is_trading_day(D(2026, 12, 25)))          # 行憲紀念日
+        self.assertFalse(cal.is_trading_day(D(2027, 1, 1)))
+        self.assertTrue(cal.is_trading_day(D(2026, 12, 24)))
+        self.assertEqual(cal.next_trading_day(D(2026, 12, 24)), D(2026, 12, 28))
+        self.assertEqual(cal.next_trading_day(D(2027, 2, 1)), D(2027, 2, 11))   # 春節前後
+        self.assertEqual(cal.settlement_day(2027, 1), D(2027, 1, 20))
+
+    def test_parse_schedule(self):
+        import tw_calendar as cal
+        rows = [["2027-02-01", "農曆春節前最後交易日", "農曆春節前最後交易。\r\n2月2日及2月3日市場無交易，僅辦理結算交割作業。"],
+                ["2027-01-04", "國曆新年開始交易日", "國曆新年開始交易。"], ["2027-01-01", "中華民國開國紀念日", "依規定放假1日。"]]
+        closed, _ = cal.parse_schedule(rows, 2027)
+        self.assertEqual(sorted(closed), ["2027-01-01", "2027-02-02", "2027-02-03"])
+
+
+class BacktestCostTest(unittest.TestCase):
+    def test_cost_uses_tick(self):
+        import backtest_picks as B
+        self.assertAlmostEqual(B.cost_for(6760), 0.00635, places=5)            # 大型股：0.1% 滑價
+        self.assertAlmostEqual(B.cost_for(102.5), 0.00435 + 0.5 / 102.5, places=5)   # 一跳 0.5 元：來回多付 1 跳
+
+    def test_gap_through_stop(self):
+        import backtest_picks as B
+        bar = lambda hm, o, h, l, c: {"hm": hm, "open": o, "high": h, "low": l, "close": c}  # noqa: E731
+        days = {"2026-12-01": [bar("09:05", 100, 100, 99.5, 100), bar("09:06", 97, 97.5, 96.5, 97)]}
+        r = B.simulate(days, 0.01, 0.01)
+        self.assertEqual(r["sl_rate"], 1.0)
+        self.assertAlmostEqual(r["avg_net"], -0.03 - B.cost_for(100), places=6)   # 用開盤 97 出場，不是停損價 99
+
+
 class ParsersTest(unittest.TestCase):
     def test_fetch_data_helpers(self):
         import datetime as dt

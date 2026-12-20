@@ -129,11 +129,27 @@ def candles(sym: str) -> list[dict]:
         errors.append("缺 FUGLE_API_KEY，無法取得日 K"); return []
     to = now().date()
     frm = to - dt.timedelta(days=364)
-    j = getj(f"{FUGLE}/historical/candles/{sym}", headers={"X-API-KEY": KEY},
-             params={"timeframe": "D", "from": frm.isoformat(), "to": to.isoformat(), "fields": "open,high,low,close,volume"})
+    base = {"timeframe": "D", "from": frm.isoformat(), "to": to.isoformat(), "fields": "open,high,low,close,volume"}
+    # 還原除權息：不還原的話，除息那天的跳空會被當成大跌，回測的停損、均線、RSI 都會被扭曲
+    rows = []
+    try:
+        r = S.get(f"{FUGLE}/historical/candles/{sym}", headers={"X-API-KEY": KEY}, params={**base, "adjusted": "true"}, timeout=30)
+        if r.status_code == 200:
+            rows = r.json().get("data") or []
+        else:
+            print(f"{sym} 還原日 K：HTTP {r.status_code} {r.text[:120]}", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"{sym} 還原日 K：{e}", flush=True)
     time.sleep(1.2)
-    rows = (j or {}).get("data") or []
+    if not rows:
+        CANDLES_UNADJUSTED.add(sym)
+        j = getj(f"{FUGLE}/historical/candles/{sym}", headers={"X-API-KEY": KEY}, params=base)
+        time.sleep(1.2)
+        rows = (j or {}).get("data") or []
     return sorted(rows, key=lambda r: r["date"])
+
+
+CANDLES_UNADJUSTED: set[str] = set()   # 還原版拿不到、改用未還原日 K 的股票（報告會註明）
 
 
 def sma(xs, n):

@@ -86,7 +86,7 @@ function secC(stocks) {
   h += tbl(["股票", "來源", "收盤", "方向（分數）", "隔日區間", "最高進場", "停損", "停利", "風險報酬比", "回測每筆", "決策"],
     stocks.map((s) => s.ok ? [`${esc(s.symbol)} ${esc(s.name)}`, esc(s.group), f(s.close), `${dirTag(s.direction)} ${s.score > 0 ? "+" : ""}${s.score}`,
       `${f(s.range.low)}～${f(s.range.high)}`, f(s.plan?.max_entry), f(s.plan?.stop), f(s.plan?.take), f(s.plan?.rr),
-      sg(s.backtest?.avg_net_pct), `<b>${esc(s.decision)}</b>`] :
+      sg(s.backtest?.avg_net_pct) + (s.backtest?.trades != null && !s.backtest?.enough ? `<span class="muted">（${s.backtest.trades} 筆，不足以判斷）</span>` : ""), `<b>${esc(s.decision)}</b>`] :
       [`${esc(s.symbol)} ${esc(s.name)}`, esc(s.group), "－", "－", "－", "－", "－", "－", "－", "－", `<b>觀望</b>（${esc((s.decision_why || []).join("；"))}）`]));
   return h;
 }
@@ -111,7 +111,8 @@ function stockDetail(s) {
   <div class="grid">${card("偏多訊號隔日上漲比例", b.long_hit != null ? f(b.long_hit, 1) + "%" : "－", `${b.long_signals} 次；全部日子上漲比例 ${f(b.base_up_rate, 1)}%`)}
     ${card("偏空訊號隔日下跌比例", b.short_hit != null ? f(b.short_hit, 1) + "%" : "－", `${b.short_signals} 次`)}
     ${card("模擬交易", `${b.trades} 筆`, b.trades ? `勝率 ${f(b.win_rate, 1)}%，獲利因子 ${f(b.profit_factor)}` : "")}
-    ${card("每筆平均（含成本滑價）", sg(b.avg_net_pct), b.trades ? `合計 ${sg(b.total_net_pct, 1)}` : "")}</div>
+    ${card("每筆平均（含成本滑價）", sg(b.avg_net_pct), b.trades ? `合計 ${sg(b.total_net_pct, 1)}；${b.enough ? "筆數夠、扣掉起伏仍為正" : `只有 ${b.trades} 筆或起伏太大（扣掉 1 個標準誤 ${sg(b.avg_low_pct)}），不足以判斷`}` : "")}</div>
+  ${b.long_edge_pts != null ? `<p class="muted">偏多訊號比「每天都買」多猜對 ${b.long_edge_pts > 0 ? "+" : ""}${f(b.long_edge_pts, 1)} 個百分點${Math.abs(b.long_edge_pts) < 3 ? "：差不多，等於沒有用" : ""}。</p>` : ""}
   <p>決策：<b>${esc(s.decision)}</b>　${esc(s.decision_why.join("；"))}</p>
   </details>`;
 }
@@ -135,7 +136,8 @@ function secI(i) {
     ${card("模擬交易", `${L.trades} 筆`, L.trades ? `勝率 ${f(L.trade_win, 1)}%，每筆 ${sg(L.trade_avg)}，合計 ${sg(L.trade_total, 1)}` : "還沒有完成的模擬交易")}</div>`;
   o += `<h3>歷史回測（今天 10 檔過去一年，含手續費、證交稅、滑價）</h3><div class="grid">
     ${card("偏多訊號隔日上漲比例", H.long_hit != null ? f(H.long_hit, 1) + "%" : "－", `${H.long_signals} 次；隨便買的上漲比例 ${f(H.base_up_rate, 1)}%`)}
-    ${card("模擬交易", `${H.trades} 筆`, `每筆平均 ${sg(H.avg_net_pct)}`)}</div>`;
+    ${card("模擬交易", `${H.trades} 筆`, `每筆平均 ${sg(H.avg_net_pct)}`)}</div>` +
+    (H.verdict ? `<p><b>${esc(H.verdict)}</b>（多猜對 ${H.long_edge_pts > 0 ? "+" : ""}${f(H.long_edge_pts, 1)} 個百分點）。個股欄位的「回測每筆」筆數少時起伏很大，不要單看那個數字。</p>` : "");
   o += `<p class="muted">${esc(i.note)}</p>`;
   o += "<p>其他模型成績：" + i.others.map((x) => `<a href="${esc(x.page)}">${esc(x.name)}</a>`).join("、") + "</p>";
   return o;
