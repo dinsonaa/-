@@ -105,14 +105,19 @@ def run(name: str, data: dict[str, dict[str, dict]], dates: list[str], start: st
     cash = float(P.PAPER_CAPITAL)
     rets, moves = {}, []
     prev_total = cash
+    last_close: dict[str, float] = {}   # 每檔最後一次有成交的收盤（停牌、分割暫停交易的日子跳空才不會漏算）
     for i in range(1, len(dates)):
         d, p = dates[i], dates[i - 1]
+        for a in data:
+            pb = data[a].get(p)
+            if pb:
+                last_close[a] = pb["adj_close"]
         if d < start:
             continue
         for a in list(vals):
-            b, pb = data[a].get(d), data[a].get(p)
-            if b and pb:
-                vals[a] *= b["adj_open"] / pb["adj_close"]
+            b = data[a].get(d)
+            if b and a in last_close:
+                vals[a] *= b["adj_open"] / last_close[a]
         tgt = target(name, data, dates, i)
         if tgt is not None:
             total = cash + sum(vals.values())
@@ -134,6 +139,7 @@ def run(name: str, data: dict[str, dict[str, dict]], dates: list[str], start: st
             b = data[a].get(d)
             if b:
                 vals[a] *= b["adj_close"] / b["adj_open"]
+                last_close[a] = b["adj_close"]
         total = cash + sum(vals.values())
         rets[d] = total / prev_total - 1
         prev_total = total
