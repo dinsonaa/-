@@ -751,8 +751,25 @@ def build_intraday(daytrade: list[dict], trade_day: dt.date) -> None:
     write_csv("intraday_1m.csv", ["symbol", "name", "time", "open", "high", "low", "close", "volume"], rows)
 
 
+SIGNALS_CFG = DATA / "signals_config.json"
+
+
+def signals_config() -> dict:
+    """門檻放在 docs/data/signals_config.json，不用改程式就能調整；讀不到就用原本的數字。"""
+    cfg = {"stop_line": 34848, "stop_line_why": "12/16 盤中新低", "stop_line_set_on": "2026-12-16",
+           "foreign_short_max": 85000, "foreign_short_set_on": "2026-12-16"}
+    try:
+        cfg.update({k: v for k, v in json.loads(SIGNALS_CFG.read_text(encoding="utf-8")).items() if v not in (None, "")})
+    except Exception as e:  # noqa: BLE001
+        log(f"signals_config.json 讀不到，用預設門檻：{e}")
+    return cfg
+
+
 def build_signals(market_rows: list[dict], ohlc: list[dict], fx_hist: list[float]) -> None:
     m = {r["metric"]: r for r in market_rows}
+    cfg = signals_config()
+    oi_max = float(cfg["foreign_short_max"])
+    stop = float(cfg["stop_line"])
 
     def v(k):
         return num(m.get(k, {}).get("value"))
@@ -765,9 +782,10 @@ def build_signals(market_rows: list[dict], ohlc: list[dict], fx_hist: list[float
                      "status": "已達成" if fs > 0 else "未達成"})
     oi = v("外資台指期淨空單")
     if oi is not None:
-        rows.append({"signal": "外資台指期淨空單下降", "threshold": "低於 8.5 萬口",
+        rows.append({"signal": "外資台指期淨空單下降",
+                     "threshold": f"低於 {oi_max / 10000:g} 萬口（{md(dt.date.fromisoformat(cfg['foreign_short_set_on']))} 設定）",
                      "current": f"{oi / 10000:.2f} 萬口（{m['外資台指期淨空單']['note'].split(' ')[0]}）",
-                     "status": "已達成" if oi < 85000 else "未達成"})
+                     "status": "已達成" if oi < oi_max else "未達成"})
     if len(fx_hist) >= 6:
         last, avg5 = fx_hist[-1], sum(fx_hist[-6:-1]) / 5
         rows.append({"signal": "新台幣止貶", "threshold": "美元兌台幣低於前 5 日平均",
@@ -778,8 +796,9 @@ def build_signals(market_rows: list[dict], ohlc: list[dict], fx_hist: list[float
         m20 = ma(closes, 20)
         rows.append({"signal": "加權指數站回月線", "threshold": f"高於月線（約 {m20:.0f} 點）",
                      "current": f"{closes[-1]:.2f} 點", "status": "已達成" if closes[-1] > m20 else "未達成"})
-        stop = 34848  # 12/16 盤中新低；如要調整停損線，改這裡
-        rows.append({"signal": "停損線：收盤跌破新低", "threshold": f"低於 {stop} 點",
+        # 停損線在 docs/data/signals_config.json 調整
+        rows.append({"signal": "停損線：收盤跌破新低",
+                     "threshold": f"低於 {stop:g} 點（{cfg.get('stop_line_why', '')}，{md(dt.date.fromisoformat(cfg['stop_line_set_on']))} 設定）",
                      "current": f"{closes[-1]:.2f} 點", "status": "已觸發" if closes[-1] < stop else "未觸發"})
     if rows:
         write_csv("signals.csv", ["signal", "threshold", "current", "status"], rows)
