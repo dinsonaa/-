@@ -216,6 +216,7 @@ function table(id, rows, cols, colored = []) {
       (a ? `<div class="advice ${esc(a.level)}">${{ go: "✅", reduce: "⚠️", wait: "⛔" }[a.level] || ""} ${esc(a.text)}` +
         (a.reasons?.length ? `<div class="muted">原因：${a.reasons.map(esc).join("；")}</div>` : "") + `</div>` : "") +
       `<div style="font-size:1.15rem;font-weight:600;margin-bottom:6px">${esc(j.summary)}</div>` +
+      (j.scope_note ? `<div class="muted" style="margin-bottom:6px">${esc(j.scope_note)}</div>` : "") +
       j.checks.map((c) => {
         const [ic, cl] = icon[c.level] || icon.flat;
         const detail = (c.rows || []).map((r) => `${esc(r.name)} ${esc(r.price ?? "")} <span class="${cls(r.pct)}">${esc(pct(r.pct))}</span>`).join("・");
