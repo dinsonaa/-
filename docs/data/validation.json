@@ -1,0 +1,199 @@
+{
+ "generated_at": "2026-12-20T23:31+08:00",
+ "sections": {
+  "preopen": {
+   "days": 263,
+   "from": "2025-11-19",
+   "to": "2026-12-18",
+   "groups": [
+    {
+     "name": "偏多（分數 ≥ +2）",
+     "days": 67,
+     "gap_up": 95.5,
+     "day_up": 85.1,
+     "mean_gap": 0.765,
+     "mean_day": 1.48,
+     "mean_range": 2.236
+    },
+    {
+     "name": "偏空（分數 ≤ −2）",
+     "days": 62,
+     "gap_up": 6.5,
+     "day_up": 14.5,
+     "mean_gap": -0.625,
+     "mean_day": -1.722,
+     "mean_range": 2.558
+    },
+    {
+     "name": "方向不明",
+     "days": 134,
+     "gap_up": 73.1,
+     "day_up": 61.2,
+     "mean_gap": 0.141,
+     "mean_day": 0.37,
+     "mean_range": 1.813
+    },
+    {
+     "name": "全部日子",
+     "days": 263,
+     "gap_up": 63.1,
+     "day_up": 56.3,
+     "mean_gap": 0.119,
+     "mean_day": 0.16,
+     "mean_range": 2.097
+    }
+   ],
+   "levels": [
+    {
+     "name": "建議照平常部位",
+     "days": 89,
+     "gap_up": 57.3,
+     "day_up": 57.3,
+     "mean_gap": 0.193,
+     "mean_day": 0.246,
+     "mean_range": 2.093
+    },
+    {
+     "name": "建議縮小部位",
+     "days": 148,
+     "gap_up": 66.9,
+     "day_up": 55.4,
+     "mean_gap": 0.049,
+     "mean_day": 0.003,
+     "mean_range": 2.012
+    },
+    {
+     "name": "建議觀望",
+     "days": 26,
+     "gap_up": 61.5,
+     "day_up": 57.7,
+     "mean_gap": 0.269,
+     "mean_day": 0.753,
+     "mean_range": 2.593
+    }
+   ],
+   "hit_gap_pct": 94.5,
+   "hit_day_pct": 85.3,
+   "hit_oc_pct": 76.7,
+   "hit_tx_open_close_pct": 48.8,
+   "baselines": {
+    "night_sign_gap": {
+     "days": 262,
+     "hit": 81.7
+    },
+    "night_sign_day": {
+     "days": 262,
+     "hit": 74.4
+    },
+    "us_sign_gap": {
+     "days": 263,
+     "hit": 77.6
+    },
+    "us_sign_day": {
+     "days": 263,
+     "hit": 70.0
+    },
+    "night_sign_gap_same_days": {
+     "days": 129,
+     "hit": 91.5
+    },
+    "night_sign_day_same_days": {
+     "days": 129,
+     "hit": 80.6
+    },
+    "always_up_gap": 63.1,
+    "always_up_day": 56.3,
+    "night_convention": {
+     "checked": 265,
+     "median_night_close_vs_day_open": 102.0,
+     "median_night_open_vs_day_close": 425.0,
+     "night_is_after_day": false
+    },
+    "night_sign_oc_same_days": {
+     "days": 129,
+     "hit": 72.1
+    },
+    "always_up_oc": 55.1,
+    "tx_open_to_close": {
+     "days": 129,
+     "hit": 48.8,
+     "avg_pts": 14.605,
+     "total_pts": 1884.0,
+     "cost_pts_per_trade": 4,
+     "net_total_pts": 1368.0,
+     "night_sign_hit": 44.2
+    }
+   },
+   "verdict": "有方向的日子（129 天）開盤跳空方向猜對 94.5%，但只看夜盤漲跌也能猜對 91.5%：跳空在開盤前大多已經反映在夜盤，這個數字沒有偷看資料，只是不難猜。真正能下單的 8:45 台指期開盤到收盤，方向猜對 48.8%（只看夜盤 44.2%），跟擲硬幣差不多，開盤後照這個分數做方向沒有優勢。「建議觀望」的日子平均振幅 2.593%，比「照平常部位」的 2.093% 大，部位建議方向正確。",
+   "note": "用開盤前就知道的資料重建：美股三大指數、7 檔美國科技股、VIX、台指期夜盤（已確認夜盤在當天日盤之前）；試撮與亞洲早盤沒有歷史資料不含。「全天漲跌」從前一天收盤算，包含開盤跳空；加權指數 9:00 的開盤價有很多股票還沒成交，所以開盤後的方向改用台指期 8:45 開盤價來算。"
+  },
+  "signals": {
+   "rules": [
+    {
+     "signal": "外資現貨轉為買超",
+     "days_on": 110,
+     "days_off": 155,
+     "fwd5_on": 0.557,
+     "fwd5_off": 0.866,
+     "up5_on": 63.6,
+     "fwd20_on": 4.005,
+     "fwd20_off": 2.735,
+     "verdict": "達成與否，之後 5 天表現差不多或更差"
+    },
+    {
+     "signal": "外資台指期淨空單低於 8.5 萬口",
+     "days_on": 205,
+     "days_off": 60,
+     "fwd5_on": 1.314,
+     "fwd5_off": -1.405,
+     "up5_on": 65.4,
+     "fwd20_on": 4.819,
+     "fwd20_off": -4.643,
+     "verdict": "達成後 5 天表現比沒達成好"
+    },
+    {
+     "signal": "新台幣止貶（低於前 5 日平均）",
+     "days_on": 109,
+     "days_off": 151,
+     "fwd5_on": 0.496,
+     "fwd5_off": 0.91,
+     "up5_on": 60.6,
+     "fwd20_on": 4.156,
+     "fwd20_off": 2.648,
+     "verdict": "達成與否，之後 5 天表現差不多或更差"
+    },
+    {
+     "signal": "加權指數站回月線",
+     "days_on": 158,
+     "days_off": 88,
+     "fwd5_on": 0.947,
+     "fwd5_off": 0.33,
+     "up5_on": 63.9,
+     "fwd20_on": 3.677,
+     "fwd20_off": 1.913,
+     "verdict": "達成後 5 天表現比沒達成好"
+    }
+   ],
+   "base_fwd5": 0.739,
+   "base_up5": 61.2,
+   "base_fwd20": 3.274,
+   "note": "「停損線」是固定價位（你自己設的），不能拿來回測，所以不在這裡。訊號只看加權指數之後的漲跌，不代表個股。",
+   "verdict": "2/4 個訊號在過去一年看得出用處。"
+  },
+  "picks": {
+   "stocks": 27,
+   "days": 145,
+   "corr_score_range": 0.575,
+   "corr_atr_range": 0.56,
+   "top5_next_range": 7.087,
+   "all_next_range": 5.484,
+   "top5_open_to_close": -0.359,
+   "cost_pct": 0.435,
+   "top5_net": -0.794,
+   "top5_up": 42.1,
+   "verdict": "分數和隔天振幅的相關 0.575，只看過去振幅 0.56：量能與趨勢沒有比只看振幅更好；分數前 5 名隔天振幅平均 7.087%（全部 5.484%），開盤買收盤賣平均 -0.359%，扣掉手續費與當沖稅 0.435% 後 -0.794%。",
+   "note": "股票池是現在的重點個股＋當沖候選（有倖存者偏差）；法人買賣超與美股連動沒有歷史資料，不含；相關係數是每天橫向比較後取平均，0 表示沒關係、1 表示完全一致。"
+  }
+ },
+ "errors": []
+}

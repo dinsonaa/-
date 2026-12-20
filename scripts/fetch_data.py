@@ -360,11 +360,17 @@ def night_session(start: dt.date) -> dict | None:
     last_day = max(r["date"] for r in night)
     cands = [r for r in night if r["date"] == last_day]
     n = min(cands, key=lambda r: r["contract_date"])
-    day_rows = [r for r in rows if r.get("trading_session") == "position"
-                and r["contract_date"] == n["contract_date"] and r["date"] <= last_day]
-    day = max(day_rows, key=lambda r: r["date"]) if day_rows else None
+    # FinMind 把夜盤記在「它接著的那個交易日」：記為 12/18 的夜盤是 12/17 15:00～12/18 05:00。
+    # 所以要跟「前一個」日盤比（日期 < last_day）；以前用 <=，晚上更新時會拿到夜盤之後才收的當天日盤，方向顛倒。
+    same = [r for r in rows if r.get("trading_session") == "position" and r["contract_date"] == n["contract_date"]]
+    before = [r for r in same if r["date"] < last_day]
+    after = [r for r in same if r["date"] == last_day]
+    day = max(before, key=lambda r: r["date"]) if before else None
+    nxt = after[0] if after else None
     return {"date": dt.date.fromisoformat(last_day), "contract": n["contract_date"],
-            "close": num(n["close"]), "day_close": num(day["close"]) if day else None}
+            "close": num(n["close"]), "day_close": num(day["close"]) if day else None,
+            "day_date": dt.date.fromisoformat(day["date"]) if day else None,
+            "next_day_close": num(nxt["close"]) if nxt else None}
 
 
 # ---------------------------------------------------------------- 鉅亨網
@@ -854,10 +860,17 @@ def main() -> int:
     try:
         ns = night_session(NOW.date() - dt.timedelta(days=10))
         if ns:
-            note = f"夜盤（{int(ns['contract'][4:])} 月合約，歸屬 {md(ns['date'])} 交易日）"
+            prev = ns.get("day_date")
+            span = f"{md(prev)} 晚上到 {md(ns['date'])} 清晨" if prev else f"歸屬 {md(ns['date'])} 交易日"
+            note = f"夜盤（{int(ns['contract'][4:])} 月合約，{span}）"
             if ns["day_close"]:
                 diff = ns["close"] - ns["day_close"]
+                # 「較日盤收盤」這段格式不要改：preopen.py 的備援會用正規表達式讀它
                 note += f"，較日盤收盤 {ns['day_close']:.0f} {'漲' if diff >= 0 else '跌'} {abs(diff):.0f} 點"
+            if ns.get("next_day_close"):
+                d2 = ns["next_day_close"] - ns["close"]
+                note += (f"；之後 {md(ns['date'])} 日盤已收 {ns['next_day_close']:.0f}（比這個夜盤{'漲' if d2 >= 0 else '跌'} {abs(d2):.0f} 點），"
+                         "今晚的夜盤看「台指期即時價」")
             extra["台指期夜盤收盤"] = ("台指期夜盤收盤", ns["close"], "點", note)
     except Exception as e:  # noqa: BLE001
         fail("台指期夜盤", e)

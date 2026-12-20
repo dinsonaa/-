@@ -1,4 +1,8 @@
-"""盤中預測：每天開盤對「今日 5 檔」（docs/data/picks.json）預測 60 秒後價格，邊跑邊評估、邊改良。
+"""盤中預測：每天開盤對「今日 5 檔」（docs/data/picks.json）預測 15 分鐘後價格，邊跑邊評估、邊改良。
+
+12/20 起從「60 秒後」改成「15 分鐘後」：60 秒的移動通常只有 1 跳，就算猜對也賺不到當沖成本。
+15 分鐘的移動才可能大於成本，所以另外記「可交易訊號」：預測移動超過來回成本才算喊進場，
+到期後用實際移動扣成本算賺賠，看這個預測能不能真的拿來交易。
 
 - 資料：富果 REST 報價（每 6 秒輪一次 5 檔，約每分鐘 50 次，低於 60 次上限；不占 WebSocket 即時連線）
 - 模型：7 個訊號（動能、回歸 VWAP、均線趨勢、盤口、微價格、成交流、五檔深度），用脊回歸疊加，
@@ -36,14 +40,16 @@ TPE = dt.timezone(dt.timedelta(hours=8))
 API = "https://api.fugle.tw/marketdata/v1.0/stock"
 KEY = os.environ.get("FUGLE_API_KEY") or "dummy"   # 雲端環境若已設 Network secret，代理會換成真金鑰
 FALLBACK = ["0050", "2330", "2454", "2317", "3661"]
-H = 60            # 預測距離（秒）
+H = 900           # 預測距離（秒）：15 分鐘
+FEE_TAX = (0.001425 * 2 + 0.0015) * 100   # 當沖來回手續費＋證交稅（%）
 CYCLE = 6.0       # 每輪抓 5 檔的間隔（秒）
 WIN = 3000        # 回歸用最近幾筆樣本
 SIGNALS = ["動能", "回歸VWAP", "均線趨勢", "盤口", "微價格", "成交流", "五檔深度"]
 SHR = (0.0, 0.25, 0.5, 1.0)
-# 不動區：預測移動小於這麼多跳就直接猜「不變」。60 秒內約 4 成時間價格完全不動，
+# 不動區：預測移動小於這麼多跳就直接猜「不變」。短時間內價格常常完全不動，
 # 成績單用「平均絕對誤差」比，這時最好的猜法是中位數（多半是 0），只會把小訊號放大成誤差。
-ZONES = (0.0, 0.25, 0.5, 0.75, 1.0)
+ZONES = (0.0, 0.5, 1.0, 2.0, 3.0)   # 15 分鐘的移動比 60 秒大，不動區也放寬
+STOP_TS = float("inf")              # 收盤前 15 分鐘起不再喊可交易訊號（到期前就收盤了，沒辦法對答案）
 CANDS = [(k, z) for k in SHR for z in ZONES]
 LAMS = (0.1, 0.5, 2.0, 8.0, 32.0)
 
@@ -107,12 +113,16 @@ def load_state() -> int:
     if not STATE.exists():
         return 0
     st = json.loads(STATE.read_text())
+    history = st.get("history", [])
+    if st.get("horizon_sec", 60) != H:
+        # 以前學的是 60 秒後的移動，和 15 分鐘的關係不同，樣本不能沿用；從頭學（每天成績保留）
+        log(f"預測距離從 {st.get('horizon_sec', 60)} 秒改成 {H} 秒，學習樣本重新開始")
+        return 0
     idx = {m: i for i, m in enumerate(st.get("signals", []))}
     for a, b in st.get("XY", []):
         XY.append((np.array([a[idx[m]] if m in idx else 0.0 for m in SIGNALS]), b))
     lam_k, band_k, shrink = st.get("lam_k", lam_k), st.get("band_k", band_k), st.get("shrink", shrink)
     zone = st.get("zone", zone)
-    history = st.get("history", [])
     return len(XY)
 
 
@@ -128,7 +138,7 @@ def save_summary() -> None:
 
 def save_state() -> None:
     STATE.write_text(json.dumps({
-        "signals": SIGNALS, "lam_k": lam_k, "band_k": round(band_k, 4), "shrink": shrink, "zone": zone,
+        "horizon_sec": H, "signals": SIGNALS, "lam_k": lam_k, "band_k": round(band_k, 4), "shrink": shrink, "zone": zone,
         "beta": {m: round(float(b), 4) for m, b in zip(SIGNALS, beta)},
         "XY": [[[round(float(v), 4) for v in a], round(float(b), 4)] for a, b in XY],
         "history": history[-60:],
@@ -163,7 +173,8 @@ class Sym:
         self.flow: deque = deque()      # (秒, 累計外盤, 累計內盤)
         self.pending: deque = deque()
         self.fast = self.slow = None
-        self.stat = {"n": 0, "ens_abs": 0.0, "naive_abs": 0.0, "calls": 0, "hits": 0, "moves": 0, "cover": 0}
+        self.stat = {"n": 0, "ens_abs": 0.0, "naive_abs": 0.0, "calls": 0, "hits": 0, "moves": 0, "cover": 0,
+                     "trades": 0, "trade_net": 0.0, "trade_win": 0}
         self.last = None
         self.bars: list = []
         self.quote = None
@@ -220,7 +231,7 @@ class Sym:
             self.tick = tick_size(q.get("referencePrice") or p, self.etf)
         self.quote = q
         self.ticks.append((t, p))
-        while self.ticks and self.ticks[0][0] < t - 900:
+        while self.ticks and self.ticks[0][0] < t - H - 300:
             self.ticks.popleft()
         # 評估到期的預測
         while self.pending and self.pending[0]["t"] + H <= t:
@@ -244,12 +255,24 @@ class Sym:
                 st["calls"] += 1
                 if real:
                     st["moves"] += 1; st["hits"] += call == real
+            if it.get("trade"):
+                # 可交易訊號：照預測方向進場，15 分鐘後出場，扣手續費、證交稅和來回各 1 跳的價差
+                move_pct = it["trade"] * y * self.tick / it["p0"] * 100
+                net = move_pct - it["cost"]
+                st["trades"] += 1; st["trade_net"] += net; st["trade_win"] += net > 0
         # 新預測
         x, vwap = self.features(q, t)
         raw = float(x @ beta)
         pred = shaped(raw)
         half = band_k * self.sigma(t) * math.sqrt(H)
-        self.pending.append({"t": t, "p0": p, "x": x, "raw": raw, "pred": pred, "half": half})
+        # 預測移動（%）超過來回成本（手續費＋稅＋1 跳價差）才算可交易訊號；同一檔 15 分鐘內只算一次，免得重複計
+        cost = FEE_TAX + self.tick / p * 100
+        pred_pct = pred * self.tick / p * 100
+        trade = 0
+        if abs(pred_pct) > cost and t - getattr(self, "last_trade_t", -1e9) >= H and t + H <= STOP_TS:
+            trade = 1 if pred > 0 else -1
+            self.last_trade_t = t
+        self.pending.append({"t": t, "p0": p, "x": x, "raw": raw, "pred": pred, "half": half, "trade": trade, "cost": cost})
         self.last = {"price": p, "pred": rnd(p + pred * self.tick, self.tick),
                      "band": [rnd(p + (pred - half) * self.tick, self.tick), rnd(p + (pred + half) * self.tick, self.tick)],
                      "vwap": round(vwap, 3)}
@@ -267,6 +290,8 @@ class Sym:
             "naive_rmse_ticks": round(math.sqrt(st.get("naive_sq", 0) / n), 4),
             "calls": st["calls"], "dir_hit": round(st["hits"] / st["moves"], 3) if st["moves"] else None,
             "band_cover": round(st["cover"] / n, 3),
+            "trades": st["trades"], "trade_avg_pct": round(st["trade_net"] / st["trades"], 3) if st["trades"] else None,
+            "trade_win": round(st["trade_win"] / st["trades"], 3) if st["trades"] else None,
             "open": q.get("openPrice"), "high": q.get("highPrice"), "low": q.get("lowPrice"),
             "close": q.get("closePrice") or q.get("lastPrice"), "prev_close": q.get("previousClose"),
             "vwap": q.get("avgPrice"), "now": self.last, "advice": advice(self),
@@ -326,9 +351,12 @@ def write(symbols: list[Sym], final: bool) -> dict:
         "overall": {"evals": sum(x["evals"] for x in per), "mae_ticks": round(ens, 4), "naive_mae_ticks": round(naive, 4),
                     "improve_pct": round((1 - ens / naive) * 100, 2) if naive else None,
                     "rmse_ticks": rmse, "naive_rmse_ticks": naive_rmse,
-                    "rmse_improve_pct": round((1 - rmse / naive_rmse) * 100, 2) if naive_rmse else None},
-        "cost_note": "1 跳通常只占股價 0.05～0.3%，當沖來回成本約 0.44%（手續費 ×2＋當沖稅）再加滑價，"
-                     "所以就算 60 秒預測完全準，也不足以單靠它賺錢；這裡只用來檢驗訊號。",
+                    "rmse_improve_pct": round((1 - rmse / naive_rmse) * 100, 2) if naive_rmse else None,
+                    "trades": sum(x["trades"] for x in per),
+                    "trade_avg_pct": (round(sum((x["trade_avg_pct"] or 0) * x["trades"] for x in per) / sum(x["trades"] for x in per), 3)
+                                      if sum(x["trades"] for x in per) else None)},
+        "cost_note": f"當沖來回成本約 {FEE_TAX:.3f}%（手續費 ×2＋當沖稅）再加 1 跳價差。只有預測 15 分鐘移動超過成本時才算"
+                     "「可交易訊號」，到期後用實際移動扣成本算賺賠；沒有可交易訊號代表模型認為這段時間的移動不夠付成本。",
         "model": {"beta": {m: round(float(b), 3) for m, b in zip(SIGNALS, beta)}, "lam_k": lam_k,
                   "shrink": shrink, "zone": zone, "band_k": round(band_k, 3), "samples": len(XY)},
         "symbols": per,
@@ -340,7 +368,7 @@ def write(symbols: list[Sym], final: bool) -> dict:
 
 
 def main() -> None:
-    global history
+    global history, STOP_TS
     force = int(os.environ.get("FORCE_MINUTES") or 0)
     hh, mm = (os.environ.get("STOP_AT") or "13:25").split(":")
     stop = now().replace(hour=int(hh), minute=int(mm), second=0, microsecond=0)
@@ -349,6 +377,7 @@ def main() -> None:
         stop, start = now() + dt.timedelta(minutes=force), now()
     if now() >= stop:
         log("已過收盤時間，不執行"); return
+    STOP_TS = stop.timestamp()
     if not cal.is_trading_day(now().date()) and not force:
         log(f"今天休市（{cal.holiday_name(now().date()) or '週末'}）"); return
     symbols = [Sym(c, n) for c, n in load_symbols()]
@@ -384,7 +413,7 @@ def main() -> None:
         time.sleep(max(0.0, CYCLE - (time.time() - t0)))
     rep = write(symbols, final=True)
     if not force:
-        history.append({"date": rep["date"], **rep["overall"], "symbols": [s.code for s in symbols]})
+        history.append({"date": rep["date"], "horizon_sec": H, **rep["overall"], "symbols": [s.code for s in symbols]})
     save_state()
     log("收盤總結：" + json.dumps(rep["overall"], ensure_ascii=False))
     for x in rep["symbols"]:
