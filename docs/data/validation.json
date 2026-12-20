@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-20T22:37+08:00",
+ "generated_at": "2026-12-20T23:31+08:00",
  "sections": {
   "preopen": {
    "days": 263,
@@ -74,8 +74,58 @@
    ],
    "hit_gap_pct": 94.5,
    "hit_day_pct": 85.3,
-   "verdict": "有方向的日子（129 天）開盤跳空方向猜對 94.5%，全天漲跌方向猜對 85.3%。開盤方向有參考價值；全天方向也有些參考價值。「建議觀望」的日子平均振幅 2.593%，比「照平常部位」的 2.093% 大，部位建議方向正確。",
-   "note": "用開盤前就知道的資料重建：美股三大指數、7 檔美國科技股、VIX、台指期夜盤；試撮與亞洲早盤沒有歷史資料不含。"
+   "hit_oc_pct": 76.7,
+   "hit_tx_open_close_pct": 48.8,
+   "baselines": {
+    "night_sign_gap": {
+     "days": 262,
+     "hit": 81.7
+    },
+    "night_sign_day": {
+     "days": 262,
+     "hit": 74.4
+    },
+    "us_sign_gap": {
+     "days": 263,
+     "hit": 77.6
+    },
+    "us_sign_day": {
+     "days": 263,
+     "hit": 70.0
+    },
+    "night_sign_gap_same_days": {
+     "days": 129,
+     "hit": 91.5
+    },
+    "night_sign_day_same_days": {
+     "days": 129,
+     "hit": 80.6
+    },
+    "always_up_gap": 63.1,
+    "always_up_day": 56.3,
+    "night_convention": {
+     "checked": 265,
+     "median_night_close_vs_day_open": 102.0,
+     "median_night_open_vs_day_close": 425.0,
+     "night_is_after_day": false
+    },
+    "night_sign_oc_same_days": {
+     "days": 129,
+     "hit": 72.1
+    },
+    "always_up_oc": 55.1,
+    "tx_open_to_close": {
+     "days": 129,
+     "hit": 48.8,
+     "avg_pts": 14.605,
+     "total_pts": 1884.0,
+     "cost_pts_per_trade": 4,
+     "net_total_pts": 1368.0,
+     "night_sign_hit": 44.2
+    }
+   },
+   "verdict": "有方向的日子（129 天）開盤跳空方向猜對 94.5%，但只看夜盤漲跌也能猜對 91.5%：跳空在開盤前大多已經反映在夜盤，這個數字沒有偷看資料，只是不難猜。真正能下單的 8:45 台指期開盤到收盤，方向猜對 48.8%（只看夜盤 44.2%），跟擲硬幣差不多，開盤後照這個分數做方向沒有優勢。「建議觀望」的日子平均振幅 2.593%，比「照平常部位」的 2.093% 大，部位建議方向正確。",
+   "note": "用開盤前就知道的資料重建：美股三大指數、7 檔美國科技股、VIX、台指期夜盤（已確認夜盤在當天日盤之前）；試撮與亞洲早盤沒有歷史資料不含。「全天漲跌」從前一天收盤算，包含開盤跳空；加權指數 9:00 的開盤價有很多股票還沒成交，所以開盤後的方向改用台指期 8:45 開盤價來算。"
   },
   "signals": {
    "rules": [

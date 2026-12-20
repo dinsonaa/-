@@ -153,7 +153,7 @@ function secJ(v) {
       [...P.groups, ...P.levels].map((g) => [esc(g.name), g.days, f(g.gap_up, 1), f(g.day_up, 1), sg(g.mean_day), f(g.mean_range) + "%"])) +
     (P.baselines ? `<p>對照組：只看夜盤漲跌猜開盤跳空 ${f(P.baselines.night_sign_gap?.hit, 1)}%、每天都猜跳空向上 ${f(P.baselines.always_up_gap, 1)}%；` +
       `台指期 8:45 開盤照分數方向進場、收盤出場 ${P.baselines.tx_open_to_close?.days ?? "—"} 次，猜對 ${f(P.baselines.tx_open_to_close?.hit, 1)}%，` +
-      `平均每次 ${sg(P.baselines.tx_open_to_close?.avg_pts)} 點（扣成本前）。</p>` : "") +
+      `平均每次 ${P.baselines.tx_open_to_close?.avg_pts > 0 ? "+" : ""}${f(P.baselines.tx_open_to_close?.avg_pts, 1)} 點（扣成本前）。</p>` : "") +
     `<p class="muted">${esc(P.note)}</p>`;
   if (S) o += `<h3>加碼與停損訊號（看加權指數之後 5／20 天）</h3><p><b>${esc(S.verdict)}</b> 全部日子之後 5 天平均 ${sg(S.base_fwd5)}、上漲 ${f(S.base_up5, 1)}%。</p>` +
     tbl(["訊號", "達成天數", "達成後 5 天", "沒達成後 5 天", "達成後 20 天", "沒達成後 20 天", "判斷"],
