@@ -97,6 +97,16 @@ class BacktestCostTest(unittest.TestCase):
         self.assertAlmostEqual(r["avg_net"], -0.03 - B.cost_for(100), places=6)   # 用開盤 97 出場，不是停損價 99
 
 
+class ValuationTest(unittest.TestCase):
+    def test_scenarios_use_own_band_and_trailing_eps(self):
+        import research as R
+        v = {"self": {"pe": 20.0}, "own": {"p20": 15.0, "p50": 18.0, "p80": 22.0, "years": 3.0}, "stats": {}}
+        sc = R.scenarios(240.0, {"eps_annualized": 99}, v)
+        self.assertEqual(sc["cases"][0]["eps"], 12.0)           # 240 ÷ 20，不是年化 EPS
+        self.assertEqual([c["value"] for c in sc["cases"]], [180.0, 216.0, 264.0])
+        self.assertFalse(sc["too_wide"])
+
+
 class ParsersTest(unittest.TestCase):
     def test_fetch_data_helpers(self):
         import datetime as dt
