@@ -30,6 +30,19 @@
   .advice.go { background:#e6f4ea; color:#0d652d; } .advice.reduce { background:#fff4e5; color:#8a4b00; } .advice.wait { background:#fce8e6; color:#a50e0e; }
   .advice .muted { font-weight:400; color:inherit; opacity:.85; }
   tr.neg td { background:rgba(217,48,38,.07); }
+  #today { border-radius:12px; padding:12px 14px; margin:10px 0 4px; border:1px solid var(--line); background:var(--panel); }
+  #today .head { font-size:1.15rem; font-weight:700; margin-bottom:6px; }
+  #today ul { margin:4px 0 0; padding-left:1.2em; } #today li { margin:2px 0; }
+  #today.go { border-color:#0d652d; } #today.reduce { border-color:#b06000; } #today.wait { border-color:#a50e0e; }
+  details.sec { margin-top:18px; } details.sec > summary { cursor:pointer; font-size:1.1rem; font-weight:600; padding:6px 0; }
+  details.sec > summary .muted { font-weight:400; }
+  @media (max-width: 600px) {
+    body { padding:10px; } h1 { font-size:1.25rem; }
+    .nav { flex-wrap:nowrap; overflow-x:auto; } .nav a { white-space:nowrap; padding:6px 10px; font-size:.9rem; }
+    table { font-size:.8rem; } th, td { padding:4px 4px; }
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .card .v { font-size:1.1rem; }
+    .charts { grid-template-columns:1fr; }
+  }
 </style>
 </head>
 <body>
@@ -37,6 +50,7 @@
 <div class="muted" id="asof">載入中…</div>
 <nav class="nav"><a href="report.html">🧭 每日量化報告（A～I）</a><a href="live.html">📈 即時 K 線</a><a href="predict.html">🎯 盤中預測成績單</a><a href="research.html">🔎 今日 5 檔研究報告</a><a href="track.html">📊 固定五檔預測準確率</a></nav>
 <div id="errs"></div>
+<div id="today"><span class="muted">今天的結論載入中…</span></div>
 
 <h2>開盤前檢查表 <span class="muted" id="pre-time"></span></h2>
 <div class="card" id="preopen"><span class="muted">載入中…</span></div>
@@ -64,22 +78,28 @@
 <div class="muted" id="picks-note"></div>
 <div class="scroll"><table id="picks"></table></div>
 
-<h2>今日 5 檔停利停損回測 <span class="muted">（過去 60 個交易日的 1 分 K 重演，只做多、含成本；非投資建議）</span></h2>
+<details class="sec"><summary>今日 5 檔停利停損回測 <span class="muted">（過去 60 個交易日的 1 分 K 重演，只做多、含成本；點開看細節）</span></summary>
 <div class="muted" id="bt-note"></div>
 <div class="scroll"><table id="backtest"></table></div>
 
-<h2>當沖候選股（成交金額前 22 檔）</h2>
+</details>
+
+<details class="sec"><summary>當沖候選股（成交金額前 22 檔）<span class="muted">（點開）</span></summary>
 <div class="scroll"><table id="daytrade"></table></div>
+
+</details>
 
 <h2>近期重要事件</h2>
 <div class="scroll"><table id="events"></table></div>
 
-<h2>籌碼補充 <span class="muted" id="x-time"></span></h2>
+<details class="sec"><summary>籌碼補充 <span class="muted" id="x-time"></span></summary>
 <div class="grid" id="x-chips"></div>
 <h3>期貨三大法人（台指期未平倉，口）</h3>
 <div class="scroll"><table id="x-fut"></table></div>
 <h3>借券賣出最多的 5 檔</h3>
 <div class="scroll"><table id="x-sbl"></table></div>
+
+</details>
 
 <h2>國際與總經</h2>
 <div class="grid" id="x-macro"></div>
@@ -87,11 +107,15 @@
 <h2>經濟行事曆 <span class="muted">（FOMC 取自聯準會官網；其他官方網站擋自動程式，標「推估」的是通常公布時間）</span></h2>
 <div class="scroll"><table id="x-cal"></table></div>
 
-<h2>重點個股月營收 <span class="muted">（公開資訊觀測站資料，經 FinMind）</span></h2>
+<details class="sec"><summary>重點個股月營收 <span class="muted">（公開資訊觀測站資料，經 FinMind；點開）</span></summary>
 <div class="scroll"><table id="x-rev"></table></div>
 
-<h2>重大訊息 <span class="muted">（公開資訊觀測站，經證交所 OpenAPI；先列你關注的股票）</span></h2>
+</details>
+
+<details class="sec"><summary>重大訊息 <span class="muted">（公開資訊觀測站，經證交所 OpenAPI；先列你關注的股票；點開）</span></summary>
 <div class="scroll"><table id="x-news"></table></div>
+
+</details>
 
 <p class="muted">資料來源：證交所、櫃買中心、公開資訊觀測站、FinMind（期交所資料）、鉅亨網、聯準會。每個交易日 08:23、15:37 由 GitHub Actions 自動更新，早報 08:47、晚報 19:47 前完成。台股慣例：紅漲綠跌。</p>
 
@@ -234,7 +258,32 @@ function table(id, rows, cols, colored = []) {
   table("daytrade", daytrade, [["symbol","代號"],["name","名稱"],["market","市場"],["close","收盤"],["chg","漲跌 %"],["open","開"],["high","高"],["low","低"],["atr10_pct","10 日振幅 %"],["ma5","5 日線"],["ma20","月線"],["volume","成交量（張）"],["vol5_avg","5 日均量"]], ["chg"]);
   table("events", events, [["date","日期"],["event","事件"],["why","為什麼重要"]]);
   fetch(`data/extra.json?t=${Date.now()}`).then((r) => r.json()).then(drawExtra).catch(() => {});
+  drawToday();
 })();
+
+// 最上面「今天一句話」：把開盤前檢查、量化報告、當沖回測的結論放在一起，手機上不用往下滑也知道今天該不該動
+async function drawToday() {
+  const get = (p) => fetch(`data/${p}?t=${Date.now()}`).then((r) => r.json()).catch(() => null);
+  const [pre, rep, bt, st] = await Promise.all([get("preopen.json"), get("report/latest.json"), get("backtest.json"), get("status.json")]);
+  const rank = { wait: 2, reduce: 1, go: 0 };
+  const items = [], levels = [];
+  const tpeDay = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  const fresh = (iso) => iso && iso.slice(0, 10) === tpeDay;
+  if (pre?.advice) { levels.push(pre.advice.level); items.push(`開盤前檢查${fresh(pre.generated_at) ? "" : `（${esc(pre.generated_at.slice(5, 16).replace("T", " "))}，不是今天的）`}：${esc(pre.advice.text)}`); }
+  if (rep?.overall) { levels.push(rep.overall.level); items.push(`量化報告：${esc(rep.overall.text)}`); }
+  if (bt) {
+    const neg = bt.all_negative || (bt.negative_picks >= 5);
+    if (neg) levels.push("wait");
+    items.push(neg ? "今日 5 檔當沖：回測每一檔期望值都是負的，不建議做當沖" : `今日 5 檔當沖：${bt.negative_picks || 0} 檔回測期望值為負`);
+  }
+  if (st?.trade_date) items.push(`資料：${esc(st.trade_date)} 收盤，${esc(st.updated_at.replace("T", " "))} 更新${st.errors?.length ? `，有 ${st.errors.length} 項沒抓到` : ""}`);
+  const lv = levels.sort((a, b) => (rank[b] ?? 0) - (rank[a] ?? 0))[0] || "";
+  const head = { wait: "⛔ 今天建議觀望", reduce: "⚠️ 今天可以做，但部位減半", go: "✅ 今天條件還可以" }[lv] || "今天的結論";
+  const el = document.getElementById("today");
+  el.className = lv;
+  el.innerHTML = `<div class="head">${head}</div><ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>` +
+    `<div class="muted" style="margin-top:6px">取最保守的那一個當結論。機械式規則，不是投資建議。</div>`;
+}
 </script>
 </body>
 </html>

@@ -1,0 +1,8 @@
+{
+ "note": "加碼與停損訊號的門檻。想改就直接改數字和日期，下次資料更新（08:23／15:37）就會用新的。",
+ "stop_line": 34848,
+ "stop_line_why": "12/16 盤中新低",
+ "stop_line_set_on": "2026-12-16",
+ "foreign_short_max": 85000,
+ "foreign_short_set_on": "2026-12-16"
+}
