@@ -81,8 +81,10 @@ def settlement_day(year: int, month: int) -> dt.date:
 def parse_schedule(rows: list[list], year: int) -> tuple[dict[str, str], list[dict]]:
     """把證交所「市場開休市日期」的資料列轉成 {休市日: 名稱}。
 
-    每列大約是 [名稱, 日期, 星期, 說明]。名稱或說明寫「開始交易」「最後交易」的是會開盤的日子，
-    其他（放假、市場無交易僅辦理結算交割）都算休市。回傳 (休市日, 解析過的每一列，給人檢查用)。"""
+    證交所的每一列是 [日期, 名稱, 說明]（舊格式是 [名稱, 日期, 星期, 說明]，兩種都吃）。
+    名稱寫「開始交易」「最後交易」的是會開盤的日子，其他（放假、市場無交易僅辦理結算交割）都算休市。
+    說明裡另外寫「2月2日及2月3日市場無交易」這種的，那幾天也算休市。
+    回傳 (休市日, 解析過的每一列，給人檢查用)。"""
     import re
 
     closed: dict[str, str] = {}
@@ -91,17 +93,28 @@ def parse_schedule(rows: list[list], year: int) -> tuple[dict[str, str], list[di
         cells = [re.sub(r"<[^>]+>", "", str(c)).strip() for c in r]
         if len(cells) < 2:
             continue
-        name, date_s = cells[0], cells[1]
-        desc = " ".join(cells[3:]) if len(cells) > 3 else ""
-        days = _parse_dates(date_s, year)
-        trading = any(k in name + desc for k in ("開始交易", "最後交易", "開市", "照常交易"))
-        parsed.append({"name": name, "date": date_s, "days": [d.isoformat() for d in days],
-                       "trading": trading, "desc": desc[:80]})
-        if trading:
+        di = next((i for i, c in enumerate(cells) if _parse_dates(c, year) and re.match(r"^\s*\d", c)), None)
+        if di is None:
             continue
-        for d in days:
+        date_s = cells[di]
+        rest = [c for i, c in enumerate(cells) if i != di and not re.fullmatch(r"[一二三四五六日]", c)]
+        name = rest[0] if rest else ""
+        desc = " ".join(rest[1:])
+        days = _parse_dates(date_s, year)
+        trading = any(k in name for k in ("開始交易", "最後交易", "開市", "照常交易"))
+        extra: list[dt.date] = []
+        for sent in re.split(r"[。\n\r；;]", desc):
+            if any(k in sent for k in ("無交易", "休市", "放假", "停止交易")):
+                for m, d in re.findall(r"(\d{1,2})月(\d{1,2})日", sent):
+                    try:
+                        extra.append(dt.date(year, int(m), int(d)))
+                    except ValueError:
+                        pass
+        parsed.append({"name": name, "date": date_s, "days": [d.isoformat() for d in days],
+                       "trading": trading, "also_closed": [d.isoformat() for d in extra], "desc": desc[:80]})
+        for d in ([] if trading else days) + extra:
             if d.weekday() < 5:
-                closed[d.isoformat()] = name
+                closed.setdefault(d.isoformat(), name if d in days else "市場無交易，僅辦理結算交割")
     return closed, parsed
 
 
