@@ -268,14 +268,18 @@ def validate_preopen(tx: list[dict]) -> dict:
     vol_ok = None
     if levels[0]["days"] and levels[2]["days"]:
         vol_ok = (levels[2]["mean_range"] or 0) > (levels[0]["mean_range"] or 0)
-    verdict = (f"有方向的日子（{bull['days'] + bear['days']} 天）開盤跳空方向猜對 {hit_gap}%，全天漲跌方向猜對 {hit_day}%。"
-               + ("開盤方向有參考價值；" if (hit_gap or 0) >= 60 else "開盤方向參考價值有限；")
-               + ("全天方向接近擲硬幣。" if (hit_day or 0) < 55 else "全天方向也有些參考價值。")
+    ns = baselines["night_sign_gap_same_days"]["hit"]
+    verdict = (f"有方向的日子（{bull['days'] + bear['days']} 天）開盤跳空方向猜對 {hit_gap}%，"
+               f"但只看夜盤漲跌也能猜對 {ns}%：跳空在開盤前大多已經反映在夜盤，這個數字沒有偷看資料，只是不難猜。"
+               f"真正能下單的 8:45 台指期開盤到收盤，方向猜對 {hit_fut}%（只看夜盤 {paper['night_sign_hit']}%）"
+               + ("，跟擲硬幣差不多，開盤後照這個分數做方向沒有優勢。" if (hit_fut or 0) < 55 else "，有些參考價值。")
                + (f"「建議觀望」的日子平均振幅 {levels[2]['mean_range']}%，比「照平常部位」的 {levels[0]['mean_range']}% "
                   + ("大，部位建議方向正確。" if vol_ok else "沒有比較大，部位建議沒有幫助。") if vol_ok is not None else ""))
     return {"days": len(rows), "from": rows[0]["date"], "to": rows[-1]["date"], "groups": groups, "levels": levels,
-            "hit_gap_pct": hit_gap, "hit_day_pct": hit_day, "hit_oc_pct": hit_oc, "baselines": baselines, "verdict": verdict,
-            "note": "用開盤前就知道的資料重建：美股三大指數、7 檔美國科技股、VIX、台指期夜盤；試撮與亞洲早盤沒有歷史資料不含。"}
+            "hit_gap_pct": hit_gap, "hit_day_pct": hit_day, "hit_oc_pct": hit_oc, "hit_tx_open_close_pct": hit_fut, "baselines": baselines, "verdict": verdict,
+            "note": ("用開盤前就知道的資料重建：美股三大指數、7 檔美國科技股、VIX、台指期夜盤（已確認夜盤在當天日盤之前）；"
+                     "試撮與亞洲早盤沒有歷史資料不含。「全天漲跌」從前一天收盤算，包含開盤跳空；"
+                     "加權指數 9:00 的開盤價有很多股票還沒成交，所以開盤後的方向改用台指期 8:45 開盤價來算。")}
 
 
 # ---------------------------------------------------------------- 2. 加碼與停損訊號
@@ -428,7 +432,9 @@ def main() -> int:
                 pass
     out["errors"] = ERRORS
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps(out, ensure_ascii=False, indent=1)[:6000])
+    print("VALIDATION_JSON_BEGIN")
+    print(json.dumps(out, ensure_ascii=False))
+    print("VALIDATION_JSON_END")
     return 0 if out["sections"] else 1
 
 
