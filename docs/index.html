@@ -67,7 +67,8 @@
 <h2>加碼與停損訊號</h2>
 <div class="scroll"><table id="signals"></table></div>
 
-<h2>推薦清單與建議比重 <span class="muted">（人工整理，非個人化投資建議）</span></h2>
+<h2>推薦清單與建議比重 <span class="muted">（人工整理，非個人化投資建議）<span id="recs-date"></span></span></h2>
+<div id="recs-stale"></div>
 <div class="scroll"><table id="recs"></table></div>
 
 <h2>重點個股與 ETF</h2>
@@ -89,7 +90,7 @@
 
 </details>
 
-<h2>近期重要事件</h2>
+<h2>近期重要事件 <span class="muted">（自動整理：經濟行事曆、台指期結算日、休市日，加上 events_manual.csv 手寫的；過去的自動拿掉）</span></h2>
 <div class="scroll"><table id="events"></table></div>
 
 <details class="sec"><summary>籌碼補充 <span class="muted" id="x-time"></span></summary>
@@ -182,12 +183,18 @@ function table(id, rows, cols, colored = []) {
     const status = await (await fetch(`data/status.json?t=${Date.now()}`)).json();
     document.getElementById("asof").textContent = `最後更新：${status.updated_at.replace("T", " ")}（台北時間）・交易日 ${status.trade_date}`;
     // 資料是不是落後：平日 16:00 後應該已有今天的收盤；其他時間應該是前一個平日
-    const tpe = new Date(Date.now() + 8 * 3600e3), wd = tpe.getUTCDay(), hm = tpe.getUTCHours() * 100 + tpe.getUTCMinutes();
-    const exp = new Date(tpe); if (!(wd >= 1 && wd <= 5 && hm >= 1600)) do exp.setUTCDate(exp.getUTCDate() - 1); while ([0, 6].includes(exp.getUTCDay()));
+    // 休市日（證交所公布）不算交易日，免得連假時誤報「資料落後」
+    const hol = await fetch(`data/holidays.json?t=${Date.now()}`).then((r) => r.json()).catch(() => ({}));
+    const closed = hol.closed || {};
+    const isTD = (d) => ![0, 6].includes(d.getUTCDay()) && !closed[d.toISOString().slice(0, 10)];
+    const tpe = new Date(Date.now() + 8 * 3600e3), hm = tpe.getUTCHours() * 100 + tpe.getUTCMinutes();
+    const exp = new Date(tpe); if (!(isTD(exp) && hm >= 1600)) do exp.setUTCDate(exp.getUTCDate() - 1); while (!isTD(exp));
     const expDay = exp.toISOString().slice(0, 10);
     const stale = status.trade_date && status.trade_date < expDay;
+    const todayName = closed[tpe.toISOString().slice(0, 10)];
+    if (todayName) document.getElementById("asof").insertAdjacentText("beforeend", `　今天休市（${todayName}）`);
     if (stale) document.getElementById("errs").insertAdjacentHTML("beforeend",
-      `<p class="err">⚠ 資料停在 ${esc(status.trade_date)}，照時間應該已經有 ${expDay} 的收盤資料（若那天休市可以忽略）。下面的數字可能是舊的。</p>`);
+      `<p class="err">⚠ 資料停在 ${esc(status.trade_date)}，照時間應該已經有 ${expDay} 的收盤資料。下面的數字可能是舊的。</p>`);
     if (status.errors?.length) document.getElementById("errs").innerHTML +=
       `<p class="err">這次有 ${status.errors.length} 項資料沒抓到，先沿用上一次的數字：${status.errors.map(esc).join("；")}</p>`;
   } catch { document.getElementById("asof").textContent = ""; }
@@ -256,7 +263,14 @@ function table(id, rows, cols, colored = []) {
   table("stocks", stocks, [["symbol","代號"],["name","名稱"],["theme","族群"],["price","股價"],["chg1d","今日 %"],["ret5d","5 日 %"],["ret1m","1 月 %"],["ret3m","3 月 %"],["ma20","月線"],["ma60","季線"],["hi52","52 週高"],["lo52","52 週低"]], ["chg1d","ret5d","ret1m","ret3m"]);
   daytrade.forEach(r => { r.chg = (r.close && r.prev_close) ? ((r.close / r.prev_close - 1) * 100).toFixed(2) : ""; });
   table("daytrade", daytrade, [["symbol","代號"],["name","名稱"],["market","市場"],["close","收盤"],["chg","漲跌 %"],["open","開"],["high","高"],["low","低"],["atr10_pct","10 日振幅 %"],["ma5","5 日線"],["ma20","月線"],["volume","成交量（張）"],["vol5_avg","5 日均量"]], ["chg"]);
-  table("events", events, [["date","日期"],["event","事件"],["why","為什麼重要"]]);
+  table("events", events, [["date","日期"],["event","事件"],["why","為什麼重要"],["source","來源"]]);
+  fetch(`data/recs_meta.json?t=${Date.now()}`).then((r) => r.json()).then((m) => {
+    if (!m.updated) return;
+    const days = Math.round((Date.now() - Date.parse(m.updated + "T00:00:00+08:00")) / 86400e3);
+    document.getElementById("recs-date").textContent = `・${m.updated.slice(5).replace("-", "/")} 整理`;
+    if (days >= 7) document.getElementById("recs-stale").innerHTML =
+      `<p class="err">⚠ 這份清單是 ${days} 天前整理的，理由裡的「今日」「月線約多少」可能已經不對，請和下面「重點個股」的最新數字對照。</p>`;
+  }).catch(() => {});
   fetch(`data/extra.json?t=${Date.now()}`).then((r) => r.json()).then(drawExtra).catch(() => {});
   drawToday();
 })();

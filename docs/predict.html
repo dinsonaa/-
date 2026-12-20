@@ -132,8 +132,12 @@ async function main() {
 }
 async function kronos() {
   const sc = await getJSON("data/kronos/score.json").catch(() => null);
-  if (!sc) { $("kr").innerHTML = '<p class="muted">還沒有成績（第一次預測後隔天開始有）。</p>'; return; }
-  let h = "";
+  const cfg = await getJSON("data/kronos/config.json").catch(() => null);
+  const ev = (cfg?.models || []).map((m) => m.notebook_eval).find(Boolean);
+  const evH = ev ? `<p class="err">Colab 測試（訓練沒看過的 2025/6 之後資料）：隔天收盤誤差比「猜價格不變」原版多 ${f(-ev["原版"], 1)}%、微調版多 ${f(-ev["微調版"], 1)}%，兩個都比猜不變差。` +
+    `下面是上線後的實際成績；滿 20 次還是比猜不變差，研究報告就不再顯示它的預測。</p>` : "";
+  if (!sc) { $("kr").innerHTML = evH + '<p class="muted">還沒有成績（第一次預測後隔天開始有）。</p>'; return; }
+  let h = evH;
   for (const [kind, label, unit] of [["daily", "日 K（第幾個交易日後）", "天"], ["intraday", "盤中 5 分 K（第幾根後）", "根"]]) {
     for (const [mid, hs] of Object.entries(sc[kind] || {})) {
       h += `<h3 style="font-size:1rem">${label}｜${esc(sc.models[mid] || mid)}</h3><div class="scroll"><table>` +
@@ -142,7 +146,7 @@ async function kronos() {
         "</table></div>";
     }
   }
-  $("kr").innerHTML = h || '<p class="muted">還沒有可以對答案的預測（日 K 要等隔天收盤、盤中要等 30 分鐘後）。</p>';
+  $("kr").innerHTML = h + (h === evH ? '<p class="muted">還沒有可以對答案的預測（日 K 要等隔天收盤、盤中要等 30 分鐘後）。</p>' : "");
 }
 kronos();
 main().catch((e) => { $("msg").innerHTML = `<div class="err">讀取失敗：${esc(e.message)}</div>`; });

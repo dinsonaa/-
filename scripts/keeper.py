@@ -19,13 +19,15 @@ import subprocess
 import sys
 import time
 
+import tw_calendar as cal   # 同一個資料夾；只用標準函式庫
+
 TZ = dt.timezone(dt.timedelta(hours=8))
 REF = os.environ.get("KEEPER_REF") or "main"
 DRY = bool(os.environ.get("DRY_RUN"))
 BUDGET = float(os.environ.get("KEEPER_BUDGET_MIN") or 340) * 60   # workflow timeout 是 355 分鐘
 HANDOFF_MARGIN = 6 * 60                                          # 結束前 6 分鐘交棒
 
-# (台北時間, workflow 檔名, 傳給它的參數)；只在週一到週五
+# (台北時間, workflow 檔名, 傳給它的參數)；只在交易日（docs/data/holidays.json 的休市日不叫醒）
 PLAN: list[tuple[dt.time, str, dict]] = [
     (dt.time(7, 40), "update-data.yml", {"mode": "scheduled"}),   # 盤前：它自己等到 08:23，再做 08:40 試撮檢查表
     (dt.time(8, 10), "update-data.yml", {"mode": "scheduled"}),   # 備援（前一班還在跑會排隊，之後看到做過就結束）
@@ -68,7 +70,7 @@ def upcoming(start: dt.datetime, end: dt.datetime) -> list[tuple[dt.datetime, st
     out = []
     d = start.date()
     while d <= end.date():
-        if d.weekday() < 5:
+        if cal.is_trading_day(d):   # 週末和證交所公布的休市日不叫醒任何工作
             for t, wf, inp in PLAN:
                 at = dt.datetime.combine(d, t, TZ)
                 if start <= at < end:

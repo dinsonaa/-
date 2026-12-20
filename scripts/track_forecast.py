@@ -32,6 +32,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import research as R  # noqa: E402  共用資料抓取（富果日 K、證交所財報、Yahoo 新聞、FinMind 美股）
+import tw_calendar as cal  # noqa: E402
 
 OUT = R.DATA / "track"
 HORIZONS = (1, 5)
@@ -49,10 +50,8 @@ def now() -> dt.datetime:
 
 
 def next_weekday(d: dt.date) -> dt.date:
-    d += dt.timedelta(days=1)
-    while d.weekday() >= 5:
-        d += dt.timedelta(days=1)
-    return d
+    """下一個交易日（跳過週末和證交所公布的休市日）。"""
+    return cal.next_trading_day(d)
 
 
 def add_weekdays(d: dt.date, n: int) -> dt.date:

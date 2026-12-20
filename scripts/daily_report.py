@@ -31,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import research as R  # noqa: E402  共用：富果日 K、tick、支撐壓力、RSI
+import tw_calendar as cal  # noqa: E402
 
 DATA = R.DATA
 OUT = DATA / "report"
@@ -40,6 +41,7 @@ TAX = 0.003                         # 現股賣出證交稅
 SLIP = float(os.environ.get("SLIPPAGE_PCT") or 0.1) / 100   # 每邊滑價
 HOLD = 5                            # 模擬持有最多 5 個交易日
 MIN_RR = 1.5
+MIN_TRADES = 20                     # 歷史回測至少要幾筆模擬交易才拿來判斷（13 筆平均 +8% 多半是運氣）
 BT_DAYS = 220                       # 歷史回測用最近約 220 個交易日
 LOCK = dt.time(9, 0)
 SRC_FUGLE = "富果 Fugle 日 K"
@@ -58,10 +60,8 @@ def rjson(p: Path, default=None):
 
 
 def next_weekday(d: dt.date) -> dt.date:
-    d += dt.timedelta(days=1)
-    while d.weekday() >= 5:
-        d += dt.timedelta(days=1)
-    return d
+    """下一個交易日（跳過週末和證交所公布的休市日）。"""
+    return cal.next_trading_day(d)
 
 
 def round_trip_cost() -> float:
@@ -262,12 +262,22 @@ def backtest(rows: list[dict], ind: list[dict], t: float) -> dict:
            "long_signals": up_n, "long_hit": round(up_hit / up_n * 100, 1) if up_n else None,
            "short_signals": dn_n, "short_hit": round(dn_hit / dn_n * 100, 1) if dn_n else None,
            "trades": len(trades)}
+    if up_n and base_n:
+        # 偏多訊號比「每天都買」多猜對幾個百分點；接近 0 代表訊號沒有用
+        out["long_edge_pts"] = round(up_hit / up_n * 100 - base_up / base_n * 100, 1)
     if trades:
         gain, loss = sum(x for x in trades if x > 0), -sum(x for x in trades if x < 0)
-        out.update({"win_rate": round(sum(x > 0 for x in trades) / len(trades) * 100, 1),
-                    "avg_net_pct": round(sum(trades) / len(trades), 2),
+        n = len(trades); m = sum(trades) / n
+        sd = math.sqrt(sum((x - m) ** 2 for x in trades) / (n - 1)) if n > 1 else None
+        se = sd / math.sqrt(n) if sd else None
+        out.update({"win_rate": round(sum(x > 0 for x in trades) / n * 100, 1),
+                    "avg_net_pct": round(m, 2),
                     "total_net_pct": round(sum(trades), 1),
-                    "profit_factor": round(gain / loss, 2) if loss else None})
+                    "profit_factor": round(gain / loss, 2) if loss else None,
+                    # 每筆平均的不確定範圍（± 1 個標準誤）：下限還大於 0、而且筆數夠，才算「看得出有賺」
+                    "se_pct": round(se, 2) if se is not None else None,
+                    "avg_low_pct": round(m - se, 2) if se is not None else None,
+                    "enough": n >= MIN_TRADES and se is not None and m - se > 0})
     return out
 
 
@@ -412,10 +422,12 @@ def analyze(p: dict, a_tone: str, b_verdict: str) -> tuple[dict, list[dict]]:
         ok = False; dec_why.append(f"訊號{dr}（分數 {sc:+d}，需要 ≥ +3）" + ("；只做模擬多單，不放空" if dr == "偏空" else ""))
     if not pl or pl["rr"] is None or pl["rr"] < MIN_RR:
         ok = False; dec_why.append(f"風險報酬比 {pl['rr'] if pl else '—'} 低於 {MIN_RR}")
-    if bt.get("trades", 0) < 5:
-        ok = False; dec_why.append(f"歷史回測只有 {bt.get('trades', 0)} 筆模擬交易，樣本不足")
+    if bt.get("trades", 0) < MIN_TRADES:
+        ok = False; dec_why.append(f"歷史回測只有 {bt.get('trades', 0)} 筆模擬交易（需要 {MIN_TRADES} 筆），不足以判斷")
     elif (bt.get("avg_net_pct") or 0) <= 0:
         ok = False; dec_why.append(f"歷史回測每筆平均 {bt.get('avg_net_pct')}%（含成本滑價）不為正")
+    elif not bt.get("enough"):
+        ok = False; dec_why.append(f"歷史回測每筆平均 {bt.get('avg_net_pct')}% 但起伏太大（扣掉 1 個標準誤是 {bt.get('avg_low_pct')}%），看不出真的有賺")
     if b_verdict == "偏空":
         ok = False; dec_why.append("大盤偏空")
     if a_tone == "偏空":
@@ -525,8 +537,12 @@ def section_i(log: list[dict], stocks: list[dict]) -> dict:
             "long_hit": round(agg_hit / agg_n * 100, 1) if agg_n else None,
             "base_up_rate": round(sum(base) / len(base), 1) if base else None,
             "trades": tr_n, "avg_net_pct": round(tr_sum / tr_n, 2) if tr_n else None}
+    if hist["long_hit"] is not None and hist["base_up_rate"] is not None:
+        hist["long_edge_pts"] = round(hist["long_hit"] - hist["base_up_rate"], 1)
+        hist["verdict"] = ("偏多訊號和「每天都買」差不多，看不出預測能力" if abs(hist["long_edge_pts"]) < 3
+                           else "偏多訊號比「每天都買」好" if hist["long_edge_pts"] > 0 else "偏多訊號比「每天都買」還差")
     others = [{"name": "固定五檔脊迴歸（1 日與 5 日漲跌）", "page": "track.html", "note": "固定股票組，收盤後自動對答案"}]
-    others.append({"name": "Kronos 時序模型", "page": "index.html", "note": "成績在儀表板 Kronos 區塊"})
+    others.append({"name": "Kronos 時序模型", "page": "predict.html", "note": "成績在預測成績單的 Kronos 區塊"})
     others.append({"name": "盤中預測", "page": "predict.html", "note": "盤中預測成績單"})
     return {"live": live, "history": hist, "others": others,
             "note": "實盤紀錄＝每天存下的預測收盤後對答案；歷史回測＝同一套規則套在今天 10 檔過去一年（有倖存者偏差：這 10 檔是今天才選出來的）。命中率不是獲利保證。"}
@@ -570,7 +586,8 @@ def main() -> None:
             "資料不足的項目直接寫「資料不足」，不補猜測值",
             "所有進出場都是模擬，程式不會下單",
         ],
-        "errors": errors + R.errors,
+        "errors": errors + R.errors + ([f"這幾檔拿不到還原除權息的日 K，改用未還原的（除息跳空會被當成下跌）：{'、'.join(sorted(R.CANDLES_UNADJUSTED))}"]
+                                       if R.CANDLES_UNADJUSTED else []),
     }
     (OUT / "latest.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(overall["text"])
