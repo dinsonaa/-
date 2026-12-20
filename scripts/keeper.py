@@ -32,6 +32,7 @@ PLAN: list[tuple[dt.time, str, dict]] = [
     (dt.time(7, 40), "update-data.yml", {"mode": "scheduled"}),   # 盤前：它自己等到 08:23，再做 08:40 試撮檢查表
     (dt.time(8, 10), "update-data.yml", {"mode": "scheduled"}),   # 備援（前一班還在跑會排隊，之後看到做過就結束）
     (dt.time(8, 14), "track.yml", {}),                            # 固定五檔：加進前一晚美股，09:00 前鎖定
+    (dt.time(8, 26), "paper-trade.yml", {}),                      # 模擬交易：開盤前寫下各策略部位（台指期 08:45、ETF 09:00 截止）
     (dt.time(8, 44), "predict-live.yml", {}),                     # 盤中預測（等到 09:00 開盤）
     (dt.time(8, 45), "kronos.yml", {}),                           # Kronos 日 K＋盤中
     (dt.time(15, 20), "update-data.yml", {"mode": "scheduled"}),  # 盤後：它自己等到 15:37，三大法人沒出來就重試到 17:30
