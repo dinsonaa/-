@@ -89,7 +89,7 @@ async function main() {
       ["比猜不變改善", imp(o.improve_pct)],
       ["平方誤差版改善", o.rmse_improve_pct == null ? "－" : imp(o.rmse_improve_pct)],
       ["可交易訊號", o.trades == null ? "－" : `${o.trades} 次`],
-      ["訊號扣成本後每次", o.trade_avg_pct == null ? "－" : `<span class="${o.trade_avg_pct > 0 ? "up" : "down"}">${o.trade_avg_pct > 0 ? "+" : ""}${f(o.trade_avg_pct, 3)}%</span>`],
+      ["訊號扣成本後每次", o.trade_avg_pct == null ? "－" : `<span class="${o.trade_avg_pct > 0 ? "good" : "bad"}">${o.trade_avg_pct > 0 ? "+" : ""}${f(o.trade_avg_pct, 3)}%</span>`],
     ].map(([k, v]) => `<div class="card"><div class="muted">${k}</div><div class="v">${v}</div></div>`).join("");
     table($("today"), ["股票", "對答案次數", "誤差", "猜不變誤差", "改善", "有喊方向", "方向命中", "區間命中", "可交易訊號", "扣成本後每次", "現價", "VWAP", "建議"],
       (latest.symbols || []).map((x) => [
