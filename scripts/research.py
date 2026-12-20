@@ -29,6 +29,10 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+import sys  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tw_rules  # noqa: E402
+
 TPE = ZoneInfo("Asia/Taipei")
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
@@ -155,12 +159,8 @@ def rsi(xs, n=14):
 
 
 def tick(p: float, etf: bool) -> float:
-    if etf:
-        return 0.01 if p < 50 else 0.05
-    for lim, t in ((10, 0.01), (50, 0.05), (100, 0.1), (500, 0.5), (1000, 1)):
-        if p < lim:
-            return t
-    return 5
+    t = tw_rules.tick(p, etf)
+    return int(t) if t >= 1 else t
 
 
 def rp(x, t):

@@ -1,0 +1,32 @@
+name: 自動測試
+
+# 推分支、開 PR 時檢查：Python 測試（升降單位、解析、早晚報要讀的欄位）＋每個網頁的 JavaScript 有沒有語法錯誤。
+on:
+  push:
+    branches: ["claude/**"]
+  pull_request: {}
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt "numpy>=1.26"
+      - name: Python 測試
+        run: python -m unittest discover -s tests -v
+      - name: 網頁 JavaScript 語法檢查
+        run: |
+          for f in docs/*.html; do
+            python3 -c "import re,sys;s=open(sys.argv[1],encoding='utf-8').read();print('\n;\n'.join(re.findall(r'<script>(.*?)</script>',s,re.S)))" "$f" > /tmp/page.js
+            node --check /tmp/page.js && echo "OK $f" || { echo "::error::$f 的 JavaScript 有語法錯誤"; exit 1; }
+          done
+      - name: Python 語法檢查（全部 scripts）
+        run: python -m py_compile scripts/*.py
