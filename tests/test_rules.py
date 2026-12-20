@@ -97,6 +97,32 @@ class BacktestCostTest(unittest.TestCase):
         self.assertAlmostEqual(r["avg_net"], -0.03 - B.cost_for(100), places=6)   # 用開盤 97 出場，不是停損價 99
 
 
+class HealthTest(unittest.TestCase):
+    def test_expected_trade_date(self):
+        import datetime as dt
+        import health
+        tz = dt.timezone(dt.timedelta(hours=8))
+        self.assertEqual(health.expected_trade_date(dt.datetime(2026, 12, 24, 17, 0, tzinfo=tz)), dt.date(2026, 12, 24))
+        self.assertEqual(health.expected_trade_date(dt.datetime(2026, 12, 25, 20, 0, tzinfo=tz)), dt.date(2026, 12, 24))  # 休市
+        self.assertEqual(health.expected_trade_date(dt.datetime(2026, 12, 28, 9, 0, tzinfo=tz)), dt.date(2026, 12, 24))
+
+    def test_check_runs(self):
+        import health
+        h = health.check()
+        self.assertIn("items", h)
+        self.assertTrue(all("ok" in x for x in h["items"]))
+
+
+class ValuationTest(unittest.TestCase):
+    def test_scenarios_use_own_band_and_trailing_eps(self):
+        import research as R
+        v = {"self": {"pe": 20.0}, "own": {"p20": 15.0, "p50": 18.0, "p80": 22.0, "years": 3.0}, "stats": {}}
+        sc = R.scenarios(240.0, {"eps_annualized": 99}, v)
+        self.assertEqual(sc["cases"][0]["eps"], 12.0)           # 240 ÷ 20，不是年化 EPS
+        self.assertEqual([c["value"] for c in sc["cases"]], [180.0, 216.0, 264.0])
+        self.assertFalse(sc["too_wide"])
+
+
 class NightSessionTest(unittest.TestCase):
     def test_compares_with_previous_day_session(self):
         """FinMind 記為 12/18 的夜盤是 12/17 晚上到 12/18 清晨，要跟 12/17 日盤比，不是 12/18 日盤。"""

@@ -33,6 +33,15 @@
   .sec { border-top:1px solid var(--line); margin-top:16px; }
   .scen { border-left:4px solid var(--line); padding:4px 10px; margin:6px 0; }
   .scen.偏多 { border-color:var(--up); } .scen.偏空 { border-color:var(--down); } .scen.盤整 { border-color:#999; }
+  /* 手機（600px 以下）：字和間距小一點、卡片兩欄、表格可以左右滑 */
+  @media (max-width: 600px) {
+    body { padding:10px; } h1 { font-size:1.25rem; } h2 { font-size:1.02rem; }
+    table { font-size:.8rem; } th, td { padding:4px 4px; }
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } .card .v { font-size:1.05rem; }
+    .two { grid-template-columns:1fr !important; }
+    .tabs { flex-wrap:nowrap; overflow-x:auto; } .tabs button { white-space:nowrap; padding:5px 9px; }
+    td.t, .wrap, td:last-child { white-space:normal; }
+  }
 </style>
 </head>
 <body>
@@ -96,14 +105,16 @@ function valHTML(v) {
     ${card("本益比", f(s.pe), v.pe_rank_pct != null ? `高於同業 ${v.pe_rank_pct}% 的公司` : "")}
     ${card("股價淨值比", f(s.pb), `同業中位 ${f(st.pb_med)}`)}
     ${card("殖利率", f(s.yield) + "%", `同業中位 ${f(st.yield_med)}%`)}
-    ${card("同業本益比", `${f(st.pe_p25)}～${f(st.pe_p75)}`, `中位 ${f(st.pe_med)}｜${st.count || 0} 家`)}
+    ${card("相近同業本益比", `${f(st.pe_p25)}～${f(st.pe_p75)}`, `中位 ${f(st.pe_med)}｜規模最接近的 ${st.count || 0} 家（產業共 ${st.industry_count || "－"} 家）`)}
+    ${v.own ? card("自己過去本益比", `${f(v.own.p20)}～${f(v.own.p80)}`, `中位 ${f(v.own.p50)}｜近 ${v.own.years} 年`) : ""}
   </div>`;
-  if (v.peers && v.peers.length) h += tbl(["同業（資本額大→小）", "本益比", "淨值比", "殖利率 %"], v.peers.map((p) => [`${esc(p.symbol)} ${esc(p.name)}`, f(p.pe), f(p.pb), f(p.yield)]));
+  if (v.peers && v.peers.length) h += tbl(["相近同業（營收大→小）", "本益比", "淨值比", "殖利率 %"], v.peers.map((p) => [`${esc(p.symbol)} ${esc(p.name)}`, f(p.pe), f(p.pb), f(p.yield)]));
   return h + `<p class="muted">${esc(v.note || "")}</p>`;
 }
 function scenHTML(sc, price) {
   if (!sc.ok) return `<p class="muted">${esc(sc.note)}</p>`;
-  let h = tbl(["情境", "EPS", "本益比", "試算價", "相對目前", "假設"], sc.cases.map((c) => [c.name, f(c.eps), f(c.pe), `<b>${f(c.value, 1)}</b>`, sg(c.vs_price_pct), esc(c.assume)]));
+  let h = sc.too_wide ? `<p class="err">⚠ 本益比區間高低差太多，下面的試算價範圍很寬，只當參考。</p>` : "";
+  h += tbl(["情境", "EPS", "本益比", "試算價", "相對目前", "假設"], sc.cases.map((c) => [c.name, f(c.eps), f(c.pe), `<b>${f(c.value, 1)}</b>`, sg(c.vs_price_pct), esc(c.assume)]));
   h += `<h3>敏感度：EPS 變動 × 本益比（${esc(sc.formula)}）</h3>` + tbl(["EPS 變動", ...sc.grid.pe_labels.map((l, i) => `${l}<br>${f(sc.grid.pe_cols[i])} 倍`)],
     sc.grid.rows.map((r) => [`${r.eps_chg > 0 ? "+" : ""}${r.eps_chg}%`, ...r.values.map((x) => `<span class="${price && x > price ? "up" : "down"}">${f(x, 1)}</span>`)]));
   return h + `<p class="muted">${esc(sc.note)} 紅色＝高於目前股價，綠色＝低於。</p>`;

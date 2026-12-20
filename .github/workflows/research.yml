@@ -75,6 +75,7 @@ jobs:
         if: github.event_name == 'push'
         run: |
           python -c "import json;d=json.load(open('docs/data/report/latest.json'));print(d['overall']);print(d['A']['summary'], len(d['A']['news']));print(d['B'].get('verdict'), d['B'].get('why'));[print(s['symbol'], s.get('direction'), s.get('score'), s.get('plan',{}) and s['plan'].get('rr'), (s.get('backtest') or {}).get('avg_net_pct'), s['decision']) for s in d['stocks']];print(d['I']['history']);print(d['errors'])"
+          python -c "import json;d=json.load(open('docs/data/research.json'));[print(s['symbol'], 'own', (s['valuation'] or {}).get('own'), 'peers', ((s['valuation'] or {}).get('stats') or {}), [(c['name'], c['value'], c['vs_price_pct']) for c in (s['scenarios'] or {}).get('cases', [])], (s['scenarios'] or {}).get('note')) for s in d['symbols']];print(d['errors'])"
       - name: 存回結果
         if: github.event_name != 'push' && steps.need.outputs.skip != 'true'
         run: |

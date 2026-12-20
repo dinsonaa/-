@@ -31,6 +31,11 @@
   .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; margin:8px 0; }
   .ok { background:#e8f5e9; color:#1e5e2a; padding:8px 10px; border-radius:8px; font-size:.85rem; margin:8px 0; }
   #keybox { display:none; }
+  /* 手機（600px 以下）：圖矮一點、數字卡兩欄 */
+  @media (max-width: 600px) {
+    body { padding:8px; } h1 { font-size:1.2rem; }
+    #chart { height:340px; } .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .stats .v { font-size:1.05rem; }
+  }
 </style>
 </head>
 <body>

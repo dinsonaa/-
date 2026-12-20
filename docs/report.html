@@ -39,6 +39,15 @@
   .k-real { color:#0b6e3f; border-color:#0b6e3f; } .k-model { color:#6a3fb5; border-color:#6a3fb5; }
   details { border:1px solid var(--line); border-radius:10px; padding:6px 12px; margin:8px 0; background:var(--panel); }
   summary { cursor:pointer; font-weight:600; }
+  /* 手機（600px 以下）：字和間距小一點、卡片兩欄、表格可以左右滑 */
+  @media (max-width: 600px) {
+    body { padding:10px; } h1 { font-size:1.25rem; } h2 { font-size:1.02rem; }
+    table { font-size:.8rem; } th, td { padding:4px 4px; }
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } .card .v { font-size:1.05rem; }
+    .two { grid-template-columns:1fr !important; }
+    .tabs { flex-wrap:nowrap; overflow-x:auto; } .tabs button { white-space:nowrap; padding:5px 9px; }
+    td.t, .wrap, td:last-child { white-space:normal; }
+  }
 </style>
 </head>
 <body>

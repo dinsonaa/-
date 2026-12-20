@@ -428,58 +428,96 @@ def pct(xs, q):
     return xs[f] + (xs[c] - xs[f]) * (k - f)
 
 
+def own_pe_history(sym: str, years: int = 3) -> list[float]:
+    """這檔自己過去幾年每天的本益比（FinMind TaiwanStockPER，資料來自證交所）。拿不到就回空的。"""
+    params = {"dataset": "TaiwanStockPER", "data_id": sym, "start_date": str(now().date() - dt.timedelta(days=365 * years))}
+    if os.environ.get("FINMIND_TOKEN"):
+        params["token"] = os.environ["FINMIND_TOKEN"]
+    j = getj("https://api.finmindtrade.com/api/v4/data", params=params) or {}
+    time.sleep(0.5)
+    return [float(r["PER"]) for r in (j.get("data") or []) if r.get("PER") and 0 < float(r["PER"]) < 200]
+
+
 def valuation(sym: str, ind: str | None, m: dict) -> dict:
     v = m["val"].get(sym) or {}
     me = {"pe": num(v.get("PEratio")), "pb": num(v.get("PBratio")), "yield": num(v.get("DividendYield")),
           "date": roc(v.get("Date")) or v.get("Date")}
+    hist = own_pe_history(sym)
+    own = None
+    if len(hist) >= 480:   # 至少約 2 年，太短的區間常常只反映一段獲利特別低（本益比特別高）的時期
+        own = {"days": len(hist), "p20": round(pct(hist, .2), 2), "p50": round(pct(hist, .5), 2), "p80": round(pct(hist, .8), 2),
+               "years": round(len(hist) / 245, 1)}
     if not ind:
-        return {"self": me, "peers": [], "note": "找不到產業別，無法比較同業"}
+        return {"self": me, "own": own, "peers": [], "note": "找不到產業別，無法比較同業"}
     codes = [c for c, r in m["eps"].items() if (field(r, "產業別") or "").strip() == ind.strip()] or \
             [c for c, r in m["rev"].items() if (field(r, "產業別") or "").strip() == ind.strip()]
+
+    def size(c):   # 規模：近一個月營收（千元）
+        return num(field(m["rev"].get(c, {}), "營業收入-當月營收")) or 0
+
+    my_size = size(sym)
     rows = []
     for c in codes:
         x = m["val"].get(c)
         if not x:
             continue
-        cap = num(field(m["info"].get(c, {}), "實收資本額")) or 0
         rows.append({"symbol": c, "name": x.get("Name"), "pe": num(x.get("PEratio")), "pb": num(x.get("PBratio")),
-                     "yield": num(x.get("DividendYield")), "cap": cap})
-    pes = [r["pe"] for r in rows if r["pe"] and r["pe"] > 0]
-    pbs = [r["pb"] for r in rows if r["pb"] and r["pb"] > 0]
-    stats = {"count": len(rows), "pe_p25": pct(pes, .25), "pe_med": pct(pes, .5), "pe_p75": pct(pes, .75),
-             "pb_med": pct(pbs, .5), "yield_med": pct([r["yield"] for r in rows if r["yield"] is not None], .5)}
+                     "yield": num(x.get("DividendYield")), "size": size(c)})
+    # 同業只取「規模最接近」的 12 家（營收差距用倍數算）；整個產業分類常有上百家、性質差很多，本益比區間會寬到沒意義
+    close = [r for r in rows if r["symbol"] != sym and r["size"] > 0]
+    if my_size > 0:
+        close.sort(key=lambda r: abs(math.log(r["size"] / my_size)))
+    close = close[:12]
+    pes = [r["pe"] for r in close if r["pe"] and 0 < r["pe"] < 100]   # 100 倍以上多半是獲利暫時很低，排除
+    pbs = [r["pb"] for r in close if r["pb"] and r["pb"] > 0]
+    stats = {"count": len(close), "industry_count": len(rows), "pe_p25": pct(pes, .25), "pe_med": pct(pes, .5), "pe_p75": pct(pes, .75),
+             "pb_med": pct(pbs, .5), "yield_med": pct([r["yield"] for r in close if r["yield"] is not None], .5)}
     stats = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in stats.items()}
     rank = None
     if me["pe"] and pes:
         rank = round(sum(1 for x in pes if x < me["pe"]) / len(pes) * 100)
-    peers = sorted([r for r in rows if r["symbol"] != sym], key=lambda r: -r["cap"])[:8]
+    peers = sorted(close, key=lambda r: -r["size"])[:8]
     for r in peers:
-        r.pop("cap", None)
-    return {"self": me, "industry": ind, "stats": stats, "pe_rank_pct": rank, "peers": peers,
-            "note": "本益比用近四季 EPS（證交所／櫃買公布）；虧損公司沒有本益比、不列入中位數。同業取同產業實收資本額最大的 8 家。"}
+        r.pop("size", None)
+    return {"self": me, "own": own, "industry": ind, "stats": stats, "pe_rank_pct": rank, "peers": peers,
+            "note": f"本益比用近四季 EPS（證交所／櫃買公布）；同業取同產業（共 {len(rows)} 家）裡近一個月營收規模最接近的 {len(close)} 家，"
+                    "排除虧損和 100 倍以上的本益比。"
+                    + (f"自己過去 {own['years']} 年本益比 20%～80% 落在 {own['p20']}～{own['p80']} 倍。" if own else "")}
 
 
 def scenarios(price: float | None, f: dict, v: dict) -> dict:
-    eps = f.get("eps_annualized")
-    st_ = v.get("stats") or {}
-    lo, mid, hi = st_.get("pe_p25"), st_.get("pe_med"), st_.get("pe_p75")
-    if not eps or eps <= 0 or not (lo and mid and hi):
-        return {"ok": False, "note": "EPS 為負、缺資料或同業本益比不足，無法計算（不硬湊數字）。"}
-    cases = [
-        {"name": "保守", "eps": round(eps * 0.85, 2), "pe": lo, "assume": "EPS 比年化值少 15%，本益比取同業第 25 百分位"},
-        {"name": "基準", "eps": round(eps, 2), "pe": mid, "assume": "EPS = 今年累計 EPS ÷ 季數 × 4，本益比取同業中位數"},
-        {"name": "樂觀", "eps": round(eps * 1.15, 2), "pe": hi, "assume": "EPS 比年化值多 15%，本益比取同業第 75 百分位"},
-    ]
+    """估值試算。EPS 用「股價 ÷ 本益比」反推的近四季 EPS（跟本益比同一套），本益比優先用自己過去 3 年的區間。"""
+    me = v.get("self") or {}
+    if price and me.get("pe") and me["pe"] > 0:
+        eps, eps_src = round(price / me["pe"], 2), "近四季 EPS（股價 ÷ 證交所本益比反推）"
+    elif f.get("eps_annualized") and f["eps_annualized"] > 0:
+        eps, eps_src = f["eps_annualized"], "今年累計 EPS ÷ 季數 × 4（沒有本益比可反推）"
+    else:
+        return {"ok": False, "note": "EPS 為負或缺資料，無法計算（不硬湊數字）。"}
+    own, st_ = v.get("own"), v.get("stats") or {}
+    if own:
+        lo, mid, hi, src = own["p20"], own["p50"], own["p80"], f"自己過去 {own['years']} 年本益比的 20%／50%／80% 位置"
+    elif st_.get("pe_p25") and st_.get("pe_med") and st_.get("pe_p75") and st_.get("count", 0) >= 5:
+        lo, mid, hi, src = st_["pe_p25"], st_["pe_med"], st_["pe_p75"], f"規模相近 {st_['count']} 家同業本益比的 25%／50%／75% 位置"
+    else:
+        return {"ok": False, "note": "自己的本益比歷史和相近同業都不夠，無法計算（不硬湊數字）。"}
+    cases = [{"name": n, "eps": eps, "pe": pe_, "assume": f"本益比取{lbl}；EPS 不變"}
+             for n, pe_, lbl in (("偏低", lo, "區間低檔"), ("中間", mid, "中位數"), ("偏高", hi, "區間高檔"))]
     for c in cases:
         c["value"] = round(c["eps"] * c["pe"], 1)
         c["vs_price_pct"] = round((c["value"] / price - 1) * 100, 1) if price else None
-    pes = [lo, mid, hi] + ([v["self"]["pe"]] if v["self"].get("pe") else [])
+    pes = [lo, mid, hi] + ([me["pe"]] if me.get("pe") else [])
     grid = [{"eps_chg": d, "values": [round(eps * (1 + d / 100) * p, 1) for p in pes]} for d in (-20, -10, 0, 10, 20)]
+    width = hi / lo if lo else None
+    wide = width is not None and width > 2
     most = "本益比" if (hi - lo) / mid > 0.3 else "EPS"
-    return {"ok": True, "formula": "合理價 = EPS × 本益比", "cases": cases,
-            "grid": {"pe_cols": [round(x, 2) for x in pes], "pe_labels": ["同業 P25", "同業中位", "同業 P75"] + (["自己目前"] if len(pes) == 4 else []), "rows": grid},
-            "most_sensitive": most,
-            "note": f"同業本益比區間寬（{lo}～{hi}），結果對「{most}」最敏感。這是估值試算，不是股價預測，也不是機率。"}
+    labels = ["區間低檔", "中位數", "區間高檔"] if own else ["同業 P25", "同業中位", "同業 P75"]
+    return {"ok": True, "formula": "試算價 = EPS × 本益比", "eps_source": eps_src, "pe_source": src, "cases": cases,
+            "grid": {"pe_cols": [round(x, 2) for x in pes], "pe_labels": labels + (["自己目前"] if len(pes) == 4 else []), "rows": grid},
+            "most_sensitive": most, "too_wide": wide,
+            "note": (f"EPS：{eps_src}。本益比：{src}。"
+                     + (f"高低檔差了 {width:.1f} 倍，區間太寬，參考價值有限。" if wide else "")
+                     + "這是估值試算，不是股價預測，也不是機率。")}
 
 
 def counter(sym: str, tech: dict, f: dict, v: dict, nw: list, pick: dict, events: list) -> dict:
