@@ -97,6 +97,22 @@ class BacktestCostTest(unittest.TestCase):
         self.assertAlmostEqual(r["avg_net"], -0.03 - B.cost_for(100), places=6)   # 用開盤 97 出場，不是停損價 99
 
 
+class HealthTest(unittest.TestCase):
+    def test_expected_trade_date(self):
+        import datetime as dt
+        import health
+        tz = dt.timezone(dt.timedelta(hours=8))
+        self.assertEqual(health.expected_trade_date(dt.datetime(2026, 12, 24, 17, 0, tzinfo=tz)), dt.date(2026, 12, 24))
+        self.assertEqual(health.expected_trade_date(dt.datetime(2026, 12, 25, 20, 0, tzinfo=tz)), dt.date(2026, 12, 24))  # 休市
+        self.assertEqual(health.expected_trade_date(dt.datetime(2026, 12, 28, 9, 0, tzinfo=tz)), dt.date(2026, 12, 24))
+
+    def test_check_runs(self):
+        import health
+        h = health.check()
+        self.assertIn("items", h)
+        self.assertTrue(all("ok" in x for x in h["items"]))
+
+
 class ParsersTest(unittest.TestCase):
     def test_fetch_data_helpers(self):
         import datetime as dt

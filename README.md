@@ -103,3 +103,8 @@ GitHub 的 cron 對這個 repo 很不準：12/17、12/18 盤前資料 10 點多�
 `tests/` 裡的測試在每次推分支、開 PR 時由「自動測試」workflow 執行（`.github/workflows/tests.yml`）：
 升降單位（Python 各處和即時 K 線頁一致）、漲跌停價、證交所資料解析、早晚報要讀的檔案欄位，再加上每個網頁 JavaScript 的語法檢查。
 自己跑：`python -m unittest discover -s tests -v`。升降單位和漲跌停價共用 `scripts/tw_rules.py`。
+
+## 資料健康檢查
+
+`scripts/health.py` 不抓網路資料，只比對各檔案的時間和交易日曆，看哪份資料「該更新卻沒更新」（例如停利停損回測、量化報告失敗時會悄悄沿用舊資料）。
+排程守門員每次跑完都會更新 `docs/data/health.json`（早上 08:4x、收盤更新後、18:50 晚報前），看板最上方有問題時會顯示黃色提醒，早報、晚報也可以讀它。

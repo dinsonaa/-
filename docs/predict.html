@@ -24,6 +24,15 @@
   .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; }
   #today td:last-child { text-align:left; white-space:normal; min-width:240px; } #model td:last-child { text-align:left; width:60%; }
   .bar { display:inline-block; height:10px; vertical-align:middle; border-radius:2px; }
+  /* 手機（600px 以下）：字和間距小一點、卡片兩欄、表格可以左右滑 */
+  @media (max-width: 600px) {
+    body { padding:10px; } h1 { font-size:1.25rem; } h2 { font-size:1.02rem; }
+    table { font-size:.8rem; } th, td { padding:4px 4px; }
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } .card .v { font-size:1.05rem; }
+    .two { grid-template-columns:1fr !important; }
+    .tabs { flex-wrap:nowrap; overflow-x:auto; } .tabs button { white-space:nowrap; padding:5px 9px; }
+    td.t, .wrap, td:last-child { white-space:normal; }
+  }
 </style>
 </head>
 <body>

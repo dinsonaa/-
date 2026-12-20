@@ -195,6 +195,11 @@ function table(id, rows, cols, colored = []) {
     if (todayName) document.getElementById("asof").insertAdjacentText("beforeend", `　今天休市（${todayName}）`);
     if (stale) document.getElementById("errs").insertAdjacentHTML("beforeend",
       `<p class="err">⚠ 資料停在 ${esc(status.trade_date)}，照時間應該已經有 ${expDay} 的收盤資料。下面的數字可能是舊的。</p>`);
+    // 資料健康檢查（scripts/health.py，每次資料更新後產生）：哪份資料該更新卻沒更新
+    const health = await fetch(`data/health.json?t=${Date.now()}`).then((r) => r.json()).catch(() => null);
+    if (health && !health.ok) document.getElementById("errs").insertAdjacentHTML("beforeend",
+      `<p class="err">⚠ ${esc(health.summary)}（${esc(health.generated_at.replace("T", " "))} 檢查）。` +
+      health.items.filter((x) => !x.ok).map((x) => `${esc(x.name)}：最後更新 ${esc((x.updated_at || "沒有").replace("T", " "))}，${esc(x.need)}`).join("；") + `</p>`);
     if (status.errors?.length) document.getElementById("errs").innerHTML +=
       `<p class="err">這次有 ${status.errors.length} 項資料沒抓到，先沿用上一次的數字：${status.errors.map(esc).join("；")}</p>`;
   } catch { document.getElementById("asof").textContent = ""; }
