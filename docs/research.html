@@ -120,7 +120,14 @@ function auditHTML(a) {
 }
 
 // ---------- ⑨ Kronos AI K 線預測 ----------
-let KR = { daily: null, intra: null, score: null };
+let KR = { daily: null, intra: null, score: null, cfg: null };
+const KR_MIN_N = 20;   // 實際對答案滿 20 次還輸給「猜不變」就不顯示預測
+// Colab 測試（訓練沒看過的資料）：隔天收盤誤差比猜不變多幾 %（config.json 的 notebook_eval）
+function krEval(mid) {
+  const ev = (KR.cfg?.models || []).map((m) => m.notebook_eval).find(Boolean);
+  if (!ev) return null;
+  return mid === "base" ? ev["原版"] : mid === "tw" ? ev["微調版"] : null;
+}
 const getJ = (u) => fetch(`${u}?t=${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 function fan(hist, x) {
   // 近 30 天收盤＋未來 5 天 10%～90% 區間與中位數
@@ -147,7 +154,15 @@ function kronosHTML(sym) {
     const x = mm.symbols[sym];
     if (!x) continue;
     const sc = KR.score?.daily?.[mid]?.["1"];
-    h += `<h3>${esc(mm.name)}　<span class="muted">${sc ? `過去成績：隔天誤差比猜不變 <b style="color:${sc.improve_pct > 0 ? "var(--down)" : "var(--up)"}">${sc.improve_pct > 0 ? "少 " + f(sc.improve_pct, 1) + "%（較準）" : "多 " + f(-sc.improve_pct, 1) + "%（較差）"}</b>（${sc.n} 次）` : "還沒有足夠的成績"}</span></h3>
+    const ev = krEval(mid);
+    const evTxt = ev != null ? `Colab 測試：隔天誤差比「猜價格不變」${ev < 0 ? "多 " + f(-ev, 1) + "%（較差）" : "少 " + f(ev, 1) + "%（較準）"}` : "";
+    h += `<h3>${esc(mm.name)}　<span class="muted">${sc ? `實際成績：隔天誤差比猜不變 <b style="color:${sc.improve_pct > 0 ? "var(--down)" : "var(--up)"}">${sc.improve_pct > 0 ? "少 " + f(sc.improve_pct, 1) + "%（較準）" : "多 " + f(-sc.improve_pct, 1) + "%（較差）"}</b>（${sc.n} 次）` : "實際成績還不夠"}${evTxt ? "；" + evTxt : ""}</span></h3>`;
+    if (sc && sc.n >= KR_MIN_N && !(sc.improve_pct > 0)) {
+      h += `<p class="err">實際對答案 ${sc.n} 次都沒有比「猜價格不變」準，先不顯示這個模型的預測，免得被它誤導。</p>`;
+      continue;
+    }
+    if (!sc && ev != null && ev < 0) h += `<p class="err">⚠ 這個模型在 Colab 測試比「猜明天價格不變」還不準，下面的預測只當參考，不要拿來做決定。實際成績滿 ${KR_MIN_N} 次後會自動判斷要不要繼續顯示。</p>`;
+    h += `
       <div class="two"><div>${fan(x.history, x)}</div><div>${tbl(["", "中位數", "10%～90% 區間", "上漲機率"], x.p50.map((v, j) => [`第 ${j + 1} 個交易日`, `<b>${f(v)}</b> ${sg((v / x.last_close - 1) * 100)}`, `${f(x.p10[j])}～${f(x.p90[j])}`, f(x.prob_up[j] * 100, 0) + "%"]))}</div></div>`;
   }
   const rs = (KR.intra?.rounds || []).filter((r) => r.symbol === sym);
@@ -189,8 +204,8 @@ function render(s) {
     <div class="sec"><h3>⑩ AI K 線預測（Kronos）</h3>${kronosHTML(s.symbol)}</div>`;
 }
 
-Promise.all([getJ("data/kronos/daily_latest.json"), getJ("data/kronos/score.json")]).then(async ([dl, sc]) => {
-  KR.daily = dl; KR.score = sc;
+Promise.all([getJ("data/kronos/daily_latest.json"), getJ("data/kronos/score.json"), getJ("data/kronos/config.json")]).then(async ([dl, sc, cfg]) => {
+  KR.daily = dl; KR.score = sc; KR.cfg = cfg;
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
   KR.intra = await getJ(`data/kronos/intraday/${today}.json`);
 }).then(() => fetch(`data/research.json?t=${Date.now()}`, { cache: "no-store" })).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
