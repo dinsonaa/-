@@ -54,6 +54,7 @@
 
 <h2>開盤前檢查表 <span class="muted" id="pre-time"></span></h2>
 <div class="card" id="preopen"><span class="muted">載入中…</span></div>
+<div class="muted" id="pre-valid"></div>
 
 <h2>今日大盤與籌碼</h2>
 <div class="grid" id="market"></div>
@@ -173,7 +174,7 @@ function table(id, rows, cols, colored = []) {
   el.innerHTML = `<tr>${cols.map(([k, label]) => `<th class="${k==='reason'||k==='why'||k==='event'?'t':''}">${label}</th>`).join("")}</tr>` +
     rows.map(r => `<tr>${cols.map(([k]) => {
       const v = r[k] ?? ""; const c = colored.includes(k) ? cls(v) : "";
-      const wrap = ["reason", "trigger", "why", "event", "current", "threshold", "action", "title", "source"].includes(k) ? "wrap" : "";
+      const wrap = ["reason", "trigger", "why", "event", "current", "threshold", "action", "title", "source", "tested"].includes(k) ? "wrap" : "";
       return `<td class="${c} ${wrap}">${esc(v)}</td>`;
     }).join("")}</tr>`).join("");
 }
@@ -258,7 +259,17 @@ function table(id, rows, cols, colored = []) {
   line("c-taiex", taiex, "close", "#d93026");
   line("c-oi", oi, "net_oi", "#1a73e8");
 
-  table("signals", signals, [["signal","訊號"],["threshold","條件"],["current","現況"],["status","狀態"]]);
+  // 過去一年驗證（validation.json）：每個訊號達成後 5 天有沒有比較好
+  const val = await fetch(`data/validation.json?t=${Date.now()}`).then((r) => r.json()).catch(() => null);
+  const vr = val?.sections?.signals?.rules || [];
+  signals.forEach((r) => {
+    const key = r.signal.slice(0, 5);
+    const m = vr.find((x) => x.signal.slice(0, 5) === key);
+    r.tested = m ? `${m.verdict}（達成後 5 天 ${m.fwd5_on > 0 ? "+" : ""}${m.fwd5_on}%、沒達成 ${m.fwd5_off > 0 ? "+" : ""}${m.fwd5_off}%）` : (r.signal.startsWith("停損線") ? "固定價位，無法回測" : "");
+  });
+  table("signals", signals, [["signal","訊號"],["threshold","條件"],["current","現況"],["status","狀態"],["tested","過去一年驗證"]]);
+  const pv = val?.sections?.preopen;
+  if (pv) document.getElementById("pre-valid").textContent = `過去一年驗證：${pv.verdict} 詳見每日量化報告 J。`;
   table("recs", recs, [["rank","#"],["tier","類別"],["symbol","代號"],["name","名稱"],["action","動作"],["reason","理由"],["trigger","條件"],["weight","比重 %"]]);
   table("stocks", stocks, [["symbol","代號"],["name","名稱"],["theme","族群"],["price","股價"],["chg1d","今日 %"],["ret5d","5 日 %"],["ret1m","1 月 %"],["ret3m","3 月 %"],["ma20","月線"],["ma60","季線"],["hi52","52 週高"],["lo52","52 週低"]], ["chg1d","ret5d","ret1m","ret3m"]);
   daytrade.forEach(r => { r.chg = (r.close && r.prev_close) ? ((r.close / r.prev_close - 1) * 100).toFixed(2) : ""; });

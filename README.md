@@ -103,3 +103,12 @@ GitHub 的 cron 對這個 repo 很不準：12/17、12/18 盤前資料 10 點多�
 `tests/` 裡的測試在每次推分支、開 PR 時由「自動測試」workflow 執行（`.github/workflows/tests.yml`）：
 升降單位（Python 各處和即時 K 線頁一致）、漲跌停價、證交所資料解析、早晚報要讀的檔案欄位，再加上每個網頁 JavaScript 的語法檢查。
 自己跑：`python -m unittest discover -s tests -v`。升降單位和漲跌停價共用 `scripts/tw_rules.py`。
+
+## 規則驗證（每週六自動）
+
+`scripts/validate_rules.py`＋`.github/workflows/validate.yml`：把看板上沒驗證過的規則放回過去一年看有沒有用，結果在 `docs/data/validation.json`，
+顯示在每日量化報告的 J 區、首頁開盤前檢查表下方、加碼停損訊號表的「過去一年驗證」欄。
+
+- 開盤前檢查表的方向分數：用美股、美國科技股、VIX、台指期夜盤重建（試撮、亞洲早盤沒有歷史資料）
+- 加碼與停損訊號：達成後 5、20 天加權指數的表現，和沒達成時比
+- 今日 5 檔的選股分數：分數高的隔天振幅是不是比較大、前 5 名隔天開盤買收盤賣扣成本後有沒有賺

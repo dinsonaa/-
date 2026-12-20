@@ -143,12 +143,34 @@ function secI(i) {
   return o;
 }
 
-fetch(`data/report/latest.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => r.json()).then((d) => {
+// J. 規則驗證：看板上各種規則放回過去一年的成績（scripts/validate_rules.py，每週六更新）
+function secJ(v) {
+  if (!v || !v.sections) return "";
+  const P = v.sections.preopen, S = v.sections.signals, K = v.sections.picks;
+  let o = `<h2>J. 規則驗證（過去一年，${esc((v.generated_at || "").slice(0, 10))} 更新）</h2>`;
+  if (P) o += `<h3>開盤前檢查表的方向分數（${P.days} 天）</h3><p><b>${esc(P.verdict)}</b></p>` +
+    tbl(["分組", "天數", "開盤跳空向上 %", "全天收漲 %", "平均全天漲跌", "平均振幅"],
+      [...P.groups, ...P.levels].map((g) => [esc(g.name), g.days, f(g.gap_up, 1), f(g.day_up, 1), sg(g.mean_day), f(g.mean_range) + "%"])) +
+    (P.baselines ? `<p>對照組：只看夜盤漲跌猜開盤跳空 ${f(P.baselines.night_sign_gap?.hit, 1)}%、每天都猜跳空向上 ${f(P.baselines.always_up_gap, 1)}%；` +
+      `台指期 8:45 開盤照分數方向進場、收盤出場 ${P.baselines.tx_open_to_close?.days ?? "—"} 次，猜對 ${f(P.baselines.tx_open_to_close?.hit, 1)}%，` +
+      `平均每次 ${P.baselines.tx_open_to_close?.avg_pts > 0 ? "+" : ""}${f(P.baselines.tx_open_to_close?.avg_pts, 1)} 點（扣成本前）。</p>` : "") +
+    `<p class="muted">${esc(P.note)}</p>`;
+  if (S) o += `<h3>加碼與停損訊號（看加權指數之後 5／20 天）</h3><p><b>${esc(S.verdict)}</b> 全部日子之後 5 天平均 ${sg(S.base_fwd5)}、上漲 ${f(S.base_up5, 1)}%。</p>` +
+    tbl(["訊號", "達成天數", "達成後 5 天", "沒達成後 5 天", "達成後 20 天", "沒達成後 20 天", "判斷"],
+      S.rules.map((r) => [esc(r.signal), r.days_on, sg(r.fwd5_on), sg(r.fwd5_off), sg(r.fwd20_on), sg(r.fwd20_off), esc(r.verdict)])) +
+    `<p class="muted">${esc(S.note)}</p>`;
+  if (K) o += `<h3>今日 5 檔的選股分數（${K.stocks} 檔、${K.days} 天）</h3><p><b>${esc(K.verdict)}</b></p><p class="muted">${esc(K.note)}</p>`;
+  if ((v.errors || []).length) o += `<div class="err">${v.errors.map(esc).join("<br>")}</div>`;
+  return o;
+}
+
+fetch(`data/report/latest.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => r.json()).then(async (d) => {
+  const val = await fetch(`data/validation.json?t=${Date.now()}`).then((r) => r.json()).catch(() => null);
   $("asof").textContent = `報告產生時間：${d.generated_at}（台北）`;
   let h = `<div class="banner ${d.overall.level}">${esc(d.overall.text)}<div class="muted">${esc(d.overall.note)}</div></div>`;
   h += secA(d.A) + secB(d.B) + secC(d.stocks);
   h += `<h2>D～G. 個股預測、支撐壓力、模擬進出場、風險報酬比</h2>` + d.stocks.map(stockDetail).join("");
-  h += secH(d.H) + secI(d.I);
+  h += secH(d.H) + secI(d.I) + secJ(val);
   h += `<h2>成本與規則</h2><p>${esc(d.costs.note)}（來回合計約 ${f(d.costs.round_trip_pct, 3)}%）</p><ul>${d.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
   if ((d.errors || []).length) h += `<div class="err">抓取問題（相關欄位已標資料不足）：<br>${d.errors.map(esc).join("<br>")}</div>`;
   $("body").innerHTML = h;
