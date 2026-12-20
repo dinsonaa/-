@@ -104,7 +104,7 @@ def parse_schedule(rows: list[list], year: int) -> tuple[dict[str, str], list[di
         trading = any(k in name for k in ("開始交易", "最後交易", "開市", "照常交易"))
         extra: list[dt.date] = []
         for sent in re.split(r"[。\n\r；;]", desc):
-            if any(k in sent for k in ("無交易", "休市", "放假", "停止交易")):
+            if any(k in sent for k in ("無交易", "休市", "停止交易")):   # 「放假」的日子本來就各有一列
                 for m, d in re.findall(r"(\d{1,2})月(\d{1,2})日", sent):
                     try:
                         extra.append(dt.date(year, int(m), int(d)))
