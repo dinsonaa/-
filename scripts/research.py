@@ -444,7 +444,7 @@ def valuation(sym: str, ind: str | None, m: dict) -> dict:
           "date": roc(v.get("Date")) or v.get("Date")}
     hist = own_pe_history(sym)
     own = None
-    if len(hist) >= 120:
+    if len(hist) >= 480:   # 至少約 2 年，太短的區間常常只反映一段獲利特別低（本益比特別高）的時期
         own = {"days": len(hist), "p20": round(pct(hist, .2), 2), "p50": round(pct(hist, .5), 2), "p80": round(pct(hist, .8), 2),
                "years": round(len(hist) / 245, 1)}
     if not ind:
