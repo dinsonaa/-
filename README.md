@@ -97,3 +97,9 @@ GitHub 的 cron 對這個 repo 很不準：12/17、12/18 盤前資料 10 點多�
 - **方法**：技術面脊迴歸（8 個數字、5 檔共用、每天重新訓練）＋ Yahoo 新聞標題偏多偏空的小幅調整＋月營收的小幅調整（只用在 5 日）。成績單分開記「只用技術」和「加上新聞財報」，看得出新聞財報有沒有幫助。
 - **紀錄**：`docs/data/track/log.json`／`log.csv`，每筆都留預測當時的數字，永久保留。
 - **加一組新的**：在 `baskets.json` 的 `baskets` 加一筆（id 不要重複）。
+
+## 自動測試
+
+`tests/` 裡的測試在每次推分支、開 PR 時由「自動測試」workflow 執行（`.github/workflows/tests.yml`）：
+升降單位（Python 各處和即時 K 線頁一致）、漲跌停價、證交所資料解析、早晚報要讀的檔案欄位，再加上每個網頁 JavaScript 的語法檢查。
+自己跑：`python -m unittest discover -s tests -v`。升降單位和漲跌停價共用 `scripts/tw_rules.py`。

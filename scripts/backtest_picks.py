@@ -37,6 +37,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fetch_data import BT_CACHE, BT_MAX_AGE, PICK_COLS, select_by_backtest, write_csv  # noqa: E402
+import tw_rules  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
@@ -50,13 +51,8 @@ COST = FEE_TAX + SLIP * 2                 # 以 0.1% 滑價計的「最低」來
 
 
 def tick(price: float, etf: bool = False) -> float:
-    """證交所升降單位。"""
-    if etf:
-        return 0.01 if price < 50 else 0.05
-    for lim, t in ((10, 0.01), (50, 0.05), (100, 0.1), (500, 0.5), (1000, 1.0)):
-        if price < lim:
-            return t
-    return 5.0
+    """證交所升降單位（共用 tw_rules.py）。"""
+    return tw_rules.tick(price, etf)
 
 
 def slip_for(price: float, etf: bool = False) -> float:

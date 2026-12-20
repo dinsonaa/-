@@ -23,6 +23,7 @@ import numpy as np
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tw_rules  # noqa: E402
 import tw_calendar as cal  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,13 +75,8 @@ def get(path: str):
 
 
 def tick_size(price: float, etf: bool) -> float:
-    """證交所升降單位。"""
-    if etf:
-        return 0.01 if price < 50 else 0.05
-    for lim, t in ((10, 0.01), (50, 0.05), (100, 0.1), (500, 0.5), (1000, 1.0)):
-        if price < lim:
-            return t
-    return 5.0
+    """證交所升降單位（共用 tw_rules.py）。"""
+    return tw_rules.tick(price, etf)
 
 
 def rnd(x: float, tick: float) -> float:
