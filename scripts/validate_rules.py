@@ -211,6 +211,7 @@ def validate_preopen(tx: list[dict]) -> dict:
         t = tx[i]
         rows.append({"date": d, "score": score, "level": level, "night_pct": night_pct, "us_avg": us_avg,
                      "gap": (t["open"] / prev["close"] - 1) * 100, "day": (t["close"] / prev["close"] - 1) * 100,
+                     "oc": (t["close"] / t["open"] - 1) * 100,
                      "range": (t["high"] - t["low"]) / prev["close"] * 100})
     if len(rows) < 60:
         raise RuntimeError(f"能重建的日子太少（{len(rows)} 天）")
@@ -241,6 +242,11 @@ def validate_preopen(tx: list[dict]) -> dict:
         "night_convention": conv,
     }
     log(f"對照組：{baselines}")
+    dirs = [r for r in rows if directional(r)]
+    hit_oc = rate([(r["score"] > 0) == (r["oc"] > 0) for r in dirs])
+    baselines["night_sign_oc_same_days"] = naive("night_pct", "oc", directional)
+    baselines["always_up_oc"] = rate([r["oc"] > 0 for r in rows])
+    log(f"開盤後到收盤：分數方向猜對 {hit_oc}%，對照 {baselines['night_sign_oc_same_days']}，每天都猜漲 {baselines['always_up_oc']}%")
     levels = [grp(lambda r, k=k: r["level"] == k, n) for k, n in ((0, "建議照平常部位"), (1, "建議縮小部位"), (2, "建議觀望"))]
     vol_ok = None
     if levels[0]["days"] and levels[2]["days"]:
@@ -251,7 +257,7 @@ def validate_preopen(tx: list[dict]) -> dict:
                + (f"「建議觀望」的日子平均振幅 {levels[2]['mean_range']}%，比「照平常部位」的 {levels[0]['mean_range']}% "
                   + ("大，部位建議方向正確。" if vol_ok else "沒有比較大，部位建議沒有幫助。") if vol_ok is not None else ""))
     return {"days": len(rows), "from": rows[0]["date"], "to": rows[-1]["date"], "groups": groups, "levels": levels,
-            "hit_gap_pct": hit_gap, "hit_day_pct": hit_day, "baselines": baselines, "verdict": verdict,
+            "hit_gap_pct": hit_gap, "hit_day_pct": hit_day, "hit_oc_pct": hit_oc, "baselines": baselines, "verdict": verdict,
             "note": "用開盤前就知道的資料重建：美股三大指數、7 檔美國科技股、VIX、台指期夜盤；試撮與亞洲早盤沒有歷史資料不含。"}
 
 
