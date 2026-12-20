@@ -129,6 +129,27 @@ def last_before(d: dict, day: str):
 
 
 # ---------------------------------------------------------------- 1. 開盤前檢查表
+def night_convention(bars: dict, days: list[str]) -> dict:
+    """檢查 FinMind 的夜盤日期是「接著的交易日」還是「開始那天」。
+    夜盤記在 d、且在日盤 d 之前 → 夜盤收盤 ≈ 日盤 d 開盤；夜盤在日盤 d 之後 → 夜盤開盤 ≈ 日盤 d 收盤。"""
+    before, after = [], []
+    for d in days:
+        n, p = bars.get(("after_market", d)), bars.get(("position", d))
+        if not n or not p or n.get("contract_date") != p.get("contract_date"):
+            continue
+        try:
+            nc, no, po, pc = float(n["close"]), float(n["open"]), float(p["open"]), float(p["close"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        before.append(abs(nc - po))
+        after.append(abs(no - pc))
+    if len(before) < 20:
+        return {"checked": len(before)}
+    mb, ma = stx.median(before), stx.median(after)
+    return {"checked": len(before), "median_night_close_vs_day_open": mb, "median_night_open_vs_day_close": ma,
+            "night_is_after_day": ma < mb}
+
+
 def validate_preopen(tx: list[dict]) -> dict:
     idx = {s: us_pct(s) for s in ("^IXIC", "^GSPC", "^SOX")}
     sup = {s: us_pct(s) for s in ("NVDA", "AAPL", "AMD", "AVGO", "MU", "QCOM", "ASML")}
@@ -137,13 +158,27 @@ def validate_preopen(tx: list[dict]) -> dict:
            and len(str(r.get("contract_date")).strip()) == 6 and r.get("close")]
     # 每天近月合約：夜盤（記在接著的交易日）與日盤
     near: dict[tuple[str, str], float] = {}
+    bars: dict[tuple[str, str], dict] = {}
     for sess in ("after_market", "position"):
         by_day: dict[str, list[dict]] = {}
         for r in fut:
             if r.get("trading_session") == sess:
                 by_day.setdefault(r["date"], []).append(r)
         for d, rs in by_day.items():
-            near[(sess, d)] = float(min(rs, key=lambda r: r["contract_date"])["close"])
+            b = min(rs, key=lambda r: r["contract_date"])
+            near[(sess, d)] = float(b["close"])
+            bars[(sess, d)] = b
+    conv = night_convention(bars, [t["date"] for t in tx])
+    log(f"夜盤日期檢查：{conv}")
+    if conv.get("night_is_after_day"):
+        # FinMind 把夜盤記在開始那天（日盤之後）→ 改記到下一個交易日，避免用到當天收盤後才有的資料
+        days = [t["date"] for t in tx]
+        shifted = {}
+        for i in range(len(days) - 1):
+            if ("after_market", days[i]) in near:
+                shifted[("after_market", days[i + 1])] = near[("after_market", days[i])]
+        near = {k: v for k, v in near.items() if k[0] != "after_market"}
+        near.update(shifted)
     rows = []
     for i in range(1, len(tx)):
         d, prev = tx[i]["date"], tx[i - 1]
@@ -162,9 +197,11 @@ def validate_preopen(tx: list[dict]) -> dict:
         if v is not None:
             parts["vix"] = -1 if v >= 30 else 0
         n, dc = near.get(("after_market", d)), near.get(("position", prev["date"]))
+        night_pct = None
         if n and dc:
-            pct = (n / dc - 1) * 100
+            pct = night_pct = (n / dc - 1) * 100
             parts["night"] = 1 if pct >= 0.5 else -1 if pct <= -0.5 else 0
+        us_avg = (sum(key) / len(key)) if key else None
         if len(parts) < 3:
             continue
         score = sum(parts.values())
@@ -172,7 +209,7 @@ def validate_preopen(tx: list[dict]) -> dict:
         if -1 <= score <= 1:
             level = 2 if level >= 1 else 1
         t = tx[i]
-        rows.append({"date": d, "score": score, "level": level,
+        rows.append({"date": d, "score": score, "level": level, "night_pct": night_pct, "us_avg": us_avg,
                      "gap": (t["open"] / prev["close"] - 1) * 100, "day": (t["close"] / prev["close"] - 1) * 100,
                      "range": (t["high"] - t["low"]) / prev["close"] * 100})
     if len(rows) < 60:
@@ -191,6 +228,19 @@ def validate_preopen(tx: list[dict]) -> dict:
     hit_day = None
     if bull["days"] + bear["days"]:
         hit_day = round(((bull["day_up"] or 0) * bull["days"] + (100 - (bear["day_up"] or 0)) * bear["days"]) / (bull["days"] + bear["days"]), 1)
+    def naive(field, out_key, sel=lambda r: True):
+        g = [r for r in rows if r.get(field) is not None and r[field] != 0 and sel(r)]
+        return {"days": len(g), "hit": rate([(r[field] > 0) == (r[out_key] > 0) for r in g])}
+    directional = lambda r: abs(r["score"]) >= 2  # noqa: E731
+    baselines = {
+        "night_sign_gap": naive("night_pct", "gap"), "night_sign_day": naive("night_pct", "day"),
+        "us_sign_gap": naive("us_avg", "gap"), "us_sign_day": naive("us_avg", "day"),
+        "night_sign_gap_same_days": naive("night_pct", "gap", directional),
+        "night_sign_day_same_days": naive("night_pct", "day", directional),
+        "always_up_gap": rate([r["gap"] > 0 for r in rows]), "always_up_day": rate([r["day"] > 0 for r in rows]),
+        "night_convention": conv,
+    }
+    log(f"對照組：{baselines}")
     levels = [grp(lambda r, k=k: r["level"] == k, n) for k, n in ((0, "建議照平常部位"), (1, "建議縮小部位"), (2, "建議觀望"))]
     vol_ok = None
     if levels[0]["days"] and levels[2]["days"]:
@@ -201,7 +251,7 @@ def validate_preopen(tx: list[dict]) -> dict:
                + (f"「建議觀望」的日子平均振幅 {levels[2]['mean_range']}%，比「照平常部位」的 {levels[0]['mean_range']}% "
                   + ("大，部位建議方向正確。" if vol_ok else "沒有比較大，部位建議沒有幫助。") if vol_ok is not None else ""))
     return {"days": len(rows), "from": rows[0]["date"], "to": rows[-1]["date"], "groups": groups, "levels": levels,
-            "hit_gap_pct": hit_gap, "hit_day_pct": hit_day, "verdict": verdict,
+            "hit_gap_pct": hit_gap, "hit_day_pct": hit_day, "baselines": baselines, "verdict": verdict,
             "note": "用開盤前就知道的資料重建：美股三大指數、7 檔美國科技股、VIX、台指期夜盤；試撮與亞洲早盤沒有歷史資料不含。"}
 
 
