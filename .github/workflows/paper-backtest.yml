@@ -5,7 +5,7 @@ name: 模擬交易回測（分支）
 on:
   push:
     branches: ["claude/**"]
-    paths: ["scripts/paper_lib.py", "scripts/paper_backtest.py", ".github/workflows/paper-backtest.yml"]
+    paths: ["scripts/paper_lib.py", "scripts/paper_backtest.py", "scripts/paper_port.py", "scripts/paper_picks.py", ".github/workflows/paper-backtest.yml"]
   workflow_dispatch: {}
 
 permissions:
@@ -29,12 +29,14 @@ jobs:
       - name: 回測
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
-        run: python scripts/paper_backtest.py
+        run: |
+          python scripts/paper_picks.py
+          python scripts/paper_backtest.py
       - name: 存回分支
         run: |
           git config user.name "tw-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/paper/backtest.json docs/data/paper/backtest.md
+          git add docs/data/paper/backtest.json docs/data/paper/backtest.md docs/data/paper/picks.json docs/data/paper/picks.md
           git diff --cached --quiet && exit 0
           git commit -q -m "模擬交易回測結果（分支測試）"
           for i in 1 2 3; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i * 5)); done

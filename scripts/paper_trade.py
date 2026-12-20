@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paper_lib as P  # noqa: E402
+import paper_port as PP  # noqa: E402
 import tw_calendar as cal  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "paper"
@@ -28,11 +29,81 @@ SUMMARY = OUT / "summary.json"
 FIELDS = ["date", "strategy", "decided_at", "position", "inputs", "status", "entry", "exit", "gross_pct", "cost_pct", "net_pct"]
 ETF_KEYS = ["hold", "ma20", "ma60", "ma200", "oi_gt_-85000", "oi_vs_ma60"]
 FUT_KEYS = ["overnight", "night_follow", "sox_follow", "gap_fade"]
+# 推薦標的（paper_picks.py 回測過）：每天只拿一檔或空手，position 記代號，空手記 cash
+PORT_KEYS = ["bh_00713", "bh_00878", "bh_00631L", "lev_ma200", "dual_mom", "bh_2330"]
+ALL_KEYS = ETF_KEYS + FUT_KEYS + PORT_KEYS
 LABELS = {"hold": "0050 買進持有（基準）", "ma20": "0050 站上月線才拿", "ma60": "0050 站上季線才拿", "ma200": "0050 站上 200 日線才拿",
           "oi_gt_-85000": "外資淨空單 < 8.5 萬口才拿 0050", "oi_vs_ma60": "外資淨部位比 60 日平均沒那麼空才拿 0050",
           "overnight": "台指期收盤買、隔天開盤賣", "night_follow": "跟夜盤方向做日盤", "sox_follow": "跟費半方向做日盤",
-          "gap_fade": "反向操作開盤跳空"}
+          "gap_fade": "反向操作開盤跳空", **{k: PP.STRATS[k][0] for k in PORT_KEYS}}
 DEADLINE = {"etf": dt.time(9, 0), "fut": dt.time(8, 45)}
+
+
+def one_asset(t: dict[str, float] | None) -> str | None:
+    if t is None:
+        return None
+    return max(t, key=t.get) if t else "cash"
+
+
+def decide_port(today: dt.date, log: list[dict], t: dt.datetime) -> list[dict]:
+    data = PP.load((today - dt.timedelta(days=420)).isoformat())
+    dates = sorted(d for d in data["0050"] if d < today.isoformat())
+    fresh = dates[-1] == cal.prev_trading_day(today).isoformat()
+    last = {r["strategy"]: r["position"] for r in log if r["strategy"] in PORT_KEYS and r["position"]}
+    out = []
+    for k in PORT_KEYS:
+        tgt = one_asset(PP.target(k, data, dates + [today.isoformat()], len(dates))) if fresh else None
+        note = f"資料到 {dates[-1]}"
+        if tgt is None:
+            if k in last:
+                tgt, note = last[k], note + "；不換倉"
+            else:  # 第一天：用回測跑到昨天的部位當起點
+                _, moves = PP.run(k, data, dates, dates[min(len(dates) - 1, 210)])
+                tgt = one_asset(moves[-1]["to"]) if moves else "cash"
+                note += "；第一天，沿用規則目前的部位"
+        status = "late" if t.time() > DEADLINE["etf"] else "pending"
+        out.append({"date": today.isoformat(), "strategy": k, "decided_at": t.isoformat(timespec="seconds"),
+                    "position": tgt, "inputs": f"{PP.ASSETS.get(tgt, '空手')}；{note}", "status": status})
+    return out
+
+
+def fill_port(log: list[dict], pend: list[dict]) -> int:
+    pp = [r for r in pend if r["strategy"] in PORT_KEYS]
+    if not pp:
+        return 0
+    start = (dt.date.fromisoformat(min(r["date"] for r in pp)) - dt.timedelta(days=30)).isoformat()
+    data = PP.load(start)
+    n = 0
+    prev: dict[str, str] = {}
+    for r in sorted((x for x in log if x["strategy"] in PORT_KEYS), key=lambda x: x["date"]):
+        k, h = r["strategy"], r["position"] or "cash"
+        hp = prev.get(k, "cash")
+        prev[k] = h
+        if r not in pp:
+            continue
+        d = r["date"]
+        need = [a for a in {h, hp} if a != "cash"]
+        if any(d not in data[a] for a in need):
+            continue
+        over = 0.0
+        if hp != "cash":
+            b = data[hp][d]
+            pc = [x for x in data[hp] if x < d]
+            over = b["adj_open"] / data[hp][max(pc)]["adj_close"] - 1 if pc else 0.0
+        cost = 0.0
+        if h != hp:
+            if hp != "cash":
+                cost += PP.cost_pct(hp, data[hp][d]["raw_open"], "sell") / 100
+            if h != "cash":
+                cost += PP.cost_pct(h, data[h][d]["raw_open"], "buy") / 100
+        intra = data[h][d]["adj_close"] / data[h][d]["adj_open"] - 1 if h != "cash" else 0.0
+        m = (1 + over) * (1 - cost) * (1 + intra)
+        r.update({"entry": f"{data[h][d]['raw_open']:g}" if h != "cash" else "",
+                  "exit": f"{data[h][d]['raw_close']:g}" if h != "cash" else "",
+                  "gross_pct": f"{((1 + over) * (1 + intra) - 1) * 100:.4f}", "cost_pct": f"{cost * 100:.4f}",
+                  "net_pct": f"{(m - 1) * 100:.4f}"})
+        n += 1
+    return n
 
 
 def now() -> dt.datetime:
@@ -48,7 +119,7 @@ def read_log() -> list[dict]:
 
 def write_log(rows: list[dict]) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    rows.sort(key=lambda r: (r["date"], (ETF_KEYS + FUT_KEYS).index(r["strategy"])))
+    rows.sort(key=lambda r: (r["date"], ALL_KEYS.index(r["strategy"])))
     with LOG.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
@@ -158,6 +229,10 @@ def decide(today: dt.date, log: list[dict]) -> list[dict]:
                 status = "skip"
         out.append({"date": today.isoformat(), "strategy": k, "decided_at": t.isoformat(timespec="seconds"),
                     "position": pos, "inputs": note, "status": status})
+    try:
+        out += decide_port(today, log, t)
+    except Exception as e:  # noqa: BLE001
+        print("推薦標的決定失敗：", e)
     return out
 
 
@@ -174,9 +249,11 @@ def fill(log: list[dict]) -> int:
     for b in day.values():
         by_date.setdefault(b["date"], []).append(b)
     prev_pos: dict[str, int] = {}
-    n = 0
+    n = fill_port(log, pend)
     for r in sorted(log, key=lambda x: x["date"]):
         k = r["strategy"]
+        if k in PORT_KEYS:
+            continue
         if k in ETF_KEYS:
             pos = int(r["position"] or 0)
             if r in pend and r["date"] in bars:
@@ -232,7 +309,7 @@ def summarize(log: list[dict]) -> dict:
     out = {"generated_at": now().isoformat(timespec="seconds"), "capital_ntd": P.PAPER_CAPITAL,
            "note": "紙上交易，沒有真的下單。只算開盤前就寫下決定、而且已經有收盤資料的日子（late 和 skip 不算）。",
            "strategies": {}}
-    for k in ETF_KEYS + FUT_KEYS:
+    for k in ALL_KEYS:
         rows = [r for r in log if r["strategy"] == k and r["status"] == "pending" and r.get("net_pct")]
         eq, peak, mdd, trades, wins = 1.0, 1.0, 0.0, 0, 0
         for r in sorted(rows, key=lambda x: x["date"]):

@@ -88,7 +88,7 @@ def etf_bars(code: str, start: str) -> list[dict]:
         if sp is None or not pc:
             continue
         ratio = (bars[i]["raw_close"] - sp) / pc
-        if 0.05 < ratio < 0.995:
+        if 0.01 < ratio < 0.995:   # 分割最大到 1 拆 22（00631L）
             ratios[i] = ratio
     factor = 1.0
     for i in range(len(bars) - 1, -1, -1):
