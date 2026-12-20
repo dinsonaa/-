@@ -33,7 +33,10 @@ def part(rets: dict[str, float], a: str, b: str = "9999") -> list[float]:
 def main() -> int:
     data = PP.load("2014-01-01")
     for a, s in data.items():
-        print(a, PP.ASSETS[a], len(s), min(s) if s else "-", flush=True)
+        ev = [(d, round(b["event_ratio"], 4)) for d, b in s.items() if b["event_ratio"] < 1]
+        big = [(d, round(b["raw_open"] / s[p]["raw_close"], 3)) for p, d, b in
+               ((p, d, s[d]) for p, d in zip(sorted(s), sorted(s)[1:])) if abs(b["raw_open"] / s[p]["raw_close"] / b["event_ratio"] - 1) > 0.15]
+        print(a, PP.ASSETS[a], len(s), min(s) if s else "-", "除權息/分割", len(ev), [e for e in ev if e[1] < 0.8], "異常跳空", big[:5], flush=True)
     dates = sorted(data["0050"])
     out = []
     runs = {}
