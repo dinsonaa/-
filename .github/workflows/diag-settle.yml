@@ -1,0 +1,21 @@
+name: diag-settle
+on:
+  push:
+    branches: ["claude/diag-settle"]
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - env: {FINMIND_TOKEN: "${{ secrets.FINMIND_TOKEN }}"}
+        run: |
+          cd scripts && python3 - <<'PY'
+          import datetime as dt, fetch_data as f
+          rows=f.finmind("TaiwanFuturesDaily","TX",dt.date(2026,12,14))
+          for r in rows:
+              if r.get("contract_date")=="202701": print(r["date"],r["trading_session"],"open",r["open"],"close",r["close"],"settle",r.get("settlement_price"))
+          print(f.night_session(dt.date(2026,12,10)))
+          PY
