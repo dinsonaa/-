@@ -456,8 +456,11 @@ def tw_daily(code: str, quotes: dict, days: int = 400) -> tuple[list[dict], str]
             b[k] = b[k] * factor if b[k] else b[k]
         sp = spreads.get(b["date"])
         if sp is not None and prev["close"]:
-            ratio = (bars[i]["close"] / factor - sp) / prev["close"]
-            if 0.05 < ratio < 0.995:
+            ref = bars[i]["close"] / factor - sp          # 官方參考價（原始價格）
+            ratio = ref / prev["close"]
+            # 參考價比前一天收盤低超過半個最小跳動（0.005 元）就是除權息或分割。
+            # 以前只看「低 0.5% 以上」，台積電這種每季配 0.3～0.4% 的小額除息會漏掉。
+            if 0.05 < ratio < 1 and prev["close"] - ref > 0.005:
                 factor *= ratio
     for k in ("open", "high", "low", "close"):
         bars[0][k] = bars[0][k] * factor if bars[0][k] else bars[0][k]
@@ -508,7 +511,7 @@ def build_market(ohlc, extra: dict) -> list[dict]:
         note = (f"跌破 {md(pl['date'])} 前低 {pl['low']:.0f}，為近 3 個月新低" if t["low"] < pl["low"]
                 else f"近 3 個月低點 {pl['low']:.0f}（{md(pl['date'])}）")
         put("盤中低點", t["low"], "點", note)
-        peak = max(ohlc, key=lambda r: r["high"])
+        peak = max(ohlc[-250:], key=lambda r: r["high"])   # 約 250 個交易日＝近 1 年（抓回來的是 13 個月）
         put("波段高點", peak["high"], "點", f"{peak['date'].isoformat()} 盤中（近 1 年最高）")
     for k, v in extra.items():
         put(*v)
@@ -790,7 +793,7 @@ def signals_config() -> dict:
     return cfg
 
 
-def build_signals(market_rows: list[dict], ohlc: list[dict], fx_hist: list[float]) -> None:
+def build_signals(market_rows: list[dict], ohlc: list[dict], fx_hist: list[tuple[str, float]]) -> None:
     m = {r["metric"]: r for r in market_rows}
     cfg = signals_config()
     oi_max = float(cfg["foreign_short_max"])
@@ -812,9 +815,9 @@ def build_signals(market_rows: list[dict], ohlc: list[dict], fx_hist: list[float
                      "current": f"{oi / 10000:.2f} 萬口（{m['外資台指期淨空單']['note'].split(' ')[0]}）",
                      "status": "已達成" if oi < oi_max else "未達成"})
     if len(fx_hist) >= 6:
-        last, avg5 = fx_hist[-1], sum(fx_hist[-6:-1]) / 5
-        rows.append({"signal": "新台幣止貶", "threshold": "美元兌台幣低於前 5 日平均",
-                     "current": f"{last:.3f}（前 5 日平均 {avg5:.3f}）",
+        (last_day, last), avg5 = fx_hist[-1], sum(v for _, v in fx_hist[-6:-1]) / 5
+        rows.append({"signal": "新台幣止貶", "threshold": "美元兌台幣低於前 5 日平均（台銀即期中價）",
+                     "current": f"{last:.3f}（{md(dt.date.fromisoformat(last_day))}；前 5 日平均 {avg5:.3f}）",
                      "status": "已達成" if last < avg5 else "未達成"})
     if ohlc:
         closes = [r["close"] for r in ohlc]
@@ -834,7 +837,7 @@ def main() -> int:
     log(f"開始更新，台北時間 {NOW:%Y-%m-%d %H:%M}")
     extra: dict[str, tuple] = {}
     ohlc: list[dict] = []
-    fx_hist: list[float] = []
+    fx_hist: list[tuple[str, float]] = []
 
     # 1. 加權指數（證交所）
     try:
@@ -913,15 +916,17 @@ def main() -> int:
         fail("鉅亨報價", e)
     try:
         fxr = finmind("TaiwanExchangeRate", "USD", NOW.date() - dt.timedelta(days=20))
-        fx_hist = [(float(r["spot_buy"]) + float(r["spot_sell"])) / 2 for r in fxr if num(r.get("spot_buy"))]
+        # 訊號只用同一個來源（台銀即期買賣中價）比：以前拿鉅亨的銀行間即時匯率去比台銀前 5 天平均，
+        # 兩個來源本來就差幾分錢，會讓「止貶」訊號亂翻
+        fx_hist = sorted((r["date"], (float(r["spot_buy"]) + float(r["spot_sell"])) / 2) for r in fxr
+                         if (num(r.get("spot_buy")) or 0) > 0 and (num(r.get("spot_sell")) or 0) > 0)
     except Exception as e:  # noqa: BLE001
         fail("匯率歷史", e)
     if "FX:USDTWD:FOREX" in cq:
         q = cq["FX:USDTWD:FOREX"]
         extra["美元兌新台幣"] = ("美元兌新台幣", round(q["price"], 3), "元", f"{q['time']:%m/%d %H:%M} 鉅亨報價")
-        fx_hist.append(q["price"])
     elif fx_hist:
-        extra["美元兌新台幣"] = ("美元兌新台幣", round(fx_hist[-1], 3), "元", "台銀即期中價（FinMind）")
+        extra["美元兌新台幣"] = ("美元兌新台幣", round(fx_hist[-1][1], 3), "元", f"{md(dt.date.fromisoformat(fx_hist[-1][0]))} 台銀即期中價（FinMind）")
     for metric, csym, fsym, unit in us:
         try:
             if csym in cq and cq[csym]["pct"] is not None:
