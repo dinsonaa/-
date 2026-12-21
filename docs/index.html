@@ -294,12 +294,22 @@ function table(id, rows, cols, colored = []) {
   daytrade.forEach(r => { r.chg = (r.close && r.prev_close) ? ((r.close / r.prev_close - 1) * 100).toFixed(2) : ""; });
   table("daytrade", daytrade, [["symbol","代號"],["name","名稱"],["market","市場"],["close","收盤"],["chg","漲跌 %"],["open","開"],["high","高"],["low","低"],["atr10_pct","10 日振幅 %"],["ma5","5 日線"],["ma20","月線"],["volume","成交量（張）"],["vol5_avg","5 日均量"]], ["chg"]);
   table("events", events, [["date","日期"],["event","事件"],["why","為什麼重要"],["source","來源"]]);
-  fetch(`data/recs_meta.json?t=${Date.now()}`).then((r) => r.json()).then((m) => {
+  // 推薦清單是手寫的：整理之後過了 3 個交易日（不算週末與證交所休市日）就提醒，裡面寫死的價位可能已經不對
+  Promise.all([fetch(`data/recs_meta.json?t=${Date.now()}`).then((r) => r.json()),
+               fetch(`data/holidays.json?t=${Date.now()}`).then((r) => r.json()).catch(() => ({}))]).then(([m, h]) => {
     if (!m.updated) return;
-    const days = Math.round((Date.now() - Date.parse(m.updated + "T00:00:00+08:00")) / 86400e3);
+    const closed = (h && h.closed) || {};
+    const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+    let tdays = 0;
+    for (let d = new Date(m.updated + "T00:00:00Z"); ; ) {
+      d.setUTCDate(d.getUTCDate() + 1);
+      const s = d.toISOString().slice(0, 10);
+      if (s > today) break;
+      if (d.getUTCDay() % 6 !== 0 && !closed[s]) tdays++;
+    }
     document.getElementById("recs-date").textContent = `・${m.updated.slice(5).replace("-", "/")} 整理`;
-    if (days >= 7) document.getElementById("recs-stale").innerHTML =
-      `<p class="err">⚠ 這份清單是 ${days} 天前整理的，理由裡的「今日」「月線約多少」可能已經不對，請和下面「重點個股」的最新數字對照。</p>`;
+    if (tdays >= 3) document.getElementById("recs-stale").innerHTML =
+      `<p class="err">⚠ 這份清單是 ${tdays} 個交易日前整理的，理由裡的「今日」「月線約多少」可能已經不對，請和下面「重點個股」的最新數字對照。</p>`;
   }).catch(() => {});
   fetch(`data/extra.json?t=${Date.now()}`).then((r) => r.json()).then(drawExtra).catch(() => {});
   drawToday();

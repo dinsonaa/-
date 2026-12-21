@@ -36,7 +36,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fetch_data import BT_CACHE, BT_MAX_AGE, PICK_COLS, select_by_backtest, write_csv  # noqa: E402
+from fetch_data import BT_CACHE, BT_MAX_AGE, PICK_COLS, picks_note, select_by_backtest, write_csv  # noqa: E402
 import tw_rules  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -262,6 +262,7 @@ def main() -> None:
         for x in excluded:
             print(f"剔除 {x['symbol']} {x.get('name', '')}：回測期望值 {x['bt_ev']:+.3f}%")
         pj.update({"symbols": [t["symbol"] for t in top], "picks": top, "backtest_checked_at": dt.datetime.now(TPE).isoformat(timespec="minutes"),
+                   "note": picks_note(top),
                    "excluded": [{k: x.get(k) for k in ("symbol", "name", "score", "bt_ev")} for x in excluded]})
         (DATA / "picks.json").write_text(json.dumps(pj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         write_csv("picks.csv", PICK_COLS, top)
