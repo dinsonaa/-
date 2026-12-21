@@ -57,7 +57,8 @@ def read_status() -> dict:
 
 def sync() -> None:
     """拿 GitHub 上最新的 main（其他自動程式也會存檔）。"""
-    sh("git", "pull", "--rebase", "--autostash", "-q", "origin", "main", check=False)
+    if sh("git", "pull", "--rebase", "--autostash", "-q", "origin", "main", check=False) != 0:
+        sh("git", "rebase", "--abort", check=False)
 
 
 def save(msg: str) -> None:
@@ -71,7 +72,10 @@ def save(msg: str) -> None:
             log("已存回 GitHub")
             return
         time.sleep(5 * (i + 1))
-        sh("git", "pull", "--rebase", "-q", "origin", "main", check=False)
+        # 同一個檔案被其他工作（例如盤中預測的停利停損回測）先存了：以這次的新資料為準，
+        # 合併失敗就放棄這次合併、下一輪重試，不要讓資料夾卡在合併到一半的狀態
+        if sh("git", "pull", "--rebase", "-X", "theirs", "-q", "origin", "main", check=False) != 0:
+            sh("git", "rebase", "--abort", check=False)
     raise SystemExit("存回 GitHub 失敗")
 
 
