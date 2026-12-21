@@ -69,6 +69,11 @@ def mom_note(k: str, data: dict, dates: list[str], last_move: str | None) -> str
     if last_move and last_move in dates and dates.index(last_move) > 0:
         j = dates.index(last_move) - 1
         parts.append(f"{last_move} 換倉依 {dates[j]} 半年報酬 {at(j)}")
+    ms = [i for i in range(1, len(dates)) if dates[i][:7] != dates[i - 1][:7]]
+    if ms and dates[ms[-1]] != last_move:  # 最近一次月初檢查（沒換倉也寫下來）
+        i = ms[-1]
+        bond = "" if dates[i - 1] in data.get("00679B", {}) else "；美債缺資料"
+        parts.append(f"{dates[i]} 檢查依 {dates[i - 1]} 半年報酬 {at(i - 1)}，沒換{bond}")
     parts.append(f"到 {dates[-1]} 半年報酬 {at(len(dates) - 1)}（每月第一個交易日才換）")
     return "；" + "；".join(parts)
 
