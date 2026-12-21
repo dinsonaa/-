@@ -84,5 +84,15 @@ jobs:
           git add docs/data/research.json docs/data/report
           git diff --cached --quiet && exit 0
           git commit -m "研究報告 $(TZ=Asia/Taipei date +'%Y-%m-%d %H:%M')"
-          for i in 1 2 3 4; do git pull --rebase -q && git push -q && exit 0; sleep $((i * 5)); done
+          # 資料健康檢查 08:40 會比研究報告早跑完，會誤報「報告沒更新」；報告存好後在最新的 main 上再檢查一次
+          for i in 1 2 3 4; do
+            if git pull --rebase -X theirs -q; then
+              python scripts/health.py || true
+              git add docs/data/health.json && { git diff --cached --quiet || git commit -qm "資料健康檢查（研究報告後）$(TZ=Asia/Taipei date +'%Y-%m-%d %H:%M')"; }
+              git push -q && exit 0
+            else
+              git rebase --abort 2>/dev/null || true
+            fi
+            sleep $((i * 5))
+          done
           exit 1
