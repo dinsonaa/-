@@ -672,6 +672,19 @@ def select_by_backtest(ranked: list[dict], cache: dict[str, dict], n: int = 5) -
     return top, excluded
 
 
+def picks_note(picks: list[dict]) -> str:
+    """picks.json 的說明要跟實際一致：回測期望值全部為負時，清單只能當觀察名單。"""
+    evs = [x.get("bt_ev") for x in picks if x.get("bt_ev") is not None]
+    base = "依振幅、量能、趨勢、法人買賣超與美股隔夜連動自動打分，再剔除停利停損回測期望值為負的股票；不是投資建議。"
+    neg = sum(e <= 0 for e in evs)
+    if evs and neg == len(picks):
+        return ("候選股的停利停損回測期望值全部為負，找不到可以剔除後遞補的正值股，這 5 檔是「最不差」的：只當觀察名單，"
+                "不建議照著當沖。不是投資建議。")
+    if neg:
+        return base + f"其中 {neg} 檔回測期望值仍為負（候選股不夠，用最不差的補滿），這幾檔不建議當沖。"
+    return base
+
+
 def build_picks(daytrade: list[dict], trade_day: dt.date, flow_days: list[dt.date] | None = None) -> None:
     """從當沖候選股挑 5 檔給即時當沖頁（富果免費版只能即時訂閱 5 檔）。
 
@@ -752,8 +765,7 @@ def build_picks(daytrade: list[dict], trade_day: dt.date, flow_days: list[dt.dat
         "candidates": ranked[:12],   # 開盤前回測用：入選的期望值為負時，從這裡依序遞補
         "excluded": [{k: x[k] for k in ("symbol", "name", "score", "bt_ev")} for x in excluded],
         "flows_days": n_flow,
-        "note": "依振幅、量能、趨勢、法人買賣超與美股隔夜連動自動打分，再剔除停利停損回測期望值為負的股票；"
-                "不是投資建議。",
+        "note": picks_note(top),
         "us_overnight": {"applied": us["fresh"], **{k: v["pct"] for k, v in us["idx"].items()},
                          "note": "已納入昨晚美股" if us["fresh"] else "美股今晚還沒開盤，明早 08:23 更新時會納入"},
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

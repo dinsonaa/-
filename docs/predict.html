@@ -100,7 +100,7 @@ async function main() {
       ["可交易訊號", o.trades == null ? "－" : `${o.trades} 次`],
       ["訊號扣成本後每次", o.trade_avg_pct == null ? "－" : `<span class="${o.trade_avg_pct > 0 ? "good" : "bad"}">${o.trade_avg_pct > 0 ? "+" : ""}${f(o.trade_avg_pct, 3)}%</span>`],
     ].map(([k, v]) => `<div class="card"><div class="muted">${k}</div><div class="v">${v}</div></div>`).join("");
-    table($("today"), ["股票", "對答案次數", "誤差", "猜不變誤差", "改善", "有喊方向", "方向命中", "區間命中", "可交易訊號", "扣成本後每次", "現價", "VWAP", "建議"],
+    table($("today"), ["股票", "對答案次數", "誤差", "猜不變誤差", "改善", "有喊方向", "方向命中", "區間命中", "可交易訊號", "扣成本後每次", "現價", "VWAP", "技術面描述（未驗證）"],
       (latest.symbols || []).map((x) => [
         `${esc(x.symbol)} ${esc(x.name)}`, x.evals, f(x.mae, 3), f(x.naive_mae, 3), imp(x.improve_pct),
         x.calls ?? "－", pct(x.dir_hit), pct(x.band_cover, 0), x.trades ?? "－", x.trade_avg_pct == null ? "－" : `${x.trade_avg_pct > 0 ? "+" : ""}${f(x.trade_avg_pct, 3)}%`, f(x.now?.price ?? x.close, 2), f(x.vwap, 2), `<span style="white-space:normal">${esc(x.advice || "－")}</span>`,
