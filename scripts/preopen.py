@@ -225,6 +225,12 @@ def night() -> dict:
         x = r.json()["data"][0]
         price, chg, pct, ref = float(x["6"]), float(x["11"]), float(x["56"]), x.get("21")
         t = dt.datetime.fromtimestamp(x["200007"], TPE)
+        # 08:45 日盤開盤後，鉅亨的近月報價就是日盤價了，不能再當成夜盤結果（12/21 08:57 就把日盤價標成夜盤）。
+        # 這時改用 market.csv 的夜盤收盤（跟前一個日盤結算價比），日盤最新價另外列一行。
+        if t.date() == now().date() and t.time() >= dt.time(8, 45):
+            day_row = {"name": "日盤最新（開盤後）", "price": price, "pct": round(pct, 2),
+                       "time": f"鉅亨 {t:%m/%d %H:%M}，比日盤結算價 {ref}"}
+            return night_from_market(extra_rows=[day_row])
         pts = abs(chg)
         if pct >= 0.5:
             verdict, level = f"夜盤比日盤結算價漲 {pts:.0f} 點（{fmt_pct(pct)}），開盤偏多", "up"
@@ -237,25 +243,32 @@ def night() -> dict:
                           "time": f"鉅亨 {t:%m/%d %H:%M}，日盤結算價 {ref}"}]}
     except Exception as e:
         print(f"鉅亨台指期失敗（{e}），改讀 market.csv")
+    return night_from_market()
+
+
+def night_from_market(extra_rows: list[dict] | None = None) -> dict:
+    """market.csv 的夜盤收盤（資料更新時從 FinMind 抓，已跟前一個日盤結算價比好）。"""
     m = {r["metric"]: r for r in csv.DictReader(open(DATA / "market.csv", encoding="utf-8"))}
     ns, live = m.get("台指期夜盤收盤"), m.get("台指期即時價")
     if not ns:
         raise RuntimeError("market.csv 沒有夜盤資料")
     rows = [{"name": "夜盤收盤", "price": float(ns["value"]), "pct": None, "time": ns["note"]}]
-    if live:
+    if extra_rows:
+        rows += extra_rows
+    elif live:
         rows.append({"name": "最新報價", "price": float(live["value"]), "pct": None, "time": live["note"]})
-    mt = re.search(r"較日盤(?:結算價|收盤)\s*([\d.]+)\s*(漲|跌)\s*([\d.]+)", ns["note"])
+    mt = re.search(r"較日盤(結算價|收盤)\s*([\d.]+)\s*(漲|跌)\s*([\d.]+)", ns["note"])
     if mt:
-        day_close, sign, pts = float(mt.group(1)), mt.group(2), float(mt.group(3))
+        ref_name, day_close, sign, pts = mt.group(1), float(mt.group(2)), mt.group(3), float(mt.group(4))
         diff = pts if sign == "漲" else -pts
         pct = diff / day_close * 100
         rows[0]["pct"] = round(pct, 2)
         if pct >= 0.5:
-            verdict, level = f"夜盤比日盤結算價漲 {pts:.0f} 點（{fmt_pct(pct)}），開盤偏多", "up"
+            verdict, level = f"夜盤比日盤{ref_name}漲 {pts:.0f} 點（{fmt_pct(pct)}），開盤偏多", "up"
         elif pct <= -0.5:
-            verdict, level = f"夜盤比日盤結算價跌 {pts:.0f} 點（{fmt_pct(pct)}），開盤偏空", "down"
+            verdict, level = f"夜盤比日盤{ref_name}跌 {pts:.0f} 點（{fmt_pct(pct)}），開盤偏空", "down"
         else:
-            verdict, level = f"夜盤和日盤結算價差不多（{fmt_pct(pct)}），開盤方向不明", "flat"
+            verdict, level = f"夜盤和日盤{ref_name}差不多（{fmt_pct(pct)}），開盤方向不明", "flat"
     else:
         verdict, level = f"夜盤收盤 {ns['value']} 點", "flat"
     return {"title": "台指期夜盤", "level": level, "verdict": verdict, "rows": rows}
