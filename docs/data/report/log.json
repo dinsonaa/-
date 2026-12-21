@@ -16,7 +16,12 @@
    "stop": 162.5,
    "take": 265.5,
    "rr": 1.86
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 201,
+  "actual_pct": 2.03,
+  "hit": false,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -35,7 +40,12 @@
    "stop": 45.2,
    "take": 71.8,
    "rr": 1.85
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 54,
+  "actual_pct": -0.18,
+  "hit": true,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -54,7 +64,12 @@
    "stop": 153.5,
    "take": 241.0,
    "rr": 1.5
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 180,
+  "actual_pct": -3.74,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -73,7 +88,12 @@
    "stop": 1620,
    "take": 2285,
    "rr": 1.84
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 1840,
+  "actual_pct": 0.0,
+  "hit": false,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -92,7 +112,12 @@
    "stop": 571,
    "take": 898,
    "rr": 1.86
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 664,
+  "actual_pct": -2.35,
+  "hit": true,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -111,7 +136,12 @@
    "stop": 3250,
    "take": 4845,
    "rr": 1.85
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 3725,
+  "actual_pct": -1.46,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -130,7 +160,12 @@
    "stop": 255.0,
    "take": 322.5,
    "rr": 0.86
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 299.5,
+  "actual_pct": 3.63,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -149,7 +184,12 @@
    "stop": 530,
    "take": 838,
    "rr": 1.85
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 651,
+  "actual_pct": 2.84,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -187,7 +227,12 @@
    "stop": 334.5,
    "take": 564.5,
    "rr": 1.88
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 431,
+  "actual_pct": 4.87,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -206,7 +251,12 @@
    "stop": 5830,
    "take": 8625,
    "rr": 1.84
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 6800,
+  "actual_pct": 0.59,
+  "hit": true,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -263,7 +313,12 @@
    "stop": 424.0,
    "take": 630.0,
    "rr": 3.06
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 458.5,
+  "actual_pct": -2.65,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -282,7 +337,12 @@
    "stop": 239.0,
    "take": 307.0,
    "rr": 3.54
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 277,
+  "actual_pct": 9.92,
+  "hit": null,
+  "in_range": false
  },
  {
   "data_date": "2026-12-18",
@@ -301,6 +361,177 @@
    "stop": 1540,
    "take": 1930,
    "rr": 4.37
+  }
+ },
+ {
+  "data_date": "2026-12-21",
+  "target_date": "2026-12-22",
+  "symbol": "1303",
+  "name": "南亞",
+  "made_at": "2026-12-21T15:40+08:00",
+  "close": 201,
+  "score": -2,
+  "direction": "中性",
+  "range_low": 187.0,
+  "range_high": 215.0,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 212.0,
+   "stop": 168.0,
+   "take": 267.5,
+   "rr": 1.88
+  }
+ },
+ {
+  "data_date": "2026-12-21",
+  "target_date": "2026-12-22",
+  "symbol": "2049",
+  "name": "上銀",
+  "made_at": "2026-12-21T15:40+08:00",
+  "close": 382.5,
+  "score": 4,
+  "direction": "偏多",
+  "range_low": 361.5,
+  "range_high": 403.5,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 395.0,
+   "stop": 369.5,
+   "take": 456.5,
+   "rr": 4.44
+  }
+ },
+ {
+  "data_date": "2026-12-21",
+  "target_date": "2026-12-22",
+  "symbol": "2308",
+  "name": "台達電",
+  "made_at": "2026-12-21T15:40+08:00",
+  "close": 1110,
+  "score": 4,
+  "direction": "偏多",
+  "range_low": 1050,
+  "range_high": 1170,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 1150,
+   "stop": 1015,
+   "take": 1300,
+   "rr": 1.75
+  }
+ },
+ {
+  "data_date": "2026-12-21",
+  "target_date": "2026-12-22",
+  "symbol": "2395",
+  "name": "研華",
+  "made_at": "2026-12-21T15:40+08:00",
+  "close": 853,
+  "score": 3,
+  "direction": "偏多",
+  "range_low": 808,
+  "range_high": 898,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 876,
+   "stop": 784,
+   "take": 991,
+   "rr": 1.73
+  }
+ },
+ {
+  "data_date": "2026-12-21",
+  "target_date": "2026-12-22",
+  "symbol": "2454",
+  "name": "聯發科",
+  "made_at": "2026-12-21T15:40+08:00",
+  "close": 3830,
+  "score": 2,
+  "direction": "中性",
+  "range_low": 3630,
+  "range_high": 4030,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 3955,
+   "stop": 3460,
+   "take": 4575,
+   "rr": 1.79
+  }
+ },
+ {
+  "data_date": "2026-12-21",
+  "target_date": "2026-12-22",
+  "symbol": "2464",
+  "name": "盟立",
+  "made_at": "2026-12-21T15:40+08:00",
+  "close": 195.5,
+  "score": 3,
+  "direction": "偏多",
+  "range_low": 182.5,
+  "range_high": 208.5,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 204.0,
+   "stop": 170.0,
+   "take": 247.0,
+   "rr": 1.85
+  }
+ },
+ {
+  "data_date": "2026-12-21",
+  "target_date": "2026-12-22",
+  "symbol": "3443",
+  "name": "創意",
+  "made_at": "2026-12-21T15:40+08:00",
+  "close": 6800,
+  "score": 4,
+  "direction": "偏多",
+  "range_low": 6380,
+  "range_high": 7220,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 7105,
+   "stop": 6485,
+   "take": 8625,
+   "rr": 4.81
+  }
+ },
+ {
+  "data_date": "2026-12-21",
+  "target_date": "2026-12-22",
+  "symbol": "6213",
+  "name": "聯茂",
+  "made_at": "2026-12-21T15:40+08:00",
+  "close": 458.5,
+  "score": 0,
+  "direction": "中性",
+  "range_low": 424.5,
+  "range_high": 492.5,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 485.0,
+   "stop": 424.0,
+   "take": 616.0,
+   "rr": 4.04
+  }
+ },
+ {
+  "data_date": "2026-12-21",
+  "target_date": "2026-12-22",
+  "symbol": "6285",
+  "name": "啟碁",
+  "made_at": "2026-12-21T15:40+08:00",
+  "close": 277,
+  "score": 4,
+  "direction": "偏多",
+  "range_low": 258.5,
+  "range_high": 295.5,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 286.5,
+   "stop": 249.0,
+   "take": 333.5,
+   "rr": 1.8
   }
  }
 ]
