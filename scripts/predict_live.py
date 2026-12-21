@@ -361,7 +361,10 @@ def write(symbols: list[Sym], final: bool) -> dict:
                   "shrink": shrink, "zone": zone, "band_k": round(band_k, 3), "samples": len(XY)},
         "symbols": per,
     }
-    (OUT / "latest.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+    # 先寫暫存檔再換名：盤中每 30 分鐘會把 latest.json 存回 GitHub，不能存到寫一半的檔案
+    tmp = OUT / "latest.json.tmp"
+    tmp.write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+    os.replace(tmp, OUT / "latest.json")
     if final:
         (OUT / f"{rep['date']}.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
     return rep

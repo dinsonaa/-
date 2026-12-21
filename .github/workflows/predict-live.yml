@@ -114,7 +114,33 @@ jobs:
             echo "::error::缺少 FUGLE_API_KEY：請到 Settings → Secrets and variables → Actions 新增"
             exit 1
           fi
+          # 盤中每 30 分鐘把 latest.json 存回 main，網頁盤中就看得到今天的預測（以前要等 13:25 收盤才存）。
+          # 只存 latest.json；學習狀態和收盤總結照舊在最後一步存。
+          PUSHER=""
+          if [ "${{ github.ref }}" = "refs/heads/main" ] && [ -z "$FORCE_MINUTES" ]; then
+            (
+              git config user.name "tw-data-bot"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              while :; do
+                # 等 30 分鐘；收到停止訊號就馬上結束（不會在存檔做到一半時被砍掉）
+                for _ in $(seq 360); do sleep 5; [ -f /tmp/predict_stop ] && exit 0; done
+                [ -f docs/data/predict/latest.json ] || continue
+                git add docs/data/predict/latest.json
+                git diff --cached --quiet && continue
+                git commit -qm "盤中預測（盤中）$(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')" || continue
+                for i in 1 2 3; do
+                  { git pull --rebase --autostash -X theirs -q origin main || { git rebase --abort 2>/dev/null; false; }; } && git push -q && break
+                  sleep $((i * 5))
+                done
+              done
+            ) &
+            PUSHER=$!
+          fi
+          set +e
           python scripts/predict_live.py
+          rc=$?
+          if [ -n "$PUSHER" ]; then touch /tmp/predict_stop; wait "$PUSHER"; fi
+          exit $rc
       - name: 存回結果與學習狀態
         if: always() && steps.when.outputs.skip != 'true' && steps.open.outputs.closed != 'true' && github.ref == 'refs/heads/main'
         run: |
