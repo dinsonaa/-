@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-21T08:26+08:00",
- "trade_date": "2026-12-18",
+ "generated_at": "2026-12-21T15:38+08:00",
+ "trade_date": "2026-12-21",
  "margin": {
   "date": "2026-12-18",
   "margin_lots": 8473853.0,
@@ -45,50 +45,50 @@
   ]
  },
  "futures_inst": {
-  "date": "2026-12-18",
+  "date": "2026-12-21",
   "rows": [
    {
     "who": "外資",
-    "long_oi": 3820,
-    "short_oi": 108451,
-    "net_oi": -104631,
-    "net_deal": -2883
+    "long_oi": 3546,
+    "short_oi": 111034,
+    "net_oi": -107488,
+    "net_deal": -2619
    },
    {
     "who": "投信",
-    "long_oi": 103940,
-    "short_oi": 3391,
-    "net_oi": 100549,
-    "net_deal": 773
+    "long_oi": 105674,
+    "short_oi": 3288,
+    "net_oi": 102386,
+    "net_deal": 1837
    },
    {
     "who": "自營商",
-    "long_oi": 1688,
-    "short_oi": 3859,
-    "net_oi": -2171,
-    "net_deal": -1021
+    "long_oi": 1334,
+    "short_oi": 4614,
+    "net_oi": -3280,
+    "net_deal": -1098
    }
   ]
  },
  "options": {
-  "date": "2026-12-18",
-  "pc_volume": 86.6,
-  "pc_oi": 56.1,
-  "call_oi": 189182,
-  "put_oi": 106166,
-  "foreign_call_net": 16103,
-  "foreign_put_net": -1993,
-  "inst_date": "2026-12-18"
+  "date": "2026-12-21",
+  "pc_volume": 96.9,
+  "pc_oi": 56.0,
+  "call_oi": 100800,
+  "put_oi": 56490,
+  "foreign_call_net": 15138,
+  "foreign_put_net": -2743,
+  "inst_date": "2026-12-21"
  },
  "tpex": {
-  "date": "2026-12-18",
-  "close": 300.16,
-  "chg": -3.46,
-  "pct": -1.14,
-  "foreign_yi": 60.66,
-  "trust_yi": 10.57,
-  "dealer_yi": -1.1,
-  "inst_date": "2026-12-18"
+  "date": "2026-12-21",
+  "close": 304.8,
+  "chg": 4.64,
+  "pct": 1.55,
+  "foreign_yi": -2.16,
+  "trust_yi": -4.01,
+  "dealer_yi": 7.78,
+  "inst_date": "2026-12-21"
  },
  "macro": {
   "us10y": {
@@ -340,30 +340,30 @@
    "published": "2026-12-11"
   },
   {
-   "symbol": "3189",
-   "name": "景碩",
+   "symbol": "2464",
+   "name": "盟立",
    "month": "2026-11",
-   "revenue_yi": 54.7,
-   "mom": 1.9,
-   "yoy": 55.4,
-   "published": "2026-12-05"
-  },
-  {
-   "symbol": "2368",
-   "name": "金像電",
-   "month": "2026-11",
-   "revenue_yi": 93.7,
-   "mom": -5.5,
-   "yoy": 71.8,
+   "revenue_yi": 11.8,
+   "mom": 6.6,
+   "yoy": 109.9,
    "published": "2026-12-09"
   },
   {
-   "symbol": "2345",
-   "name": "智邦",
+   "symbol": "2049",
+   "name": "上銀",
    "month": "2026-11",
-   "revenue_yi": 466.0,
-   "mom": 4.3,
-   "yoy": 106.6,
+   "revenue_yi": 29.0,
+   "mom": 1.8,
+   "yoy": 33.0,
+   "published": "2026-12-07"
+  },
+  {
+   "symbol": "2395",
+   "name": "研華",
+   "month": "2026-11",
+   "revenue_yi": 116.9,
+   "mom": 3.2,
+   "yoy": 97.5,
    "published": "2026-12-07"
   }
  ],
