@@ -42,6 +42,7 @@ SLIP = float(os.environ.get("SLIPPAGE_PCT") or 0.1) / 100   # 每邊滑價
 HOLD = 5                            # 模擬持有最多 5 個交易日
 MIN_RR = 1.5
 MIN_TRADES = 20                     # 歷史回測至少要幾筆模擬交易才拿來判斷（13 筆平均 +8% 多半是運氣）
+SE_K = 2            # 回測每筆平均要扣掉幾個標準誤後仍為正，才算有賺（測很多檔時避免靠運氣過關）
 BT_DAYS = 220                       # 歷史回測用最近約 220 個交易日
 LOCK = dt.time(9, 0)
 SRC_FUGLE = "富果 Fugle 日 K"
@@ -274,10 +275,12 @@ def backtest(rows: list[dict], ind: list[dict], t: float) -> dict:
                     "avg_net_pct": round(m, 2),
                     "total_net_pct": round(sum(trades), 1),
                     "profit_factor": round(gain / loss, 2) if loss else None,
-                    # 每筆平均的不確定範圍（± 1 個標準誤）：下限還大於 0、而且筆數夠，才算「看得出有賺」
+                    # 每筆平均扣掉 2 個標準誤（約 97.5% 單邊信心）還大於 0、而且筆數夠，才算「看得出有賺」。
+                    # 以前用 1 個標準誤：一次測 10 檔，光靠運氣就很容易有一檔過關。
                     "se_pct": round(se, 2) if se is not None else None,
-                    "avg_low_pct": round(m - se, 2) if se is not None else None,
-                    "enough": n >= MIN_TRADES and se is not None and m - se > 0})
+                    "avg_low_pct": round(m - SE_K * se, 2) if se is not None else None,
+                    "se_k": SE_K,
+                    "enough": n >= MIN_TRADES and se is not None and m - SE_K * se > 0})
     return out
 
 
@@ -427,7 +430,7 @@ def analyze(p: dict, a_tone: str, b_verdict: str) -> tuple[dict, list[dict]]:
     elif (bt.get("avg_net_pct") or 0) <= 0:
         ok = False; dec_why.append(f"歷史回測每筆平均 {bt.get('avg_net_pct')}%（含成本滑價）不為正")
     elif not bt.get("enough"):
-        ok = False; dec_why.append(f"歷史回測每筆平均 {bt.get('avg_net_pct')}% 但起伏太大（扣掉 1 個標準誤是 {bt.get('avg_low_pct')}%），看不出真的有賺")
+        ok = False; dec_why.append(f"歷史回測每筆平均 {bt.get('avg_net_pct')}% 但起伏太大（扣掉 {SE_K} 個標準誤是 {bt.get('avg_low_pct')}%），看不出真的有賺")
     if b_verdict == "偏空":
         ok = False; dec_why.append("大盤偏空")
     if a_tone == "偏空":

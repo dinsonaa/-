@@ -120,7 +120,7 @@ function stockDetail(s) {
   <div class="grid">${card("偏多訊號隔日上漲比例", b.long_hit != null ? f(b.long_hit, 1) + "%" : "－", `${b.long_signals} 次；全部日子上漲比例 ${f(b.base_up_rate, 1)}%`)}
     ${card("偏空訊號隔日下跌比例", b.short_hit != null ? f(b.short_hit, 1) + "%" : "－", `${b.short_signals} 次`)}
     ${card("模擬交易", `${b.trades} 筆`, b.trades ? `勝率 ${f(b.win_rate, 1)}%，獲利因子 ${f(b.profit_factor)}` : "")}
-    ${card("每筆平均（含成本滑價）", sg(b.avg_net_pct), b.trades ? `合計 ${sg(b.total_net_pct, 1)}；${b.enough ? "筆數夠、扣掉起伏仍為正" : `只有 ${b.trades} 筆或起伏太大（扣掉 1 個標準誤 ${sg(b.avg_low_pct)}），不足以判斷`}` : "")}</div>
+    ${card("每筆平均（含成本滑價）", sg(b.avg_net_pct), b.trades ? `合計 ${sg(b.total_net_pct, 1)}；${b.enough ? "筆數夠、扣掉起伏仍為正" : `只有 ${b.trades} 筆或起伏太大（扣掉 ${b.se_k || 1} 個標準誤 ${sg(b.avg_low_pct)}），不足以判斷`}` : "")}</div>
   ${b.long_edge_pts != null ? `<p class="muted">偏多訊號比「每天都買」多猜對 ${b.long_edge_pts > 0 ? "+" : ""}${f(b.long_edge_pts, 1)} 個百分點${Math.abs(b.long_edge_pts) < 3 ? "：差不多，等於沒有用" : ""}。</p>` : ""}
   <p>決策：<b>${esc(s.decision)}</b>　${esc(s.decision_why.join("；"))}</p>
   </details>`;
