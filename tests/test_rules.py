@@ -153,6 +153,37 @@ class UsQuoteLabelTest(unittest.TestCase):
         self.assertEqual(fd.us_quote_label(dt.datetime(2026, 12, 21, 8, 23, tzinfo=tz)), "12/18 美股收盤")   # 週一早上是週五收盤
 
 
+class DailyAdjustTest(unittest.TestCase):
+    def test_small_dividend_is_adjusted(self):
+        """0.35% 的小額除息也要還原；沒有除息的日子不能被當成除息。"""
+        import fetch_data as fd
+        rows = [{"date": "2026-12-15", "open": 1000, "max": 1010, "min": 990, "close": 1000, "Trading_Volume": 1, "spread": 0},
+                {"date": "2026-12-16", "open": 1000, "max": 1005, "min": 995, "close": 1000, "Trading_Volume": 1, "spread": 0},
+                # 除息 3.5 元：參考價 996.5，收 1000 → 漲 3.5
+                {"date": "2026-12-17", "open": 997, "max": 1002, "min": 996, "close": 1000, "Trading_Volume": 1, "spread": 3.5}]
+        orig = fd.finmind
+        fd.finmind = lambda *a, **k: rows
+        try:
+            bars, _ = fd.tw_daily("2330", {})
+        finally:
+            fd.finmind = orig
+        self.assertAlmostEqual(bars[-1]["close"], 1000)
+        self.assertAlmostEqual(bars[-2]["close"], 996.5, places=3)   # 除息前的價格等比例調低
+        self.assertAlmostEqual(bars[0]["close"], 996.5, places=3)
+
+    def test_no_event_no_adjust(self):
+        import fetch_data as fd
+        rows = [{"date": f"2026-12-1{i}", "open": 50, "max": 51, "min": 49, "close": 50 + i * 0.05, "Trading_Volume": 1,
+                 "spread": 0.05 if i else 0} for i in range(5)]
+        orig = fd.finmind
+        fd.finmind = lambda *a, **k: rows
+        try:
+            bars, _ = fd.tw_daily("2317", {})
+        finally:
+            fd.finmind = orig
+        self.assertEqual([round(b["close"], 2) for b in bars], [50.0, 50.05, 50.1, 50.15, 50.2])
+
+
 class ParsersTest(unittest.TestCase):
     def test_fetch_data_helpers(self):
         import datetime as dt
