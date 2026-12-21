@@ -44,6 +44,7 @@ LABELS = {"hold": "0050 買進持有（基準）", "ma20": "0050 站上月線才
           "overnight": "台指期收盤買、隔天開盤賣", "night_follow": "跟夜盤方向做日盤", "sox_follow": "跟費半方向做日盤",
           "gap_fade": "反向操作開盤跳空", **{k: PP.STRATS[k][0] for k in PORT_KEYS}}
 DEADLINE = {"etf": dt.time(9, 0), "fut": dt.time(8, 45)}
+EARLIEST = dt.time(5, 10)   # 台指期夜盤 05:00 收、美股冬令 05:00 收：在這之前決定會用到盤中價，跟回測規則不一樣
 
 
 def one_asset(t: dict[str, float] | None) -> str | None:
@@ -395,10 +396,20 @@ def main() -> int:
         for r in decide(d, log):
             print(r["strategy"], r["position"], r["status"], r["inputs"])
         return 0
-    if cal.is_trading_day(today) and t.time() < dt.time(9, 0) and not any(r["date"] == today.isoformat() for r in log):
+    mine = [r for r in log if r["date"] == today.isoformat()]
+    early = bool(mine) and all(r.get("decided_at", "")[11:16] < EARLIEST.strftime("%H:%M") for r in mine)
+    if early and EARLIEST <= t.time() < DEADLINE["fut"]:
+        # 半夜被別的工作連帶叫醒時（例如 12/22 01:10）夜盤和美股都還沒收，用的是盤中價，跟回測的規則不一樣：
+        # 開盤前重新決定一次（仍在 08:45 截止前，所以一樣算開盤前的決定）
+        log = [r for r in log if r["date"] != today.isoformat()]
+        mine = []
+        print(f"{today} 的決定是 {EARLIEST:%H:%M} 前寫的（夜盤、美股還沒收），重新決定")
+    if cal.is_trading_day(today) and EARLIEST <= t.time() < dt.time(9, 0) and not mine:
         new = decide(today, log)
         log += new
         print(f"{today} 開盤前決定：", [(r["strategy"], r["position"], r["status"]) for r in new])
+    elif cal.is_trading_day(today) and t.time() < EARLIEST and not mine:
+        print(f"現在 {t:%H:%M}，夜盤（05:00 收）和美股（冬令 05:00、夏令 04:00 收）還沒收完，{EARLIEST:%H:%M} 後才決定")
     try:
         print("補上成績", fill(log), "筆")
     except Exception as e:  # noqa: BLE001

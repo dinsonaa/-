@@ -184,6 +184,45 @@ class DailyAdjustTest(unittest.TestCase):
         self.assertEqual([round(b["close"], 2) for b in bars], [50.0, 50.05, 50.1, 50.15, 50.2])
 
 
+class PaperDecideWindowTest(unittest.TestCase):
+    """模擬交易只在 05:10～09:00 決定；半夜先寫的決定，05:10 後、08:45 前會重新決定一次。"""
+    def run_at(self, hm, log):
+        import datetime as dt
+        import paper_trade as T
+        saved = {k: getattr(T, k) for k in ("now", "decide", "read_log", "write_log", "fill", "finalize", "summarize", "SUMMARY")}
+        out = {}
+        tz = dt.timezone(dt.timedelta(hours=8))
+        T.now = lambda: dt.datetime(2026, 12, 22, *hm, tzinfo=tz)
+        T.decide = lambda d, lg: [{"date": d.isoformat(), "strategy": "hold", "decided_at": f"2026-12-22T{hm[0]:02d}:{hm[1]:02d}:00+08:00",
+                                   "position": "1", "inputs": "", "status": "pending"}]
+        T.read_log = lambda: [dict(r) for r in log]
+        T.write_log = lambda lg: out.setdefault("log", lg)
+        T.fill = lambda lg: 0
+        T.finalize = lambda lg: None
+        T.summarize = lambda lg: {}
+        try:
+            T.SUMMARY = type("S", (), {"write_text": lambda self, *a, **k: None})()
+            T.main()
+        finally:
+            for k, v in saved.items():
+                setattr(T, k, v)
+        return out["log"]
+
+    def test_too_early_no_decision(self):
+        self.assertEqual(self.run_at((1, 10), []), [])
+
+    def test_early_decision_redone(self):
+        old = [{"date": "2026-12-22", "strategy": "hold", "decided_at": "2026-12-22T01:10:35+08:00", "position": "1", "inputs": "", "status": "pending"}]
+        lg = self.run_at((8, 26), old)
+        self.assertEqual(len(lg), 1)
+        self.assertTrue(lg[0]["decided_at"].startswith("2026-12-22T08:26"))
+
+    def test_normal_decision_kept(self):
+        old = [{"date": "2026-12-22", "strategy": "hold", "decided_at": "2026-12-22T07:40:00+08:00", "position": "1", "inputs": "", "status": "pending"}]
+        lg = self.run_at((8, 26), old)
+        self.assertEqual(lg[0]["decided_at"], "2026-12-22T07:40:00+08:00")
+
+
 class ParsersTest(unittest.TestCase):
     def test_fetch_data_helpers(self):
         import datetime as dt
