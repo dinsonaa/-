@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T00:44+08:00",
+ "generated_at": "2026-12-21T08:26+08:00",
  "trade_date": "2026-12-18",
  "margin": {
   "date": "2026-12-18",
@@ -92,9 +92,9 @@
  },
  "macro": {
   "us10y": {
-   "date": "2026-12-17",
-   "value": 4.99,
-   "chg_bp": 9
+   "date": "2026-12-18",
+   "value": 4.98,
+   "chg_bp": -1
   },
   "fed": {
    "rate": 4.25,
@@ -102,9 +102,9 @@
    "prev": 4.0
   },
   "ndx": {
-   "price": 27669.98,
-   "pct": 0.96,
-   "time": "12/19 00:30"
+   "price": 27826.76,
+   "pct": 1.53,
+   "time": "12/19 05:06"
   }
  },
  "calendar": [
@@ -158,183 +158,56 @@
   }
  ],
  "news": {
-  "count": 142,
-  "watch": [
-   {
-    "date": "2026-12-17",
-    "symbol": "2330",
-    "name": "台積電",
-    "title": "台積公司宣布計畫於美國德州設立先進晶圓廠",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "2330",
-    "name": "台積電",
-    "title": "本公司代子公司TSMC Arizona公告取得不動產",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "3017",
-    "name": "奇鋐",
-    "title": "奇鋐科技提醒投資人慎防投資詐騙",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "3037",
-    "name": "欣興",
-    "title": "本公司取得廠務工程之相關資料",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "3711",
-    "name": "日月光投控",
-    "title": "代子公司矽品精密工業(股)公司公告取得廠務工程",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "3711",
-    "name": "日月光投控",
-    "title": "代子公司矽品精密工業(股)公司公告取得廠務工程",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "2382",
-    "name": "廣達",
-    "title": "代子公司研精舍, QDL(HK), QDL, QAL, QIL\r\n公告盈餘分配案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "2891",
-    "name": "中信金",
-    "title": "代中國信託商業銀行日本子行The Tokyo Star Bank, Limited\r\n公告MZU TMK Corporate Bond投資案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "2891",
-    "name": "中信金",
-    "title": "代台灣人壽公告核准投資\r\nCD&R Fund XIII, L.P.",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "2330",
-    "name": "台積電",
-    "title": "本公司代子公司 Emerging Fund, L.P.公告處分有價證券",
-    "watch": true
-   }
-  ],
+  "count": 7,
+  "watch": [],
   "latest": [
    {
-    "date": "2026-12-17",
-    "symbol": "2330",
-    "name": "台積電",
-    "title": "台積公司宣布計畫於美國德州設立先進晶圓廠",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "2330",
-    "name": "台積電",
-    "title": "本公司代子公司TSMC Arizona公告取得不動產",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "3017",
-    "name": "奇鋐",
-    "title": "奇鋐科技提醒投資人慎防投資詐騙",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "3037",
-    "name": "欣興",
-    "title": "本公司取得廠務工程之相關資料",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "3711",
-    "name": "日月光投控",
-    "title": "代子公司矽品精密工業(股)公司公告取得廠務工程",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "3711",
-    "name": "日月光投控",
-    "title": "代子公司矽品精密工業(股)公司公告取得廠務工程",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "2382",
-    "name": "廣達",
-    "title": "代子公司研精舍, QDL(HK), QDL, QAL, QIL\r\n公告盈餘分配案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "2891",
-    "name": "中信金",
-    "title": "代中國信託商業銀行日本子行The Tokyo Star Bank, Limited\r\n公告MZU TMK Corporate Bond投資案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "2891",
-    "name": "中信金",
-    "title": "代台灣人壽公告核准投資\r\nCD&R Fund XIII, L.P.",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "2330",
-    "name": "台積電",
-    "title": "本公司代子公司 Emerging Fund, L.P.公告處分有價證券",
-    "watch": true
-   },
-   {
-    "date": "2026-12-17",
-    "symbol": "7843",
-    "name": "英柏得",
-    "title": "公告本公司股票即將終止興櫃交易並轉至臺灣證券交易所\r\n上巿交易",
+    "date": "2026-12-20",
+    "symbol": "2884",
+    "name": "玉山金",
+    "title": "玉山金控公告完成股份轉換案使玉山投信成為100%\r\n持股子公司",
     "watch": false
    },
    {
-    "date": "2026-12-17",
-    "symbol": "6278",
-    "name": "台表科",
-    "title": "本公司受邀參加國票綜合證券舉辦之線上法人說明會",
+    "date": "2026-12-20",
+    "symbol": "2015",
+    "name": "豐興",
+    "title": "本公司網路資安事件說明",
     "watch": false
    },
    {
-    "date": "2026-12-17",
-    "symbol": "6655",
-    "name": "科定",
-    "title": "公告本公司受邀參加中國信託證券舉辦之法人說明會",
+    "date": "2026-12-20",
+    "symbol": "1466",
+    "name": "聚隆",
+    "title": "公告本公司芳苑廠發生火災情形及因應措施說明",
     "watch": false
    },
    {
-    "date": "2026-12-17",
-    "symbol": "6585",
-    "name": "鼎基",
-    "title": "澄清媒體報導",
+    "date": "2026-12-20",
+    "symbol": "4927",
+    "name": "泰鼎-KY",
+    "title": "代重要子公司 Apex Circuit (Thailand) Co., Ltd.\r\n公告一廠發生火災情形及因應措施",
     "watch": false
    },
    {
-    "date": "2026-12-17",
-    "symbol": "9934",
-    "name": "成霖",
-    "title": "本公司受邀參加宏遠證券舉辦之線上法人說明會",
+    "date": "2026-12-20",
+    "symbol": "7765",
+    "name": "中華資安",
+    "title": "本公司受邀參加元大證券舉辦之法人說明會",
+    "watch": false
+   },
+   {
+    "date": "2026-12-20",
+    "symbol": "6589",
+    "name": "台康生技",
+    "title": "本公司授權夥伴Sandoz向美國FDA提交生物相似藥EG12014\r\n(trastuzumab biosimilar)150毫克凍晶注射劑藥證申覆審查",
+    "watch": false
+   },
+   {
+    "date": "2026-12-20",
+    "symbol": "7827",
+    "name": "漢康-KY創",
+    "title": "代子公司FBD Biologics Limited公告，向中國大陸國家藥\r\n品監督管理局(NMPA)藥品審評中心(CDE)提出HCB101併用或不\r\n併用IN10018之第二期a(2a)臨床試驗申請(IND)",
     "watch": false
    }
   ]
