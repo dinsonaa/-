@@ -1,13 +1,13 @@
 {
- "generated_at": "2026-12-21T15:39+08:00",
- "ok": false,
- "bad": 2,
- "summary": "這些資料沒有照時間更新：每日量化報告、今日 5 檔研究報告",
+ "generated_at": "2026-12-21T15:40+08:00",
+ "ok": true,
+ "bad": 0,
+ "summary": "全部資料都是最新的",
  "items": [
   {
    "name": "大盤、個股、當沖候選（status.json）",
    "updated_at": "2026-12-21T15:37+08:00",
-   "age_hours": 0.0,
+   "age_hours": 0.1,
    "ok": true,
    "need": "要有 2026-12-18 收盤",
    "note": "目前是 2026-12-21 收盤"
@@ -30,24 +30,24 @@
   },
   {
    "name": "每日量化報告（report/latest.json）",
-   "updated_at": "2026-12-21T08:44+08:00",
-   "age_hours": 6.9,
-   "ok": false,
+   "updated_at": "2026-12-21T15:40+08:00",
+   "age_hours": 0.0,
+   "ok": true,
    "need": "要在最新資料更新之後產生",
    "note": ""
   },
   {
    "name": "今日 5 檔研究報告（research.json）",
-   "updated_at": "2026-12-21T08:44+08:00",
-   "age_hours": 6.9,
-   "ok": false,
+   "updated_at": "2026-12-21T15:40+08:00",
+   "age_hours": 0.0,
+   "ok": true,
    "need": "要在最新資料更新之後產生",
    "note": ""
   },
   {
    "name": "盤中預測（predict/latest.json）",
    "updated_at": "2026-12-21T13:25+08:00",
-   "age_hours": 2.2,
+   "age_hours": 2.3,
    "ok": true,
    "need": "要有 2026-12-21 收盤總結",
    "note": ""
@@ -55,7 +55,7 @@
   {
    "name": "固定五檔預測（track/latest.json）",
    "updated_at": "2026-12-21T14:13+08:00",
-   "age_hours": 1.4,
+   "age_hours": 1.5,
    "ok": true,
    "need": "每個交易日更新",
    "note": ""
@@ -71,7 +71,7 @@
   {
    "name": "規則驗證（validation.json）",
    "updated_at": "2026-12-20T23:31+08:00",
-   "age_hours": 16.1,
+   "age_hours": 16.2,
    "ok": true,
    "need": "每週六更新",
    "note": ""
