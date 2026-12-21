@@ -4,8 +4,15 @@
 早上（台指期 08:45 開盤前）：用回測同一套規則（paper_lib.py）決定今天每個策略的部位，
 寫進 docs/data/paper/log.csv，狀態 pending。commit 的時間就是「開盤前就決定了」的證明；
 決定的時間晚於開盤（台指期 08:45、0050 09:00）會標成 late，不算成績。
-之後每次執行：把資料已經出來的 pending 補上實際開盤、收盤價和扣成本後的損益，
-再把每個策略從第一天到現在的成績寫到 docs/data/paper/summary.json。
+之後每次執行：把資料已經出來的 pending 補上實際開盤、收盤價和扣成本後的損益，狀態改成 done，
+再把每個策略從第一天到現在的成績寫到 docs/data/paper/summary.json（只算 done）。
+
+狀態：pending＝開盤前決定、還沒有成績；done＝開盤前決定、成績已補上；late＝決定晚於開盤，不算；
+skip＝缺資料沒有決定，不算。
+
+起點：每個策略都從第一天（2026-12-21）開盤用現金起算，所以第一天扣一次買進成本，
+前一個交易日收盤到第一天開盤的跳空不算；之後拿著的日子跳空照算，只有換倉才再扣成本。
+回測（paper_backtest.py、paper_port.py）進場也是這樣算，要比較請把回測也從同一天開盤起算。
 
   python scripts/paper_trade.py            # 自動：開盤前寫決定＋補成績；其他時間只補成績
   python scripts/paper_trade.py --dry-run  # 只印出現在會做的決定，不寫檔（分支測試用）
@@ -45,6 +52,27 @@ def one_asset(t: dict[str, float] | None) -> str | None:
     return max(t, key=t.get) if t else "cash"
 
 
+MOM_POOL = {"dual_mom": ["0050", "0056"], "tsmc_mom": ["0050", "0056", "2330"]}
+
+
+def mom_note(k: str, data: dict, dates: list[str], last_move: str | None) -> str:
+    """輪動策略：寫下決定用的半年（126 個交易日、還原權息）報酬，讓紀錄自己說得清楚為什麼拿這檔。"""
+    pool = MOM_POOL.get(k)
+    if not pool:
+        return ""
+
+    def at(j: int) -> str:
+        rs = {a: PP.ret_n(data[a], dates, j, 126) for a in pool}
+        return "、".join(f"{a} {r * 100:+.1f}%" if r is not None else f"{a} 缺" for a, r in rs.items())
+
+    parts = []
+    if last_move and last_move in dates and dates.index(last_move) > 0:
+        j = dates.index(last_move) - 1
+        parts.append(f"{last_move} 換倉依 {dates[j]} 半年報酬 {at(j)}")
+    parts.append(f"到 {dates[-1]} 半年報酬 {at(len(dates) - 1)}（每月第一個交易日才換）")
+    return "；" + "；".join(parts)
+
+
 def decide_port(today: dt.date, log: list[dict], t: dt.datetime) -> list[dict]:
     data = PP.load((today - dt.timedelta(days=420)).isoformat())
     dates = sorted(d for d in data["0050"] if d < today.isoformat())
@@ -54,13 +82,19 @@ def decide_port(today: dt.date, log: list[dict], t: dt.datetime) -> list[dict]:
     for k in PORT_KEYS:
         tgt = one_asset(PP.target(k, data, dates + [today.isoformat()], len(dates))) if fresh else None
         note = f"資料到 {dates[-1]}"
+        moved = today.isoformat() if tgt is not None else None
         if tgt is None:
             if k in last:
                 tgt, note = last[k], note + "；不換倉"
             else:  # 第一天：用回測跑到昨天的部位當起點
                 _, moves = PP.run(k, data, dates, dates[min(len(dates) - 1, 210)])
                 tgt = one_asset(moves[-1]["to"]) if moves else "cash"
+                moved = moves[-1]["date"] if moves else None
                 note += "；第一天，沿用規則目前的部位"
+        if k in MOM_POOL and moved is None:  # 沒換倉：找出規則上一次換倉的日子，寫下當時的半年報酬
+            _, moves = PP.run(k, data, dates, dates[min(len(dates) - 1, 210)])
+            moved = moves[-1]["date"] if moves else None
+        note += mom_note(k, data, dates, moved if moved != today.isoformat() else None)
         status = "late" if t.time() > DEADLINE["etf"] else "pending"
         out.append({"date": today.isoformat(), "strategy": k, "decided_at": t.isoformat(timespec="seconds"),
                     "position": tgt, "inputs": f"{PP.ASSETS.get(tgt, '空手')}；{note}", "status": status})
@@ -305,12 +339,30 @@ def fill(log: list[dict]) -> int:
     return n
 
 
+def finalize(log: list[dict]) -> int:
+    """成績補上的列：pending → done；空手又沒換倉的列把進出價清掉（免得看起來像有買）。舊的列也一起整理。"""
+    n = 0
+    for r in log:
+        if r["status"] == "pending" and r.get("net_pct"):
+            r["status"] = "done"
+            n += 1
+        if (r["strategy"] in ETF_KEYS + FUT_KEYS and r["position"] == "0" and r.get("net_pct")
+                and float(r.get("gross_pct") or 0) == 0 and float(r.get("cost_pct") or 0) == 0):
+            r["entry"] = r["exit"] = ""
+    return n
+
+
+START_NOTE = ("每個策略從第一天開盤用現金起算：第一天扣一次買進成本，前一個交易日收盤到第一天開盤的跳空不算；"
+              "之後拿著的日子跳空照算，只有換倉才再扣成本（回測進場也這樣算）。跟回測比時，回測要從同一天開盤起算。"
+              "台指期隔夜策略今天收盤進、下個交易日開盤出，所以成績晚一天才出來。")
+
+
 def summarize(log: list[dict]) -> dict:
     out = {"generated_at": now().isoformat(timespec="seconds"), "capital_ntd": P.PAPER_CAPITAL,
-           "note": "紙上交易，沒有真的下單。只算開盤前就寫下決定、而且已經有收盤資料的日子（late 和 skip 不算）。",
-           "strategies": {}}
+           "note": "紙上交易，沒有真的下單。只算開盤前就寫下決定、而且已經有收盤資料的日子（狀態 done；late 和 skip 不算）。",
+           "start_note": START_NOTE, "strategies": {}}
     for k in ALL_KEYS:
-        rows = [r for r in log if r["strategy"] == k and r["status"] == "pending" and r.get("net_pct")]
+        rows = [r for r in log if r["strategy"] == k and r["status"] == "done" and r.get("net_pct")]
         eq, peak, mdd, trades, wins = 1.0, 1.0, 0.0, 0, 0
         for r in sorted(rows, key=lambda x: x["date"]):
             x = float(r["net_pct"]) / 100
@@ -346,6 +398,7 @@ def main() -> int:
         print("補上成績", fill(log), "筆")
     except Exception as e:  # noqa: BLE001
         print("補成績失敗（下次再補）：", e)
+    finalize(log)
     write_log(log)
     SUMMARY.write_text(json.dumps(summarize(log), ensure_ascii=False, indent=1), encoding="utf-8")
     return 0
