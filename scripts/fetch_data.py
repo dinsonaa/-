@@ -332,7 +332,9 @@ def official_quotes(day: dt.date | None) -> dict[str, dict]:
 
 # ---------------------------------------------------------------- FinMind
 def finmind(dataset: str, data_id: str, start: dt.date) -> list[dict]:
-    params = {"dataset": dataset, "data_id": data_id, "start_date": start.isoformat()}
+    params = {"dataset": dataset, "start_date": start.isoformat()}
+    if data_id:
+        params["data_id"] = data_id
     if FINMIND_TOKEN:
         params["token"] = FINMIND_TOKEN
     j = get_json("https://api.finmindtrade.com/api/v4/data", params)
@@ -844,10 +846,57 @@ def build_signals(market_rows: list[dict], ohlc: list[dict], fx_hist: list[tuple
         write_csv("signals.csv", ["signal", "threshold", "current", "status"], rows)
 
 
+# ---------------------------------------------------------------- 兩個來源互相核對
+def crosscheck(day: dt.date | None, ohlc: list[dict], foreign_twse: float | None) -> list[dict]:
+    """同一個數字用第二個來源再抓一次，對不上就記下來（health.json 會標出來，早晚報也看得到）。
+    ok：True 對得上、False 對不上、None 其中一邊還沒有資料（不算錯）。"""
+    out: list[dict] = []
+
+    def put(name, a_src, a, b_src, b, tol, unit):
+        a, b = (None if a is None else round(a, 2)), (None if b is None else round(b, 2))
+        ok = None if a is None or b is None else abs(a - b) <= tol
+        out.append({"name": name, "a_source": a_src, "a": a, "b_source": b_src, "b": b,
+                    "diff": None if ok is None else round(a - b, 4), "tolerance": tol, "unit": unit, "ok": ok})
+
+    if not day:
+        return out
+    try:
+        fm = {r["date"]: r for r in finmind("TaiwanStockPrice", "TAIEX", day - dt.timedelta(days=7))}
+        r = fm.get(day.isoformat())
+        put(f"加權指數 {md(day)} 收盤", "證交所", ohlc[-1]["close"] if ohlc else None,
+            "FinMind", num(r.get("close")) if r else None, 0.05, "點")
+    except Exception as e:  # noqa: BLE001
+        log(f"核對加權指數：{e}")
+    try:
+        rows = [r for r in finmind("TaiwanStockTotalInstitutionalInvestors", "", day) if r.get("date") == day.isoformat()]
+        fo = [r for r in rows if str(r.get("name", "")).startswith("Foreign")]
+        b = sum((num(r.get("buy")) or 0) - (num(r.get("sell")) or 0) for r in fo) if fo else None
+        put(f"外資現貨買賣超 {md(day)}", "證交所", None if foreign_twse is None else foreign_twse / 1e8,
+            "FinMind", None if b is None else b / 1e8, 0.1, "億元")
+    except Exception as e:  # noqa: BLE001
+        log(f"核對外資買賣超：{e}")
+    try:
+        rows = [r for r in finmind("TaiwanFuturesDaily", "TX", day - dt.timedelta(days=7))
+                if r.get("trading_session") == "position" and re.fullmatch(r"\d{6}", str(r.get("contract_date", "")).strip())]
+        last = max((r["date"] for r in rows), default=None)
+        near = min((r for r in rows if r["date"] == last), key=lambda r: r["contract_date"], default=None)
+        fm_settle = num(near.get("settlement_price")) if near and last == day.isoformat() else None
+        j = get_json("https://ws.api.cnyes.com/ws/api/v1/quote/quotes/TWF:TXF:FUTURES")
+        cn = num(((j.get("data") or [{}])[0]).get("21"))
+        put(f"台指期 {md(day)} 結算價", "FinMind（期交所）", fm_settle, "鉅亨網", cn, 0.5, "點")
+    except Exception as e:  # noqa: BLE001
+        log(f"核對台指期結算價：{e}")
+    for x in out:
+        log(f"核對 {x['name']}：{x['a_source']} {x['a']}、{x['b_source']} {x['b']} → "
+            + ("對得上" if x["ok"] else "還沒有資料" if x["ok"] is None else f"差 {x['diff']} {x['unit']}"))
+    return out
+
+
 # ---------------------------------------------------------------- 主程式
 def main() -> int:
     log(f"開始更新，台北時間 {NOW:%Y-%m-%d %H:%M}")
     extra: dict[str, tuple] = {}
+    foreign_twse: float | None = None
     ohlc: list[dict] = []
     fx_hist: list[tuple[str, float]] = []
 
@@ -870,7 +919,7 @@ def main() -> int:
         try:
             inst = twse_institutional(day)
             g = lambda key: sum(v or 0 for k, v in inst.items() if k.startswith(key))  # noqa: E731
-            foreign = g("外資")
+            foreign = foreign_twse = g("外資")
             trust = g("投信")
             dealer_self = sum(v or 0 for k, v in inst.items() if k.startswith("自營商") and "自行" in k)
             dealer_hedge = sum(v or 0 for k, v in inst.items() if k.startswith("自營商") and "避險" in k)
@@ -982,9 +1031,14 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         fail("訊號", e)
 
+    checks: list[dict] = []
+    try:
+        checks = crosscheck(day, ohlc, foreign_twse)
+    except Exception as e:  # noqa: BLE001
+        log(f"兩個來源核對失敗：{e}")
     status = {"updated_at": NOW.isoformat(timespec="minutes"),
               "trade_date": day.isoformat() if day else None,
-              "errors": ERRORS}
+              "errors": ERRORS, "crosscheck": checks}
     (DATA / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     log(f"完成，{len(ERRORS)} 個錯誤")
     # 證交所指數也抓不到才算整體失敗（通常代表網路或來源出問題）
