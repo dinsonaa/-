@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T08:14+08:00",
+ "generated_at": "2026-12-22T14:49+08:00",
  "horizons": [
   1,
   5
@@ -41,7 +41,7 @@
       "cum_yoy": 62.8,
       "note": "受惠於漲價效應和AI相關需求成長"
      },
-     "us_sox_pct": null,
+     "us_sox_pct": -0.67,
      "preds": {
       "1": {
        "id": "short5-1218|6213|2026-12-21|h1",
@@ -211,7 +211,7 @@
       "cum_yoy": 49.1,
       "note": "客戶需求增加"
      },
-     "us_sox_pct": null,
+     "us_sox_pct": -0.67,
      "preds": {
       "1": {
        "id": "short5-1218|6285|2026-12-21|h1",
@@ -381,7 +381,7 @@
       "cum_yoy": 43.8,
       "note": "受市場需求成長影響"
      },
-     "us_sox_pct": null,
+     "us_sox_pct": -0.67,
      "preds": {
       "1": {
        "id": "short5-1218|3037|2026-12-21|h1",
@@ -542,6 +542,20 @@
      "sigma_pct": 7.16,
      "news": [
       {
+       "title": "證交所12/21完成262檔新權證發行申請案審核",
+       "link": "https://tw.stock.yahoo.com/news/%E8%AD%89%E4%BA%A4%E6%89%8012-21%E5%AE%8C%E6%88%90262%E6%AA%94%E6%96%B0%E6%AC%8A%E8%AD%89%E7%99%BC%E8%A1%8C%E7%94%B3%E8%AB%8B%E6%A1%88%E5%AF%A9%E6%A0%B8-013100966.html",
+       "time": "2026-12-22T09:31+08:00",
+       "tone": "中性",
+       "kind": "事件／事實"
+      },
+      {
+       "title": "台股跌372點、櫃買翻紅！網通「3檔」逆勢攻漲停",
+       "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E8%B7%8C372%E9%BB%9E-%E6%AB%83%E8%B2%B7%E7%BF%BB%E7%B4%85-%E7%B6%B2%E9%80%9A-3%E6%AA%94-%E9%80%86%E5%8B%A2%E6%94%BB%E6%BC%B2%E5%81%9C-011600287.html",
+       "time": "2026-12-22T09:16+08:00",
+       "tone": "偏多",
+       "kind": "事件／事實"
+      },
+      {
        "title": "《台股盤後》量縮收漲1083點，收復39K、重返月線",
        "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E7%9B%A4%E5%BE%8C-%E9%87%8F%E7%B8%AE%E6%94%B6%E6%BC%B21083%E9%BB%9E-%E6%94%B6%E5%BE%A939k-%E9%87%8D%E8%BF%94%E6%9C%88%E7%B7%9A-075600090.html",
        "time": "2026-12-21T15:56+08:00",
@@ -570,7 +584,7 @@
        "kind": "事件／事實"
       }
      ],
-     "news_net": 0.5,
+     "news_net": 1.5,
      "fund_note": "2026-11 營收年增 80.5%、月增 9.1%（偏多）",
      "month_rev": {
       "ym": "2026-11",
@@ -580,7 +594,7 @@
       "cum_yoy": 34.9,
       "note": "主要為電子材料產品的營運表現比去年大幅增長。"
      },
-     "us_sox_pct": null,
+     "us_sox_pct": -0.67,
      "preds": {
       "1": {
        "id": "short5-1218|1303|2026-12-21|h1",
@@ -760,7 +774,7 @@
       "cum_yoy": 56.7,
       "note": "主要係客戶需求強勁"
      },
-     "us_sox_pct": null,
+     "us_sox_pct": -0.67,
      "preds": {
       "1": {
        "id": "short5-1218|6669|2026-12-21|h1",
@@ -921,31 +935,31 @@
      "to": "2026-12-18",
      "independent_days": 120,
      "n_note": "同一天 5 檔一起漲跌，真正獨立的樣本接近「天數」而不是筆數",
-     "hit": 49.2,
+     "hit": 58.2,
      "hit_always_up": 50.9,
      "hit_follow_today": 51.4,
-     "rmse_sigma": 1.127,
+     "rmse_sigma": 1.068,
      "rmse_zero_sigma": 1.109,
-     "big_hit": 55.4,
+     "big_hit": 62.7,
      "calibrated": {
       "n": 542,
-      "hit": 48.3,
+      "hit": 59.6,
       "hit_always_up": 50.4,
       "hit_follow_today": 51.7,
-      "rmse_sigma": 1.111,
+      "rmse_sigma": 1.065,
       "rmse_zero_sigma": 1.106,
-      "big_hit": 53.4
+      "big_hit": 60.7
      },
      "raw_same_rows": {
       "n": 542,
-      "hit": 48.3,
+      "hit": 59.6,
       "hit_always_up": 50.4,
       "hit_follow_today": 51.7,
-      "rmse_sigma": 1.126,
+      "rmse_sigma": 1.059,
       "rmse_zero_sigma": 1.106,
-      "big_hit": 54.6
+      "big_hit": 65.6
      },
-     "shrink": 0.216,
+     "shrink": 0.875,
      "without_us": {
       "hit": 49.2,
       "rmse_sigma": 1.127,
@@ -960,31 +974,31 @@
      "to": "2026-12-14",
      "independent_days": 120,
      "n_note": "同一天 5 檔一起漲跌，真正獨立的樣本接近「天數」而不是筆數",
-     "hit": 51.6,
+     "hit": 50.4,
      "hit_always_up": 49.7,
      "hit_follow_today": 52.2,
-     "rmse_sigma": 2.901,
+     "rmse_sigma": 2.862,
      "rmse_zero_sigma": 2.706,
-     "big_hit": 53.6,
+     "big_hit": 59.2,
      "calibrated": {
       "n": 498,
-      "hit": 50.2,
+      "hit": 49.4,
       "hit_always_up": 48.8,
       "hit_follow_today": 53.7,
-      "rmse_sigma": 2.808,
+      "rmse_sigma": 2.795,
       "rmse_zero_sigma": 2.767,
-      "big_hit": 46.0
+      "big_hit": 50.0
      },
      "raw_same_rows": {
       "n": 498,
-      "hit": 50.2,
+      "hit": 49.4,
       "hit_always_up": 48.8,
       "hit_follow_today": 53.7,
-      "rmse_sigma": 2.943,
+      "rmse_sigma": 2.9,
       "rmse_zero_sigma": 2.767,
-      "big_hit": 55.3
+      "big_hit": 60.7
      },
-     "shrink": 0.195,
+     "shrink": 0.247,
      "without_us": {
       "hit": 51.6,
       "rmse_sigma": 2.901,
@@ -997,69 +1011,69 @@
     "1": [
      {
       "name": "今天漲跌",
-      "w": 0.069
+      "w": -0.017
      },
      {
       "name": "5 日漲跌",
-      "w": -0.01
+      "w": -0.008
      },
      {
       "name": "離 20 日線",
-      "w": -0.006
+      "w": 0.021
      },
      {
       "name": "離 60 日線",
-      "w": -0.019
+      "w": -0.031
      },
      {
       "name": "RSI",
-      "w": -0.051
+      "w": -0.048
      },
      {
       "name": "量比",
-      "w": -0.058
+      "w": -0.057
      },
      {
       "name": "20 日區間位置",
-      "w": 0.102
+      "w": 0.094
      },
      {
       "name": "費半前一晚",
-      "w": 0.0
+      "w": 0.311
      }
     ],
     "5": [
      {
       "name": "今天漲跌",
-      "w": 0.056
+      "w": -0.051
      },
      {
       "name": "5 日漲跌",
-      "w": 0.003
+      "w": 0.002
      },
      {
       "name": "離 20 日線",
-      "w": 0.028
+      "w": 0.073
      },
      {
       "name": "離 60 日線",
-      "w": -0.202
+      "w": -0.229
      },
      {
       "name": "RSI",
-      "w": -0.044
+      "w": -0.039
      },
      {
       "name": "量比",
-      "w": -0.426
+      "w": -0.427
      },
      {
       "name": "20 日區間位置",
-      "w": 0.159
+      "w": 0.151
      },
      {
       "name": "費半前一晚",
-      "w": 0.0
+      "w": 0.407
      }
     ]
    },
@@ -2709,8 +2723,5 @@
    ]
   }
  ],
- "errors": [
-  "https://api.finmindtrade.com/api/v4/data：402 Client Error: Payment Required for url: https://api.finmindtrade.com/api/v4/data?dataset=USStockPrice&data_id=%5ESOX",
-  "FinMind ^SOX：沒有資料"
- ]
+ "errors": []
 }
