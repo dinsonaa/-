@@ -853,6 +853,7 @@ def crosscheck(day: dt.date | None, ohlc: list[dict], foreign_twse: float | None
     out: list[dict] = []
 
     def put(name, a_src, a, b_src, b, tol, unit):
+        a, b = (None if a is None else round(a, 2)), (None if b is None else round(b, 2))
         ok = None if a is None or b is None else abs(a - b) <= tol
         out.append({"name": name, "a_source": a_src, "a": a, "b_source": b_src, "b": b,
                     "diff": None if ok is None else round(a - b, 4), "tolerance": tol, "unit": unit, "ok": ok})
