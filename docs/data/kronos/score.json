@@ -1,10 +1,33 @@
 {
- "updated_at": "2026-12-21T13:26+08:00",
+ "updated_at": "2026-12-22T08:43+08:00",
  "models": {
   "base": "Kronos-small 原版",
   "tw": "Kronos-small 台股微調"
  },
- "daily": {},
+ "daily": {
+  "base": {
+   "1": {
+    "n": 12,
+    "mae_pct": 6.075,
+    "naive_mae_pct": 3.712,
+    "improve_pct": -63.6,
+    "dir_hit": 0.417,
+    "calls": 12,
+    "band_cover": 0.5
+   }
+  },
+  "tw": {
+   "1": {
+    "n": 12,
+    "mae_pct": 4.443,
+    "naive_mae_pct": 3.712,
+    "improve_pct": -19.7,
+    "dir_hit": 0.5,
+    "calls": 12,
+    "band_cover": 0.667
+   }
+  }
+ },
  "intraday": {
   "base": {
    "1": {
@@ -119,5 +142,28 @@
    }
   }
  },
- "daily_by_day": []
+ "daily_by_day": [
+  {
+   "date": "2026-12-18",
+   "base": {
+    "n": 6,
+    "improve_pct": -56.0
+   },
+   "tw": {
+    "n": 6,
+    "improve_pct": -37.9
+   }
+  },
+  {
+   "date": "2026-12-21",
+   "base": {
+    "n": 6,
+    "improve_pct": -73.9
+   },
+   "tw": {
+    "n": 6,
+    "improve_pct": 5.0
+   }
+  }
+ ]
 }
