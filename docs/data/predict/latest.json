@@ -1,16 +1,16 @@
 {
  "date": "2026-12-22",
- "updated_at": "2026-12-22T11:58:36+08:00",
+ "updated_at": "2026-12-22T12:29:12+08:00",
  "final": false,
  "horizon_sec": 900,
  "sample_sec": 6.0,
  "overall": {
-  "evals": 8169,
-  "mae_ticks": 6.5485,
-  "naive_mae_ticks": 6.3478,
-  "improve_pct": -3.16,
-  "rmse_ticks": 9.8199,
-  "naive_rmse_ticks": 9.8186,
+  "evals": 9699,
+  "mae_ticks": 6.4256,
+  "naive_mae_ticks": 6.2565,
+  "improve_pct": -2.7,
+  "rmse_ticks": 9.3944,
+  "naive_rmse_ticks": 9.3933,
   "rmse_improve_pct": -0.01,
   "trades": 13,
   "trade_avg_pct": 0.425
@@ -18,18 +18,18 @@
  "cost_note": "當沖來回成本約 0.435%（手續費 ×2＋當沖稅）再加 1 跳價差。只有預測 15 分鐘移動超過成本時才算「可交易訊號」，到期後用實際移動扣成本算賺賠；沒有可交易訊號代表模型認為這段時間的移動不夠付成本。",
  "model": {
   "beta": {
-   "動能": -0.05,
-   "回歸VWAP": 0.017,
-   "均線趨勢": -0.045,
-   "盤口": 0.002,
-   "微價格": 0.004,
-   "成交流": -0.003,
-   "五檔深度": 0.008
+   "動能": 1.229,
+   "回歸VWAP": 0.311,
+   "均線趨勢": -0.131,
+   "盤口": -0.577,
+   "微價格": 0.775,
+   "成交流": -0.45,
+   "五檔深度": -1.038
   },
-  "lam_k": 32.0,
+  "lam_k": 0.5,
   "shrink": 0.0,
   "zone": 0.0,
-  "band_k": 0.505,
+  "band_k": 0.5,
   "samples": 3000
  },
  "symbols": [
@@ -37,166 +37,166 @@
    "symbol": "2464",
    "name": "盟立",
    "tick": 0.5,
-   "evals": 1634,
-   "mae": 1.8111,
-   "naive_mae": 1.9691,
-   "improve_pct": 8.02,
-   "rmse_ticks": 4.8333,
-   "naive_rmse_ticks": 5.53,
+   "evals": 1940,
+   "mae": 1.8876,
+   "naive_mae": 2.0206,
+   "improve_pct": 6.59,
+   "rmse_ticks": 4.8515,
+   "naive_rmse_ticks": 5.4423,
    "calls": 669,
    "dir_hit": 0.697,
-   "band_cover": 0.851,
+   "band_cover": 0.801,
    "trades": 2,
    "trade_avg_pct": 0.334,
    "trade_win": 0.5,
    "open": 196.5,
    "high": 201.5,
    "low": 187.5,
-   "close": 194.5,
+   "close": 190.5,
    "prev_close": 195.5,
-   "vwap": 195.66,
+   "vwap": 195.03,
    "now": {
-    "price": 194.5,
-    "pred": 194.5,
+    "price": 190.5,
+    "pred": 190.5,
     "band": [
-     193.5,
-     195.5
+     188.5,
+     192.5
     ],
-    "vwap": 195.66
+    "vwap": 195.03
    },
-   "advice": "盤整：價格在 VWAP 195.5 下方、均線走平；布林 194.0～195.0，等突破"
+   "advice": "盤整：價格在 VWAP 195.0 下方、均線走平；布林 188.0～192.0，等突破"
   },
   {
    "symbol": "2049",
    "name": "上銀",
    "tick": 0.5,
-   "evals": 1634,
-   "mae": 5.1237,
-   "naive_mae": 4.4685,
-   "improve_pct": -14.66,
-   "rmse_ticks": 14.0669,
-   "naive_rmse_ticks": 12.8397,
+   "evals": 1940,
+   "mae": 4.6792,
+   "naive_mae": 4.1273,
+   "improve_pct": -13.37,
+   "rmse_ticks": 13.083,
+   "naive_rmse_ticks": 11.973,
    "calls": 818,
    "dir_hit": 0.465,
-   "band_cover": 0.73,
+   "band_cover": 0.746,
    "trades": 3,
    "trade_avg_pct": 1.777,
    "trade_win": 0.667,
    "open": 385,
    "high": 420,
    "low": 372,
-   "close": 411,
+   "close": 407,
    "prev_close": 382.5,
-   "vwap": 401.18,
+   "vwap": 401.65,
    "now": {
-    "price": 411,
-    "pred": 411.0,
+    "price": 407,
+    "pred": 407.0,
     "band": [
-     409.0,
-     413.0
+     404.0,
+     410.0
     ],
-    "vwap": 401.18
+    "vwap": 401.65
    },
-   "advice": "偏多：價格在 VWAP 401.0 之上、均線向上；回測 VWAP 守住可視為支撐，跌破 401.0 轉弱"
+   "advice": "盤整：價格在 VWAP 401.5 上方、均線向下；布林 404.0～409.5，等突破"
   },
   {
    "symbol": "6285",
    "name": "啟碁",
    "tick": 0.5,
-   "evals": 1634,
-   "mae": 4.4277,
-   "naive_mae": 4.3553,
-   "improve_pct": -1.66,
-   "rmse_ticks": 12.6386,
-   "naive_rmse_ticks": 12.5586,
+   "evals": 1940,
+   "mae": 4.2334,
+   "naive_mae": 4.1724,
+   "improve_pct": -1.46,
+   "rmse_ticks": 11.9231,
+   "naive_rmse_ticks": 11.8516,
    "calls": 854,
    "dir_hit": 0.526,
-   "band_cover": 0.687,
+   "band_cover": 0.672,
    "trades": 3,
    "trade_avg_pct": -0.822,
    "trade_win": 0.667,
    "open": 278,
    "high": 301,
    "low": 273.5,
-   "close": 285,
+   "close": 281,
    "prev_close": 277,
-   "vwap": 288.76,
+   "vwap": 288.13,
    "now": {
-    "price": 285,
-    "pred": 285.0,
+    "price": 281,
+    "pred": 281.0,
     "band": [
-     283.5,
-     286.5
+     279.0,
+     283.0
     ],
-    "vwap": 288.76
+    "vwap": 288.13
    },
-   "advice": "偏空：價格在 VWAP 289.0 之下、均線向下；反彈到 VWAP 易遇壓，站回 289.0 才轉強"
+   "advice": "盤整：價格在 VWAP 288.0 下方、均線走平；布林 277.5～283.5，等突破"
   },
   {
    "symbol": "2395",
    "name": "研華",
    "tick": 1.0,
-   "evals": 1633,
-   "mae": 6.1603,
-   "naive_mae": 6.1139,
-   "improve_pct": -0.76,
-   "rmse_ticks": 8.6082,
-   "naive_rmse_ticks": 9.8651,
+   "evals": 1939,
+   "mae": 6.4413,
+   "naive_mae": 6.4023,
+   "improve_pct": -0.61,
+   "rmse_ticks": 8.6773,
+   "naive_rmse_ticks": 9.7391,
    "calls": 749,
    "dir_hit": 0.574,
-   "band_cover": 0.783,
+   "band_cover": 0.736,
    "trades": 3,
    "trade_avg_pct": 0.601,
    "trade_win": 0.667,
    "open": 847,
    "high": 855,
    "low": 803,
-   "close": 833,
+   "close": 817,
    "prev_close": 853,
-   "vwap": 833.45,
+   "vwap": 831.51,
    "now": {
-    "price": 833,
-    "pred": 833.0,
+    "price": 817,
+    "pred": 817.0,
     "band": [
-     830.0,
-     836.0
+     813.0,
+     821.0
     ],
-    "vwap": 833.45
+    "vwap": 831.51
    },
-   "advice": "盤整：價格在 VWAP 833.0 下方、均線走平；布林 829.0～836.0，等突破"
+   "advice": "偏空：價格在 VWAP 832.0 之下、均線向下；反彈到 VWAP 易遇壓，站回 832.0 才轉強"
   },
   {
    "symbol": "2454",
    "name": "聯發科",
    "tick": 5.0,
-   "evals": 1634,
-   "mae": 19.285,
-   "naive_mae": 20.1958,
-   "improve_pct": 4.51,
-   "rmse_ticks": 5.202,
-   "naive_rmse_ticks": 5.6169,
+   "evals": 1940,
+   "mae": 20.4313,
+   "naive_mae": 21.1985,
+   "improve_pct": 3.62,
+   "rmse_ticks": 5.3951,
+   "naive_rmse_ticks": 5.7348,
    "calls": 652,
    "dir_hit": 0.714,
-   "band_cover": 0.728,
+   "band_cover": 0.709,
    "trades": 2,
    "trade_avg_pct": 0.097,
    "trade_win": 0.5,
    "open": 3830,
    "high": 3900,
-   "low": 3770,
-   "close": 3800,
+   "low": 3720,
+   "close": 3750,
    "prev_close": 3830,
-   "vwap": 3834.96,
+   "vwap": 3825.69,
    "now": {
-    "price": 3800,
-    "pred": 3800.0,
+    "price": 3750,
+    "pred": 3750.0,
     "band": [
-     3785.0,
-     3815.0
+     3730.0,
+     3770.0
     ],
-    "vwap": 3834.96
+    "vwap": 3825.69
    },
-   "advice": "盤整：價格在 VWAP 3835.0 下方、均線走平；布林 3795.0～3810.0，等突破"
+   "advice": "偏空：價格在 VWAP 3825.0 之下、均線向下；反彈到 VWAP 易遇壓，站回 3825.0 才轉強"
   }
  ]
 }
