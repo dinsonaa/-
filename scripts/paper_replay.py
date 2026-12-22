@@ -32,7 +32,10 @@ import paper_trade as PT  # noqa: E402
 import tw_calendar as cal  # noqa: E402
 
 OUT = PT.OUT / "replay.json"
-TOL = 0.02   # 損益容許差（百分點）
+TOL = 0.02   # 損益容許差（百分點），再加上當天漲跌的 0.5%：
+# 推薦標的的回測（paper_port.run）把買進成本記成負的現金，之後每天的漲跌會被放大約（1＋成本）倍，
+# 00631L 跌 5% 的日子兩邊就差 0.013 個百分點，這不是算錯。
+TOL_REL = 0.005
 
 
 def compare(r: dict, pos_bt, net_bt: float | None, first: bool) -> dict:
@@ -55,7 +58,7 @@ def compare(r: dict, pos_bt, net_bt: float | None, first: bool) -> dict:
         return out
     diff = out["paper_net_pct"] - net_bt
     out["diff_pct"] = round(diff, 4)
-    out["ok"] = abs(diff) <= TOL
+    out["ok"] = abs(diff) <= TOL + TOL_REL * abs(net_bt)
     out["note"] = "部位、損益都一樣" if out["ok"] else f"損益差 {diff:+.4f} 個百分點"
     return out
 
@@ -163,7 +166,7 @@ def run() -> dict:
     good = [x for x in res if x["ok"] is True]
     return {"generated_at": t.isoformat(timespec="seconds"),
             "note": ("用回測那一份程式重算模擬交易的每一天：部位要一樣，扣成本後的損益差不超過 "
-                     f"{TOL} 個百分點。每個策略第一天只比部位。等資料的不算對不上。"),
+                     f"{TOL} 個百分點（再加當天漲跌的 {TOL_REL * 100:g}%）。每個策略第一天只比部位。等資料的不算對不上。"),
             "checked": len(res), "matched": len(good), "mismatched": len(bad), "waiting": len(wait),
             "errors": errors, "mismatches": bad,
             "latest": sorted(res, key=lambda x: (x["date"], x["strategy"]))[-len(PT.ALL_KEYS):]}
