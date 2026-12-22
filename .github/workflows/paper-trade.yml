@@ -2,7 +2,8 @@ name: 每日模擬交易紀錄
 
 # 紙上交易，不會下任何單。
 # main：早上看板資料更新完（約 08:23）就寫下今天各策略的部位（commit 時間＝開盤前決定的證明），
-#       之後每次跑都把已經有收盤資料的日子補上損益，寫到 docs/data/paper/log.csv、summary.json。
+#       之後每次跑都把已經有收盤資料的日子補上損益，寫到 docs/data/paper/log.csv、summary.json，
+#       再用回測的程式重算每一天，對不上的寫到 docs/data/paper/replay.json（健康檢查會標紅）。
 # 分支：只印出現在會做的決定，不存任何東西。
 on:
   workflow_run:
@@ -15,7 +16,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: ["claude/**"]
-    paths: ["scripts/paper_trade.py", "scripts/paper_lib.py", ".github/workflows/paper-trade.yml"]
+    paths: ["scripts/paper_trade.py", "scripts/paper_lib.py", "scripts/paper_replay.py", ".github/workflows/paper-trade.yml"]
 
 permissions:
   contents: write
@@ -38,7 +39,9 @@ jobs:
         if: github.ref != 'refs/heads/main'
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
-        run: python scripts/paper_trade.py --dry-run
+        run: |
+          python scripts/paper_trade.py --dry-run
+          python scripts/paper_replay.py --dry-run
       - name: 寫決定、補成績、存回 main
         if: github.ref == 'refs/heads/main'
         env:
@@ -48,7 +51,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase -q origin main || true
           python scripts/paper_trade.py
-          git add docs/data/paper/log.csv docs/data/paper/summary.json
+          python scripts/paper_replay.py || echo "模擬對回測重算失敗（下次再算）"
+          git add docs/data/paper/
           git diff --cached --quiet && exit 0
           git commit -q -m "模擬交易紀錄 $(TZ=Asia/Taipei date +'%m/%d %H:%M')"
           for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q && exit 0; sleep $((i * 5)); done
