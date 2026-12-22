@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>實盤成績單</title>
+<style>
+  :root { --up:#d93026; --down:#1e8e3e; --fg:#1f1f1f; --muted:#666; --line:#e3e3e3; --panel:#fafafa; --bg:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#aaa; --line:#333; --panel:#1c1c1c; --bg:#121212; } body { background:var(--bg); } }
+  body { font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; color:var(--fg); margin:0 auto; max-width:1100px; padding:16px; line-height:1.55; }
+  h1 { font-size:1.5rem; margin:0 0 4px; } h2 { font-size:1.15rem; margin:22px 0 4px; }
+  a { color:#4a90e2; }
+  .muted { color:var(--muted); font-size:.85rem; }
+  .note { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:.9rem; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; font-variant-numeric:tabular-nums; margin-top:6px; }
+  th, td { border-bottom:1px solid var(--line); padding:4px 6px; text-align:right; vertical-align:top; }
+  th:first-child, td:first-child, td.t { text-align:left; }
+  tr.sub td:first-child { padding-left:1.4em; color:var(--muted); }
+  .scroll { overflow-x:auto; }
+  .pos { color:var(--up); font-weight:600; } .neg { color:var(--down); font-weight:600; } .wait { color:var(--muted); }
+  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; margin:8px 0; }
+  @media (max-width: 600px) { body { padding:10px; } h1 { font-size:1.25rem; } table { font-size:.78rem; } th, td { padding:4px 3px; } }
+</style>
+</head>
+<body>
+<p class="muted"><a href="index.html">← 回看板</a></p>
+<h1>實盤成績單</h1>
+<p class="muted" id="when">讀取中…</p>
+<div class="note" id="note"></div>
+<div id="out"></div>
+<script>
+const f = (x, d = 2) => x === null || x === undefined ? "–" : (+x).toFixed(d);
+const cls = v => /看得出是正|看得出比一半好|實際比假設低/.test(v) ? "pos" : /看得出是負|看得出比一半差|實際比假設高/.test(v) ? "neg" : "wait";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+function row(r, label, sub) {
+  const pct = r.unit === "%";
+  const d = r.key && /hit|h1|h5/.test(r.key) ? 1 : 3;
+  const ref = r.backtest_daily_pct ?? r.backtest;
+  const refNote = r.backtest_note ? `<br><span class="muted">${esc(r.backtest_note)}</span>` : "";
+  return `<tr class="${sub ? "sub" : ""}"><td class="t">${esc(label)}</td><td>${r.n ?? "–"}</td><td>${f(r.mean, d)}</td>`
+    + `<td>${r.lo === null || r.lo === undefined ? "–" : f(r.lo, d) + "～" + f(r.hi, d)}</td>`
+    + `<td class="t ${cls(r.verdict)}">${esc(r.verdict)}</td><td>${r.days_needed ?? "–"}</td>`
+    + `<td>${ref === null || ref === undefined ? "–" : f(ref, d)}${refNote}</td></tr>`;
+}
+fetch("data/scorecard/scorecard.json?t=" + Date.now()).then(r => r.json()).then(j => {
+  document.getElementById("when").textContent = "更新時間 " + j.generated_at.replace("T", " ");
+  document.getElementById("note").textContent = j.note;
+  let h = "";
+  for (const s of j.sections) {
+    h += `<h2>${esc(s.title)}</h2><p class="muted">${esc(s.question)} ${esc(s.unit_note || "")}</p>`;
+    if (!s.rows.length) { h += `<div class="err">還沒有資料</div>`; continue; }
+    h += `<div class="scroll"><table><tr><th>項目</th><th>筆數</th><th>平均</th><th>95% 範圍</th><th>判斷</th><th>約還要幾筆</th><th>回測對照</th></tr>`;
+    for (const r of s.rows) {
+      h += row(r, r.label);
+      if (r.vs_hold) h += row(r.vs_hold, "比 0050 買進持有每天多賺", true);
+      if (r.per_trade) h += row(r.per_trade, "有進場的日子每筆", true);
+    }
+    h += `</table></div>`;
+  }
+  document.getElementById("out").innerHTML = h;
+}).catch(e => { document.getElementById("when").textContent = "成績單還沒產生或讀取失敗：" + e; });
+</script>
+</body>
+</html>

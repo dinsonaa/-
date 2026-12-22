@@ -1,0 +1,54 @@
+name: 實盤成績單
+
+# 每個策略和訊號開始實際記錄以後的成績、95% 可信範圍、還要幾天（scripts/scorecard.py）。
+# main：模擬交易紀錄、盤中預測跑完後各算一次（開盤前方向和今日 5 檔在這裡記錄、補成績），
+#       寫到 docs/data/scorecard/。只讀看板已有的資料，加上 FinMind 的台指期和個股日線。
+# 分支：只印出成績單，不存任何東西。
+on:
+  workflow_run:
+    workflows: ["每日模擬交易紀錄", "盤中預測今日 5 檔"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "10 10 * * 1-5"   # 台北 18:10（備用）
+  workflow_dispatch: {}
+  push:
+    branches: ["claude/**"]
+    paths: ["scripts/scorecard.py", ".github/workflows/scorecard.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scorecard
+  cancel-in-progress: false
+
+jobs:
+  scorecard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 分支測試：只印出成績單
+        if: github.ref != 'refs/heads/main'
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python scripts/scorecard.py --dry-run
+      - name: 記錄、補成績、寫成績單、存回 main
+        if: github.ref == 'refs/heads/main'
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: |
+          git config user.name "tw-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase -q origin main || true
+          python scripts/scorecard.py
+          git add docs/data/scorecard/
+          git diff --cached --quiet && exit 0
+          git commit -q -m "實盤成績單 $(TZ=Asia/Taipei date +'%m/%d %H:%M')"
+          for i in 1 2 3 4 5; do { git pull --rebase -X theirs -q origin main || { git rebase --abort 2>/dev/null; false; }; } && git push -q && exit 0; sleep $((i * 5)); done
+          exit 1
