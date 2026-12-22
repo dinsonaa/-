@@ -68,6 +68,13 @@ def check(t: dt.datetime | None = None) -> dict:
     add("大盤、個股、當沖候選（status.json）", ts(st.get("updated_at")), td and td >= exp.isoformat(),
         f"要有 {exp} 收盤", f"目前是 {td} 收盤" + (f"；{len(st.get('errors') or [])} 項沒抓到" if st.get("errors") else ""))
 
+    cc = st.get("crosscheck")
+    if cc is not None:
+        bad_cc = [x for x in cc if x.get("ok") is False]
+        add("兩個來源互相核對（status.json）", ts(st.get("updated_at")), not bad_cc, "同一個數字兩個來源要一致",
+            "；".join(f"{x['name']}：{x['a_source']} {x['a']}、{x['b_source']} {x['b']}" for x in bad_cc)
+            or f"{sum(x.get('ok') is True for x in cc)} 項對得上，{sum(x.get('ok') is None for x in cc)} 項其中一邊還沒有資料")
+
     morning_done = trading and t.time() >= dt.time(8, 50)
     last_open = today if morning_done else cal.prev_trading_day(today)
     for name, file, key in (("開盤前檢查表（preopen.json）", "preopen.json", "generated_at"),
@@ -101,7 +108,7 @@ def check(t: dt.datetime | None = None) -> dict:
 
     bad = [x for x in items if not x["ok"]]
     return {"generated_at": t.isoformat(timespec="minutes"), "ok": not bad, "bad": len(bad),
-            "summary": "全部資料都是最新的" if not bad else "這些資料沒有照時間更新：" + "、".join(x["name"].split("（")[0] for x in bad),
+            "summary": "全部資料都是最新的" if not bad else "這些資料沒有照時間更新或數字對不上：" + "、".join(x["name"].split("（")[0] for x in bad),
             "items": items}
 
 
