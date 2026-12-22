@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T17:37+08:00",
+ "generated_at": "2026-12-22T23:20+08:00",
  "horizons": [
   1,
   5
@@ -368,9 +368,37 @@
      "sigma_pct": 7.04,
      "news": [
       {
+       "title": "【公告】更正欣興115/12/11庫藏股買回達一定標準申報",
+       "link": "https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E6%9B%B4%E6%AD%A3%E6%AC%A3%E8%88%88115-12-11%E5%BA%AB%E8%97%8F%E8%82%A1%E8%B2%B7%E5%9B%9E%E9%81%94-%E5%AE%9A%E6%A8%99%E6%BA%96%E7%94%B3%E5%A0%B1-101139597.html",
+       "time": "2026-12-22T18:11+08:00",
+       "tone": "中性",
+       "kind": "公司公告"
+      },
+      {
+       "title": "【公告】更正欣興115/12/16庫藏股買回達一定標準申報",
+       "link": "https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E6%9B%B4%E6%AD%A3%E6%AC%A3%E8%88%88115-12-16%E5%BA%AB%E8%97%8F%E8%82%A1%E8%B2%B7%E5%9B%9E%E9%81%94-%E5%AE%9A%E6%A8%99%E6%BA%96%E7%94%B3%E5%A0%B1-101137363.html",
+       "time": "2026-12-22T18:11+08:00",
+       "tone": "中性",
+       "kind": "公司公告"
+      },
+      {
+       "title": "【公告】更正欣興115/12/22庫藏股買回達一定標準申報",
+       "link": "https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E6%9B%B4%E6%AD%A3%E6%AC%A3%E8%88%88115-12-22%E5%BA%AB%E8%97%8F%E8%82%A1%E8%B2%B7%E5%9B%9E%E9%81%94-%E5%AE%9A%E6%A8%99%E6%BA%96%E7%94%B3%E5%A0%B1-101135877.html",
+       "time": "2026-12-22T18:11+08:00",
+       "tone": "中性",
+       "kind": "公司公告"
+      },
+      {
        "title": "【公告】欣興第九次買回公司股份期間屆滿及執行情形",
        "link": "https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E6%AC%A3%E8%88%88%E7%AC%AC%E4%B9%9D%E6%AC%A1%E8%B2%B7%E5%9B%9E%E5%85%AC%E5%8F%B8%E8%82%A1%E4%BB%BD%E6%9C%9F%E9%96%93%E5%B1%86%E6%BB%BF%E5%8F%8A%E5%9F%B7%E8%A1%8C%E6%83%85%E5%BD%A2-083219484.html",
        "time": "2026-12-22T16:32+08:00",
+       "tone": "中性",
+       "kind": "公司公告"
+      },
+      {
+       "title": "欣興 公告本公司第九次買回公司股份期間屆滿及執行情形",
+       "link": "https://tw.stock.yahoo.com/news/%E6%AC%A3%E8%88%88-%E5%85%AC%E5%91%8A%E6%9C%AC%E5%85%AC%E5%8F%B8%E7%AC%AC%E4%B9%9D%E6%AC%A1%E8%B2%B7%E5%9B%9E%E5%85%AC%E5%8F%B8%E8%82%A1%E4%BB%BD%E6%9C%9F%E9%96%93%E5%B1%86%E6%BB%BF%E5%8F%8A%E5%9F%B7%E8%A1%8C%E6%83%85%E5%BD%A2-081400111.html",
+       "time": "2026-12-22T16:14+08:00",
        "tone": "中性",
        "kind": "公司公告"
       },
