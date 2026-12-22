@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-22T08:26+08:00",
- "trade_date": "2026-12-21",
+ "generated_at": "2026-12-22T15:41+08:00",
+ "trade_date": "2026-12-22",
  "margin": {
   "date": "2026-12-21",
   "margin_lots": 8464746.0,
@@ -45,40 +45,40 @@
   ]
  },
  "futures_inst": {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "rows": [
    {
     "who": "外資",
-    "long_oi": 3546,
-    "short_oi": 111034,
-    "net_oi": -107488,
-    "net_deal": -2619
+    "long_oi": 3849,
+    "short_oi": 109015,
+    "net_oi": -105166,
+    "net_deal": 2373
    },
    {
     "who": "投信",
-    "long_oi": 105674,
-    "short_oi": 3288,
-    "net_oi": 102386,
-    "net_deal": 1837
+    "long_oi": 103623,
+    "short_oi": 3369,
+    "net_oi": 100254,
+    "net_deal": -2132
    },
    {
     "who": "自營商",
-    "long_oi": 1334,
-    "short_oi": 4614,
-    "net_oi": -3280,
-    "net_deal": -1098
+    "long_oi": 1326,
+    "short_oi": 4603,
+    "net_oi": -3277,
+    "net_deal": 13
    }
   ]
  },
  "options": {
-  "date": "2026-12-21",
-  "pc_volume": 96.9,
-  "pc_oi": 56.0,
-  "call_oi": 100800,
-  "put_oi": 56490,
-  "foreign_call_net": 15138,
-  "foreign_put_net": -2743,
-  "inst_date": "2026-12-21"
+  "date": "2026-12-22",
+  "pc_volume": 89.7,
+  "pc_oi": 61.4,
+  "call_oi": 122204,
+  "put_oi": 74973,
+  "foreign_call_net": 14333,
+  "foreign_put_net": -2852,
+  "inst_date": "2026-12-22"
  },
  "tpex": {
   "date": "2026-12-21",
@@ -440,32 +440,34 @@
    "published": "2026-12-11"
   },
   {
-   "symbol": "2464",
-   "name": "盟立",
+   "symbol": "3529",
+   "name": "力旺",
    "month": "2026-11",
-   "revenue_yi": 11.8,
-   "mom": 6.6,
-   "yoy": 109.9,
-   "published": "2026-12-09"
+   "revenue_yi": 3.8,
+   "mom": -47.8,
+   "yoy": 9.7,
+   "published": "2026-12-08"
   },
   {
-   "symbol": "2049",
-   "name": "上銀",
+   "symbol": "2379",
+   "name": "瑞昱",
    "month": "2026-11",
-   "revenue_yi": 29.0,
-   "mom": 1.8,
-   "yoy": 33.0,
+   "revenue_yi": 137.8,
+   "mom": 15.1,
+   "yoy": 55.1,
    "published": "2026-12-07"
   },
   {
-   "symbol": "2395",
-   "name": "研華",
+   "symbol": "7765",
+   "name": "中華資安",
    "month": "2026-11",
-   "revenue_yi": 116.9,
-   "mom": 3.2,
-   "yoy": 97.5,
+   "revenue_yi": 2.3,
+   "mom": 21.5,
+   "yoy": 30.0,
    "published": "2026-12-07"
   }
  ],
- "errors": []
+ "errors": [
+  "tpex: RuntimeError: https://www.tpex.org.tw/www/zh-tw/indexInfo/inx 讀取失敗：HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=20)"
+ ]
 }
