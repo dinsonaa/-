@@ -208,7 +208,12 @@
    "stop": 505,
    "take": 749,
    "rr": 1.85
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 579,
+  "actual_pct": -1.19,
+  "hit": false,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -275,7 +280,12 @@
    "stop": 4030,
    "take": 5695,
    "rr": 1.82
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 4695,
+  "actual_pct": 2.4,
+  "hit": true,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -294,7 +304,12 @@
    "stop": 472,
    "take": 563,
    "rr": 0.57
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 548,
+  "actual_pct": 4.18,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-18",
@@ -361,14 +376,19 @@
    "stop": 1540,
    "take": 1930,
    "rr": 4.37
-  }
+  },
+  "actual_date": "2026-12-21",
+  "actual_close": 1675,
+  "actual_pct": 4.69,
+  "hit": true,
+  "in_range": true
  },
  {
   "data_date": "2026-12-21",
   "target_date": "2026-12-22",
   "symbol": "1303",
   "name": "南亞",
-  "made_at": "2026-12-21T15:40+08:00",
+  "made_at": "2026-12-22T08:42+08:00",
   "close": 201,
   "score": -2,
   "direction": "中性",
@@ -387,7 +407,7 @@
   "target_date": "2026-12-22",
   "symbol": "2049",
   "name": "上銀",
-  "made_at": "2026-12-21T15:40+08:00",
+  "made_at": "2026-12-22T08:42+08:00",
   "close": 382.5,
   "score": 4,
   "direction": "偏多",
@@ -406,7 +426,7 @@
   "target_date": "2026-12-22",
   "symbol": "2308",
   "name": "台達電",
-  "made_at": "2026-12-21T15:40+08:00",
+  "made_at": "2026-12-22T08:42+08:00",
   "close": 1110,
   "score": 4,
   "direction": "偏多",
@@ -425,7 +445,7 @@
   "target_date": "2026-12-22",
   "symbol": "2395",
   "name": "研華",
-  "made_at": "2026-12-21T15:40+08:00",
+  "made_at": "2026-12-22T08:42+08:00",
   "close": 853,
   "score": 3,
   "direction": "偏多",
@@ -444,7 +464,7 @@
   "target_date": "2026-12-22",
   "symbol": "2454",
   "name": "聯發科",
-  "made_at": "2026-12-21T15:40+08:00",
+  "made_at": "2026-12-22T08:42+08:00",
   "close": 3830,
   "score": 2,
   "direction": "中性",
@@ -463,7 +483,7 @@
   "target_date": "2026-12-22",
   "symbol": "2464",
   "name": "盟立",
-  "made_at": "2026-12-21T15:40+08:00",
+  "made_at": "2026-12-22T08:42+08:00",
   "close": 195.5,
   "score": 3,
   "direction": "偏多",
@@ -480,9 +500,28 @@
  {
   "data_date": "2026-12-21",
   "target_date": "2026-12-22",
+  "symbol": "3105",
+  "name": "穩懋",
+  "made_at": "2026-12-22T08:42+08:00",
+  "close": 579,
+  "score": 4,
+  "direction": "偏多",
+  "range_low": 537,
+  "range_high": 621,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 606,
+   "stop": 497,
+   "take": 742,
+   "rr": 1.83
+  }
+ },
+ {
+  "data_date": "2026-12-21",
+  "target_date": "2026-12-22",
   "symbol": "3443",
   "name": "創意",
-  "made_at": "2026-12-21T15:40+08:00",
+  "made_at": "2026-12-22T08:42+08:00",
   "close": 6800,
   "score": 4,
   "direction": "偏多",
@@ -501,7 +540,7 @@
   "target_date": "2026-12-22",
   "symbol": "6213",
   "name": "聯茂",
-  "made_at": "2026-12-21T15:40+08:00",
+  "made_at": "2026-12-22T08:42+08:00",
   "close": 458.5,
   "score": 0,
   "direction": "中性",
@@ -520,7 +559,7 @@
   "target_date": "2026-12-22",
   "symbol": "6285",
   "name": "啟碁",
-  "made_at": "2026-12-21T15:40+08:00",
+  "made_at": "2026-12-22T08:42+08:00",
   "close": 277,
   "score": 4,
   "direction": "偏多",
