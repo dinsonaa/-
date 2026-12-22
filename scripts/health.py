@@ -105,6 +105,13 @@ def check(t: dt.datetime | None = None) -> dict:
     ho = read("holidays.json")
     add("休市日曆（holidays.json）", ts(ho.get("updated_at")), str(today.year) in (ho.get("years") or []),
         f"要有 {today.year} 年的休市日")
+    if (DATA / "paper" / "replay.json").exists():
+        rp = read("paper/replay.json")
+        mm = rp.get("mismatches") or []
+        add("模擬交易對回測（paper/replay.json）", ts(rp.get("generated_at")), not mm and not rp.get("errors"),
+            "模擬每天的部位、損益要和回測一樣",
+            "；".join(f"{x['date']} {x['label']}：{x['note']}" for x in mm[:5]) or "；".join(rp.get("errors") or [])
+            or f"{rp.get('matched', 0)} 筆對得上，{rp.get('waiting', 0)} 筆等資料")
 
     bad = [x for x in items if not x["ok"]]
     return {"generated_at": t.isoformat(timespec="minutes"), "ok": not bad, "bad": len(bad),
