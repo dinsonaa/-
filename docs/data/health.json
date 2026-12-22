@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T15:46+08:00",
+ "generated_at": "2026-12-22T16:19+08:00",
  "ok": true,
  "bad": 0,
  "summary": "全部資料都是最新的",
@@ -7,15 +7,15 @@
   {
    "name": "大盤、個股、當沖候選（status.json）",
    "updated_at": "2026-12-22T15:37+08:00",
-   "age_hours": 0.2,
+   "age_hours": 0.7,
    "ok": true,
-   "need": "要有 2026-12-21 收盤",
+   "need": "要有 2026-12-22 收盤",
    "note": "目前是 2026-12-22 收盤"
   },
   {
    "name": "開盤前檢查表（preopen.json）",
    "updated_at": "2026-12-22T08:57+08:00",
-   "age_hours": 6.8,
+   "age_hours": 7.4,
    "ok": true,
    "need": "要有 2026-12-22 開盤前的",
    "note": ""
@@ -23,7 +23,7 @@
   {
    "name": "今日 5 檔停利停損回測（backtest.json）",
    "updated_at": "2026-12-22T08:41+08:00",
-   "age_hours": 7.1,
+   "age_hours": 7.6,
    "ok": true,
    "need": "要有 2026-12-22 開盤前的",
    "note": ""
@@ -31,7 +31,7 @@
   {
    "name": "每日量化報告（report/latest.json）",
    "updated_at": "2026-12-22T15:46+08:00",
-   "age_hours": 0.0,
+   "age_hours": 0.6,
    "ok": true,
    "need": "要在最新資料更新之後產生",
    "note": ""
@@ -39,7 +39,7 @@
   {
    "name": "今日 5 檔研究報告（research.json）",
    "updated_at": "2026-12-22T15:46+08:00",
-   "age_hours": 0.0,
+   "age_hours": 0.6,
    "ok": true,
    "need": "要在最新資料更新之後產生",
    "note": ""
@@ -47,15 +47,15 @@
   {
    "name": "盤中預測（predict/latest.json）",
    "updated_at": "2026-12-22T13:25+08:00",
-   "age_hours": 2.4,
+   "age_hours": 2.9,
    "ok": true,
    "need": "要有 2026-12-22 收盤總結",
    "note": ""
   },
   {
    "name": "固定五檔預測（track/latest.json）",
-   "updated_at": "2026-12-22T15:05+08:00",
-   "age_hours": 0.7,
+   "updated_at": "2026-12-22T15:57+08:00",
+   "age_hours": 0.4,
    "ok": true,
    "need": "每個交易日更新",
    "note": ""
@@ -63,7 +63,7 @@
   {
    "name": "籌碼補充、行事曆（extra.json）",
    "updated_at": "2026-12-22T15:41+08:00",
-   "age_hours": 0.1,
+   "age_hours": 0.6,
    "ok": true,
    "need": "和資料更新一起",
    "note": ""
@@ -71,7 +71,7 @@
   {
    "name": "規則驗證（validation.json）",
    "updated_at": "2026-12-20T23:31+08:00",
-   "age_hours": 40.3,
+   "age_hours": 40.8,
    "ok": true,
    "need": "每週六更新",
    "note": ""
@@ -79,7 +79,7 @@
   {
    "name": "休市日曆（holidays.json）",
    "updated_at": "2026-12-22T15:41+08:00",
-   "age_hours": 0.1,
+   "age_hours": 0.6,
    "ok": true,
    "need": "要有 2026 年的休市日",
    "note": ""
