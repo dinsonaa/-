@@ -178,6 +178,7 @@ class Sym:
         self.last = None
         self.bars: list = []
         self.quote = None
+        self.spreads: list[tuple[str, float]] = []   # (HH:MM, 半個買賣價差 %)：拿來檢查回測假設的滑價夠不夠
 
     def price_ago(self, sec: float, t: float):
         for ts, p in reversed(self.ticks):
@@ -338,6 +339,52 @@ def load_symbols() -> list[tuple[str, str]]:
     return [(s, "") for s in FALLBACK]
 
 
+SPREADS = OUT / "spreads.csv"
+SPREAD_FIELDS = ["date", "symbol", "name", "window", "samples", "median_half_spread_pct", "mean_half_spread_pct",
+                 "assumed_slip_pct", "tick_half_pct"]
+ASSUMED_SLIP = 0.1   # backtest_picks.py 的每邊滑價下限（%），實際用「0.1% 和半個跳動單位取大的」
+
+
+def sample_spread(s: "Sym", q: dict) -> None:
+    """每次報價記下最佳一檔買賣價差的一半（%）：市價買在賣價、賣在買價，每邊大約多付這麼多。"""
+    bids, asks = q.get("bids") or [], q.get("asks") or []
+    if not bids or not asks:
+        return
+    b, a = bids[0].get("price"), asks[0].get("price")
+    if not b or not a or a <= b:
+        return
+    mid = (a + b) / 2
+    s.spreads.append((now().strftime("%H:%M"), (a - b) / 2 / mid * 100))
+
+
+def save_spreads(symbols: list["Sym"]) -> None:
+    """收盤後把今天每檔的真實價差附加到 predict/spreads.csv（開盤後 5 分鐘、開盤後 30 分鐘、整天）。"""
+    import csv
+    import statistics as st
+    rows = []
+    for s in symbols:
+        price = (s.quote or {}).get("lastPrice") or (s.ticks[-1][1] if s.ticks else None)
+        if not price:
+            continue
+        th = tw_rules.tick(price, tw_rules.is_etf(s.code)) / 2 / price * 100
+        for win, lo, hi in (("09:00-09:05", "09:00", "09:05"), ("09:00-09:30", "09:00", "09:30"), ("全天", "00:00", "99:99")):
+            xs = [x for hm, x in s.spreads if lo <= hm < hi]
+            if not xs:
+                continue
+            rows.append({"date": f"{now():%Y-%m-%d}", "symbol": s.code, "name": s.name, "window": win, "samples": len(xs),
+                         "median_half_spread_pct": round(st.median(xs), 4), "mean_half_spread_pct": round(sum(xs) / len(xs), 4),
+                         "assumed_slip_pct": round(max(ASSUMED_SLIP, th), 4), "tick_half_pct": round(th, 4)})
+    if not rows:
+        return
+    new = not SPREADS.exists()
+    with SPREADS.open("a", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=SPREAD_FIELDS)
+        if new:
+            w.writeheader()
+        w.writerows(rows)
+    log(f"真實買賣價差已存 {len(rows)} 列（spreads.csv）")
+
+
 def write(symbols: list[Sym], final: bool) -> dict:
     per = [s.summary() for s in symbols]
     tot_n = sum(x["evals"] for x in per) or 1
@@ -401,6 +448,7 @@ def main() -> None:
                 if not s.name:
                     s.name = q.get("name", "")
                 s.step(q, time.time())
+                sample_spread(s, q)
         refit(tune=int(t0) % 60 < CYCLE)          # 約每分鐘重挑一次懲罰強度
         if time.time() - last_bars > 300:          # 每 5 分鐘更新 1 分 K（給盤中提示用）
             for s in symbols:
@@ -416,6 +464,7 @@ def main() -> None:
         time.sleep(max(0.0, CYCLE - (time.time() - t0)))
     rep = write(symbols, final=True)
     if not force:
+        save_spreads(symbols)
         history.append({"date": rep["date"], "horizon_sec": H, **rep["overall"], "symbols": [s.code for s in symbols]})
     save_state()
     log("收盤總結：" + json.dumps(rep["overall"], ensure_ascii=False))
