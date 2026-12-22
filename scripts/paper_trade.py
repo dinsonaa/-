@@ -352,6 +352,9 @@ def finalize(log: list[dict]) -> int:
         if r["status"] == "pending" and r.get("net_pct"):
             r["status"] = "done"
             n += 1
+        for k in ("gross_pct", "cost_pct", "net_pct"):   # 空手時 0 × 負數會印成 -0.0000，改成 0.0000
+            if r.get(k) == "-0.0000":
+                r[k] = "0.0000"
         if (r["strategy"] in ETF_KEYS + FUT_KEYS and r["position"] == "0" and r.get("net_pct")
                 and float(r.get("gross_pct") or 0) == 0 and float(r.get("cost_pct") or 0) == 0):
             r["entry"] = r["exit"] = ""
