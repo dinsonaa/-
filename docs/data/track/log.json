@@ -1744,21 +1744,21 @@
 "base_date": "2026-12-22",
 "base_close": 586,
 "target_est": "2026-12-23",
-"made_at": "2026-12-22T15:05+08:00",
+"made_at": "2026-12-22T15:57+08:00",
 "version": "盤後",
 "sigma_pct": 7.04,
 "pred_tech_pct": 0.3,
 "pred_tech_raw_pct": 0.33,
 "shrink": 0.887,
-"adj_news_pct": 0.0,
+"adj_news_pct": -0.35,
 "adj_fund_pct": 0.0,
-"pred_pct": 0.3,
-"lo_pct": -7.21,
-"hi_pct": 7.8,
-"prob_up": 51.6,
-"pred_close": 587.74,
-"lo_close": 543.78,
-"hi_close": 631.7,
+"pred_pct": -0.06,
+"lo_pct": -7.56,
+"hi_pct": 7.45,
+"prob_up": 49.7,
+"pred_close": 585.68,
+"lo_close": 541.71,
+"hi_close": 629.64,
 "factors": [
 {
 "name": "平均漂移",
@@ -1805,8 +1805,11 @@
 "pct": -0.11
 }
 ],
-"news_used": [],
-"status": "待對答案"
+"news_used": [
+"統一期貨：AI融資疑慮＋晶片管制利空夾擊，台股收低跌破月線"
+],
+"status": "待對答案",
+"first_pred_pct": 0.3
 },
 {
 "id": "short5-1218|3037|2026-12-22|h5",
@@ -1817,21 +1820,21 @@
 "base_date": "2026-12-22",
 "base_close": 586,
 "target_est": "2026-12-30",
-"made_at": "2026-12-22T15:05+08:00",
+"made_at": "2026-12-22T15:57+08:00",
 "version": "盤後",
 "sigma_pct": 7.04,
 "pred_tech_pct": 0.92,
 "pred_tech_raw_pct": 3.56,
 "shrink": 0.257,
-"adj_news_pct": 0.0,
+"adj_news_pct": -0.53,
 "adj_fund_pct": 0.35,
-"pred_pct": 1.27,
-"lo_pct": -18.4,
-"hi_pct": 20.94,
-"prob_up": 52.6,
-"pred_close": 593.43,
-"lo_close": 478.18,
-"hi_close": 708.69,
+"pred_pct": 0.74,
+"lo_pct": -18.93,
+"hi_pct": 20.41,
+"prob_up": 51.5,
+"pred_close": 590.34,
+"lo_close": 475.08,
+"hi_close": 705.59,
 "factors": [
 {
 "name": "平均漂移",
@@ -1878,8 +1881,11 @@
 "pct": -0.03
 }
 ],
-"news_used": [],
-"status": "待對答案"
+"news_used": [
+"統一期貨：AI融資疑慮＋晶片管制利空夾擊，台股收低跌破月線"
+],
+"status": "待對答案",
+"first_pred_pct": 1.27
 },
 {
 "id": "short5-1218|6213|2026-12-22|h1",
