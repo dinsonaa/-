@@ -65,3 +65,21 @@ class VerifyTest(unittest.TestCase):
             for r in x["horizons"]:
                 if r["n"] < H.MIN_SIGNALS:
                     self.assertIn("太少", r["verdict"])
+
+
+class BreakevenTest(unittest.TestCase):
+    def test_acer_breakeven(self):
+        # 54 元買、領過 1.6＋1.7＋1.3＝4.6 元現金股利、股票證交稅 0.3%
+        self.assertAlmostEqual(H.breakeven(54, 4.6, False), 49.70, places=2)
+
+    def test_etf_tax_lower(self):
+        self.assertLess(H.breakeven(88.7, 0, True), H.breakeven(88.7, 0, False))
+        self.assertAlmostEqual(H.breakeven(88.7, 0, True), 89.04, places=2)
+
+    def test_vs_cost_uses_dividends_after_buy_only(self):
+        rows = [{"date": f"2026-01-{i:02d}", "close": 30.0} for i in range(1, 30)]
+        divs = [{"cash": 1.6, "ex_date": "2024-06-20"}, {"cash": 1.0, "ex_date": "2024-01-10"}]
+        v = H.vs_cost({"cost": 54, "since": "2024-05-30"}, rows, [30.0] * 29, 0.02, divs, False)
+        self.assertEqual(v["cash_dividends_since_buy"], 1.6)
+        self.assertEqual(v["need_pct"], round((54 / 30 - 1) * 100, 2))   # 舊欄位意思不變
+        self.assertLess(v["need_pct_breakeven"], v["need_pct"])
