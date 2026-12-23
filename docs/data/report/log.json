@@ -683,6 +683,25 @@
  {
   "data_date": "2026-12-22",
   "target_date": "2026-12-23",
+  "symbol": "2368",
+  "name": "金像電",
+  "made_at": "2026-12-23T14:27+08:00",
+  "close": 646,
+  "score": -2,
+  "direction": "中性",
+  "range_low": 604,
+  "range_high": 688,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 680,
+   "stop": 565,
+   "take": 851,
+   "rr": 2.32
+  }
+ },
+ {
+  "data_date": "2026-12-22",
+  "target_date": "2026-12-23",
   "symbol": "2379",
   "name": "瑞昱",
   "made_at": "2026-12-22T15:46+08:00",
@@ -697,6 +716,25 @@
    "stop": 781,
    "take": 988,
    "rr": 1.74
+  }
+ },
+ {
+  "data_date": "2026-12-22",
+  "target_date": "2026-12-23",
+  "symbol": "2395",
+  "name": "研華",
+  "made_at": "2026-12-23T14:27+08:00",
+  "close": 818,
+  "score": 2,
+  "direction": "中性",
+  "range_low": 779,
+  "range_high": 857,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 842,
+   "stop": 752,
+   "take": 961,
+   "rr": 1.89
   }
  },
  {
