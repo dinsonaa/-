@@ -1,0 +1,7 @@
+{
+ "note": "我的持股：買價是你自己說的，沒說的留空。改這個檔就會改看板上的持股區（每次資料更新後重算）。",
+ "holdings": [
+  {"symbol": "2353", "cost": 54, "shares": null, "since": null, "source": "12/23 你說宏碁買在 54 元"},
+  {"symbol": "8462", "cost": null, "shares": null, "since": null, "source": "12/23 你說有買，買價還沒給"}
+ ]
+}
