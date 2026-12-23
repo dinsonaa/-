@@ -1,46 +1,46 @@
 {
- "generated_at": "2026-12-22T15:41+08:00",
+ "generated_at": "2026-12-23T08:25+08:00",
  "trade_date": "2026-12-22",
  "margin": {
-  "date": "2026-12-21",
-  "margin_lots": 8464746.0,
-  "margin_chg": -9303.0,
-  "short_lots": 192975.0,
-  "short_chg": 4992.0,
-  "short_margin_ratio": 2.28,
-  "margin_amount_yi": 4240.1,
-  "margin_amount_chg_yi": 20.3
+  "date": "2026-12-22",
+  "margin_lots": 8503634.0,
+  "margin_chg": 38891.0,
+  "short_lots": 210009.0,
+  "short_chg": 17033.0,
+  "short_margin_ratio": 2.47,
+  "margin_amount_yi": 4243.3,
+  "margin_amount_chg_yi": 3.3
  },
  "sbl": {
-  "date": "2026-12-21",
-  "sold_lots": 56757,
-  "balance_lots": 17293331,
-  "balance_chg_lots": -76974,
+  "date": "2026-12-22",
+  "sold_lots": 102535,
+  "balance_lots": 17224949,
+  "balance_chg_lots": -68382,
   "top": [
    {
     "symbol": "00631L",
     "name": "元大台灣50正2",
-    "sold_lots": 7254
-   },
-   {
-    "symbol": "00685L",
-    "name": "群益臺灣加權正2",
-    "sold_lots": 4887
+    "sold_lots": 43412
    },
    {
     "symbol": "00406A",
     "name": "主動中信台灣收益",
-    "sold_lots": 4419
+    "sold_lots": 7251
+   },
+   {
+    "symbol": "0050",
+    "name": "元大台灣50",
+    "sold_lots": 7250
    },
    {
     "symbol": "00981A",
     "name": "主動統一台股增長",
-    "sold_lots": 3675
+    "sold_lots": 5333
    },
    {
     "symbol": "1802",
     "name": "台玻",
-    "sold_lots": 1920
+    "sold_lots": 2420
    }
   ]
  },
@@ -81,20 +81,20 @@
   "inst_date": "2026-12-22"
  },
  "tpex": {
-  "date": "2026-12-21",
-  "close": 304.8,
-  "chg": 4.64,
-  "pct": 1.55,
-  "foreign_yi": -2.16,
-  "trust_yi": -13.48,
-  "dealer_yi": 7.78,
-  "inst_date": "2026-12-21"
+  "date": "2026-12-22",
+  "close": 304.01,
+  "chg": -0.79,
+  "pct": -0.26,
+  "foreign_yi": -26.71,
+  "trust_yi": 31.43,
+  "dealer_yi": 0.42,
+  "inst_date": "2026-12-22"
  },
  "macro": {
   "us10y": {
-   "date": "2026-12-18",
-   "value": 4.98,
-   "chg_bp": -1
+   "date": "2026-12-21",
+   "value": 5.02,
+   "chg_bp": 4
   },
   "fed": {
    "rate": 4.25,
@@ -102,9 +102,9 @@
    "prev": 4.0
   },
   "ndx": {
-   "price": 27897.92,
-   "pct": 0.26,
-   "time": "12/22 05:06"
+   "price": 27528.26,
+   "pct": -1.33,
+   "time": "12/23 05:05"
   }
  },
  "calendar": [
@@ -166,149 +166,254 @@
   }
  ],
  "news": {
-  "count": 111,
+  "count": 163,
   "watch": [
    {
-    "date": "2026-12-21",
-    "symbol": "2881",
-    "name": "富邦金",
-    "title": "富邦金控代富邦期貨公告現金增資認股基準日",
+    "date": "2026-12-22",
+    "symbol": "2327",
+    "name": "國巨*",
+    "title": "本公司網路資安事件說明",
     "watch": true
    },
    {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
+    "symbol": "3661",
+    "name": "世芯-KY",
+    "title": "本公司取得供營業用機器設備公告",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "2881",
+    "name": "富邦金",
+    "title": "富邦金控代子公司富邦證券公告私募發行普通股之\r\n現金增資基準日",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "2881",
+    "name": "富邦金",
+    "title": "本公司公告發行無擔保普通公司債(補充114/08/21公告)",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "3037",
+    "name": "欣興",
+    "title": "本公司庫藏股買回達一定標準申報",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "3037",
+    "name": "欣興",
+    "title": "公告本公司第九次買回公司股份期間屆滿及執行情形",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "2308",
+    "name": "台達電",
+    "title": "本公司受邀參加法人說明會之相關資訊",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
     "symbol": "3711",
     "name": "日月光投控",
     "title": "代子公司矽品精密工業(股)公司公告取得營業用機器設備達十億元",
     "watch": true
    },
    {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "symbol": "3711",
     "name": "日月光投控",
-    "title": "代子公司Siliconware Precision Malaysia Sdn. Bhd.公告取得廠務工程",
+    "title": "代子公司矽品精密工業(股)公司公告取得營業用機器設備達十億元",
     "watch": true
    },
    {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司Siliconware Precision Malaysia Sdn. Bhd.公告取得\r\n廠務工程",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "2881",
+    "name": "富邦金",
+    "title": "富邦金控代子公司台北富邦銀行公告擬取得富邦金控\r\n無擔保普通公司債(補充114/10/29公告)",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "2881",
+    "name": "富邦金",
+    "title": "富邦金控代子公司富邦證券公告擬取得富邦金融控股股份有限公司\r\n無擔保普通公司債(補充114/10/23公告)",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
     "symbol": "2891",
     "name": "中信金",
-    "title": "代子公司中國信託商業銀行公告授信資產之轉讓",
+    "title": "代子公司中國信託商業銀行日本子行The Tokyo Star Bank, Limited\r\n公告處分不良授信資產",
     "watch": true
    },
    {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "symbol": "2317",
     "name": "鴻海",
-    "title": "代子公司富鼎電子科技(嘉善)有限公司公告董事會決議通過取得\r\n阿爾特汽車技術股份有限公司股份",
+    "title": "代子公司JUSDA INTERNATIONAL LIMITED公告處分FSK L&S Co., Ltd.股份",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "3037",
+    "name": "欣興",
+    "title": "更正本公司115/12/11庫藏股買回達一定標準申報",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "3037",
+    "name": "欣興",
+    "title": "更正本公司115/12/16庫藏股買回達一定標準申報",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "3037",
+    "name": "欣興",
+    "title": "更正本公司115/12/22庫藏股買回達一定標準申報",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "2317",
+    "name": "鴻海",
+    "title": "代子公司Foxconn EV Singapore Holdings Pte. Ltd.公告取得Foxconn EV \r\nNetherlands Holdings B.V.股權",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "2317",
+    "name": "鴻海",
+    "title": "代子公司Foxconn EV Netherlands Holdings B.V.公告取得Foxconn EV \r\nNetherlands Axle System B.V.股權",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "2317",
+    "name": "鴻海",
+    "title": "代子公司Foxconn EV Netherlands Axle System B.V.公告取得ZF Foxconn \r\nChassis Modules GmbH特別股",
     "watch": true
    }
   ],
   "latest": [
    {
-    "date": "2026-12-21",
-    "symbol": "2881",
-    "name": "富邦金",
-    "title": "富邦金控代富邦期貨公告現金增資認股基準日",
+    "date": "2026-12-22",
+    "symbol": "2327",
+    "name": "國巨*",
+    "title": "本公司網路資安事件說明",
     "watch": true
    },
    {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
+    "symbol": "3661",
+    "name": "世芯-KY",
+    "title": "本公司取得供營業用機器設備公告",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "2881",
+    "name": "富邦金",
+    "title": "富邦金控代子公司富邦證券公告私募發行普通股之\r\n現金增資基準日",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "2881",
+    "name": "富邦金",
+    "title": "本公司公告發行無擔保普通公司債(補充114/08/21公告)",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "3037",
+    "name": "欣興",
+    "title": "本公司庫藏股買回達一定標準申報",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "3037",
+    "name": "欣興",
+    "title": "公告本公司第九次買回公司股份期間屆滿及執行情形",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "2308",
+    "name": "台達電",
+    "title": "本公司受邀參加法人說明會之相關資訊",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
     "symbol": "3711",
     "name": "日月光投控",
     "title": "代子公司矽品精密工業(股)公司公告取得營業用機器設備達十億元",
     "watch": true
    },
    {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "symbol": "3711",
     "name": "日月光投控",
-    "title": "代子公司Siliconware Precision Malaysia Sdn. Bhd.公告取得廠務工程",
+    "title": "代子公司矽品精密工業(股)公司公告取得營業用機器設備達十億元",
     "watch": true
    },
    {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司Siliconware Precision Malaysia Sdn. Bhd.公告取得\r\n廠務工程",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "2881",
+    "name": "富邦金",
+    "title": "富邦金控代子公司台北富邦銀行公告擬取得富邦金控\r\n無擔保普通公司債(補充114/10/29公告)",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "2881",
+    "name": "富邦金",
+    "title": "富邦金控代子公司富邦證券公告擬取得富邦金融控股股份有限公司\r\n無擔保普通公司債(補充114/10/23公告)",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
     "symbol": "2891",
     "name": "中信金",
-    "title": "代子公司中國信託商業銀行公告授信資產之轉讓",
+    "title": "代子公司中國信託商業銀行日本子行The Tokyo Star Bank, Limited\r\n公告處分不良授信資產",
     "watch": true
    },
    {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "symbol": "2317",
     "name": "鴻海",
-    "title": "代子公司富鼎電子科技(嘉善)有限公司公告董事會決議通過取得\r\n阿爾特汽車技術股份有限公司股份",
+    "title": "代子公司JUSDA INTERNATIONAL LIMITED公告處分FSK L&S Co., Ltd.股份",
     "watch": true
    },
    {
-    "date": "2026-12-21",
-    "symbol": "2882",
-    "name": "國泰金",
-    "title": "代子公司國泰世華銀行公告網路服務疑似遭受駭客攻擊",
-    "watch": false
-   },
-   {
-    "date": "2026-12-21",
-    "symbol": "1903",
-    "name": "士紙",
-    "title": "公告本公司召開法人說明會相關資訊",
-    "watch": false
-   },
-   {
-    "date": "2026-12-21",
-    "symbol": "6951",
-    "name": "青新-創",
-    "title": "公告本公司將於115年12月28日受邀參加證交所舉辦之創新板公司法人說明會",
-    "watch": false
-   },
-   {
-    "date": "2026-12-21",
-    "symbol": "8996",
-    "name": "高力",
-    "title": "澄清115年12月21日經濟日報B01版報導",
-    "watch": false
-   },
-   {
-    "date": "2026-12-21",
-    "symbol": "6285",
-    "name": "啟碁",
-    "title": "依臺灣證券交易所指示澄清媒體報導",
-    "watch": false
-   },
-   {
-    "date": "2026-12-21",
-    "symbol": "3701",
-    "name": "大眾控",
-    "title": "代子公司PRO3C (MALAYSIA) SDN. BHD. 公告\r\n2026年股東臨時會重要決議事項",
-    "watch": false
-   },
-   {
-    "date": "2026-12-21",
-    "symbol": "3701",
-    "name": "大眾控",
-    "title": "代子公司PRO3C (MALAYSIA) SDN. BHD. 公告決議辦理\r\n現金增資發行新股",
-    "watch": false
-   },
-   {
-    "date": "2026-12-21",
-    "symbol": "2428",
-    "name": "興勤",
-    "title": "本公司受邀參加國票綜合證券舉辦之線上法說會",
-    "watch": false
-   },
-   {
-    "date": "2026-12-21",
-    "symbol": "2646",
-    "name": "星宇航空",
-    "title": "公告更正115年度現金增資公開說明書",
-    "watch": false
-   },
-   {
-    "date": "2026-12-21",
-    "symbol": "2535",
-    "name": "達欣工",
-    "title": "公告清水建設株式會社取得「達欣工程股份有限公司\r\n（Da-Cin Construction）」股權，成為達欣公司策略投資人",
-    "watch": false
+    "date": "2026-12-22",
+    "symbol": "3037",
+    "name": "欣興",
+    "title": "更正本公司115/12/11庫藏股買回達一定標準申報",
+    "watch": true
    }
   ]
  },
@@ -467,7 +572,5 @@
    "published": "2026-12-07"
   }
  ],
- "errors": [
-  "tpex: RuntimeError: https://www.tpex.org.tw/www/zh-tw/indexInfo/inx 讀取失敗：HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=20)"
- ]
+ "errors": []
 }
