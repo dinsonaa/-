@@ -1,12 +1,12 @@
 name: 實盤成績單
 
 # 每個策略和訊號開始實際記錄以後的成績、95% 可信範圍、還要幾天（scripts/scorecard.py）。
-# main：模擬交易紀錄、盤中預測跑完後各算一次（開盤前方向和今日 5 檔在這裡記錄、補成績），
+# main：模擬交易紀錄、盤中預測、固定五檔預測跑完後各算一次（開盤前方向和今日 5 檔在這裡記錄、補成績），
 #       寫到 docs/data/scorecard/。只讀看板已有的資料，加上 FinMind 的台指期和個股日線。
 # 分支：只印出成績單，不存任何東西。
 on:
   workflow_run:
-    workflows: ["每日模擬交易紀錄", "盤中預測今日 5 檔"]
+    workflows: ["每日模擬交易紀錄", "盤中預測今日 5 檔", "固定五檔預測與準確率"]
     types: [completed]
     branches: [main]
   schedule:
