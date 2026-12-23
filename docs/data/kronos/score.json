@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-22T13:26+08:00",
+ "updated_at": "2026-12-23T08:47+08:00",
  "models": {
   "base": "Kronos-small 原版",
   "tw": "Kronos-small 台股微調"
@@ -7,24 +7,42 @@
  "daily": {
   "base": {
    "1": {
+    "n": 18,
+    "mae_pct": 5.476,
+    "naive_mae_pct": 3.801,
+    "improve_pct": -44.1,
+    "dir_hit": 0.5,
+    "calls": 18,
+    "band_cover": 0.556
+   },
+   "2": {
     "n": 12,
-    "mae_pct": 6.075,
-    "naive_mae_pct": 3.712,
-    "improve_pct": -63.6,
-    "dir_hit": 0.417,
+    "mae_pct": 5.027,
+    "naive_mae_pct": 3.974,
+    "improve_pct": -26.5,
+    "dir_hit": 0.333,
     "calls": 12,
-    "band_cover": 0.5
+    "band_cover": 0.667
    }
   },
   "tw": {
    "1": {
+    "n": 18,
+    "mae_pct": 3.952,
+    "naive_mae_pct": 3.801,
+    "improve_pct": -4.0,
+    "dir_hit": 0.556,
+    "calls": 18,
+    "band_cover": 0.722
+   },
+   "2": {
     "n": 12,
-    "mae_pct": 4.443,
-    "naive_mae_pct": 3.712,
-    "improve_pct": -19.7,
-    "dir_hit": 0.5,
+    "mae_pct": 4.431,
+    "naive_mae_pct": 3.974,
+    "improve_pct": -11.5,
+    "dir_hit": 0.583,
     "calls": 12,
-    "band_cover": 0.667
+    "band_cover": 0.75
    }
   }
  },
@@ -163,6 +181,17 @@
    "tw": {
     "n": 6,
     "improve_pct": 5.0
+   }
+  },
+  {
+   "date": "2026-12-22",
+   "base": {
+    "n": 6,
+    "improve_pct": -7.5
+   },
+   "tw": {
+    "n": 6,
+    "improve_pct": 25.4
    }
   }
  ]
