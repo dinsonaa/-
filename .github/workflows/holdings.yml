@@ -1,0 +1,53 @@
+name: 我的持股
+
+# 使用者自己有買的股票（docs/data/holdings_config.json）：現價對買價、技術面、籌碼、提醒條件
+# → docs/data/holdings.json（看板「我的持股」區）。scripts/holdings.py
+# main：資料更新完接著跑，18:20 備用。分支：只印出結果，不存。
+on:
+  workflow_run:
+    workflows: ["更新台股儀表板資料"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "20 10 * * 1-5"   # 台北 18:20（備用）
+  workflow_dispatch: {}
+  push:
+    branches: ["claude/**"]
+    paths: ["scripts/holdings.py", "docs/data/holdings_config.json", ".github/workflows/holdings.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: holdings
+  cancel-in-progress: false
+
+jobs:
+  holdings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 分支測試：只印出結果
+        if: github.ref != 'refs/heads/main'
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python scripts/holdings.py --dry-run
+      - name: 重算持股、存回 main
+        if: github.ref == 'refs/heads/main'
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: |
+          git config user.name "tw-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase -q origin main || true
+          python scripts/holdings.py
+          git add docs/data/holdings.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "我的持股 $(TZ=Asia/Taipei date +'%m/%d %H:%M')"
+          for i in 1 2 3 4 5; do { git pull --rebase -X theirs -q origin main || { git rebase --abort 2>/dev/null; false; }; } && git push -q && exit 0; sleep $((i * 5)); done
+          exit 1

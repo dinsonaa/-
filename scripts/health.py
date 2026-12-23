@@ -102,6 +102,12 @@ def check(t: dt.datetime | None = None) -> dict:
     if (DATA / "validation.json").exists():
         va = ts(read("validation.json").get("generated_at"))
         add("規則驗證（validation.json）", va, va and (t - va) < dt.timedelta(days=9), "每週六更新")
+    if (DATA / "holdings.json").exists():
+        hd = read("holdings.json")
+        hw = ts(hd.get("generated_at"))
+        errs = [f"{x.get('symbol')}：{'；'.join(x['errors'])}" for x in hd.get("holdings") or [] if x.get("errors")]
+        add("我的持股（holdings.json）", hw, hw and stt and hw >= stt - dt.timedelta(hours=1) and not errs, "和資料更新一起",
+            "；".join(errs))
     ho = read("holidays.json")
     add("休市日曆（holidays.json）", ts(ho.get("updated_at")), str(today.year) in (ho.get("years") or []),
         f"要有 {today.year} 年的休市日")
