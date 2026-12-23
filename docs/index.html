@@ -50,13 +50,10 @@
 <body>
 <h1>台股動向儀表板</h1>
 <div class="muted" id="asof">載入中…</div>
-<nav class="nav"><a href="report.html">🧭 每日量化報告（A～I）</a><a href="live.html">📈 即時 K 線</a><a href="predict.html">🎯 盤中預測成績單</a><a href="research.html">🔎 今日 5 檔研究報告</a><a href="track.html">📊 固定五檔預測準確率</a><a href="scorecard.html">🧾 實盤成績單</a></nav>
+<nav class="nav"><a href="report.html">🧭 每日量化報告（A～I）</a><a href="live.html">📈 即時 K 線</a><a href="predict.html">🎯 盤中預測成績單</a><a href="research.html">🔎 今日 5 檔研究報告</a><a href="track.html">📊 固定五檔預測準確率</a><a href="scorecard.html">🧾 實盤成績單</a><a href="holdings.html">💼 我的持股</a></nav>
 <div id="errs"></div>
 <div id="today"><span class="muted">今天的結論載入中…</span></div>
 
-<h2>我的持股 <span class="muted" id="hold-time"></span></h2>
-<div class="muted">買價是你自己說的，沒說的留空（改 data/holdings_config.json）。價格用實際成交價（沒還原權息）。回到買價的機會只是統計，不知道哪一天，也不是投資建議。</div>
-<div class="two" id="holdings"><span class="muted">載入中…</span></div>
 
 <h2>開盤前檢查表 <span class="muted" id="pre-time"></span></h2>
 <div class="card" id="preopen"><span class="muted">載入中…</span></div>
@@ -319,48 +316,6 @@ function table(id, rows, cols, colored = []) {
   fetch(`data/extra.json?t=${Date.now()}`).then((r) => r.json()).then(drawExtra).catch(() => {});
   drawToday();
 })();
-
-// 我的持股：使用者自己有買的股票（holdings.json，scripts/holdings.py 每次資料更新後重算）
-fetch(`data/holdings.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
-  document.getElementById("hold-time").textContent = `（${j.generated_at.slice(5, 16).replace("T", " ")} 更新）`;
-  const sg = (x, d = 2) => x === null || x === undefined ? "–" : `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${(+x).toFixed(d)}</span>`;
-  const n = (x) => x === null || x === undefined ? "–" : (+x).toLocaleString();
-  document.getElementById("holdings").innerHTML = j.holdings.map((h) => {
-    const t = h.tech || {}, v = h.vs_cost, f = h.flows || {}, m = h.margin || {}, rv = h.revenue || {}, va = h.valuation || {};
-    if (!t.close) return `<div class="card"><b>${esc(h.symbol)}</b> 算不出來：${esc((h.errors || []).join("；"))}</div>`;
-    const be = v && v.breakeven;
-    const cost = v ? `買價 <b>${v.cost}</b>（${esc(v.since || "買進日沒填")}），只看股價 ${sg(v.pnl_pct)}%`
-      + (be ? `<br>含息回本價 <b>${be}</b>，算進股利 ${sg(v.pnl_pct_with_dividends)}%；要漲 <b>${v.need_pct_breakeven > 0 ? v.need_pct_breakeven.toFixed(1) + "%" : "0%（已回本）"}</b>`
-          + (v.need_pct_breakeven > 0 ? `（${v.need_ntd_breakeven} 元）` : "") + `<br><span class="muted">${esc(v.breakeven_note || "")}</span>` : "")
-      + `<br><span class="muted">上一次收盤在${be ? "回本價" : "買價"}以上：${esc((be ? v.last_close_at_or_above_breakeven : v.last_close_at_or_above) || "5 年內沒有")}</span>`
-      : `<span class="muted">買價還沒填，填了才會算損益和回本機會</span>`;
-    const odds = v && v.odds && v.odds.length ? `<table><tr><th>幾個交易日內回到${esc(v.odds_basis || "買價")}</th><th>過去走勢</th><th>隨機漫步</th></tr>`
-      + v.odds.map((o) => `<tr><td>${o.days} 天</td><td>${o.history_pct ?? "–"}%</td><td>${o.random_walk_pct ?? "–"}%</td></tr>`).join("")
-      + `</table><div class="muted">${esc(v.odds_note)}</div>` : "";
-    const dr = h.driver;
-    const drv = dr ? `<div><b>主要驅動</b>：${esc(dr.name)} ${dr.last?.close ?? "–"}（${esc(dr.last?.date || "")}，${sg(dr.last?.pct)}%）。${esc(dr.note || "")}</div>` : "";
-    const al = (h.alerts || []).map((a) => `<li class="${a.triggered ? "up" : "muted"}">${a.triggered ? "⚠️ " : ""}${esc(a.name)}：${esc(a.rule)}${a.note ? `（${esc(a.note)}）` : ""}</li>`).join("");
-    const ma = t.ma || {};
-    return `<div class="card"><div><b>${esc(h.name || "")} ${esc(h.symbol)}</b> <span class="muted">${esc(h.industry || "")} ${esc(t.date)}</span></div>`
-      + `<div class="v">${t.close} ${sg(t.chg_pct)}%</div><div>${cost}</div>${odds}`
-      + `<div style="margin-top:6px"><b>技術面</b>：${esc(t.trend)}；均線 5 日 ${ma[5]}、20 日 ${ma[20]}、60 日 ${ma[60]}、120 日 ${ma[120]}、240 日 ${ma[240] ?? "–"}；`
-      + `KD ${t.k}/${t.d}${t.kd_cross ? "，" + esc(t.kd_cross) : ""}${t.kd_zone ? "，" + esc(t.kd_zone) : ""}；RSI ${t.rsi14}；`
-      + `支撐 ${(t.support || []).join("、") || "–"}，壓力 ${(t.resistance || []).join("、") || "–"}；一年高低 ${t.hi52}／${t.lo52}；一年波動 ${t.vol_year_pct}%</div>`
-      + `<div><b>籌碼</b>（張）：外資 5 日 ${sg(f["外資_5d"], 0)}、20 日 ${sg(f["外資_20d"], 0)}；投信 5 日 ${sg(f["投信_5d"], 0)}、20 日 ${sg(f["投信_20d"], 0)}；`
-      + `自營商 5 日 ${sg(f["自營商_5d"], 0)}；融資餘額 ${n(m.margin_balance)}（20 日 ${sg(m.margin_chg_20d, 0)}）</div>`
-      + drv + (h.is_etf ? "" : `<div><b>基本面</b>：${esc(rv.ym || "")} 營收 ${rv.revenue_100m ?? "–"} 億，年增 ${sg(rv.yoy_pct, 1)}%、月增 ${sg(rv.mom_pct, 1)}%；`
-      + `本益比 ${va.per ?? "–"}（一年中 ${va.per_pctile_1y ?? "–"}% 位置）、淨值比 ${va.pbr ?? "–"}、殖利率 ${va.yield_pct ?? "–"}%</div>`)
-      + `<div style="margin-top:6px"><b>提醒條件</b><ul>${al}</ul></div>`
-      + ((h.verify || []).length ? `<details><summary>這些訊號在這檔有沒有用（過去 5 年驗證）</summary>`
-        + `<table><tr><th>訊號</th><th>次數</th><th>20 天後平均</th><th>平常</th><th>上漲比例</th><th>判斷</th></tr>`
-        + h.verify.map((x) => { const r = x.horizons.find((y) => y.days === 20) || {};
-            return `<tr><td>${esc(x.label)}</td><td>${r.n ?? 0}</td><td>${sg(r.mean_pct)}%</td><td>${sg(r.base_mean_pct)}%</td>`
-              + `<td>${r.up_pct ?? "–"}%（平常 ${r.base_up_pct ?? "–"}%）</td><td>${esc(r.verdict || "")}</td></tr>`; }).join("")
-        + `</table><div class="muted">${esc(h.verify_note || "")} 5 天的結果在 holdings.json。</div></details>` : "")
-      + ((h.news || []).length ? `<details><summary>最近新聞標題</summary><ul>${h.news.map((x) => `<li>${esc(x.title)}</li>`).join("")}</ul></details>` : "")
-      + `</div>`;
-  }).join("");
-}).catch(() => { document.getElementById("holdings").innerHTML = `<span class="muted">持股資料還沒產生</span>`; });
 
 // 最上面「今天一句話」：把開盤前檢查、量化報告、當沖回測的結論放在一起，手機上不用往下滑也知道今天該不該動
 async function drawToday() {
