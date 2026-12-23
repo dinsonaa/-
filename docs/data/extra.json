@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-23T08:25+08:00",
- "trade_date": "2026-12-22",
+ "generated_at": "2026-12-23T15:40+08:00",
+ "trade_date": "2026-12-23",
  "margin": {
   "date": "2026-12-22",
   "margin_lots": 8503634.0,
@@ -45,50 +45,50 @@
   ]
  },
  "futures_inst": {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "rows": [
    {
     "who": "外資",
-    "long_oi": 3849,
-    "short_oi": 109015,
-    "net_oi": -105166,
-    "net_deal": 2373
+    "long_oi": 6379,
+    "short_oi": 104982,
+    "net_oi": -98603,
+    "net_deal": 6938
    },
    {
     "who": "投信",
-    "long_oi": 103623,
-    "short_oi": 3369,
-    "net_oi": 100254,
-    "net_deal": -2132
+    "long_oi": 100258,
+    "short_oi": 3893,
+    "net_oi": 96365,
+    "net_deal": -3889
    },
    {
     "who": "自營商",
-    "long_oi": 1326,
-    "short_oi": 4603,
-    "net_oi": -3277,
-    "net_deal": 13
+    "long_oi": 2354,
+    "short_oi": 4437,
+    "net_oi": -2083,
+    "net_deal": 1325
    }
   ]
  },
  "options": {
-  "date": "2026-12-22",
-  "pc_volume": 89.7,
-  "pc_oi": 61.4,
-  "call_oi": 122204,
-  "put_oi": 74973,
-  "foreign_call_net": 14333,
-  "foreign_put_net": -2852,
-  "inst_date": "2026-12-22"
+  "date": "2026-12-23",
+  "pc_volume": 68.2,
+  "pc_oi": 43.7,
+  "call_oi": 209921,
+  "put_oi": 91674,
+  "foreign_call_net": 13493,
+  "foreign_put_net": -262,
+  "inst_date": "2026-12-23"
  },
  "tpex": {
-  "date": "2026-12-22",
-  "close": 304.01,
-  "chg": -0.79,
-  "pct": -0.26,
-  "foreign_yi": -26.71,
-  "trust_yi": 31.43,
-  "dealer_yi": 0.42,
-  "inst_date": "2026-12-22"
+  "date": "2026-12-23",
+  "close": 289.94,
+  "chg": -14.07,
+  "pct": -4.63,
+  "foreign_yi": -44.8,
+  "trust_yi": -5.27,
+  "dealer_yi": -10.08,
+  "inst_date": "2026-12-23"
  },
  "macro": {
   "us10y": {
@@ -168,13 +168,6 @@
  "news": {
   "count": 163,
   "watch": [
-   {
-    "date": "2026-12-22",
-    "symbol": "2327",
-    "name": "國巨*",
-    "title": "本公司網路資安事件說明",
-    "watch": true
-   },
    {
     "date": "2026-12-22",
     "symbol": "3661",
@@ -312,13 +305,6 @@
   "latest": [
    {
     "date": "2026-12-22",
-    "symbol": "2327",
-    "name": "國巨*",
-    "title": "本公司網路資安事件說明",
-    "watch": true
-   },
-   {
-    "date": "2026-12-22",
     "symbol": "3661",
     "name": "世芯-KY",
     "title": "本公司取得供營業用機器設備公告",
@@ -413,6 +399,13 @@
     "symbol": "3037",
     "name": "欣興",
     "title": "更正本公司115/12/11庫藏股買回達一定標準申報",
+    "watch": true
+   },
+   {
+    "date": "2026-12-22",
+    "symbol": "3037",
+    "name": "欣興",
+    "title": "更正本公司115/12/16庫藏股買回達一定標準申報",
     "watch": true
    }
   ]
@@ -545,22 +538,22 @@
    "published": "2026-12-11"
   },
   {
-   "symbol": "3529",
-   "name": "力旺",
+   "symbol": "6446",
+   "name": "藥華藥",
    "month": "2026-11",
-   "revenue_yi": 3.8,
-   "mom": -47.8,
-   "yoy": 9.7,
-   "published": "2026-12-08"
+   "revenue_yi": 31.4,
+   "mom": 10.6,
+   "yoy": 102.0,
+   "published": "2026-12-05"
   },
   {
-   "symbol": "2379",
-   "name": "瑞昱",
+   "symbol": "5388",
+   "name": "中磊",
    "month": "2026-11",
-   "revenue_yi": 137.8,
-   "mom": 15.1,
-   "yoy": 55.1,
-   "published": "2026-12-07"
+   "revenue_yi": 75.3,
+   "mom": 0.3,
+   "yoy": 55.0,
+   "published": "2026-12-08"
   },
   {
    "symbol": "7765",
@@ -569,6 +562,15 @@
    "revenue_yi": 2.3,
    "mom": 21.5,
    "yoy": 30.0,
+   "published": "2026-12-07"
+  },
+  {
+   "symbol": "2379",
+   "name": "瑞昱",
+   "month": "2026-11",
+   "revenue_yi": 137.8,
+   "mom": 15.1,
+   "yoy": 55.1,
    "published": "2026-12-07"
   }
  ],
