@@ -1,13 +1,14 @@
 {
- "generated_at": "2026-12-24T01:49+08:00",
+ "generated_at": "2026-12-24T07:48+08:00",
  "note": "買價是你自己說的。價格用實際成交價（沒還原權息）。回到買價的機會只是統計，不知道哪一天，也不是投資建議。",
  "holdings": [
   {
    "symbol": "2353",
    "cost": 54,
    "shares": null,
-   "since": null,
-   "source": "12/23 你說宏碁買在 54 元",
+   "since": "2024-05-30",
+   "source": "你說宏碁 2024/05/30 買在 54 元，打算不認賠、繼續等",
+   "is_etf": false,
    "errors": [],
    "name": "宏碁",
    "industry": "電子工業",
@@ -238,43 +239,6 @@
     }
    ],
    "verify_note": "用這檔自己過去 5 年（2021-11-25 起）：訊號那天收盤後才知道，所以隔天開盤買，看 5、20 個交易日後收盤的漲跌（還原權息），跟「任何一天隔天開盤買」比。重疊的訊號只算一次。差距要大到 2 個標準誤以上、而且至少 20 次，才算看得出來。現股買賣一次的成本約 0.585%（扣成本平均另外列）。",
-   "vs_cost": {
-    "cost": 54,
-    "close": 28.7,
-    "pnl_pct": -46.85,
-    "need_pct": 88.15,
-    "need_ntd": 25.3,
-    "last_close_at_or_above": "2024-05-28",
-    "days_in_5y_at_or_above": 5,
-    "days_in_5y": 1232,
-    "odds": [
-     {
-      "days": 20,
-      "history_pct": 0.0,
-      "history_samples": 1212,
-      "random_walk_pct": 0.0
-     },
-     {
-      "days": 60,
-      "history_pct": 0.0,
-      "history_samples": 1172,
-      "random_walk_pct": 0.2
-     },
-     {
-      "days": 120,
-      "history_pct": 0.0,
-      "history_samples": 1112,
-      "random_walk_pct": 3.0
-     },
-     {
-      "days": 250,
-      "history_pct": 9.9,
-      "history_samples": 982,
-      "random_walk_pct": 13.3
-     }
-    ],
-    "odds_note": "「過去走勢」是這檔過去 5 年任何一天起算、之後 N 個交易日內收盤漲到同樣幅度的比例；「隨機漫步」是用最近一年的波動、假設不漲不跌算的碰到機率。兩個都只是統計，不代表這次會發生，也不知道哪一天。"
-   },
    "flows": {
     "date": "2026-12-23",
     "外資_5d": 10531,
@@ -293,20 +257,6 @@
     "margin_chg_20d": -2394,
     "short_balance": 1076,
     "short_chg_20d": -19
-   },
-   "revenue": {
-    "ym": "2026-11",
-    "revenue_100m": 305.68,
-    "yoy_pct": 24.3,
-    "mom_pct": 15.8
-   },
-   "valuation": {
-    "date": "2026-12-23",
-    "per": 14.21,
-    "pbr": 1.08,
-    "yield_pct": 4.53,
-    "per_pctile_1y": 9,
-    "pbr_pctile_1y": 24
    },
    "dividends": [
     {
@@ -328,6 +278,67 @@
      "ex_date": "2026-06-17"
     }
    ],
+   "revenue": {
+    "ym": "2026-11",
+    "revenue_100m": 305.68,
+    "yoy_pct": 24.3,
+    "mom_pct": 15.8
+   },
+   "valuation": {
+    "date": "2026-12-23",
+    "per": 14.21,
+    "pbr": 1.08,
+    "yield_pct": 4.53,
+    "per_pctile_1y": 9,
+    "pbr_pctile_1y": 24
+   },
+   "vs_cost": {
+    "cost": 54,
+    "close": 28.7,
+    "pnl_pct": -46.85,
+    "need_pct": 88.15,
+    "need_ntd": 25.3,
+    "since": "2024-05-30",
+    "cash_dividends_since_buy": 4.6,
+    "breakeven": 49.7,
+    "breakeven_note": "已算進買進後領的現金股利 4.6 元、買賣手續費 0.1425%、證交稅 0.3%",
+    "pnl_pct_with_dividends": -38.66,
+    "need_pct_breakeven": 73.17,
+    "need_ntd_breakeven": 21.0,
+    "last_close_at_or_above": "2024-05-28",
+    "days_in_5y_at_or_above": 5,
+    "days_in_5y": 1232,
+    "last_close_at_or_above_breakeven": "2024-06-17",
+    "odds_basis": "含息回本價",
+    "odds": [
+     {
+      "days": 20,
+      "history_pct": 0.0,
+      "history_samples": 1212,
+      "random_walk_pct": 0.0
+     },
+     {
+      "days": 60,
+      "history_pct": 0.0,
+      "history_samples": 1172,
+      "random_walk_pct": 0.8
+     },
+     {
+      "days": 120,
+      "history_pct": 0.0,
+      "history_samples": 1112,
+      "random_walk_pct": 6.0
+     },
+     {
+      "days": 250,
+      "history_pct": 23.0,
+      "history_samples": 982,
+      "random_walk_pct": 19.2
+     }
+    ],
+    "odds_note": "回到含息回本價的機會。「過去走勢」是這檔過去 5 年任何一天起算、之後 N 個交易日內收盤漲到同樣幅度的比例；「隨機漫步」是用最近一年的波動、假設不漲不跌算的碰到機率。兩個都只是統計，不代表這次會發生，也不知道哪一天。",
+    "breakeven_with_dividends": 49.4
+   },
    "news": [
     {
      "title": "施振榮倡AI第六層「智慧」，看好台灣延伸至應用服務",
@@ -351,6 +362,11 @@
     }
    ],
    "alerts": [
+    {
+     "name": "回到回本價",
+     "rule": "收盤 ≥ 含息回本價 49.7",
+     "triggered": false
+    },
     {
      "name": "回到買價",
      "rule": "收盤 ≥ 買價 54",
@@ -386,11 +402,387 @@
    ]
   },
   {
+   "symbol": "00830",
+   "cost": 88.7,
+   "shares": null,
+   "since": "2026-09-30",
+   "source": "你的券商庫存：2026/09/30 買在 88.7 元",
+   "is_etf": true,
+   "errors": [],
+   "name": "國泰費城半導體",
+   "industry": "ETF",
+   "market": "上市",
+   "tech": {
+    "date": "2026-12-23",
+    "close": 69.75,
+    "chg_pct": -3.66,
+    "ma": {
+     "5": 71.75,
+     "20": 68.4,
+     "60": 76.0,
+     "120": 80.65,
+     "240": 74.9
+    },
+    "trend": "整理",
+    "k": 70.7,
+    "d": 65.6,
+    "kd_cross": "",
+    "kd_zone": "",
+    "rsi14": 49.4,
+    "support": [
+     66.65,
+     62.95
+    ],
+    "resistance": [
+     73.8,
+     75.35
+    ],
+    "hi52": 102.2,
+    "lo52": 51.3,
+    "vol_ratio_5_20": 0.81,
+    "vol_daily_pct": 3.07,
+    "vol_year_pct": 48.5
+   },
+   "verify": [
+    {
+     "key": "kd_golden",
+     "label": "KD 黃金交叉（全部）",
+     "signals": 98,
+     "last": "2026-12-17",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 89,
+       "mean_pct": 0.159,
+       "up_pct": 48.3,
+       "base_mean_pct": 0.56,
+       "base_up_pct": 55.4,
+       "diff_pct": -0.401,
+       "t": -0.95,
+       "net_mean_pct": -0.226,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 43,
+       "mean_pct": 1.761,
+       "up_pct": 58.1,
+       "base_mean_pct": 2.393,
+       "base_up_pct": 59.1,
+       "diff_pct": -0.632,
+       "t": -0.47,
+       "net_mean_pct": 1.376,
+       "verdict": "跟平常差不多，沒有用"
+      }
+     ]
+    },
+    {
+     "key": "kd_golden_low",
+     "label": "KD 黃金交叉在 20 以下",
+     "signals": 27,
+     "last": "2026-11-10",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 24,
+       "mean_pct": 0.061,
+       "up_pct": 41.7,
+       "base_mean_pct": 0.56,
+       "base_up_pct": 55.4,
+       "diff_pct": -0.499,
+       "t": -0.5,
+       "net_mean_pct": -0.324,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 18,
+       "mean_pct": 1.251,
+       "up_pct": 44.4,
+       "base_mean_pct": 2.393,
+       "base_up_pct": 59.1,
+       "diff_pct": -1.141,
+       "t": -0.44,
+       "net_mean_pct": 0.866,
+       "verdict": "只有 18 次，太少，看不出來"
+      }
+     ]
+    },
+    {
+     "key": "kd_death",
+     "label": "KD 死亡交叉（全部）",
+     "signals": 98,
+     "last": "2026-12-08",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 89,
+       "mean_pct": 1.154,
+       "up_pct": 62.9,
+       "base_mean_pct": 0.56,
+       "base_up_pct": 55.4,
+       "diff_pct": 0.594,
+       "t": 1.11,
+       "net_mean_pct": 0.769,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 44,
+       "mean_pct": 2.649,
+       "up_pct": 63.6,
+       "base_mean_pct": 2.393,
+       "base_up_pct": 59.1,
+       "diff_pct": 0.257,
+       "t": 0.18,
+       "net_mean_pct": 2.264,
+       "verdict": "跟平常差不多，沒有用"
+      }
+     ]
+    },
+    {
+     "key": "kd_death_high",
+     "label": "KD 死亡交叉在 80 以上",
+     "signals": 49,
+     "last": "2026-10-08",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 45,
+       "mean_pct": 0.818,
+       "up_pct": 62.2,
+       "base_mean_pct": 0.56,
+       "base_up_pct": 55.4,
+       "diff_pct": 0.259,
+       "t": 0.31,
+       "net_mean_pct": 0.433,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 30,
+       "mean_pct": 2.594,
+       "up_pct": 63.3,
+       "base_mean_pct": 2.393,
+       "base_up_pct": 59.1,
+       "diff_pct": 0.202,
+       "t": 0.11,
+       "net_mean_pct": 2.209,
+       "verdict": "跟平常差不多，沒有用"
+      }
+     ]
+    },
+    {
+     "key": "ma60_up",
+     "label": "收盤站上 60 日線",
+     "signals": 36,
+     "last": "2026-09-22",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 32,
+       "mean_pct": -0.344,
+       "up_pct": 40.6,
+       "base_mean_pct": 0.56,
+       "base_up_pct": 55.4,
+       "diff_pct": -0.903,
+       "t": -1.03,
+       "net_mean_pct": -0.729,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 19,
+       "mean_pct": 0.034,
+       "up_pct": 42.1,
+       "base_mean_pct": 2.393,
+       "base_up_pct": 59.1,
+       "diff_pct": -2.359,
+       "t": -1.17,
+       "net_mean_pct": -0.351,
+       "verdict": "只有 19 次，太少，看不出來"
+      }
+     ]
+    },
+    {
+     "key": "ma60_down",
+     "label": "收盤跌破 60 日線",
+     "signals": 36,
+     "last": "2026-10-15",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 31,
+       "mean_pct": 0.669,
+       "up_pct": 64.5,
+       "base_mean_pct": 0.56,
+       "base_up_pct": 55.4,
+       "diff_pct": 0.109,
+       "t": 0.17,
+       "net_mean_pct": 0.284,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 17,
+       "mean_pct": 0.372,
+       "up_pct": 47.1,
+       "base_mean_pct": 2.393,
+       "base_up_pct": 59.1,
+       "diff_pct": -2.02,
+       "t": -1.06,
+       "net_mean_pct": -0.013,
+       "verdict": "只有 17 次，太少，看不出來"
+      }
+     ]
+    }
+   ],
+   "verify_note": "用這檔自己過去 5 年（2021-11-25 起）：訊號那天收盤後才知道，所以隔天開盤買，看 5、20 個交易日後收盤的漲跌（還原權息），跟「任何一天隔天開盤買」比。重疊的訊號只算一次。差距要大到 2 個標準誤以上、而且至少 20 次，才算看得出來。現股買賣一次的成本約 0.385%（扣成本平均另外列）。",
+   "flows": {
+    "date": "2026-12-23",
+    "外資_5d": 3023,
+    "外資_20d": 25467,
+    "外資_streak": -2,
+    "投信_5d": 0,
+    "投信_20d": -36,
+    "投信_streak": 0,
+    "自營商_5d": 5928,
+    "自營商_20d": 3952,
+    "自營商_streak": 4
+   },
+   "margin": {
+    "date": "2026-12-23",
+    "margin_balance": 7303,
+    "margin_chg_20d": -4227,
+    "short_balance": 140,
+    "short_chg_20d": 40
+   },
+   "dividends": [
+    {
+     "year": "113",
+     "cash": 1.51,
+     "stock": 0.0,
+     "ex_date": "2024-01-17"
+    },
+    {
+     "year": "114",
+     "cash": 3.96,
+     "stock": 0.0,
+     "ex_date": "2025-01-17"
+    },
+    {
+     "year": "115",
+     "cash": 9.0,
+     "stock": 0.0,
+     "ex_date": "2026-01-20"
+    }
+   ],
+   "driver": {
+    "name": "費城半導體指數（前一晚美股收盤）",
+    "last": {
+     "date": "2026-12-23",
+     "close": 9831.26,
+     "pct": 1.75
+    },
+    "days": 250,
+    "corr": 0.72,
+    "beta": 0.63,
+    "note": "過去一年這檔每天的漲跌和前一晚費半的相關 0.72，費半漲 1% 這檔平均約漲 0.63%（差的部分主要是台股交易時間和匯率）。"
+   },
+   "vs_cost": {
+    "cost": 88.7,
+    "close": 69.75,
+    "pnl_pct": -21.36,
+    "need_pct": 27.17,
+    "need_ntd": 18.95,
+    "since": "2026-09-30",
+    "cash_dividends_since_buy": 0,
+    "breakeven": 89.04,
+    "breakeven_note": "已算進買進後領的現金股利 0 元、買賣手續費 0.1425%、證交稅 0.1%",
+    "pnl_pct_with_dividends": -21.67,
+    "need_pct_breakeven": 27.66,
+    "need_ntd_breakeven": 19.29,
+    "last_close_at_or_above": "2026-10-12",
+    "days_in_5y_at_or_above": 40,
+    "days_in_5y": 1232,
+    "last_close_at_or_above_breakeven": "2026-10-12",
+    "odds_basis": "含息回本價",
+    "odds": [
+     {
+      "days": 20,
+      "history_pct": 1.2,
+      "history_samples": 1212,
+      "random_walk_pct": 7.5
+     },
+     {
+      "days": 60,
+      "history_pct": 13.1,
+      "history_samples": 1172,
+      "random_walk_pct": 30.5
+     },
+     {
+      "days": 120,
+      "history_pct": 46.3,
+      "history_samples": 1112,
+      "random_walk_pct": 46.8
+     },
+     {
+      "days": 250,
+      "history_pct": 70.6,
+      "history_samples": 982,
+      "random_walk_pct": 61.5
+     }
+    ],
+    "odds_note": "回到含息回本價的機會。「過去走勢」是這檔過去 5 年任何一天起算、之後 N 個交易日內收盤漲到同樣幅度的比例；「隨機漫步」是用最近一年的波動、假設不漲不跌算的碰到機率。兩個都只是統計，不代表這次會發生，也不知道哪一天。"
+   },
+   "news": [],
+   "alerts": [
+    {
+     "name": "回到回本價",
+     "rule": "收盤 ≥ 含息回本價 89.04",
+     "triggered": false
+    },
+    {
+     "name": "回到買價",
+     "rule": "收盤 ≥ 買價 88.7",
+     "triggered": false
+    },
+    {
+     "name": "跌破支撐",
+     "rule": "收盤 < 近期支撐 66.65",
+     "triggered": false
+    },
+    {
+     "name": "季線",
+     "rule": "收盤 < 60 日線 76.0",
+     "triggered": true
+    },
+    {
+     "name": "突破壓力",
+     "rule": "收盤 > 近期壓力 73.8",
+     "triggered": false
+    },
+    {
+     "name": "KD 交叉",
+     "rule": "K 和 D 今天交叉",
+     "triggered": false,
+     "note": "驗證：跟平常差不多，沒有用（過去 5 年 43 次，20 天後平均 1.761%，平常 2.393%）"
+    },
+    {
+     "name": "外資連賣",
+     "rule": "外資連續 3 天以上賣超",
+     "triggered": false,
+     "note": "目前連續 2 天賣"
+    }
+   ]
+  },
+  {
    "symbol": "8462",
    "cost": null,
    "shares": null,
    "since": null,
    "source": "12/23 你說有買，買價還沒給",
+   "is_etf": false,
    "errors": [],
    "name": "柏文",
    "industry": "觀光事業",
@@ -640,20 +1032,6 @@
     "short_balance": 9,
     "short_chg_20d": 4
    },
-   "revenue": {
-    "ym": "2026-11",
-    "revenue_100m": 6.25,
-    "yoy_pct": 16.1,
-    "mom_pct": -0.3
-   },
-   "valuation": {
-    "date": "2026-12-23",
-    "per": 13.49,
-    "pbr": 4.68,
-    "yield_pct": 4.7,
-    "per_pctile_1y": 10,
-    "pbr_pctile_1y": 34
-   },
    "dividends": [
     {
      "year": "112年",
@@ -674,6 +1052,20 @@
      "ex_date": "2026-06-18"
     }
    ],
+   "revenue": {
+    "ym": "2026-11",
+    "revenue_100m": 6.25,
+    "yoy_pct": 16.1,
+    "mom_pct": -0.3
+   },
+   "valuation": {
+    "date": "2026-12-23",
+    "per": 13.49,
+    "pbr": 4.68,
+    "yield_pct": 4.7,
+    "per_pctile_1y": 10,
+    "pbr_pctile_1y": 34
+   },
    "news": [
     {
      "title": "【公告】柏文 2026年11月合併營收6.25億元 年增16.13%",
