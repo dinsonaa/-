@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T19:04+08:00",
+ "generated_at": "2026-12-23T19:13+08:00",
  "note": "買價是你自己說的。價格用實際成交價（沒還原權息）。回到買價的機會只是統計，不知道哪一天，也不是投資建議。",
  "holdings": [
   {
@@ -43,6 +43,201 @@
     "vol_daily_pct": 2.66,
     "vol_year_pct": 42.1
    },
+   "verify": [
+    {
+     "key": "kd_golden",
+     "label": "KD 黃金交叉（全部）",
+     "signals": 109,
+     "last": "2026-12-16",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 92,
+       "mean_pct": -0.407,
+       "up_pct": 44.6,
+       "base_mean_pct": 0.088,
+       "base_up_pct": 50.3,
+       "diff_pct": -0.495,
+       "t": -1.05,
+       "net_mean_pct": -0.992,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 43,
+       "mean_pct": -0.502,
+       "up_pct": 41.9,
+       "base_mean_pct": 0.876,
+       "base_up_pct": 48.6,
+       "diff_pct": -1.379,
+       "t": -1.04,
+       "net_mean_pct": -1.087,
+       "verdict": "跟平常差不多，沒有用"
+      }
+     ]
+    },
+    {
+     "key": "kd_golden_low",
+     "label": "KD 黃金交叉在 20 以下",
+     "signals": 38,
+     "last": "2026-12-16",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 35,
+       "mean_pct": -0.489,
+       "up_pct": 51.4,
+       "base_mean_pct": 0.088,
+       "base_up_pct": 50.3,
+       "diff_pct": -0.577,
+       "t": -0.68,
+       "net_mean_pct": -1.074,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 23,
+       "mean_pct": 0.466,
+       "up_pct": 39.1,
+       "base_mean_pct": 0.876,
+       "base_up_pct": 48.6,
+       "diff_pct": -0.41,
+       "t": -0.19,
+       "net_mean_pct": -0.119,
+       "verdict": "跟平常差不多，沒有用"
+      }
+     ]
+    },
+    {
+     "key": "kd_death",
+     "label": "KD 死亡交叉（全部）",
+     "signals": 108,
+     "last": "2026-12-11",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 91,
+       "mean_pct": -0.371,
+       "up_pct": 49.5,
+       "base_mean_pct": 0.088,
+       "base_up_pct": 50.3,
+       "diff_pct": -0.459,
+       "t": -1.05,
+       "net_mean_pct": -0.956,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 43,
+       "mean_pct": -0.745,
+       "up_pct": 48.8,
+       "base_mean_pct": 0.876,
+       "base_up_pct": 48.6,
+       "diff_pct": -1.621,
+       "t": -1.45,
+       "net_mean_pct": -1.33,
+       "verdict": "跟平常差不多，沒有用"
+      }
+     ]
+    },
+    {
+     "key": "kd_death_high",
+     "label": "KD 死亡交叉在 80 以上",
+     "signals": 23,
+     "last": "2026-08-17",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 19,
+       "mean_pct": 0.339,
+       "up_pct": 57.9,
+       "base_mean_pct": 0.088,
+       "base_up_pct": 50.3,
+       "diff_pct": 0.25,
+       "t": 0.24,
+       "net_mean_pct": -0.246,
+       "verdict": "只有 19 次，太少，看不出來"
+      },
+      {
+       "days": 20,
+       "n": 13,
+       "mean_pct": 0.68,
+       "up_pct": 53.8,
+       "base_mean_pct": 0.876,
+       "base_up_pct": 48.6,
+       "diff_pct": -0.196,
+       "t": -0.08,
+       "net_mean_pct": 0.095,
+       "verdict": "只有 13 次，太少，看不出來"
+      }
+     ]
+    },
+    {
+     "key": "ma60_up",
+     "label": "收盤站上 60 日線",
+     "signals": 52,
+     "last": "2026-09-16",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 40,
+       "mean_pct": -1.083,
+       "up_pct": 30.0,
+       "base_mean_pct": 0.088,
+       "base_up_pct": 50.3,
+       "diff_pct": -1.172,
+       "t": -1.6,
+       "net_mean_pct": -1.668,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 23,
+       "mean_pct": 0.349,
+       "up_pct": 34.8,
+       "base_mean_pct": 0.876,
+       "base_up_pct": 48.6,
+       "diff_pct": -0.527,
+       "t": -0.18,
+       "net_mean_pct": -0.236,
+       "verdict": "跟平常差不多，沒有用"
+      }
+     ]
+    },
+    {
+     "key": "ma60_down",
+     "label": "收盤跌破 60 日線",
+     "signals": 52,
+     "last": "2026-10-30",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 37,
+       "mean_pct": -0.453,
+       "up_pct": 35.1,
+       "base_mean_pct": 0.088,
+       "base_up_pct": 50.3,
+       "diff_pct": -0.541,
+       "t": -0.81,
+       "net_mean_pct": -1.038,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 23,
+       "mean_pct": 1.608,
+       "up_pct": 43.5,
+       "base_mean_pct": 0.876,
+       "base_up_pct": 48.6,
+       "diff_pct": 0.732,
+       "t": 0.35,
+       "net_mean_pct": 1.023,
+       "verdict": "跟平常差不多，沒有用"
+      }
+     ]
+    }
+   ],
+   "verify_note": "用這檔自己過去 5 年（2021-11-24 起）：訊號那天收盤後才知道，所以隔天開盤買，看 5、20 個交易日後收盤的漲跌（還原權息），跟「任何一天隔天開盤買」比。重疊的訊號只算一次。差距要大到 2 個標準誤以上、而且至少 20 次，才算看得出來。現股買賣一次的成本約 0.585%（扣成本平均另外列）。",
    "vs_cost": {
     "cost": 54,
     "close": 28.7,
@@ -180,7 +375,7 @@
      "name": "KD 交叉",
      "rule": "K 和 D 今天交叉",
      "triggered": false,
-     "note": ""
+     "note": "驗證：跟平常差不多，沒有用（過去 5 年 43 次，20 天後平均 -0.502%，平常 0.876%）"
     },
     {
      "name": "外資連賣",
@@ -231,6 +426,201 @@
     "vol_daily_pct": 1.62,
     "vol_year_pct": 25.6
    },
+   "verify": [
+    {
+     "key": "kd_golden",
+     "label": "KD 黃金交叉（全部）",
+     "signals": 100,
+     "last": "2026-12-23",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 88,
+       "mean_pct": 0.423,
+       "up_pct": 45.5,
+       "base_mean_pct": 0.07,
+       "base_up_pct": 42.4,
+       "diff_pct": 0.353,
+       "t": 0.74,
+       "net_mean_pct": -0.162,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 45,
+       "mean_pct": 0.854,
+       "up_pct": 53.3,
+       "base_mean_pct": 0.577,
+       "base_up_pct": 47.9,
+       "diff_pct": 0.276,
+       "t": 0.29,
+       "net_mean_pct": 0.269,
+       "verdict": "跟平常差不多，沒有用"
+      }
+     ]
+    },
+    {
+     "key": "kd_golden_low",
+     "label": "KD 黃金交叉在 20 以下",
+     "signals": 33,
+     "last": "2026-09-17",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 31,
+       "mean_pct": -0.112,
+       "up_pct": 48.4,
+       "base_mean_pct": 0.07,
+       "base_up_pct": 42.4,
+       "diff_pct": -0.182,
+       "t": -0.23,
+       "net_mean_pct": -0.697,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 21,
+       "mean_pct": 0.385,
+       "up_pct": 47.6,
+       "base_mean_pct": 0.577,
+       "base_up_pct": 47.9,
+       "diff_pct": -0.192,
+       "t": -0.13,
+       "net_mean_pct": -0.2,
+       "verdict": "跟平常差不多，沒有用"
+      }
+     ]
+    },
+    {
+     "key": "kd_death",
+     "label": "KD 死亡交叉（全部）",
+     "signals": 99,
+     "last": "2026-12-14",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 89,
+       "mean_pct": -0.173,
+       "up_pct": 43.8,
+       "base_mean_pct": 0.07,
+       "base_up_pct": 42.4,
+       "diff_pct": -0.243,
+       "t": -0.63,
+       "net_mean_pct": -0.758,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 43,
+       "mean_pct": 0.331,
+       "up_pct": 44.2,
+       "base_mean_pct": 0.577,
+       "base_up_pct": 47.9,
+       "diff_pct": -0.246,
+       "t": -0.22,
+       "net_mean_pct": -0.254,
+       "verdict": "跟平常差不多，沒有用"
+      }
+     ]
+    },
+    {
+     "key": "kd_death_high",
+     "label": "KD 死亡交叉在 80 以上",
+     "signals": 15,
+     "last": "2026-12-14",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 15,
+       "mean_pct": -1.436,
+       "up_pct": 33.3,
+       "base_mean_pct": 0.07,
+       "base_up_pct": 42.4,
+       "diff_pct": -1.506,
+       "t": -1.3,
+       "net_mean_pct": -2.021,
+       "verdict": "只有 15 次，太少，看不出來"
+      },
+      {
+       "days": 20,
+       "n": 11,
+       "mean_pct": -0.305,
+       "up_pct": 36.4,
+       "base_mean_pct": 0.577,
+       "base_up_pct": 47.9,
+       "diff_pct": -0.882,
+       "t": -0.32,
+       "net_mean_pct": -0.89,
+       "verdict": "只有 11 次，太少，看不出來"
+      }
+     ]
+    },
+    {
+     "key": "ma60_up",
+     "label": "收盤站上 60 日線",
+     "signals": 37,
+     "last": "2026-12-21",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 30,
+       "mean_pct": -0.322,
+       "up_pct": 36.7,
+       "base_mean_pct": 0.07,
+       "base_up_pct": 42.4,
+       "diff_pct": -0.392,
+       "t": -0.52,
+       "net_mean_pct": -0.907,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 20,
+       "mean_pct": 0.909,
+       "up_pct": 40.0,
+       "base_mean_pct": 0.577,
+       "base_up_pct": 47.9,
+       "diff_pct": 0.332,
+       "t": 0.19,
+       "net_mean_pct": 0.324,
+       "verdict": "跟平常差不多，沒有用"
+      }
+     ]
+    },
+    {
+     "key": "ma60_down",
+     "label": "收盤跌破 60 日線",
+     "signals": 37,
+     "last": "2026-12-15",
+     "horizons": [
+      {
+       "days": 5,
+       "n": 31,
+       "mean_pct": 0.628,
+       "up_pct": 41.9,
+       "base_mean_pct": 0.07,
+       "base_up_pct": 42.4,
+       "diff_pct": 0.558,
+       "t": 0.76,
+       "net_mean_pct": 0.043,
+       "verdict": "跟平常差不多，沒有用"
+      },
+      {
+       "days": 20,
+       "n": 21,
+       "mean_pct": 0.602,
+       "up_pct": 42.9,
+       "base_mean_pct": 0.577,
+       "base_up_pct": 47.9,
+       "diff_pct": 0.025,
+       "t": 0.01,
+       "net_mean_pct": 0.017,
+       "verdict": "跟平常差不多，沒有用"
+      }
+     ]
+    }
+   ],
+   "verify_note": "用這檔自己過去 5 年（2021-11-24 起）：訊號那天收盤後才知道，所以隔天開盤買，看 5、20 個交易日後收盤的漲跌（還原權息），跟「任何一天隔天開盤買」比。重疊的訊號只算一次。差距要大到 2 個標準誤以上、而且至少 20 次，才算看得出來。現股買賣一次的成本約 0.585%（扣成本平均另外列）。",
    "flows": {
     "date": "2026-12-23",
     "外資_5d": 53,
@@ -326,7 +716,7 @@
      "name": "KD 交叉",
      "rule": "K 和 D 今天交叉",
      "triggered": true,
-     "note": "黃金交叉（K 往上穿過 D）"
+     "note": "黃金交叉（K 往上穿過 D）；驗證：跟平常差不多，沒有用（過去 5 年 45 次，20 天後平均 0.854%，平常 0.577%）"
     },
     {
      "name": "外資連賣",
