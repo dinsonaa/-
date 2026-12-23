@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T14:38+08:00",
+ "generated_at": "2026-12-23T15:07+08:00",
  "note": "這裡只算開始實際記錄以後的日子（不是回測）。範圍是 95% 可信範圍：整個在 0 以上才算看得出有賺，包含 0 就是還看不出來。「還要幾天」是照目前的平均和起伏粗估，平均很接近 0 時會很大，代表可能根本沒有優勢。天數少的時候結果主要是運氣，不要拿來加碼。",
  "sections": [
   {
@@ -425,17 +425,17 @@
     {
      "key": "gap_hit",
      "label": "有方向的日子開盤方向猜對",
-     "n": 0,
+     "n": 1,
      "unit": "%",
-     "mean": null,
-     "lo": null,
-     "hi": null,
+     "mean": 100.0,
+     "lo": 20.7,
+     "hi": 100.0,
      "days_needed": null,
-     "verdict": "還沒有紀錄",
+     "verdict": "才 1 次，結果主要是運氣，還不能判斷",
      "backtest": 94.5,
      "backtest_note": "回測過去一年；只看夜盤漲跌也有 91.5%",
-     "days_recorded": 1,
-     "days_with_call": 0
+     "days_recorded": 2,
+     "days_with_call": 1
     }
    ]
   },
@@ -448,15 +448,15 @@
     {
      "key": "picks_oc",
      "label": "每筆開盤買收盤賣（扣成本）",
-     "n": 0,
+     "n": 3,
      "unit": "%",
-     "mean": null,
-     "lo": null,
-     "hi": null,
-     "sd": null,
+     "mean": 1.0777,
+     "lo": -10.2879,
+     "hi": 12.4433,
+     "sd": 4.5781,
      "days_needed": null,
-     "verdict": "還沒有紀錄",
-     "days": 0,
+     "verdict": "才 3 筆，結果主要是運氣，還不能判斷",
+     "days": 1,
      "backtest": -0.794,
      "backtest_note": "規則驗證回測（現在的股票池，有倖存者偏差）"
     }
