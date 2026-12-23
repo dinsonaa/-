@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T14:05+08:00",
+ "generated_at": "2026-12-23T14:36+08:00",
  "horizons": [
   1,
   5
@@ -3614,5 +3614,7 @@
    ]
   }
  ],
- "errors": []
+ "errors": [
+  "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O：525 Server Error: <none> for url: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
+ ]
 }
