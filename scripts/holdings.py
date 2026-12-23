@@ -41,17 +41,19 @@ def now() -> dt.datetime:
     return dt.datetime.now(P.TZ)
 
 
-def tick(p: float) -> float:
+def tick(p: float, etf: bool = False) -> float:
+    if etf:
+        return P.etf_tick(p)
     for lim, t in ((10, 0.01), (50, 0.05), (100, 0.1), (500, 0.5), (1000, 1.0)):
         if p < lim:
             return t
     return 5.0
 
 
-def rp(x: float | None, p: float) -> float | None:
+def rp(x: float | None, p: float, etf: bool = False) -> float | None:
     if x is None:
         return None
-    t = tick(p)
+    t = tick(p, etf)
     return round(round(x / t) * t, 2)
 
 
@@ -83,7 +85,7 @@ def rsi(c: list[float], n: int = 14) -> float | None:
     return 100.0 if al == 0 else 100 - 100 / (1 + ag / al)
 
 
-def levels(rows: list[dict], price: float) -> tuple[list[float], list[float]]:
+def levels(rows: list[dict], price: float, etf: bool = False) -> tuple[list[float], list[float]]:
     """近 120 天的轉折高低點，相近的（1.5% 內）合併，取現價上下最近各 2 個（和研究報告同一個做法）。"""
     w = rows[-120:]
     piv = []
@@ -102,7 +104,7 @@ def levels(rows: list[dict], price: float) -> tuple[list[float], list[float]]:
     lv = [sum(g) / len(g) for g in groups]
     sup = sorted([x for x in lv if x < price * 0.995], reverse=True)[:2]
     res = sorted([x for x in lv if x > price * 1.005])[:2]
-    return [rp(x, price) for x in sup], [rp(x, price) for x in res]
+    return [rp(x, price, etf) for x in sup], [rp(x, price, etf) for x in res]
 
 
 def norm_cdf(x: float) -> float:
@@ -239,8 +241,9 @@ def info(sym: str) -> dict:
 def analyze(h: dict, t: dt.datetime) -> dict:
     sym = h["symbol"]
     today = t.date()
+    etf = sym.startswith("00")
     out: dict = {"symbol": sym, "cost": h.get("cost"), "shares": h.get("shares"), "since": h.get("since"),
-                 "source": h.get("source", ""), "errors": []}
+                 "source": h.get("source", ""), "is_etf": etf, "errors": []}
     try:
         out.update(info(sym))
     except Exception as e:  # noqa: BLE001
@@ -257,10 +260,10 @@ def analyze(h: dict, t: dt.datetime) -> dict:
     year = rows[-250:]
     rets = [math.log(year[i]["close"] / year[i - 1]["close"]) for i in range(1, len(year))]
     vol = stx.stdev(rets) if len(rets) > 20 else 0.0
-    ma = {n: rp(sma(c, n), p) for n in (5, 20, 60, 120, 240)}
+    ma = {n: rp(sma(c, n), p, etf) for n in (5, 20, 60, 120, 240)}
     kds = kd(rows)
     (k, d), (pk, pd) = kds[-1], kds[-2]
-    sup, res = levels(rows, p)
+    sup, res = levels(rows, p, etf)
     hi52, lo52 = max(r["high"] for r in year), min(r["low"] for r in year)
     v5, v20 = sma([r["vol"] for r in rows], 5), sma([r["vol"] for r in rows], 20)
     tech = {"date": rows[-1]["date"], "close": p, "chg_pct": round((p / prev - 1) * 100, 2), "ma": ma,
@@ -277,45 +280,103 @@ def analyze(h: dict, t: dt.datetime) -> dict:
         adj = P.etf_bars(sym, (today - dt.timedelta(days=365 * 5 + 30)).isoformat())
         for b in adj:
             b.update(high=b["raw_high"], low=b["raw_low"], close=b["raw_close"])
-        out["verify"] = verify(adj)
+        out["verify"] = verify(adj, round_trip(etf))
         out["verify_note"] = (f"用這檔自己過去 5 年（{adj[0]['date']} 起）：訊號那天收盤後才知道，所以隔天開盤買，"
                               f"看 5、20 個交易日後收盤的漲跌（還原權息），跟「任何一天隔天開盤買」比。重疊的訊號只算一次。"
                               f"差距要大到 2 個標準誤以上、而且至少 {MIN_SIGNALS} 次，才算看得出來。"
-                              f"現股買賣一次的成本約 {ROUND_TRIP:.3f}%（扣成本平均另外列）。")
+                              f"現股買賣一次的成本約 {round_trip(etf):.3f}%（扣成本平均另外列）。")
     except Exception as e:  # noqa: BLE001
         out["errors"].append(f"訊號驗證：{e}")
-    cost = h.get("cost")
-    if cost:
-        need = (cost / p - 1) * 100
-        above = [r["date"] for r in rows if r["close"] >= cost]
-        out["vs_cost"] = {"cost": cost, "close": p, "pnl_pct": round((p / cost - 1) * 100, 2), "need_pct": round(need, 2),
-                          "need_ntd": round(max(cost - p, 0), 2),
-                          "last_close_at_or_above": above[-1] if above else None,
-                          "days_in_5y_at_or_above": len(above), "days_in_5y": len(rows),
-                          "odds": reach_odds(c, need, vol) if need > 0 else [],
-                          "odds_note": ("「過去走勢」是這檔過去 5 年任何一天起算、之後 N 個交易日內收盤漲到同樣幅度的比例；"
-                                        "「隨機漫步」是用最近一年的波動、假設不漲不跌算的碰到機率。兩個都只是統計，"
-                                        "不代表這次會發生，也不知道哪一天。")}
     start60 = (today - dt.timedelta(days=60)).isoformat()
-    for key, fn, start in (("flows", flows, start60), ("margin", margin, start60),
-                           ("revenue", revenue, (today - dt.timedelta(days=430)).isoformat()),
-                           ("valuation", valuation, (today - dt.timedelta(days=370)).isoformat()),
-                           ("dividends", dividends, (today - dt.timedelta(days=365 * 3)).isoformat())):
+    div_start = min((today - dt.timedelta(days=365 * 3)).isoformat(), h.get("since") or "9999")
+    jobs = [("flows", flows, start60), ("margin", margin, start60), ("dividends", dividends, div_start)]
+    if not etf:   # ETF 沒有月營收、本益比
+        jobs += [("revenue", revenue, (today - dt.timedelta(days=430)).isoformat()),
+                 ("valuation", valuation, (today - dt.timedelta(days=370)).isoformat())]
+    for key, fn, start in jobs:
         try:
             out[key] = fn(sym, start)
         except Exception as e:  # noqa: BLE001
             out["errors"].append(f"{key}：{e}")
-    if cost and h.get("since") and out.get("dividends"):
-        got = sum(x["cash"] for x in out["dividends"] if x["ex_date"] and x["ex_date"] > h["since"])
-        out["vs_cost"]["cash_dividends_since_buy"] = round(got, 4)
-        out["vs_cost"]["breakeven_with_dividends"] = round(cost - got, 2)
+    if etf:
+        try:
+            out["driver"] = sox_driver(rows, today)
+        except Exception as e:  # noqa: BLE001
+            out["errors"].append(f"費半：{e}")
+    cost = h.get("cost")
+    if cost:
+        out["vs_cost"] = vs_cost(h, rows, c, vol, out.get("dividends") or [], etf)
     out["news"] = news(sym, out.get("market") or "上市")
     out["alerts"] = alerts(out)
     return out
 
 
 # ---------------------------------------------------------------- 訊號驗證：用這檔自己過去 5 年
-ROUND_TRIP = 0.1425 * 2 + 0.3   # 現股買賣一次：手續費兩邊＋證交稅 0.3%（%，未打折、沒算滑價）
+FEE = 0.1425                    # 券商手續費（%，未打折）
+TAX_STOCK, TAX_ETF = 0.3, 0.1   # 證交稅（%，賣出時收）
+ROUND_TRIP = FEE * 2 + TAX_STOCK   # 現股買賣一次（%，沒算滑價）
+
+
+def round_trip(etf: bool) -> float:
+    return FEE * 2 + (TAX_ETF if etf else TAX_STOCK)
+
+
+def breakeven(cost: float, dividends: float, etf: bool) -> float:
+    """賣掉剛好不賠的價格：買進付了手續費，領過的現金股利扣回來，賣出還要付手續費和證交稅。
+    賣價 ×（1 − 手續費 − 證交稅）＝ 買價 ×（1 ＋ 手續費）− 已領現金股利"""
+    tax = TAX_ETF if etf else TAX_STOCK
+    return (cost * (1 + FEE / 100) - dividends) / (1 - FEE / 100 - tax / 100)
+
+
+def vs_cost(h: dict, rows: list[dict], c: list[float], vol: float, divs: list[dict], etf: bool) -> dict:
+    """對買價（舊欄位，意思不變）和對含息回本價（新欄位）。回本機會用回本價算。"""
+    cost, p = h["cost"], c[-1]
+    since = h.get("since")
+    got = round(sum(x["cash"] for x in divs if x["ex_date"] and since and x["ex_date"] > since), 4) if since else None
+    be = round(breakeven(cost, got or 0.0, etf), 2)
+    need_be = (be / p - 1) * 100
+    above = [r["date"] for r in rows if r["close"] >= be]
+    out = {"cost": cost, "close": p, "pnl_pct": round((p / cost - 1) * 100, 2), "need_pct": round((cost / p - 1) * 100, 2),
+           "need_ntd": round(max(cost - p, 0), 2),
+           "since": since, "cash_dividends_since_buy": got,
+           "breakeven": be, "breakeven_note": (f"已算進買進後領的現金股利 {got} 元、買賣手續費 {FEE}%、證交稅 {TAX_ETF if etf else TAX_STOCK}%"
+                                                if got is not None else "沒有買進日，股利沒算進去；只算手續費和證交稅"),
+           "pnl_pct_with_dividends": round(((p * (1 - FEE / 100 - (TAX_ETF if etf else TAX_STOCK) / 100) + (got or 0))
+                                            / (cost * (1 + FEE / 100)) - 1) * 100, 2),
+           "need_pct_breakeven": round(need_be, 2), "need_ntd_breakeven": round(max(be - p, 0), 2),
+           "last_close_at_or_above": above[-1] if above else None,
+           "days_in_5y_at_or_above": len(above), "days_in_5y": len(rows),
+           "odds_basis": "含息回本價", "odds": reach_odds(c, need_be, vol) if need_be > 0 else [],
+           "odds_note": ("回到含息回本價的機會。「過去走勢」是這檔過去 5 年任何一天起算、之後 N 個交易日內收盤漲到同樣幅度的比例；"
+                         "「隨機漫步」是用最近一年的波動、假設不漲不跌算的碰到機率。兩個都只是統計，"
+                         "不代表這次會發生，也不知道哪一天。")}
+    if got:
+        out["breakeven_with_dividends"] = round(cost - got, 2)   # 舊欄位：只扣股利、不含手續費稅
+    return out
+
+
+def sox_driver(rows: list[dict], today: dt.date) -> dict:
+    """費半 ETF 的主要驅動：前一晚美股費城半導體指數。過去一年這檔每天漲跌和前一晚費半漲跌的關係。"""
+    sox = P.us_closes("^SOX", (today - dt.timedelta(days=400)).isoformat())
+    ks = sorted(sox)
+    last = {"date": ks[-1], "close": round(sox[ks[-1]], 2), "pct": round((sox[ks[-1]] / sox[ks[-2]] - 1) * 100, 2)} if len(ks) > 1 else {}
+    xs, ys = [], []
+    for i in range(max(1, len(rows) - 250), len(rows)):
+        s = P.us_last_pct_before(sox, rows[i]["date"])
+        if s is not None:
+            xs.append(s)
+            ys.append((rows[i]["close"] / rows[i - 1]["close"] - 1) * 100)
+    out = {"name": "費城半導體指數（前一晚美股收盤）", "last": last, "days": len(xs)}
+    if len(xs) > 30:
+        mx, my = stx.fmean(xs), stx.fmean(ys)
+        cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+        vx = sum((x - mx) ** 2 for x in xs)
+        vy = sum((y - my) ** 2 for y in ys)
+        out["corr"] = round(cov / math.sqrt(vx * vy), 2) if vx and vy else None
+        out["beta"] = round(cov / vx, 2) if vx else None
+        out["note"] = (f"過去一年這檔每天的漲跌和前一晚費半的相關 {out['corr']}，費半漲 1% 這檔平均約漲 {out['beta']}%"
+                       "（差的部分主要是台股交易時間和匯率）。")
+    return out
 VERIFY_H = (5, 20)
 MIN_SIGNALS = 20
 
@@ -355,7 +416,7 @@ def fwd(bars: list[dict], i: int, h: int) -> float | None:
     return (bars[i + h]["adj_close"] / bars[i + 1]["adj_open"] - 1) * 100
 
 
-def verify(bars: list[dict]) -> list[dict]:
+def verify(bars: list[dict], cost_rt: float = ROUND_TRIP) -> list[dict]:
     """每種訊號：之後 5、20 個交易日的平均漲跌和上漲比例，跟「任何一天隔天開盤買」比。
     同一個 h 裡重疊的訊號只算第一個，避免同一段走勢算好幾次。差距除以標準誤 ≥ 2 才算看得出來。"""
     days = signal_days(bars)
@@ -376,7 +437,7 @@ def verify(bars: list[dict]) -> list[dict]:
             if xs:
                 r["mean_pct"] = round(stx.fmean(xs), 3)
                 r["up_pct"] = round(sum(x > 0 for x in xs) / len(xs) * 100, 1)
-                r["net_mean_pct"] = round(stx.fmean(xs) - ROUND_TRIP, 3)
+                r["net_mean_pct"] = round(stx.fmean(xs) - cost_rt, 3)
             if len(xs) >= 2 and b:
                 diff = stx.fmean(xs) - stx.fmean(b)
                 se = stx.stdev(xs) / math.sqrt(len(xs))
@@ -404,6 +465,8 @@ def alerts(x: dict) -> list[dict]:
         return []
     out = []
     if vc:
+        if vc.get("breakeven"):
+            out.append({"name": "回到回本價", "rule": f"收盤 ≥ 含息回本價 {vc['breakeven']}", "triggered": p >= vc["breakeven"]})
         out.append({"name": "回到買價", "rule": f"收盤 ≥ 買價 {vc['cost']}", "triggered": p >= vc["cost"]})
     if tch.get("support"):
         s = tch["support"][0]

@@ -328,13 +328,17 @@ fetch(`data/holdings.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
   document.getElementById("holdings").innerHTML = j.holdings.map((h) => {
     const t = h.tech || {}, v = h.vs_cost, f = h.flows || {}, m = h.margin || {}, rv = h.revenue || {}, va = h.valuation || {};
     if (!t.close) return `<div class="card"><b>${esc(h.symbol)}</b> 算不出來：${esc((h.errors || []).join("；"))}</div>`;
-    const cost = v ? `買價 <b>${v.cost}</b>，損益 ${sg(v.pnl_pct)}%；要漲 <b>${v.need_pct > 0 ? v.need_pct.toFixed(1) + "%" : "0%（已回到買價）"}</b>`
-      + (v.need_pct > 0 ? `（${v.need_ntd} 元）` : "") + `<br><span class="muted">上一次收盤在買價以上：${esc(v.last_close_at_or_above || "5 年內沒有")}</span>`
-      + (v.breakeven_with_dividends ? `<br><span class="muted">算進買進後領的現金股利 ${v.cash_dividends_since_buy} 元，回本價約 ${v.breakeven_with_dividends}</span>` : "")
+    const be = v && v.breakeven;
+    const cost = v ? `買價 <b>${v.cost}</b>（${esc(v.since || "買進日沒填")}），只看股價 ${sg(v.pnl_pct)}%`
+      + (be ? `<br>含息回本價 <b>${be}</b>，算進股利 ${sg(v.pnl_pct_with_dividends)}%；要漲 <b>${v.need_pct_breakeven > 0 ? v.need_pct_breakeven.toFixed(1) + "%" : "0%（已回本）"}</b>`
+          + (v.need_pct_breakeven > 0 ? `（${v.need_ntd_breakeven} 元）` : "") + `<br><span class="muted">${esc(v.breakeven_note || "")}</span>` : "")
+      + `<br><span class="muted">上一次收盤在回本價以上：${esc(v.last_close_at_or_above || "5 年內沒有")}</span>`
       : `<span class="muted">買價還沒填，填了才會算損益和回本機會</span>`;
-    const odds = v && v.odds && v.odds.length ? `<table><tr><th>幾個交易日內回到買價</th><th>過去走勢</th><th>隨機漫步</th></tr>`
+    const odds = v && v.odds && v.odds.length ? `<table><tr><th>幾個交易日內回到${esc(v.odds_basis || "買價")}</th><th>過去走勢</th><th>隨機漫步</th></tr>`
       + v.odds.map((o) => `<tr><td>${o.days} 天</td><td>${o.history_pct ?? "–"}%</td><td>${o.random_walk_pct ?? "–"}%</td></tr>`).join("")
       + `</table><div class="muted">${esc(v.odds_note)}</div>` : "";
+    const dr = h.driver;
+    const drv = dr ? `<div><b>主要驅動</b>：${esc(dr.name)} ${dr.last?.close ?? "–"}（${esc(dr.last?.date || "")}，${sg(dr.last?.pct)}%）。${esc(dr.note || "")}</div>` : "";
     const al = (h.alerts || []).map((a) => `<li class="${a.triggered ? "up" : "muted"}">${a.triggered ? "⚠️ " : ""}${esc(a.name)}：${esc(a.rule)}${a.note ? `（${esc(a.note)}）` : ""}</li>`).join("");
     const ma = t.ma || {};
     return `<div class="card"><div><b>${esc(h.name || "")} ${esc(h.symbol)}</b> <span class="muted">${esc(h.industry || "")} ${esc(t.date)}</span></div>`
@@ -344,8 +348,8 @@ fetch(`data/holdings.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
       + `支撐 ${(t.support || []).join("、") || "–"}，壓力 ${(t.resistance || []).join("、") || "–"}；一年高低 ${t.hi52}／${t.lo52}；一年波動 ${t.vol_year_pct}%</div>`
       + `<div><b>籌碼</b>（張）：外資 5 日 ${sg(f["外資_5d"], 0)}、20 日 ${sg(f["外資_20d"], 0)}；投信 5 日 ${sg(f["投信_5d"], 0)}、20 日 ${sg(f["投信_20d"], 0)}；`
       + `自營商 5 日 ${sg(f["自營商_5d"], 0)}；融資餘額 ${n(m.margin_balance)}（20 日 ${sg(m.margin_chg_20d, 0)}）</div>`
-      + `<div><b>基本面</b>：${esc(rv.ym || "")} 營收 ${rv.revenue_100m ?? "–"} 億，年增 ${sg(rv.yoy_pct, 1)}%、月增 ${sg(rv.mom_pct, 1)}%；`
-      + `本益比 ${va.per ?? "–"}（一年中 ${va.per_pctile_1y ?? "–"}% 位置）、淨值比 ${va.pbr ?? "–"}、殖利率 ${va.yield_pct ?? "–"}%</div>`
+      + drv + (h.is_etf ? "" : `<div><b>基本面</b>：${esc(rv.ym || "")} 營收 ${rv.revenue_100m ?? "–"} 億，年增 ${sg(rv.yoy_pct, 1)}%、月增 ${sg(rv.mom_pct, 1)}%；`
+      + `本益比 ${va.per ?? "–"}（一年中 ${va.per_pctile_1y ?? "–"}% 位置）、淨值比 ${va.pbr ?? "–"}、殖利率 ${va.yield_pct ?? "–"}%</div>`)
       + `<div style="margin-top:6px"><b>提醒條件</b><ul>${al}</ul></div>`
       + ((h.verify || []).length ? `<details><summary>這些訊號在這檔有沒有用（過去 5 年驗證）</summary>`
         + `<table><tr><th>訊號</th><th>次數</th><th>20 天後平均</th><th>平常</th><th>上漲比例</th><th>判斷</th></tr>`
