@@ -1,0 +1,202 @@
+{
+ "date": "2026-12-23",
+ "updated_at": "2026-12-23T13:25:03+08:00",
+ "final": true,
+ "horizon_sec": 900,
+ "sample_sec": 6.0,
+ "overall": {
+  "evals": 12489,
+  "mae_ticks": 5.0918,
+  "naive_mae_ticks": 5.0621,
+  "improve_pct": -0.59,
+  "rmse_ticks": 7.4639,
+  "naive_rmse_ticks": 7.412,
+  "rmse_improve_pct": -0.7,
+  "trades": 11,
+  "trade_avg_pct": -0.644
+ },
+ "cost_note": "當沖來回成本約 0.435%（手續費 ×2＋當沖稅）再加 1 跳價差。只有預測 15 分鐘移動超過成本時才算「可交易訊號」，到期後用實際移動扣成本算賺賠；沒有可交易訊號代表模型認為這段時間的移動不夠付成本。",
+ "model": {
+  "beta": {
+   "動能": -0.135,
+   "回歸VWAP": 0.539,
+   "均線趨勢": -0.339,
+   "盤口": 0.215,
+   "微價格": 0.715,
+   "成交流": 0.287,
+   "五檔深度": 0.225
+  },
+  "lam_k": 0.5,
+  "shrink": 1.0,
+  "zone": 1.0,
+  "band_k": 0.5,
+  "samples": 3000
+ },
+ "symbols": [
+  {
+   "symbol": "3529",
+   "name": "力旺",
+   "tick": 5.0,
+   "evals": 2498,
+   "mae": 34.6851,
+   "naive_mae": 34.0532,
+   "improve_pct": -1.86,
+   "rmse_ticks": 10.4677,
+   "naive_rmse_ticks": 10.2655,
+   "calls": 715,
+   "dir_hit": 0.461,
+   "band_cover": 0.71,
+   "trades": 3,
+   "trade_avg_pct": -1.286,
+   "trade_win": 0.0,
+   "open": 3890,
+   "high": 3890,
+   "low": 3625,
+   "close": 3775,
+   "prev_close": 4025,
+   "vwap": 3731.29,
+   "now": {
+    "price": 3775,
+    "pred": 3765.0,
+    "band": [
+     3725.0,
+     3800.0
+    ],
+    "vwap": 3731.29
+   },
+   "advice": "盤整：價格在 VWAP 3730.0 上方、均線向下；布林 3760.0～3820.0，等突破"
+  },
+  {
+   "symbol": "2379",
+   "name": "瑞昱",
+   "tick": 1.0,
+   "evals": 2497,
+   "mae": 5.2789,
+   "naive_mae": 5.2655,
+   "improve_pct": -0.25,
+   "rmse_ticks": 6.8174,
+   "naive_rmse_ticks": 6.8949,
+   "calls": 635,
+   "dir_hit": 0.455,
+   "band_cover": 0.815,
+   "trades": 3,
+   "trade_avg_pct": 0.144,
+   "trade_win": 0.667,
+   "open": 847,
+   "high": 867,
+   "low": 823,
+   "close": 849,
+   "prev_close": 850,
+   "vwap": 846.23,
+   "now": {
+    "price": 849,
+    "pred": 847.0,
+    "band": [
+     838.0,
+     856.0
+    ],
+    "vwap": 846.23
+   },
+   "advice": "盤整：價格在 VWAP 846.0 上方、均線走平；布林 847.0～853.0，等突破"
+  },
+  {
+   "symbol": "6285",
+   "name": "啟碁",
+   "tick": 0.5,
+   "evals": 2498,
+   "mae": 3.2485,
+   "naive_mae": 3.2352,
+   "improve_pct": -0.41,
+   "rmse_ticks": 8.6506,
+   "naive_rmse_ticks": 8.5985,
+   "calls": 526,
+   "dir_hit": 0.562,
+   "band_cover": 0.801,
+   "trades": 5,
+   "trade_avg_pct": -0.731,
+   "trade_win": 0.2,
+   "open": 282,
+   "high": 291,
+   "low": 268,
+   "close": 281,
+   "prev_close": 279.5,
+   "vwap": 281.95,
+   "now": {
+    "price": 281,
+    "pred": 281.0,
+    "band": [
+     278.5,
+     283.5
+    ],
+    "vwap": 281.95
+   },
+   "advice": "偏空：價格在 VWAP 282.0 之下、均線向下；反彈到 VWAP 易遇壓，站回 285.5 才轉強"
+  },
+  {
+   "symbol": "2368",
+   "name": "金像電",
+   "tick": 1.0,
+   "evals": 2498,
+   "mae": 4.3363,
+   "naive_mae": 4.3699,
+   "improve_pct": 0.77,
+   "rmse_ticks": 6.1043,
+   "naive_rmse_ticks": 6.1245,
+   "calls": 562,
+   "dir_hit": 0.611,
+   "band_cover": 0.802,
+   "trades": 0,
+   "trade_avg_pct": null,
+   "trade_win": null,
+   "open": 636,
+   "high": 643,
+   "low": 583,
+   "close": 587,
+   "prev_close": 646,
+   "vwap": 603.98,
+   "now": {
+    "price": 587,
+    "pred": 587.0,
+    "band": [
+     583.0,
+     591.0
+    ],
+    "vwap": 603.98
+   },
+   "advice": "盤整：價格在 VWAP 604.0 下方、均線走平；布林 585.0～589.0，等突破"
+  },
+  {
+   "symbol": "2891",
+   "name": "中信金",
+   "tick": 0.1,
+   "evals": 2498,
+   "mae": 0.241,
+   "naive_mae": 0.2394,
+   "improve_pct": -0.68,
+   "rmse_ticks": 3.2246,
+   "naive_rmse_ticks": 3.2127,
+   "calls": 477,
+   "dir_hit": 0.668,
+   "band_cover": 0.954,
+   "trades": 0,
+   "trade_avg_pct": null,
+   "trade_win": null,
+   "open": 55.8,
+   "high": 57.1,
+   "low": 55,
+   "close": 55.4,
+   "prev_close": 55.1,
+   "vwap": 55.71,
+   "now": {
+    "price": 55.4,
+    "pred": 55.4,
+    "band": [
+     54.8,
+     56.0
+    ],
+    "vwap": 55.71
+   },
+   "advice": "盤整：價格在 VWAP 55.7 下方、均線走平；布林 55.0～55.4，等突破；碰布林上緣，偏熱"
+  }
+ ]
+}
