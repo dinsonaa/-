@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T19:13+08:00",
+ "generated_at": "2026-12-23T23:09+08:00",
  "note": "買價是你自己說的。價格用實際成交價（沒還原權息）。回到買價的機會只是統計，不知道哪一天，也不是投資建議。",
  "holdings": [
   {
@@ -288,11 +288,11 @@
     "自營商_streak": 4
    },
    "margin": {
-    "date": "2026-12-22",
-    "margin_balance": 27409,
-    "margin_chg_20d": -3281,
-    "short_balance": 1069,
-    "short_chg_20d": -39
+    "date": "2026-12-23",
+    "margin_balance": 27228,
+    "margin_chg_20d": -2394,
+    "short_balance": 1076,
+    "short_chg_20d": -19
    },
    "revenue": {
     "ym": "2026-11",
@@ -634,9 +634,9 @@
     "自營商_streak": 0
    },
    "margin": {
-    "date": "2026-12-22",
-    "margin_balance": 1053,
-    "margin_chg_20d": -209,
+    "date": "2026-12-23",
+    "margin_balance": 1050,
+    "margin_chg_20d": -242,
     "short_balance": 9,
     "short_chg_20d": 4
    },
