@@ -95,7 +95,7 @@
   {
    "name": "模擬交易對回測（paper/replay.json）",
    "updated_at": "2026-12-23T15:20+08:00",
-   "age_hours": 0.3,
+   "age_hours": 0.4,
    "ok": true,
    "need": "模擬每天的部位、損益要和回測一樣",
    "note": "47 筆對得上，1 筆等資料"
