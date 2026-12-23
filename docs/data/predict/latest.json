@@ -1,35 +1,35 @@
 {
  "date": "2026-12-23",
- "updated_at": "2026-12-23T09:56:11+08:00",
+ "updated_at": "2026-12-23T10:26:47+08:00",
  "final": false,
  "horizon_sec": 900,
  "sample_sec": 6.0,
  "overall": {
-  "evals": 2049,
-  "mae_ticks": 9.2842,
-  "naive_mae_ticks": 9.205,
-  "improve_pct": -0.86,
-  "rmse_ticks": 11.8245,
-  "naive_rmse_ticks": 11.6674,
-  "rmse_improve_pct": -1.35,
-  "trades": 3,
-  "trade_avg_pct": -1.584
+  "evals": 3579,
+  "mae_ticks": 7.53,
+  "naive_mae_ticks": 7.4741,
+  "improve_pct": -0.75,
+  "rmse_ticks": 10.1688,
+  "naive_rmse_ticks": 10.0606,
+  "rmse_improve_pct": -1.08,
+  "trades": 4,
+  "trade_avg_pct": -1.341
  },
  "cost_note": "當沖來回成本約 0.435%（手續費 ×2＋當沖稅）再加 1 跳價差。只有預測 15 分鐘移動超過成本時才算「可交易訊號」，到期後用實際移動扣成本算賺賠；沒有可交易訊號代表模型認為這段時間的移動不夠付成本。",
  "model": {
   "beta": {
-   "動能": 0.061,
-   "回歸VWAP": -0.006,
-   "均線趨勢": 0.003,
-   "盤口": -0.003,
-   "微價格": 0.011,
-   "成交流": 0.0,
-   "五檔深度": -0.008
+   "動能": 0.023,
+   "回歸VWAP": -0.001,
+   "均線趨勢": -0.009,
+   "盤口": -0.002,
+   "微價格": 0.005,
+   "成交流": 0.004,
+   "五檔深度": -0.005
   },
   "lam_k": 32.0,
   "shrink": 0.0,
   "zone": 0.0,
-  "band_k": 0.678,
+  "band_k": 0.5,
   "samples": 3000
  },
  "symbols": [
@@ -37,15 +37,15 @@
    "symbol": "3529",
    "name": "力旺",
    "tick": 5.0,
-   "evals": 410,
-   "mae": 64.4192,
-   "naive_mae": 62.2805,
-   "improve_pct": -3.43,
-   "rmse_ticks": 16.2239,
-   "naive_rmse_ticks": 15.6605,
+   "evals": 716,
+   "mae": 37.5864,
+   "naive_mae": 36.3617,
+   "improve_pct": -3.37,
+   "rmse_ticks": 12.2927,
+   "naive_rmse_ticks": 11.867,
    "calls": 75,
    "dir_hit": 0.0,
-   "band_cover": 0.632,
+   "band_cover": 0.789,
    "trades": 1,
    "trade_avg_pct": -3.384,
    "trade_win": 0.0,
@@ -54,149 +54,149 @@
    "low": 3625,
    "close": 3625,
    "prev_close": 4025,
-   "vwap": 3730.4,
+   "vwap": 3706.49,
    "now": {
     "price": 3625,
     "pred": 3625.0,
     "band": [
-     3620.0,
-     3630.0
+     3615.0,
+     3635.0
     ],
-    "vwap": 3730.4
+    "vwap": 3706.49
    },
-   "advice": "偏空：價格在 VWAP 3730.0 之下、均線向下；反彈到 VWAP 易遇壓，站回 3730.0 才轉強"
+   "advice": "偏空：價格在 VWAP 3705.0 之下、均線向下；反彈到 VWAP 易遇壓，站回 3705.0 才轉強"
   },
   {
    "symbol": "2379",
    "name": "瑞昱",
    "tick": 1.0,
-   "evals": 409,
-   "mae": 6.1236,
-   "naive_mae": 6.599,
-   "improve_pct": 7.2,
-   "rmse_ticks": 8.0802,
-   "naive_rmse_ticks": 8.6766,
+   "evals": 715,
+   "mae": 7.8092,
+   "naive_mae": 8.0811,
+   "improve_pct": 3.37,
+   "rmse_ticks": 9.8572,
+   "naive_rmse_ticks": 10.143,
    "calls": 65,
    "dir_hit": 1.0,
-   "band_cover": 0.873,
+   "band_cover": 0.744,
    "trades": 1,
    "trade_avg_pct": 1.075,
    "trade_win": 1.0,
    "open": 847,
    "high": 867,
-   "low": 833,
-   "close": 839,
+   "low": 823,
+   "close": 831,
    "prev_close": 850,
-   "vwap": 848.44,
+   "vwap": 844.33,
    "now": {
-    "price": 839,
-    "pred": 839.0,
+    "price": 831,
+    "pred": 831.0,
     "band": [
-     832.0,
-     846.0
+     825.0,
+     837.0
     ],
-    "vwap": 848.44
+    "vwap": 844.33
    },
-   "advice": "偏空：價格在 VWAP 848.0 之下、均線向下；反彈到 VWAP 易遇壓，站回 853.0 才轉強"
+   "advice": "偏空：價格在 VWAP 844.0 之下、均線向下；反彈到 VWAP 易遇壓，站回 844.0 才轉強"
   },
   {
    "symbol": "6285",
    "name": "啟碁",
    "tick": 0.5,
-   "evals": 410,
-   "mae": 6.9834,
-   "naive_mae": 6.8159,
-   "improve_pct": -2.46,
-   "rmse_ticks": 15.5643,
-   "naive_rmse_ticks": 15.3,
-   "calls": 67,
-   "dir_hit": 0.0,
-   "band_cover": 0.663,
-   "trades": 1,
-   "trade_avg_pct": -2.442,
+   "evals": 716,
+   "mae": 5.4949,
+   "naive_mae": 5.3729,
+   "improve_pct": -2.27,
+   "rmse_ticks": 12.9247,
+   "naive_rmse_ticks": 12.7278,
+   "calls": 76,
+   "dir_hit": 0.068,
+   "band_cover": 0.779,
+   "trades": 2,
+   "trade_avg_pct": -1.527,
    "trade_win": 0.0,
    "open": 282,
    "high": 291,
    "low": 268,
-   "close": 279.5,
+   "close": 274.5,
    "prev_close": 279.5,
-   "vwap": 280.01,
+   "vwap": 279.64,
    "now": {
-    "price": 279.5,
-    "pred": 279.5,
+    "price": 274.5,
+    "pred": 274.5,
     "band": [
-     275.0,
-     284.0
+     272.0,
+     277.0
     ],
-    "vwap": 280.01
+    "vwap": 279.64
    },
-   "advice": "盤整：價格在 VWAP 280.0 下方、均線向上；布林 270.0～288.0，等突破"
+   "advice": "偏空：價格在 VWAP 279.5 之下、均線向下；反彈到 VWAP 易遇壓，站回 280.5 才轉強"
   },
   {
    "symbol": "2368",
    "name": "金像電",
    "tick": 1.0,
-   "evals": 410,
-   "mae": 8.3789,
-   "naive_mae": 8.2829,
-   "improve_pct": -1.16,
-   "rmse_ticks": 9.7574,
-   "naive_rmse_ticks": 9.6437,
+   "evals": 716,
+   "mae": 7.3399,
+   "naive_mae": 7.2849,
+   "improve_pct": -0.75,
+   "rmse_ticks": 8.8375,
+   "naive_rmse_ticks": 8.7657,
    "calls": 20,
    "dir_hit": 0.0,
-   "band_cover": 0.737,
+   "band_cover": 0.756,
    "trades": 0,
    "trade_avg_pct": null,
    "trade_win": null,
    "open": 636,
    "high": 643,
-   "low": 601,
-   "close": 603,
+   "low": 593,
+   "close": 594,
    "prev_close": 646,
-   "vwap": 621.66,
+   "vwap": 616.14,
    "now": {
-    "price": 603,
-    "pred": 603.0,
+    "price": 594,
+    "pred": 594.0,
     "band": [
-     596.0,
-     610.0
+     590.0,
+     598.0
     ],
-    "vwap": 621.66
+    "vwap": 616.14
    },
-   "advice": "偏空：價格在 VWAP 622.0 之下、均線向下；反彈到 VWAP 易遇壓，站回 622.0 才轉強"
+   "advice": "偏空：價格在 VWAP 616.0 之下、均線向下；反彈到 VWAP 易遇壓，站回 616.0 才轉強"
   },
   {
    "symbol": "2891",
    "name": "中信金",
    "tick": 0.1,
-   "evals": 410,
-   "mae": 0.506,
-   "naive_mae": 0.5049,
-   "improve_pct": -0.22,
-   "rmse_ticks": 5.7404,
-   "naive_rmse_ticks": 5.7327,
+   "evals": 716,
+   "mae": 0.3994,
+   "naive_mae": 0.3987,
+   "improve_pct": -0.16,
+   "rmse_ticks": 4.8568,
+   "naive_rmse_ticks": 4.8516,
    "calls": 25,
    "dir_hit": 0.722,
-   "band_cover": 0.805,
+   "band_cover": 0.852,
    "trades": 0,
    "trade_avg_pct": null,
    "trade_win": null,
    "open": 55.8,
    "high": 57.1,
    "low": 55.3,
-   "close": 55.9,
+   "close": 55.7,
    "prev_close": 55.1,
-   "vwap": 56.3,
+   "vwap": 56.11,
    "now": {
-    "price": 55.9,
-    "pred": 55.9,
+    "price": 55.7,
+    "pred": 55.7,
     "band": [
-     55.3,
-     56.5
+     55.2,
+     56.2
     ],
-    "vwap": 56.3
+    "vwap": 56.11
    },
-   "advice": "偏空：價格在 VWAP 56.3 之下、均線向下；反彈到 VWAP 易遇壓，站回 56.9 才轉強"
+   "advice": "盤整：價格在 VWAP 56.1 下方、均線走平；布林 55.5～55.9，等突破"
   }
  ]
 }
