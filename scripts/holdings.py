@@ -34,7 +34,7 @@ import paper_lib as P  # noqa: E402
 DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
 CONFIG = DATA / "holdings_config.json"
 OUT = DATA / "holdings.json"
-HORIZONS = (20, 60, 120)
+HORIZONS = (20, 60, 120, 250)
 
 
 def now() -> dt.datetime:
@@ -278,7 +278,7 @@ def analyze(h: dict, t: dt.datetime) -> dict:
         need = (cost / p - 1) * 100
         above = [r["date"] for r in rows if r["close"] >= cost]
         out["vs_cost"] = {"cost": cost, "close": p, "pnl_pct": round((p / cost - 1) * 100, 2), "need_pct": round(need, 2),
-                          "need_ticks": round((cost - p) / tick(p)) if p < cost else 0,
+                          "need_ntd": round(max(cost - p, 0), 2),
                           "last_close_at_or_above": above[-1] if above else None,
                           "days_in_5y_at_or_above": len(above), "days_in_5y": len(rows),
                           "odds": reach_odds(c, need, vol) if need > 0 else [],
