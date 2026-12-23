@@ -273,6 +273,17 @@ def analyze(h: dict, t: dt.datetime) -> dict:
             "hi52": hi52, "lo52": lo52, "vol_ratio_5_20": round(v5 / v20, 2) if v20 else None,
             "vol_daily_pct": round(vol * 100, 2), "vol_year_pct": round(vol * math.sqrt(250) * 100, 1)}
     out["tech"] = tech
+    try:
+        adj = P.etf_bars(sym, (today - dt.timedelta(days=365 * 5 + 30)).isoformat())
+        for b in adj:
+            b.update(high=b["raw_high"], low=b["raw_low"], close=b["raw_close"])
+        out["verify"] = verify(adj)
+        out["verify_note"] = (f"用這檔自己過去 5 年（{adj[0]['date']} 起）：訊號那天收盤後才知道，所以隔天開盤買，"
+                              f"看 5、20 個交易日後收盤的漲跌（還原權息），跟「任何一天隔天開盤買」比。重疊的訊號只算一次。"
+                              f"差距要大到 2 個標準誤以上、而且至少 {MIN_SIGNALS} 次，才算看得出來。"
+                              f"現股買賣一次的成本約 {ROUND_TRIP:.3f}%（扣成本平均另外列）。")
+    except Exception as e:  # noqa: BLE001
+        out["errors"].append(f"訊號驗證：{e}")
     cost = h.get("cost")
     if cost:
         need = (cost / p - 1) * 100
@@ -303,6 +314,88 @@ def analyze(h: dict, t: dt.datetime) -> dict:
     return out
 
 
+# ---------------------------------------------------------------- 訊號驗證：用這檔自己過去 5 年
+ROUND_TRIP = 0.1425 * 2 + 0.3   # 現股買賣一次：手續費兩邊＋證交稅 0.3%（%，未打折、沒算滑價）
+VERIFY_H = (5, 20)
+MIN_SIGNALS = 20
+
+
+def signal_days(bars: list[dict]) -> dict[str, list[int]]:
+    """每一種訊號出現的日子（收盤後才知道）。"""
+    kds = kd(bars)
+    c = [b["adj_close"] for b in bars]
+    out = {k: [] for k in ("kd_golden", "kd_golden_low", "kd_death", "kd_death_high", "ma60_up", "ma60_down")}
+    for i in range(60, len(bars)):
+        (k, d), (pk, pd) = kds[i], kds[i - 1]
+        if pk <= pd and k > d:
+            out["kd_golden"].append(i)
+            if k < 20 or pk < 20:
+                out["kd_golden_low"].append(i)
+        if pk >= pd and k < d:
+            out["kd_death"].append(i)
+            if k > 80 or pk > 80:
+                out["kd_death_high"].append(i)
+        m, pm = sum(c[i - 59:i + 1]) / 60, sum(c[i - 60:i]) / 60
+        if c[i - 1] <= pm and c[i] > m:
+            out["ma60_up"].append(i)
+        if c[i - 1] >= pm and c[i] < m:
+            out["ma60_down"].append(i)
+    return out
+
+
+VERIFY_LABELS = {"kd_golden": "KD 黃金交叉（全部）", "kd_golden_low": "KD 黃金交叉在 20 以下",
+                 "kd_death": "KD 死亡交叉（全部）", "kd_death_high": "KD 死亡交叉在 80 以上",
+                 "ma60_up": "收盤站上 60 日線", "ma60_down": "收盤跌破 60 日線"}
+
+
+def fwd(bars: list[dict], i: int, h: int) -> float | None:
+    """訊號那天收盤後才知道，所以隔天開盤買、h 個交易日後收盤看漲跌（%，還原權息）。"""
+    if i + h >= len(bars):
+        return None
+    return (bars[i + h]["adj_close"] / bars[i + 1]["adj_open"] - 1) * 100
+
+
+def verify(bars: list[dict]) -> list[dict]:
+    """每種訊號：之後 5、20 個交易日的平均漲跌和上漲比例，跟「任何一天隔天開盤買」比。
+    同一個 h 裡重疊的訊號只算第一個，避免同一段走勢算好幾次。差距除以標準誤 ≥ 2 才算看得出來。"""
+    days = signal_days(bars)
+    base = {h: [x for i in range(60, len(bars)) if (x := fwd(bars, i, h)) is not None] for h in VERIFY_H}
+    out = []
+    for key, idx in days.items():
+        row = {"key": key, "label": VERIFY_LABELS[key], "signals": len(idx), "last": bars[idx[-1]]["date"] if idx else None,
+               "horizons": []}
+        for h in VERIFY_H:
+            xs, last = [], -10 ** 9
+            for i in idx:
+                if i - last >= h and (x := fwd(bars, i, h)) is not None:
+                    xs.append(x)
+                    last = i
+            b = base[h]
+            r = {"days": h, "n": len(xs), "mean_pct": None, "up_pct": None, "base_mean_pct": round(stx.fmean(b), 3) if b else None,
+                 "base_up_pct": round(sum(x > 0 for x in b) / len(b) * 100, 1) if b else None, "diff_pct": None, "t": None}
+            if xs:
+                r["mean_pct"] = round(stx.fmean(xs), 3)
+                r["up_pct"] = round(sum(x > 0 for x in xs) / len(xs) * 100, 1)
+                r["net_mean_pct"] = round(stx.fmean(xs) - ROUND_TRIP, 3)
+            if len(xs) >= 2 and b:
+                diff = stx.fmean(xs) - stx.fmean(b)
+                se = stx.stdev(xs) / math.sqrt(len(xs))
+                r["diff_pct"] = round(diff, 3)
+                r["t"] = round(diff / se, 2) if se else None
+            bull = key in ("kd_golden", "kd_golden_low", "ma60_up")
+            if len(xs) < MIN_SIGNALS:
+                r["verdict"] = f"只有 {len(xs)} 次，太少，看不出來"
+            elif r["t"] is not None and r["t"] >= 2:
+                r["verdict"] = "之後比平常漲得多" + ("（跟訊號意思一樣）" if bull else "（跟訊號意思相反）")
+            elif r["t"] is not None and r["t"] <= -2:
+                r["verdict"] = "之後比平常差" + ("（跟訊號意思相反）" if bull else "（跟訊號意思一樣）")
+            else:
+                r["verdict"] = "跟平常差不多，沒有用"
+            row["horizons"].append(r)
+        out.append(row)
+    return out
+
+
 def alerts(x: dict) -> list[dict]:
     """提醒條件：triggered＝現在已經成立。條件寫死在這裡，看板和早晚報都照這份。"""
     tch, vc, fl = x.get("tech") or {}, x.get("vs_cost") or {}, x.get("flows") or {}
@@ -320,7 +413,19 @@ def alerts(x: dict) -> list[dict]:
     if tch.get("resistance"):
         r = tch["resistance"][0]
         out.append({"name": "突破壓力", "rule": f"收盤 > 近期壓力 {r}", "triggered": p > r})
-    out.append({"name": "KD 交叉", "rule": "K 和 D 今天交叉", "triggered": bool(tch.get("kd_cross")), "note": tch.get("kd_cross", "")})
+    vmap = {v["key"]: v for v in x.get("verify") or []}
+
+    def vnote(key: str) -> str:
+        v = vmap.get(key)
+        if not v:
+            return ""
+        h = next((r for r in v["horizons"] if r["days"] == 20), None)
+        return f"驗證：{h['verdict']}（過去 5 年 {h['n']} 次，20 天後平均 {h['mean_pct']}%，平常 {h['base_mean_pct']}%）" if h and h["n"] else ""
+    cross = tch.get("kd_cross", "")
+    key = ("kd_golden_low" if tch.get("k", 50) < 20 else "kd_golden") if cross.startswith("黃金") else \
+          ("kd_death_high" if tch.get("k", 50) > 80 else "kd_death") if cross.startswith("死亡") else "kd_golden"
+    out.append({"name": "KD 交叉", "rule": "K 和 D 今天交叉", "triggered": bool(cross),
+                "note": "；".join(x for x in (cross, vnote(key)) if x)})
     if "外資_streak" in fl:
         out.append({"name": "外資連賣", "rule": "外資連續 3 天以上賣超", "triggered": fl["外資_streak"] <= -3,
                     "note": f"目前連續 {abs(fl['外資_streak'])} 天{'買' if fl['外資_streak'] > 0 else '賣' if fl['外資_streak'] < 0 else '持平'}"})

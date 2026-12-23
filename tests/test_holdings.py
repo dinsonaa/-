@@ -41,3 +41,27 @@ class HoldingsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VerifyTest(unittest.TestCase):
+    def bars(self, closes):
+        return [{"date": f"2020-01-{i:04d}", "adj_open": c, "adj_close": c, "raw_open": c, "raw_close": c,
+                 "high": c * 1.01, "low": c * 0.99, "close": c} for i, c in enumerate(closes)]
+
+    def test_verify_shapes_and_no_overlap(self):
+        import math
+        closes = [100 + 10 * math.sin(i / 7) for i in range(600)]
+        v = H.verify(self.bars(closes))
+        keys = {x["key"] for x in v}
+        self.assertEqual(keys, set(H.VERIFY_LABELS))
+        g = next(x for x in v if x["key"] == "kd_golden")
+        h20 = next(r for r in g["horizons"] if r["days"] == 20)
+        self.assertLessEqual(h20["n"], g["signals"])
+        self.assertIn("verdict", h20)
+
+    def test_few_signals_say_too_few(self):
+        v = H.verify(self.bars([100.0 + (i % 2) * 0.01 for i in range(120)]))
+        for x in v:
+            for r in x["horizons"]:
+                if r["n"] < H.MIN_SIGNALS:
+                    self.assertIn("太少", r["verdict"])
