@@ -332,7 +332,7 @@ fetch(`data/holdings.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
     const cost = v ? `買價 <b>${v.cost}</b>（${esc(v.since || "買進日沒填")}），只看股價 ${sg(v.pnl_pct)}%`
       + (be ? `<br>含息回本價 <b>${be}</b>，算進股利 ${sg(v.pnl_pct_with_dividends)}%；要漲 <b>${v.need_pct_breakeven > 0 ? v.need_pct_breakeven.toFixed(1) + "%" : "0%（已回本）"}</b>`
           + (v.need_pct_breakeven > 0 ? `（${v.need_ntd_breakeven} 元）` : "") + `<br><span class="muted">${esc(v.breakeven_note || "")}</span>` : "")
-      + `<br><span class="muted">上一次收盤在回本價以上：${esc(v.last_close_at_or_above || "5 年內沒有")}</span>`
+      + `<br><span class="muted">上一次收盤在${be ? "回本價" : "買價"}以上：${esc((be ? v.last_close_at_or_above_breakeven : v.last_close_at_or_above) || "5 年內沒有")}</span>`
       : `<span class="muted">買價還沒填，填了才會算損益和回本機會</span>`;
     const odds = v && v.odds && v.odds.length ? `<table><tr><th>幾個交易日內回到${esc(v.odds_basis || "買價")}</th><th>過去走勢</th><th>隨機漫步</th></tr>`
       + v.odds.map((o) => `<tr><td>${o.days} 天</td><td>${o.history_pct ?? "–"}%</td><td>${o.random_walk_pct ?? "–"}%</td></tr>`).join("")

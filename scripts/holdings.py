@@ -335,7 +335,8 @@ def vs_cost(h: dict, rows: list[dict], c: list[float], vol: float, divs: list[di
     got = round(sum(x["cash"] for x in divs if x["ex_date"] and since and x["ex_date"] > since), 4) if since else None
     be = round(breakeven(cost, got or 0.0, etf), 2)
     need_be = (be / p - 1) * 100
-    above = [r["date"] for r in rows if r["close"] >= be]
+    above = [r["date"] for r in rows if r["close"] >= cost]
+    above_be = [r["date"] for r in rows if r["close"] >= be]
     out = {"cost": cost, "close": p, "pnl_pct": round((p / cost - 1) * 100, 2), "need_pct": round((cost / p - 1) * 100, 2),
            "need_ntd": round(max(cost - p, 0), 2),
            "since": since, "cash_dividends_since_buy": got,
@@ -346,6 +347,7 @@ def vs_cost(h: dict, rows: list[dict], c: list[float], vol: float, divs: list[di
            "need_pct_breakeven": round(need_be, 2), "need_ntd_breakeven": round(max(be - p, 0), 2),
            "last_close_at_or_above": above[-1] if above else None,
            "days_in_5y_at_or_above": len(above), "days_in_5y": len(rows),
+           "last_close_at_or_above_breakeven": above_be[-1] if above_be else None,
            "odds_basis": "含息回本價", "odds": reach_odds(c, need_be, vol) if need_be > 0 else [],
            "odds_note": ("回到含息回本價的機會。「過去走勢」是這檔過去 5 年任何一天起算、之後 N 個交易日內收盤漲到同樣幅度的比例；"
                          "「隨機漫步」是用最近一年的波動、假設不漲不跌算的碰到機率。兩個都只是統計，"
