@@ -332,7 +332,12 @@ def vs_cost(h: dict, rows: list[dict], c: list[float], vol: float, divs: list[di
     """對買價（舊欄位，意思不變）和對含息回本價（新欄位）。回本機會用回本價算。"""
     cost, p = h["cost"], c[-1]
     since = h.get("since")
-    got = round(sum(x["cash"] for x in divs if x["ex_date"] and since and x["ex_date"] > since), 4) if since else None
+    if h.get("dividends_received") is not None:
+        # 分好幾次買的：已經領過的每股股利（照股數加權）直接寫在設定檔，之後再除息的自動加上去
+        asof = h.get("dividends_as_of") or since or ""
+        got = round(float(h["dividends_received"]) + sum(x["cash"] for x in divs if x["ex_date"] and x["ex_date"] > asof), 4)
+    else:
+        got = round(sum(x["cash"] for x in divs if x["ex_date"] and since and x["ex_date"] > since), 4) if since else None
     be = round(breakeven(cost, got or 0.0, etf), 2)
     need_be = (be / p - 1) * 100
     above = [r["date"] for r in rows if r["close"] >= cost]
@@ -345,6 +350,9 @@ def vs_cost(h: dict, rows: list[dict], c: list[float], vol: float, divs: list[di
            "pnl_pct_with_dividends": round(((p * (1 - FEE / 100 - (TAX_ETF if etf else TAX_STOCK) / 100) + (got or 0))
                                             / (cost * (1 + FEE / 100)) - 1) * 100, 2),
            "need_pct_breakeven": round(need_be, 2), "need_ntd_breakeven": round(max(be - p, 0), 2),
+           "above_breakeven": p >= be,
+           "cushion_pct": round((1 - be / p) * 100, 2) if p >= be else None,   # 賺錢時：再跌幾 % 會跌回回本價
+           "cushion_ntd": round(p - be, 2) if p >= be else None,
            "last_close_at_or_above": above[-1] if above else None,
            "days_in_5y_at_or_above": len(above), "days_in_5y": len(rows),
            "last_close_at_or_above_breakeven": above_be[-1] if above_be else None,
@@ -467,9 +475,16 @@ def alerts(x: dict) -> list[dict]:
         return []
     out = []
     if vc:
+        # 還沒回本：提醒回到回本價／買價；已經賺錢：提醒跌回回本價／買價
         if vc.get("breakeven"):
-            out.append({"name": "回到回本價", "rule": f"收盤 ≥ 含息回本價 {vc['breakeven']}", "triggered": p >= vc["breakeven"]})
-        out.append({"name": "回到買價", "rule": f"收盤 ≥ 買價 {vc['cost']}", "triggered": p >= vc["cost"]})
+            if vc.get("above_breakeven"):
+                out.append({"name": "跌回回本價", "rule": f"收盤 < 含息回本價 {vc['breakeven']}", "triggered": p < vc["breakeven"]})
+            else:
+                out.append({"name": "回到回本價", "rule": f"收盤 ≥ 含息回本價 {vc['breakeven']}", "triggered": p >= vc["breakeven"]})
+        if p > vc["cost"]:
+            out.append({"name": "跌回買價", "rule": f"收盤 < 買價 {vc['cost']}", "triggered": False})
+        else:
+            out.append({"name": "回到買價", "rule": f"收盤 ≥ 買價 {vc['cost']}", "triggered": p >= vc["cost"]})
     if tch.get("support"):
         s = tch["support"][0]
         out.append({"name": "跌破支撐", "rule": f"收盤 < 近期支撐 {s}", "triggered": p < s})

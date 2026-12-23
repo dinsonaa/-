@@ -83,3 +83,24 @@ class BreakevenTest(unittest.TestCase):
         self.assertEqual(v["cash_dividends_since_buy"], 1.6)
         self.assertEqual(v["need_pct"], round((54 / 30 - 1) * 100, 2))   # 舊欄位意思不變
         self.assertLess(v["need_pct_breakeven"], v["need_pct"])
+
+
+class ProfitTest(unittest.TestCase):
+    def test_multi_lot_profit(self):
+        rows = [{"date": f"2026-12-{i:02d}", "close": 155.0} for i in range(1, 24)]
+        divs = [{"cash": 4.2047, "ex_date": "2025-06-30"}, {"cash": 7.2778, "ex_date": "2026-06-18"},
+                {"cash": 5.0, "ex_date": "2027-06-20"}]
+        h = {"cost": 142.85, "since": "2025-03-14", "dividends_received": 9.3802, "dividends_as_of": "2026-12-24"}
+        v = H.vs_cost(h, rows, [155.0] * 23, 0.016, divs[:2], False)
+        self.assertAlmostEqual(v["breakeven"], 134.27, places=2)
+        self.assertTrue(v["above_breakeven"])
+        self.assertEqual(v["odds"], [])
+        self.assertGreater(v["cushion_pct"], 0)
+        self.assertLess(v["need_pct_breakeven"], 0)
+        self.assertAlmostEqual(v["pnl_pct_with_dividends"], 14.43, places=1)
+        later = H.vs_cost(h, rows, [155.0] * 23, 0.016, divs, False)   # 之後再除息：自動加上去，回本價再降
+        self.assertAlmostEqual(later["cash_dividends_since_buy"], 14.3802, places=4)
+        self.assertLess(later["breakeven"], v["breakeven"])
+        a = {x["name"]: x["triggered"] for x in H.alerts({"tech": {"close": 155.0, "ma": {}}, "vs_cost": v})}
+        self.assertIn("跌回回本價", a)
+        self.assertFalse(a["跌回回本價"])
