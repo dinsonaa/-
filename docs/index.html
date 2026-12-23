@@ -347,6 +347,12 @@ fetch(`data/holdings.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
       + `<div><b>基本面</b>：${esc(rv.ym || "")} 營收 ${rv.revenue_100m ?? "–"} 億，年增 ${sg(rv.yoy_pct, 1)}%、月增 ${sg(rv.mom_pct, 1)}%；`
       + `本益比 ${va.per ?? "–"}（一年中 ${va.per_pctile_1y ?? "–"}% 位置）、淨值比 ${va.pbr ?? "–"}、殖利率 ${va.yield_pct ?? "–"}%</div>`
       + `<div style="margin-top:6px"><b>提醒條件</b><ul>${al}</ul></div>`
+      + ((h.verify || []).length ? `<details><summary>這些訊號在這檔有沒有用（過去 5 年驗證）</summary>`
+        + `<table><tr><th>訊號</th><th>次數</th><th>20 天後平均</th><th>平常</th><th>上漲比例</th><th>判斷</th></tr>`
+        + h.verify.map((x) => { const r = x.horizons.find((y) => y.days === 20) || {};
+            return `<tr><td>${esc(x.label)}</td><td>${r.n ?? 0}</td><td>${sg(r.mean_pct)}%</td><td>${sg(r.base_mean_pct)}%</td>`
+              + `<td>${r.up_pct ?? "–"}%（平常 ${r.base_up_pct ?? "–"}%）</td><td>${esc(r.verdict || "")}</td></tr>`; }).join("")
+        + `</table><div class="muted">${esc(h.verify_note || "")} 5 天的結果在 holdings.json。</div></details>` : "")
       + ((h.news || []).length ? `<details><summary>最近新聞標題</summary><ul>${h.news.map((x) => `<li>${esc(x.title)}</li>`).join("")}</ul></details>` : "")
       + `</div>`;
   }).join("");
