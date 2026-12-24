@@ -22,6 +22,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # 叫醒下游工作（見最後一個步驟）
 
 concurrency:
   group: update-data
@@ -46,7 +47,16 @@ jobs:
         run: |
           git config user.name "tw-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python scripts/scheduler.py
+          SAVED_FLAG=/tmp/scheduler_saved python scripts/scheduler.py
+      - name: 叫醒下游（只在排程接力叫醒、而且真的存了新資料時）
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 排程接力用 GITHUB_TOKEN 叫醒的工作跑完時，GitHub 不會再觸發 workflow_run，下游工作就不會接著跑
+          # （12/24 早上研究報告、持股、成績單都沒有更新）。所以這種情況自己叫醒下游。
+          if [ ! -f /tmp/scheduler_saved ]; then echo "這次沒有存新資料，不叫醒下游"; exit 0; fi
+          for wf in research.yml paper-trade.yml holdings.yml; do gh workflow run "$wf" --ref main && echo "已叫醒 $wf"; done
       - name: 測試用：只抓資料（分支）
         if: github.ref != 'refs/heads/main'
         env:

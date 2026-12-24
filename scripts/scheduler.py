@@ -70,6 +70,8 @@ def save(msg: str) -> None:
     for i in range(6):
         if sh("git", "push", "-q", "origin", "HEAD:main", check=False) == 0:
             log("已存回 GitHub")
+            if os.environ.get("SAVED_FLAG"):   # 告訴 workflow 這次真的存了新資料（要叫醒下游）
+                Path(os.environ["SAVED_FLAG"]).write_text(msg, encoding="utf-8")
             return
         time.sleep(5 * (i + 1))
         # 同一個檔案被其他工作（例如盤中預測的停利停損回測）先存了：以這次的新資料為準，
