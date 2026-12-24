@@ -2,11 +2,12 @@
 
 每個交易日：
   盤後（約 15:50）：先對答案（之前的預測有收盤價了就算分），再對下一個交易日（1 日）與 5 個交易日後（5 日）做預測。
-  盤前（約 08:15）：美股收盤後，把前一晚費城半導體的漲跌加進去，更新同一筆預測。09:00 開盤後就鎖定，不再修改。
+  盤前（約 08:15）：美股收盤後，把前一晚費城半導體和台指期夜盤的漲跌加進去，更新同一筆預測。09:00 開盤後就鎖定，不再修改。
 
 預測怎麼來（全部公開、可重算）：
   1. 技術模型：用這組 5 檔過去一年的日 K，把「隔天（或 5 天後）漲跌」對 8 個數字做脊迴歸（ridge）：
-     今天漲跌、5 日漲跌、離 20／60 日線多遠、RSI、量比、在 20 日高低區間的位置、前一晚費城半導體漲跌。
+     今天漲跌、5 日漲跌、離 20／60 日線多遠、RSI、量比、在 20 日高低區間的位置、前一晚費城半導體漲跌、
+     前一晚台指期夜盤漲跌（夜盤收盤比前一天日盤結算價，12/24 起加入）。
      漲跌都先除以這檔最近 20 天的波動，5 檔可以共用一個模型。
      再乘上「樣本外校準倍數」（0～1）：用滾動歷史模擬的樣本外預測估出來；模型沒用時接近 0，預測退回「不變」。
   2. 新聞調整：Yahoo 股市新聞 RSS 近 3 天標題的偏多／偏空字詞，淨值每 1 則調 ±0.05 個波動單位（最多 ±3 則）。
@@ -21,6 +22,7 @@
 """
 from __future__ import annotations
 
+import bisect
 import csv
 import datetime as dt
 import json
@@ -36,7 +38,8 @@ import tw_calendar as cal  # noqa: E402
 
 OUT = R.DATA / "track"
 HORIZONS = (1, 5)
-FEATS = ["今天漲跌", "5 日漲跌", "離 20 日線", "離 60 日線", "RSI", "量比", "20 日區間位置", "費半前一晚"]
+FEATS = ["今天漲跌", "5 日漲跌", "離 20 日線", "離 60 日線", "RSI", "量比", "20 日區間位置", "費半前一晚", "夜盤前一晚"]
+N_BASE = 7          # 前 7 個是收盤就知道的；後面 2 個（費半、夜盤）要等到隔天開盤前
 LAM = 0.05          # 脊迴歸懲罰（乘上樣本數）
 BT_DAYS = 120       # 歷史模擬：最近 120 個交易日
 BT_STEP = 10        # 每 10 天重新訓練一次
@@ -80,8 +83,40 @@ def us_overnight() -> dict[str, float]:
     return {ds[i]: (ser[ds[i]] / ser[ds[i - 1]] - 1) * 100 for i in range(1, len(ds))}
 
 
+def night_after() -> dict[str, float]:
+    """台股日期 D → D 收盤後那一晚的台指期夜盤漲跌（%，夜盤收盤比 D 日盤結算價，近月合約）。
+    FinMind 把夜盤記在它接著的那個交易日（記為 12/24 的是 12/23 15:00～12/24 05:00），所以對到「前一個」日盤日期。"""
+    import os
+    params = {"dataset": "TaiwanFuturesDaily", "data_id": "TX", "start_date": str(now().date() - dt.timedelta(days=420))}
+    if os.environ.get("FINMIND_TOKEN"):
+        params["token"] = os.environ["FINMIND_TOKEN"]
+    j = R.getj("https://api.finmindtrade.com/api/v4/data", params=params) or {}
+    rows = [r for r in (j.get("data") or [])
+            if str(r.get("contract_date", "")).strip().isdigit() and len(str(r["contract_date"]).strip()) == 6 and r.get("close")]
+    if not rows:
+        R.errors.append(f"FinMind 台指期夜盤：{j.get('msg', '沒有資料')}")
+        return {}
+    pos = {(r["date"], r["contract_date"]): float(r.get("settlement_price") or r["close"])
+           for r in rows if r.get("trading_session") == "position"}
+    pdates = sorted({d for d, _ in pos})
+    nights: dict[str, list] = {}
+    for r in rows:
+        if r.get("trading_session") == "after_market":
+            nights.setdefault(r["date"], []).append(r)
+    out = {}
+    for d, rs in nights.items():
+        n = min(rs, key=lambda r: r["contract_date"])
+        k = bisect.bisect_left(pdates, d) - 1
+        if k < 0:
+            continue
+        settle = pos.get((pdates[k], n["contract_date"]))
+        if settle:
+            out[pdates[k]] = (float(n["close"]) / settle - 1) * 100
+    return out
+
+
 # ---------- 特徵 ----------
-def feat(rows: list[dict], i: int, us: dict[str, float]):
+def feat(rows: list[dict], i: int, us: dict[str, float], night: dict[str, float] | None = None):
     """第 i 天收盤後可知的特徵（費半用 i 當晚，盤前版才有）。回傳 (特徵, 20 日波動%)。"""
     if i < 60:
         return None, None
@@ -105,16 +140,17 @@ def feat(rows: list[dict], i: int, us: dict[str, float]):
         math.log(v5 / v20) if v5 > 0 and v20 > 0 else 0.0,
         ((p - lo) / (hi - lo) - 0.5) if hi > lo else 0.0,
         us.get(rows[i]["date"], 0.0) / sig,
+        (night or {}).get(rows[i]["date"], 0.0) / sig,
     ]
     return x, sig
 
 
-def samples(data: dict, us: dict, h: int):
+def samples(data: dict, us: dict, h: int, night: dict | None = None):
     X, Y, base, end, sym_of = [], [], [], [], []
     for sym, rows in data.items():
         c = [r["close"] for r in rows]
         for i in range(60, len(rows) - h):
-            x, sig = feat(rows, i, us)
+            x, sig = feat(rows, i, us, night)
             if x is None:
                 continue
             X.append(x); Y.append((c[i + h] / c[i] - 1) * 100 / sig)
@@ -190,10 +226,16 @@ def backtest(X, Y, base, end, h: int, _inner: bool = False) -> dict:
     # 上線用的倍數：全部樣本外預測估一次
     out["shrink"] = round(shrink_of(p, y), 3)
     if not _inner:
-        # 對照：拿掉「前一晚費半」再做一次。前一晚美股在台股收盤後才發生，它帶來的漲跌大多在隔天「開盤跳空」就反映了，
+        # 對照：拿掉「前一晚費半、夜盤」再做一次。它們在台股收盤後才發生，帶來的漲跌大多在隔天「開盤跳空」就反映了，
         # 收盤時買進的人吃不到。兩者的差距 ≈ 命中率裡「開盤前才知道、來不及用收盤價買」的部分。
-        nu = backtest(X[:, :7], Y, base, end, h, _inner=True)
+        # （欄位名稱沿用 without_us；12/24 起拿掉的是費半＋夜盤兩個。）
+        nu = backtest(X[:, :N_BASE], Y, base, end, h, _inner=True)
         out["without_us"] = {k: nu.get(k) for k in ("hit", "rmse_sigma", "rmse_zero_sigma", "big_hit")}
+        out["without_us_note"] = "拿掉前一晚費半和台指期夜盤"
+        nn = backtest(X[:, :N_BASE + 1], Y, base, end, h, _inner=True)
+        out["without_night"] = {k: nu_k for k, nu_k in ((k, nn.get(k)) for k in ("hit", "rmse_sigma", "rmse_zero_sigma", "big_hit"))}
+        nn_c = nn.get("calibrated") or {}
+        out["without_night"]["calibrated_rmse_sigma"] = nn_c.get("rmse_sigma")
     return out
 
 
@@ -305,6 +347,7 @@ def main() -> None:
     log = load_log()
     by_id = {r["id"]: r for r in log}
     us = us_overnight()
+    night = night_after()
     m = R.load_market()
     report = {"generated_at": now().isoformat(timespec="minutes"), "horizons": list(HORIZONS), "feature_names": FEATS,
               "method": __doc__.split("預測怎麼來（全部公開、可重算）：")[1].split("輸出：")[0].strip(),
@@ -319,7 +362,7 @@ def main() -> None:
                  "stocks": [], "backtest": {}, "weights": {}, "scored_now": scored}
         models = {}
         for h in HORIZONS:
-            X, Y, base, end, _ = samples(data, us, h)
+            X, Y, base, end, _ = samples(data, us, h, night)
             if len(Y) < 200:
                 R.errors.append(f"{bk['id']} {h} 日：訓練樣本只有 {len(Y)} 筆"); continue
             bt = backtest(X, Y, base, end, h)
@@ -337,12 +380,14 @@ def main() -> None:
             net, used = news_adj(R.news(sym, market))
             fa, fa_note = fund_adj(f)
             i = len(rows) - 1
-            x, sig = feat(rows, i, us)
+            x, sig = feat(rows, i, us, night)
             base, close = rows[i]["date"], rows[i]["close"]
             us_used = base in us
+            night_used = base in night
             st = {"symbol": sym, "name": name, "market": market, "date": base, "close": close, "sigma_pct": round(sig, 2),
                   "news": used, "news_net": net, "fund_note": fa_note, "month_rev": f.get("month_rev"),
-                  "us_sox_pct": round(us[base], 2) if us_used else None, "preds": {}}
+                  "us_sox_pct": round(us[base], 2) if us_used else None,
+                  "night_pct": round(night[base], 2) if night_used else None, "preds": {}}
             for h, mdl in models.items():
                 rid = f"{bk['id']}|{sym}|{base}|h{h}"
                 old = by_id.get(rid)
@@ -360,7 +405,7 @@ def main() -> None:
                     "id": rid, "basket": bk["id"], "symbol": sym, "name": name, "h": h,
                     "base_date": base, "base_close": close, "target_est": add_weekdays(dt.date.fromisoformat(base), h).isoformat(),
                     "made_at": now().isoformat(timespec="minutes"),
-                    "version": "盤前（含美股隔夜）" if us_used else "盤後",
+                    "version": ("盤前（含美股隔夜）" if us_used else "盤後") + ("＋夜盤" if night_used else ""),
                     "sigma_pct": round(sig, 2),
                     "pred_tech_pct": round(yt * sig, 2), "pred_tech_raw_pct": round(yt_raw * sig, 2), "shrink": mdl["shrink"], "adj_news_pct": round(an * sig, 2), "adj_fund_pct": round(af * sig, 2),
                     "pred_pct": round(y * sig, 2),
