@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-24T08:25+08:00",
- "trade_date": "2026-12-23",
+ "generated_at": "2026-12-24T15:39+08:00",
+ "trade_date": "2026-12-24",
  "margin": {
   "date": "2026-12-23",
   "margin_lots": 8563149.0,
@@ -45,50 +45,50 @@
   ]
  },
  "futures_inst": {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "rows": [
    {
     "who": "外資",
-    "long_oi": 6379,
-    "short_oi": 104982,
-    "net_oi": -98603,
-    "net_deal": 6938
+    "long_oi": 6071,
+    "short_oi": 105555,
+    "net_oi": -99484,
+    "net_deal": -1467
    },
    {
     "who": "投信",
-    "long_oi": 100258,
-    "short_oi": 3893,
-    "net_oi": 96365,
-    "net_deal": -3889
+    "long_oi": 102353,
+    "short_oi": 3736,
+    "net_oi": 98617,
+    "net_deal": 2252
    },
    {
     "who": "自營商",
-    "long_oi": 2354,
-    "short_oi": 4437,
-    "net_oi": -2083,
-    "net_deal": 1325
+    "long_oi": 1749,
+    "short_oi": 4420,
+    "net_oi": -2671,
+    "net_deal": -646
    }
   ]
  },
  "options": {
-  "date": "2026-12-23",
-  "pc_volume": 68.2,
-  "pc_oi": 43.7,
-  "call_oi": 209921,
-  "put_oi": 91674,
-  "foreign_call_net": 13493,
-  "foreign_put_net": -262,
-  "inst_date": "2026-12-23"
+  "date": "2026-12-24",
+  "pc_volume": 155.5,
+  "pc_oi": 59.9,
+  "call_oi": 96253,
+  "put_oi": 57700,
+  "foreign_call_net": 13242,
+  "foreign_put_net": -261,
+  "inst_date": "2026-12-24"
  },
  "tpex": {
-  "date": "2026-12-23",
-  "close": 289.94,
-  "chg": -14.07,
-  "pct": -4.63,
-  "foreign_yi": -44.8,
-  "trust_yi": -9.33,
-  "dealer_yi": -10.08,
-  "inst_date": "2026-12-23"
+  "date": "2026-12-24",
+  "close": 290.22,
+  "chg": 0.28,
+  "pct": 0.1,
+  "foreign_yi": 63.7,
+  "trust_yi": -38.37,
+  "dealer_yi": 3.51,
+  "inst_date": "2026-12-24"
  },
  "macro": {
   "us10y": {
@@ -455,13 +455,22 @@
    "published": "2026-12-11"
   },
   {
-   "symbol": "6446",
-   "name": "藥華藥",
+   "symbol": "8046",
+   "name": "南電",
    "month": "2026-11",
-   "revenue_yi": 31.4,
-   "mom": 10.6,
-   "yoy": 102.0,
-   "published": "2026-12-05"
+   "revenue_yi": 66.9,
+   "mom": 6.3,
+   "yoy": 89.2,
+   "published": "2026-12-03"
+  },
+  {
+   "symbol": "5274",
+   "name": "信驊",
+   "month": "2026-11",
+   "revenue_yi": 21.1,
+   "mom": 3.8,
+   "yoy": 150.7,
+   "published": "2026-12-04"
   },
   {
    "symbol": "5388",
@@ -473,22 +482,13 @@
    "published": "2026-12-08"
   },
   {
-   "symbol": "7765",
-   "name": "中華資安",
+   "symbol": "2313",
+   "name": "華通",
    "month": "2026-11",
-   "revenue_yi": 2.3,
-   "mom": 21.5,
-   "yoy": 30.0,
-   "published": "2026-12-07"
-  },
-  {
-   "symbol": "2379",
-   "name": "瑞昱",
-   "month": "2026-11",
-   "revenue_yi": 137.8,
-   "mom": 15.1,
-   "yoy": 55.1,
-   "published": "2026-12-07"
+   "revenue_yi": 82.8,
+   "mom": -5.7,
+   "yoy": 22.7,
+   "published": "2026-12-05"
   }
  ],
  "errors": []
