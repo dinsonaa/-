@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-24T01:50+08:00",
+ "generated_at": "2026-12-24T11:11+08:00",
  "note": "這裡只算開始實際記錄以後的日子（不是回測）。範圍是 95% 可信範圍：整個在 0 以上才算看得出有賺，包含 0 就是還看不出來。「還要幾天」是照目前的平均和起伏粗估，平均很接近 0 時會很大，代表可能根本沒有優勢。天數少的時候結果主要是運氣，不要拿來加碼。",
  "sections": [
   {
@@ -22,7 +22,7 @@
      "first": "2026-12-21",
      "last": "2026-12-23",
      "total_pct": -5.051,
-     "backtest_daily_pct": 0.0683
+     "backtest_daily_pct": 0.0671
     },
     {
      "key": "ma20",
@@ -38,7 +38,7 @@
      "first": "2026-12-21",
      "last": "2026-12-23",
      "total_pct": -2.659,
-     "backtest_daily_pct": 0.0269,
+     "backtest_daily_pct": 0.026,
      "vs_hold": {
       "n": 3,
       "unit": "%",
@@ -64,7 +64,7 @@
      "first": "2026-12-21",
      "last": "2026-12-23",
      "total_pct": 0.0,
-     "backtest_daily_pct": 0.0455,
+     "backtest_daily_pct": 0.0454,
      "vs_hold": {
       "n": 3,
       "unit": "%",
@@ -116,7 +116,7 @@
      "first": "2026-12-21",
      "last": "2026-12-23",
      "total_pct": 0.0,
-     "backtest_daily_pct": 0.0849,
+     "backtest_daily_pct": 0.0847,
      "vs_hold": {
       "n": 3,
       "unit": "%",
@@ -142,7 +142,7 @@
      "first": "2026-12-21",
      "last": "2026-12-23",
      "total_pct": 0.0,
-     "backtest_daily_pct": 0.0363,
+     "backtest_daily_pct": 0.0362,
      "vs_hold": {
       "n": 3,
       "unit": "%",
@@ -168,7 +168,7 @@
      "first": "2026-12-21",
      "last": "2026-12-22",
      "total_pct": -0.518,
-     "backtest_daily_pct": 0.0377,
+     "backtest_daily_pct": 0.0382,
      "per_trade": {
       "n": 2,
       "unit": "%",
@@ -194,7 +194,7 @@
      "first": "2026-12-21",
      "last": "2026-12-23",
      "total_pct": 4.675,
-     "backtest_daily_pct": -0.0151,
+     "backtest_daily_pct": -0.0135,
      "per_trade": {
       "n": 2,
       "unit": "%",
@@ -220,7 +220,7 @@
      "first": "2026-12-21",
      "last": "2026-12-23",
      "total_pct": 3.918,
-     "backtest_daily_pct": -0.0139,
+     "backtest_daily_pct": -0.0126,
      "per_trade": {
       "n": 1,
       "unit": "%",
@@ -246,7 +246,7 @@
      "first": "2026-12-21",
      "last": "2026-12-23",
      "total_pct": -0.778,
-     "backtest_daily_pct": -0.0234,
+     "backtest_daily_pct": -0.0237,
      "per_trade": {
       "n": 1,
       "unit": "%",
@@ -272,7 +272,7 @@
      "first": "2026-12-21",
      "last": "2026-12-23",
      "total_pct": -1.174,
-     "backtest_daily_pct": 0.0581,
+     "backtest_daily_pct": 0.0573,
      "vs_hold": {
       "n": 3,
       "unit": "%",
@@ -298,7 +298,7 @@
      "first": "2026-12-21",
      "last": "2026-12-23",
      "total_pct": -1.894,
-     "backtest_daily_pct": 0.0687,
+     "backtest_daily_pct": 0.0681,
      "vs_hold": {
       "n": 3,
       "unit": "%",
@@ -324,7 +324,7 @@
      "first": "2026-12-21",
      "last": "2026-12-23",
      "total_pct": -9.331,
-     "backtest_daily_pct": 0.1221,
+     "backtest_daily_pct": 0.1189,
      "vs_hold": {
       "n": 3,
       "unit": "%",
@@ -339,7 +339,7 @@
     {
      "key": "lev_ma200",
      "label": "0050 站上 200 日線時拿 00631L，跌破就空手",
-     "n": 3,
+     "n": 4,
      "unit": "%",
      "mean": 0.0,
      "lo": 0.0,
@@ -348,9 +348,9 @@
      "days_needed": null,
      "verdict": "每天都一樣（沒有部位或還沒換過）",
      "first": "2026-12-21",
-     "last": "2026-12-23",
+     "last": "2026-12-24",
      "total_pct": 0.0,
-     "backtest_daily_pct": 0.0889,
+     "backtest_daily_pct": 0.0888,
      "vs_hold": {
       "n": 3,
       "unit": "%",
@@ -376,7 +376,7 @@
      "first": "2026-12-21",
      "last": "2026-12-23",
      "total_pct": -2.689,
-     "backtest_daily_pct": 0.0594,
+     "backtest_daily_pct": 0.0586,
      "vs_hold": {
       "n": 3,
       "unit": "%",
@@ -402,7 +402,7 @@
      "first": "2026-12-21",
      "last": "2026-12-23",
      "total_pct": -4.756,
-     "backtest_daily_pct": 0.1145,
+     "backtest_daily_pct": 0.113,
      "vs_hold": {
       "n": 3,
       "unit": "%",
@@ -412,6 +412,84 @@
       "sd": 0.4949,
       "days_needed": null,
       "verdict": "才 3 筆，結果主要是運氣，還不能判斷"
+     }
+    },
+    {
+     "key": "bh_2353",
+     "label": "宏碁買進持有（你的持股）",
+     "n": 0,
+     "unit": "%",
+     "mean": null,
+     "lo": null,
+     "hi": null,
+     "sd": null,
+     "days_needed": null,
+     "verdict": "還沒有紀錄",
+     "first": null,
+     "last": null,
+     "total_pct": null,
+     "backtest_daily_pct": 0.0327,
+     "vs_hold": {
+      "n": 0,
+      "unit": "%",
+      "mean": null,
+      "lo": null,
+      "hi": null,
+      "sd": null,
+      "days_needed": null,
+      "verdict": "還沒有紀錄"
+     }
+    },
+    {
+     "key": "bh_00830",
+     "label": "國泰費城半導體買進持有（你的持股）",
+     "n": 0,
+     "unit": "%",
+     "mean": null,
+     "lo": null,
+     "hi": null,
+     "sd": null,
+     "days_needed": null,
+     "verdict": "還沒有紀錄",
+     "first": null,
+     "last": null,
+     "total_pct": null,
+     "backtest_daily_pct": 0.1015,
+     "vs_hold": {
+      "n": 0,
+      "unit": "%",
+      "mean": null,
+      "lo": null,
+      "hi": null,
+      "sd": null,
+      "days_needed": null,
+      "verdict": "還沒有紀錄"
+     }
+    },
+    {
+     "key": "bh_8462",
+     "label": "柏文買進持有（你的持股）",
+     "n": 0,
+     "unit": "%",
+     "mean": null,
+     "lo": null,
+     "hi": null,
+     "sd": null,
+     "days_needed": null,
+     "verdict": "還沒有紀錄",
+     "first": null,
+     "last": null,
+     "total_pct": null,
+     "backtest_daily_pct": 0.02,
+     "vs_hold": {
+      "n": 0,
+      "unit": "%",
+      "mean": null,
+      "lo": null,
+      "hi": null,
+      "sd": null,
+      "days_needed": null,
+      "verdict": "還沒有紀錄"
      }
     }
    ]
@@ -470,7 +548,7 @@
    "rows": [
     {
      "key": "mae_improve",
-     "label": "每天比「價格不變」準多少",
+     "label": "模型每天比「價格不變」準多少",
      "n": 3,
      "unit": "%",
      "mean": -1.1867,
