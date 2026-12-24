@@ -1,0 +1,30 @@
+name: 第 8 輪研究（分支）
+
+# 只在 claude/r8-study 分支跑，不會動 main，也不上看板。
+on:
+  push:
+    branches: ["claude/r8-study"]
+    paths: ["scripts/study_r8.py", ".github/workflows/study-r8.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt numpy
+      - name: 研究
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python scripts/study_r8.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study-r7
+          path: study_r8.json
