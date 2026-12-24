@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-24T08:26:22+08:00",
+ "generated_at": "2026-12-24T14:27:15+08:00",
  "note": "用回測那一份程式重算模擬交易的每一天：部位要一樣，扣成本後的損益差不超過 0.02 個百分點（再加當天漲跌的 0.5%）。每個策略第一天只比部位。等資料的不算對不上。",
  "checked": 64,
  "matched": 59,
@@ -8,6 +8,41 @@
  "errors": [],
  "mismatches": [],
  "latest": [
+  {
+   "date": "2026-12-23",
+   "strategy": "oi_vs_ma60",
+   "label": "外資淨部位比 60 日平均沒那麼空才拿 0050",
+   "paper_position": "0",
+   "backtest_position": "0",
+   "paper_net_pct": 0.0,
+   "backtest_net_pct": 0.0,
+   "ok": true,
+   "note": "部位、損益都一樣",
+   "diff_pct": 0.0
+  },
+  {
+   "date": "2026-12-23",
+   "strategy": "overnight",
+   "label": "台指期收盤買、隔天開盤賣",
+   "paper_position": "1",
+   "backtest_position": null,
+   "paper_net_pct": null,
+   "backtest_net_pct": null,
+   "ok": null,
+   "note": "回測資料還沒出來"
+  },
+  {
+   "date": "2026-12-23",
+   "strategy": "sox_follow",
+   "label": "跟費半方向做日盤",
+   "paper_position": "-1",
+   "backtest_position": "-1",
+   "paper_net_pct": 3.9182,
+   "backtest_net_pct": 3.9182,
+   "ok": true,
+   "note": "部位、損益都一樣",
+   "diff_pct": -0.0
+  },
   {
    "date": "2026-12-24",
    "strategy": "bh_00631L",
