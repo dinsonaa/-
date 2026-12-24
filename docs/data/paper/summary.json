@@ -1,133 +1,133 @@
 {
- "generated_at": "2026-12-24T14:27:15+08:00",
+ "generated_at": "2026-12-24T15:20:21+08:00",
  "capital_ntd": 1000000,
  "note": "紙上交易，沒有真的下單。只算開盤前就寫下決定、而且已經有收盤資料的日子（狀態 done；late 和 skip 不算）。",
  "start_note": "每個策略從第一天開盤用現金起算：第一天扣一次買進成本，前一個交易日收盤到第一天開盤的跳空不算；之後拿著的日子跳空照算，只有換倉才再扣成本（回測進場也這樣算）。跟回測比時，回測要從同一天開盤起算。台指期隔夜策略今天收盤進、下個交易日開盤出，所以成績晚一天才出來。",
  "strategies": {
   "hold": {
    "label": "0050 買進持有（基準）",
-   "days": 3,
-   "total_pct": -5.051,
-   "equity_ntd": 949490,
+   "days": 4,
+   "total_pct": -2.651,
+   "equity_ntd": 973487,
    "max_dd_pct": -6.549,
    "first": "2026-12-21",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   },
   "ma20": {
    "label": "0050 站上月線才拿",
-   "days": 3,
+   "days": 4,
    "total_pct": -2.659,
    "equity_ntd": 973413,
    "max_dd_pct": -2.659,
    "first": "2026-12-21",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   },
   "ma60": {
    "label": "0050 站上季線才拿",
-   "days": 3,
+   "days": 4,
    "total_pct": 0.0,
    "equity_ntd": 1000000,
    "max_dd_pct": 0.0,
    "first": "2026-12-21",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   },
   "ma200": {
    "label": "0050 站上 200 日線才拿",
-   "days": 3,
+   "days": 4,
    "total_pct": 0.0,
    "equity_ntd": 1000000,
    "max_dd_pct": 0.0,
    "first": "2026-12-21",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   },
   "oi_gt_-85000": {
    "label": "外資淨空單 < 8.5 萬口才拿 0050",
-   "days": 3,
+   "days": 4,
    "total_pct": 0.0,
    "equity_ntd": 1000000,
    "max_dd_pct": 0.0,
    "first": "2026-12-21",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   },
   "oi_vs_ma60": {
    "label": "外資淨部位比 60 日平均沒那麼空才拿 0050",
-   "days": 3,
+   "days": 4,
    "total_pct": 0.0,
    "equity_ntd": 1000000,
    "max_dd_pct": 0.0,
    "first": "2026-12-21",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   },
   "overnight": {
    "label": "台指期收盤買、隔天開盤賣",
-   "days": 2,
-   "total_pct": -0.518,
-   "equity_ntd": 994822,
+   "days": 3,
+   "total_pct": 0.904,
+   "equity_ntd": 1009043,
    "max_dd_pct": -0.518,
-   "trades": 2,
-   "win_rate_pct": 0.0,
+   "trades": 3,
+   "win_rate_pct": 33.3,
    "first": "2026-12-21",
-   "last": "2026-12-22"
+   "last": "2026-12-23"
   },
   "night_follow": {
    "label": "跟夜盤方向做日盤",
-   "days": 3,
-   "total_pct": 4.675,
-   "equity_ntd": 1046746,
+   "days": 4,
+   "total_pct": 5.672,
+   "equity_ntd": 1056719,
+   "max_dd_pct": 0.0,
+   "trades": 3,
+   "win_rate_pct": 100.0,
+   "first": "2026-12-21",
+   "last": "2026-12-24"
+  },
+  "sox_follow": {
+   "label": "跟費半方向做日盤",
+   "days": 4,
+   "total_pct": 4.908,
+   "equity_ntd": 1049082,
    "max_dd_pct": 0.0,
    "trades": 2,
    "win_rate_pct": 100.0,
    "first": "2026-12-21",
-   "last": "2026-12-23"
-  },
-  "sox_follow": {
-   "label": "跟費半方向做日盤",
-   "days": 3,
-   "total_pct": 3.918,
-   "equity_ntd": 1039182,
-   "max_dd_pct": 0.0,
-   "trades": 1,
-   "win_rate_pct": 100.0,
-   "first": "2026-12-21",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   },
   "gap_fade": {
    "label": "反向操作開盤跳空",
-   "days": 3,
-   "total_pct": -0.778,
-   "equity_ntd": 992219,
-   "max_dd_pct": -0.778,
-   "trades": 1,
+   "days": 4,
+   "total_pct": -1.774,
+   "equity_ntd": 982264,
+   "max_dd_pct": -1.774,
+   "trades": 2,
    "win_rate_pct": 0.0,
    "first": "2026-12-21",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   },
   "bh_00713": {
    "label": "00713 買進持有",
-   "days": 3,
-   "total_pct": -1.174,
-   "equity_ntd": 988261,
+   "days": 4,
+   "total_pct": -0.658,
+   "equity_ntd": 993416,
    "max_dd_pct": -1.541,
    "first": "2026-12-21",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   },
   "bh_00878": {
    "label": "00878 買進持有",
-   "days": 3,
-   "total_pct": -1.894,
-   "equity_ntd": 981063,
+   "days": 4,
+   "total_pct": -0.964,
+   "equity_ntd": 990355,
    "max_dd_pct": -2.901,
    "first": "2026-12-21",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   },
   "bh_00631L": {
    "label": "00631L（正 2）買進持有",
-   "days": 3,
-   "total_pct": -9.331,
-   "equity_ntd": 906686,
+   "days": 4,
+   "total_pct": -4.615,
+   "equity_ntd": 953850,
    "max_dd_pct": -12.583,
    "first": "2026-12-21",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   },
   "lev_ma200": {
    "label": "0050 站上 200 日線時拿 00631L，跌破就空手",
@@ -140,21 +140,21 @@
   },
   "dual_mom": {
    "label": "每月拿 0050、0056 中半年漲最多的；兩檔半年都跌就換美債",
-   "days": 3,
-   "total_pct": -2.689,
-   "equity_ntd": 973105,
+   "days": 4,
+   "total_pct": -1.723,
+   "equity_ntd": 982766,
    "max_dd_pct": -3.484,
    "first": "2026-12-21",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   },
   "bh_2330": {
    "label": "台積電買進持有",
-   "days": 3,
-   "total_pct": -4.756,
-   "equity_ntd": 952443,
+   "days": 4,
+   "total_pct": -2.219,
+   "equity_ntd": 977810,
    "max_dd_pct": -5.923,
    "first": "2026-12-21",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   },
   "bh_2353": {
    "label": "宏碁買進持有（你的持股）",
