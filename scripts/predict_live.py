@@ -7,6 +7,10 @@
 - 資料：富果 REST 報價（每 6 秒輪一次 5 檔，約每分鐘 50 次，低於 60 次上限；不占 WebSocket 即時連線）
 - 模型：7 個訊號（動能、回歸 VWAP、均線趨勢、盤口、微價格、成交流、五檔深度），用脊回歸疊加，
   再乘上依「樣本外誤差」挑的折扣；訊號失靈時自動退回「價格不變」
+- 12/24 起：模型先在背後算（影子預測），看板顯示的預測一律是「價格不變」＋波動區間，
+  除非模型在最近 5 個交易日都證明比「不變」準（見 gate_open）。12/18～12/24 每天都輸給「不變」
+  （−0.59%、−2.38%、−0.59%，12/24 盤中 −3.09%），用學習樣本前後切開、中間隔 15 分鐘的樣本外測試也輸（−1.2%）：
+  15 分鐘的價格大致是隨機漫步，這 7 個訊號沒有可靠的預測力。可交易訊號也只在模型證明有用後才喊。
 - 跨股票、跨天共用一個模型：價格一律換算成「幾個跳動單位」，學到的東西存在 docs/data/predict/state.json，隔天接著用
 - 輸出：docs/data/predict/latest.json（盤中每 5 分鐘）、docs/data/predict/<日期>.json（收盤總結）
 
@@ -99,6 +103,25 @@ zone = 0.0
 # 以前用「平方誤差」挑保守係數，但成績單比的是「絕對誤差」，兩者最好的答案不同（12/18 平方誤差贏、絕對誤差輸）。
 # 現在保守係數和不動區一起用最近 600 筆的「絕對誤差」挑，跟成績單用同一把尺。
 shr_err = {c: deque(maxlen=600) for c in CANDS}
+GATE_DAYS = 5        # 看最近幾個交易日
+GATE_MIN_IMPROVE = 1.0   # 這幾天影子預測平均要比「不變」準 1% 以上
+GATE_MIN_POS = 4     # 而且至少 4 天是準的
+GATE = False
+GATE_NOTE = ""
+
+
+def gate_open(hist: list) -> tuple[bool, str]:
+    """影子預測（模型自己的預測）最近 GATE_DAYS 天都比「價格不變」準，才拿來顯示和喊可交易訊號。
+    12/24 以前的紀錄只有一種預測，就用它當影子成績。"""
+    days = [h for h in hist if h.get("horizon_sec") == H]
+    xs = [h.get("shadow_improve_pct", h.get("improve_pct")) for h in days[-GATE_DAYS:]]
+    xs = [x for x in xs if x is not None]
+    if len(xs) < GATE_DAYS:
+        return False, f"模型的紀錄只有 {len(xs)} 天，至少要 {GATE_DAYS} 天都比「不變」準才採用"
+    avg, pos = sum(xs) / len(xs), sum(x > 0 for x in xs)
+    ok = avg >= GATE_MIN_IMPROVE and pos >= GATE_MIN_POS
+    return ok, (f"最近 {GATE_DAYS} 天模型平均比「不變」{'準' if avg > 0 else '差'} {abs(avg):.2f}%、{pos} 天比較準："
+                + ("採用模型的預測" if ok else f"不採用（要平均準 {GATE_MIN_IMPROVE}% 以上、至少 {GATE_MIN_POS} 天準），顯示「價格不變」和波動區間"))
 
 
 def shaped(raw: float, c=None) -> float:
@@ -246,16 +269,21 @@ class Sym:
             e = it["pred"] - y
             st = self.stat
             st["n"] += 1; st["ens_abs"] += abs(e) * self.tick; st["naive_abs"] += abs(y) * self.tick
+            st["shadow_abs"] = st.get("shadow_abs", 0.0) + abs(it["model"] - y) * self.tick
             st["ens_sq"] = st.get("ens_sq", 0.0) + e * e; st["naive_sq"] = st.get("naive_sq", 0.0) + y * y
             inside = abs(e) <= it["half"]
             st["cover"] += inside
             band_k = max(0.5, min(3.0, band_k * (0.995 if inside else 1.02)))   # 目標約 80% 落在區間內
-            call = (it["pred"] > 0.2) - (it["pred"] < -0.2)
+            call = (it["model"] > 0.2) - (it["model"] < -0.2)   # 方向命中看模型自己的預測（參考用）
             real = (y > 0.5) - (y < -0.5)
             if call:
                 st["calls"] += 1
                 if real:
                     st["moves"] += 1; st["hits"] += call == real
+            if it.get("shadow_trade"):   # 模型自己會喊的可交易訊號（沒有採用時只記錄、不算進成績）
+                net = it["shadow_trade"] * y * self.tick / it["p0"] * 100 - it["cost"]
+                st["shadow_trades"] = st.get("shadow_trades", 0) + 1
+                st["shadow_trade_net"] = st.get("shadow_trade_net", 0.0) + net
             if it.get("trade"):
                 # 可交易訊號：照預測方向進場，15 分鐘後出場，扣手續費、證交稅和來回各 1 跳的價差
                 move_pct = it["trade"] * y * self.tick / it["p0"] * 100
@@ -264,16 +292,21 @@ class Sym:
         # 新預測
         x, vwap = self.features(q, t)
         raw = float(x @ beta)
-        pred = shaped(raw)
+        model = shaped(raw)
+        pred = model if GATE else 0.0
         half = band_k * self.sigma(t) * math.sqrt(H)
         # 預測移動（%）超過來回成本（手續費＋稅＋1 跳價差）才算可交易訊號；同一檔 15 分鐘內只算一次，免得重複計
         cost = FEE_TAX + self.tick / p * 100
         pred_pct = pred * self.tick / p * 100
-        trade = 0
-        if abs(pred_pct) > cost and t - getattr(self, "last_trade_t", -1e9) >= H and t + H <= STOP_TS:
-            trade = 1 if pred > 0 else -1
+        model_pct = model * self.tick / p * 100
+        trade = shadow_trade = 0
+        if abs(model_pct) > cost and t - getattr(self, "last_trade_t", -1e9) >= H and t + H <= STOP_TS:
+            shadow_trade = 1 if model > 0 else -1
             self.last_trade_t = t
-        self.pending.append({"t": t, "p0": p, "x": x, "raw": raw, "pred": pred, "half": half, "trade": trade, "cost": cost})
+            if GATE:
+                trade = shadow_trade
+        self.pending.append({"t": t, "p0": p, "x": x, "raw": raw, "pred": pred, "model": model, "half": half,
+                             "trade": trade, "shadow_trade": shadow_trade, "cost": cost})
         self.last = {"price": p, "pred": rnd(p + pred * self.tick, self.tick),
                      "band": [rnd(p + (pred - half) * self.tick, self.tick), rnd(p + (pred + half) * self.tick, self.tick)],
                      "vwap": round(vwap, 3)}
@@ -293,6 +326,10 @@ class Sym:
             "band_cover": round(st["cover"] / n, 3),
             "trades": st["trades"], "trade_avg_pct": round(st["trade_net"] / st["trades"], 3) if st["trades"] else None,
             "trade_win": round(st["trade_win"] / st["trades"], 3) if st["trades"] else None,
+            "shadow_mae": round(st.get("shadow_abs", 0.0) / n, 4),
+            "shadow_improve_pct": round((1 - st.get("shadow_abs", 0.0) / n / naive) * 100, 2) if naive and st["n"] else None,
+            "shadow_trades": st.get("shadow_trades", 0),
+            "shadow_trade_avg_pct": round(st["shadow_trade_net"] / st["shadow_trades"], 3) if st.get("shadow_trades") else None,
             "open": q.get("openPrice"), "high": q.get("highPrice"), "low": q.get("lowPrice"),
             "close": q.get("closePrice") or q.get("lastPrice"), "prev_close": q.get("previousClose"),
             "vwap": q.get("avgPrice"), "now": self.last, "advice": advice(self),
@@ -391,6 +428,8 @@ def write(symbols: list[Sym], final: bool) -> dict:
     ens = sum(x["mae"] / (x["tick"] or 1) * x["evals"] for x in per) / tot_n
     naive = sum(x["naive_mae"] / (x["tick"] or 1) * x["evals"] for x in per) / tot_n
     rmse = round(math.sqrt(sum(x["rmse_ticks"] ** 2 * x["evals"] for x in per) / tot_n), 4)
+    shadow = sum(x["shadow_mae"] / (x["tick"] or 1) * x["evals"] for x in per) / tot_n
+    sh_n = sum(x["shadow_trades"] for x in per)
     naive_rmse = round(math.sqrt(sum(x["naive_rmse_ticks"] ** 2 * x["evals"] for x in per) / tot_n), 4)
     rep = {
         "date": f"{now():%Y-%m-%d}", "updated_at": now().isoformat(timespec="seconds"), "final": final,
@@ -401,7 +440,12 @@ def write(symbols: list[Sym], final: bool) -> dict:
                     "rmse_improve_pct": round((1 - rmse / naive_rmse) * 100, 2) if naive_rmse else None,
                     "trades": sum(x["trades"] for x in per),
                     "trade_avg_pct": (round(sum((x["trade_avg_pct"] or 0) * x["trades"] for x in per) / sum(x["trades"] for x in per), 3)
-                                      if sum(x["trades"] for x in per) else None)},
+                                      if sum(x["trades"] for x in per) else None),
+                    "gate": GATE, "shadow_improve_pct": round((1 - shadow / naive) * 100, 2) if naive else None,
+                    "shadow_trades": sh_n,
+                    "shadow_trade_avg_pct": (round(sum((x["shadow_trade_avg_pct"] or 0) * x["shadow_trades"] for x in per) / sh_n, 3)
+                                             if sh_n else None)},
+        "gate_note": GATE_NOTE,
         "cost_note": f"當沖來回成本約 {FEE_TAX:.3f}%（手續費 ×2＋當沖稅）再加 1 跳價差。只有預測 15 分鐘移動超過成本時才算"
                      "「可交易訊號」，到期後用實際移動扣成本算賺賠；沒有可交易訊號代表模型認為這段時間的移動不夠付成本。",
         "model": {"beta": {m: round(float(b), 3) for m, b in zip(SIGNALS, beta)}, "lam_k": lam_k,
@@ -418,7 +462,7 @@ def write(symbols: list[Sym], final: bool) -> dict:
 
 
 def main() -> None:
-    global history, STOP_TS
+    global history, STOP_TS, GATE, GATE_NOTE
     force = int(os.environ.get("FORCE_MINUTES") or 0)
     hh, mm = (os.environ.get("STOP_AT") or "13:25").split(":")
     stop = now().replace(hour=int(hh), minute=int(mm), second=0, microsecond=0)
@@ -438,6 +482,8 @@ def main() -> None:
     if not force and (not q0 or q0.get("date") != f"{now():%Y-%m-%d}"):
         log(f"今天沒有交易資料（報價日期 {q0 and q0.get('date')}），視為休市"); return
     log(f"載入先前學習樣本 {load_state()} 筆；{stop:%H:%M} 停止")
+    GATE, GATE_NOTE = gate_open(history)
+    log(GATE_NOTE)
     refit(tune=True)
     last_report = last_bars = 0.0
     while now() < stop:
