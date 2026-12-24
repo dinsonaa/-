@@ -32,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paper_lib as P  # noqa: E402
+import paper_port as PP  # noqa: E402
 import paper_trade as PT  # noqa: E402
 import tw_calendar as cal  # noqa: E402
 
@@ -169,6 +170,17 @@ def paper_section() -> dict:
         if k in PT.FUT_KEYS:
             pos = {r["date"]: r["position"] for r in log if r["strategy"] == k}
             row["per_trade"] = mean_ci([d[x] for x in sorted(d) if pos.get(x) not in ("", "0")])
+        rows.append(row)
+    # 你的三檔等權：三檔都有成績的日子取平均（等於每天調回各三分之一），跟 0050 買進持有比
+    mine = [by.get(k, {}) for k in PP.MINE]
+    days = sorted(set.intersection(*(set(m) for m in mine))) if all(mine) else []
+    if days:
+        xs = [sum(m[x] for m in mine) / len(mine) for x in days]
+        row = {"key": "mine_equal", "label": "你的三檔等權（宏碁、國泰費半、柏文各三分之一）", **mean_ci(xs),
+               "first": days[0], "last": days[-1], "total_pct": round((math.prod(1 + x / 100 for x in xs) - 1) * 100, 3),
+               "backtest_daily_pct": None}
+        same = [x for x in days if x in hold]
+        row["vs_hold"] = mean_ci([sum(m[x] for m in mine) / len(mine) - hold[x] for x in same])
         rows.append(row)
     return {"key": "paper", "title": "模擬交易（每天開盤前寫下部位）",
             "question": "每個策略實際每天賺賠多少？有沒有比 0050 買進持有好？",

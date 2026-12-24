@@ -37,7 +37,9 @@ FIELDS = ["date", "strategy", "decided_at", "position", "inputs", "status", "ent
 ETF_KEYS = ["hold", "ma20", "ma60", "ma200", "oi_gt_-85000", "oi_vs_ma60"]
 FUT_KEYS = ["overnight", "night_follow", "sox_follow", "gap_fade"]
 # 推薦標的（paper_picks.py 回測過）：每天只拿一檔或空手，position 記代號，空手記 cash
-PORT_KEYS = ["bh_00713", "bh_00878", "bh_00631L", "lev_ma200", "dual_mom", "bh_2330"]
+PORT_KEYS = ["bh_00713", "bh_00878", "bh_00631L", "lev_ma200", "dual_mom", "bh_2330",
+             # 12/24 加入：你實際持有的三檔，各自從加入後第一個交易日開盤用現金起算（之前的日子不補）
+             "bh_2353", "bh_00830", "bh_8462"]
 ALL_KEYS = ETF_KEYS + FUT_KEYS + PORT_KEYS
 LABELS = {"hold": "0050 買進持有（基準）", "ma20": "0050 站上月線才拿", "ma60": "0050 站上季線才拿", "ma200": "0050 站上 200 日線才拿",
           "oi_gt_-85000": "外資淨空單 < 8.5 萬口才拿 0050", "oi_vs_ma60": "外資淨部位比 60 日平均沒那麼空才拿 0050",

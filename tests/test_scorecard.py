@@ -78,3 +78,26 @@ class RecordTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MineTest(unittest.TestCase):
+    def test_equal_weight_row(self):
+        import tempfile
+        from pathlib import Path as _P
+        rows = []
+        for d, nets in (("2026-12-28", (1.0, -2.0, 0.5, 0.2)), ("2026-12-29", (0.0, 1.0, -0.5, 0.1))):
+            for k, x in zip(("bh_2353", "bh_00830", "bh_8462", "hold"), nets):
+                rows.append({"date": d, "strategy": k, "status": "done", "net_pct": str(x)})
+        with tempfile.TemporaryDirectory() as tmp:
+            saved = S.DATA
+            S.DATA = _P(tmp)
+            (S.DATA / "paper").mkdir()
+            S.write_csv(S.DATA / "paper" / "log.csv", rows, ["date", "strategy", "status", "net_pct"])
+            try:
+                sec = S.paper_section()
+            finally:
+                S.DATA = saved
+        r = next(x for x in sec["rows"] if x["key"] == "mine_equal")
+        self.assertEqual(r["n"], 2)
+        self.assertAlmostEqual(r["mean"], ((1 - 2 + 0.5) / 3 + (0 + 1 - 0.5) / 3) / 2, places=3)
+        self.assertEqual(r["vs_hold"]["n"], 2)
