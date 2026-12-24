@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-24T19:04+08:00",
+ "generated_at": "2026-12-24T19:12+08:00",
  "horizons": [
   1,
   5
@@ -204,7 +204,19 @@
        "first_pred_pct": 0.53
       }
      },
-     "range": null
+     "range": {
+      "id": "short5-1218|6213|2026-12-24|rng",
+      "basket": "short5-1218",
+      "symbol": "6213",
+      "base_date": "2026-12-24",
+      "target_est": "2026-12-28",
+      "made_at": "2026-12-24T19:12+08:00",
+      "pred_pct": 7.35,
+      "lo_pct": 4.53,
+      "hi_pct": 13.04,
+      "base20_pct": 8.77,
+      "today_pct": 9.06
+     }
     },
     {
      "symbol": "6285",
@@ -392,10 +404,10 @@
       "symbol": "6285",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-24T19:04+08:00",
-      "pred_pct": 6.75,
-      "lo_pct": 4.16,
-      "hi_pct": 11.33,
+      "made_at": "2026-12-24T19:12+08:00",
+      "pred_pct": 6.3,
+      "lo_pct": 3.88,
+      "hi_pct": 11.18,
       "base20_pct": 7.57,
       "today_pct": 6.03
      }
@@ -669,10 +681,10 @@
       "symbol": "3037",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-24T19:04+08:00",
-      "pred_pct": 7.53,
-      "lo_pct": 4.64,
-      "hi_pct": 12.64,
+      "made_at": "2026-12-24T19:12+08:00",
+      "pred_pct": 6.79,
+      "lo_pct": 4.19,
+      "hi_pct": 12.06,
       "base20_pct": 7.89,
       "today_pct": 7.52
      }
@@ -918,10 +930,10 @@
       "symbol": "1303",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-24T19:04+08:00",
-      "pred_pct": 7.2,
-      "lo_pct": 4.43,
-      "hi_pct": 12.08,
+      "made_at": "2026-12-24T19:12+08:00",
+      "pred_pct": 6.58,
+      "lo_pct": 4.06,
+      "hi_pct": 11.68,
       "base20_pct": 8.09,
       "today_pct": 6.81
      }
@@ -1112,10 +1124,10 @@
       "symbol": "6669",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-24T19:04+08:00",
-      "pred_pct": 6.23,
-      "lo_pct": 3.84,
-      "hi_pct": 10.46,
+      "made_at": "2026-12-24T19:12+08:00",
+      "pred_pct": 5.79,
+      "lo_pct": 3.57,
+      "hi_pct": 10.27,
       "base20_pct": 6.8,
       "today_pct": 7.12
      }
@@ -1297,14 +1309,14 @@
    },
    "scored_now": 0,
    "range_backtest": {
-    "n": 391,
+    "n": 600,
     "days": 120,
     "from": "2026-07-02",
     "to": "2026-12-24",
-    "mae_pct": 2.062,
-    "base20_mae_pct": 2.115,
-    "improve_pct": 2.5,
-    "in_band_pct": 77.2,
+    "mae_pct": 2.345,
+    "base20_mae_pct": 2.36,
+    "improve_pct": 0.7,
+    "in_band_pct": 75.5,
     "note": "誤差單位是高低差的百分點；對照組＝近 20 天平均高低差（先在訓練期校準）；in_band＝落在 80% 範圍內的比例"
    },
    "range_live": {
@@ -5402,7 +5414,5 @@
    ]
   }
  ],
- "errors": [
-  "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci：525 Server Error: <none> for url: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
- ]
+ "errors": []
 }
