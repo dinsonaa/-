@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-24T15:42+08:00",
+ "generated_at": "2026-12-24T18:52+08:00",
  "overall": {
   "level": "wait",
   "text": "今日建議觀望：10 檔都沒有同時符合「方向偏多、回測期望值為正、風險報酬比 ≥ 1.5、大盤不偏空」",
@@ -227,6 +227,31 @@
   ],
   "news": [
    {
+    "title": "AI正在加速網路攻擊 入侵時間大幅縮減 專家警告明年損害將持續擴大",
+    "time": "2026-12-24 18:20",
+    "link": "https://news.cnyes.com/news/id/6704116"
+   },
+   {
+    "title": "槓桿資金迎利多！DTCC與芝商所擬擴大交叉保證金機制　抵押品要求最高可降八成",
+    "time": "2026-12-24 17:30",
+    "link": "https://news.cnyes.com/news/id/6703821"
+   },
+   {
+    "title": "外資撤資創紀錄 越南股市遭遇連四年賣壓",
+    "time": "2026-12-24 17:10",
+    "link": "https://news.cnyes.com/news/id/6703813"
+   },
+   {
+    "title": "美股出現罕見「恐慌訊號」 歷史經驗預示2027年有機會大漲",
+    "time": "2026-12-24 16:10",
+    "link": "https://news.cnyes.com/news/id/6703812"
+   },
+   {
+    "title": "許家印「最偉大作品」海花島易主　海南國資海墾集團牽頭百億接盤",
+    "time": "2026-12-24 15:50",
+    "link": "https://news.cnyes.com/news/id/6703877"
+   },
+   {
     "title": "SEC施壓Anthropic 在IPO文件改用「超級智慧」取代「人工智慧」",
     "time": "2026-12-24 15:40",
     "link": "https://news.cnyes.com/news/id/6703803"
@@ -240,31 +265,6 @@
     "title": "ASML恐遭波及！中國擬擴大稀土管制反制美晶片法案　含稀土外國晶片設備恐需要北京許可",
     "time": "2026-12-24 14:45",
     "link": "https://news.cnyes.com/news/id/6703827"
-   },
-   {
-    "title": "日銀總裁：AI動向為升息關鍵指標 審慎評估經濟雙重效應",
-    "time": "2026-12-24 14:40",
-    "link": "https://news.cnyes.com/news/id/6703811"
-   },
-   {
-    "title": "俄烏三階段聖誕停火協議啟動 持久和平仍難實現",
-    "time": "2026-12-24 14:10",
-    "link": "https://news.cnyes.com/news/id/6703786"
-   },
-   {
-    "title": "中國宣布了！美中貿易休兵再延半年",
-    "time": "2026-12-24 14:01",
-    "link": "https://news.cnyes.com/news/id/6703810"
-   },
-   {
-    "title": "美股聖誕連假來了！美股今晚僅交易3.5小時 下週一恢復交易",
-    "time": "2026-12-24 13:10",
-    "link": "https://news.cnyes.com/news/id/6703697"
-   },
-   {
-    "title": "川習達成協議帶動輝達漲4%？財經名嘴另提一原因、點名OpenAI",
-    "time": "2026-12-24 13:00",
-    "link": "https://news.cnyes.com/news/id/6703641"
    }
   ],
   "news_source": "鉅亨網國際股市新聞（只列標題，未經查證）"
@@ -815,7 +815,7 @@
     "atr": 28.64,
     "vol20": 0.06
    },
-   "vol_ratio": 2.33,
+   "vol_ratio": 2.36,
    "score": 5,
    "direction": "偏多",
    "why": [
