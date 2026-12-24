@@ -1009,6 +1009,25 @@
  {
   "data_date": "2026-12-23",
   "target_date": "2026-12-24",
+  "symbol": "3443",
+  "name": "創意",
+  "made_at": "2026-12-24T14:38+08:00",
+  "close": 6030,
+  "score": 0,
+  "direction": "中性",
+  "range_low": 5680,
+  "range_high": 6380,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 6330,
+   "stop": 5125,
+   "take": 7840,
+   "rr": 1.85
+  }
+ },
+ {
+  "data_date": "2026-12-23",
+  "target_date": "2026-12-24",
   "symbol": "3529",
   "name": "力旺",
   "made_at": "2026-12-23T15:43+08:00",
