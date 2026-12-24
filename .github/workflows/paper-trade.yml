@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # 叫醒成績單（見最後一個步驟）
 
 concurrency:
   group: paper-trade
@@ -57,3 +58,8 @@ jobs:
           git commit -q -m "模擬交易紀錄 $(TZ=Asia/Taipei date +'%m/%d %H:%M')"
           for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q && exit 0; sleep $((i * 5)); done
           exit 1
+      - name: 叫醒實盤成績單（被排程接力叫醒時，GitHub 不會自動觸發 workflow_run）
+        if: always() && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run scorecard.yml --ref main || echo "叫醒成績單失敗，18:10 備用排程會補"

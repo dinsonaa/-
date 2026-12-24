@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # 叫醒成績單（見最後一個步驟）
 
 concurrency:
   group: track
@@ -49,3 +50,8 @@ jobs:
         with:
           name: track-output
           path: docs/data/track
+      - name: 叫醒實盤成績單（被排程接力叫醒時，GitHub 不會自動觸發 workflow_run）
+        if: always() && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run scorecard.yml --ref main || echo "叫醒成績單失敗，18:10 備用排程會補"
