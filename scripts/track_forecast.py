@@ -577,7 +577,11 @@ def main() -> None:
         mine = [r for r in log if r["basket"] == bk["id"]]
         out_b["live"] = {h: summarize([r for r in mine if r["h"] == h]) for h in HORIZONS}
         out_b["live_by_symbol"] = {s: {h: summarize([r for r in mine if r["h"] == h and r["symbol"] == s]) for h in HORIZONS} for s in names}
-        out_b["history"] = sorted(mine, key=lambda r: (r["base_date"], r["symbol"], r["h"]), reverse=True)[:300]
+        # 網頁的「預測紀錄」只用到這些欄位；完整紀錄（含各因素）在 log.json / log.csv
+        keep = ("symbol", "name", "h", "base_date", "target_est", "actual_date", "pred_pct", "lo_pct", "hi_pct",
+                "actual_pct", "hit", "hit_tech", "in_range")
+        out_b["history"] = [{k: r.get(k) for k in keep}
+                            for r in sorted(mine, key=lambda r: (r["base_date"], r["symbol"], r["h"]), reverse=True)[:300]]
         report["baskets"].append(out_b)
     report["errors"] = R.errors
     log.sort(key=lambda r: (r["basket"], r["base_date"], r["symbol"], r["h"]))
