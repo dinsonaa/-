@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: holdings
+  group: holdings-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
