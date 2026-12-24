@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手機寬度預覽（開發用）</title>
+<style>body{margin:0;font-family:system-ui;background:#888}header{padding:6px;background:#eee;font-size:13px}
+iframe{display:block;margin:8px auto;width:390px;height:844px;border:0;background:#fff;box-shadow:0 0 0 1px #333}</style></head>
+<body><header>開發用：用 iPhone 12 的寬度（390×844）看看板頁面。網址加 ?p=track.html 換頁。</header>
+<iframe id="f" title="預覽"></iframe>
+<script>
+const ok = /^[a-z]+\.html$/;
+const p = new URLSearchParams(location.search).get("p") || "index.html";
+document.getElementById("f").src = "../" + (ok.test(p) ? p : "index.html");
+</script></body></html>
