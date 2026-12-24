@@ -42,6 +42,7 @@
     body { padding:10px; } h1 { font-size:1.25rem; }
     .nav { flex-wrap:nowrap; overflow-x:auto; } .nav a { white-space:nowrap; padding:6px 10px; font-size:.9rem; }
     table { font-size:.8rem; } th, td { padding:4px 4px; }
+    td.wrap { min-width:9em; }
     .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .card .v { font-size:1.1rem; }
     .charts { grid-template-columns:1fr; }
   }
@@ -72,6 +73,7 @@
 <div class="scroll"><table id="signals"></table></div>
 
 <h2>推薦清單與建議比重 <span class="muted">（人工整理，非個人化投資建議）<span id="recs-date"></span></span></h2>
+<p class="muted">這份清單是人工整理的，沒有存檔追蹤成績，不知道照著做會不會比較好。有追蹤的模擬成績（0050、00878、00631L 等照固定規則買賣，每天開盤前寫下部位）在 <a href="scorecard.html">實盤成績單</a>的「模擬交易」。</p>
 <div id="recs-stale"></div>
 <div class="scroll"><table id="recs"></table></div>
 
@@ -110,8 +112,10 @@
 <h2>國際與總經</h2>
 <div class="grid" id="x-macro"></div>
 
-<h2>經濟行事曆 <span class="muted">（FOMC 取自聯準會官網；其他官方網站擋自動程式，標「推估」的是通常公布時間）</span></h2>
+<details class="sec"><summary>經濟行事曆 <span class="muted">（含公布時間；日期大多已列在上面「近期重要事件」；點開）</span></summary>
+<p class="muted">FOMC 取自聯準會官網；其他官方網站擋自動程式，標「推估」的是通常公布時間。</p>
 <div class="scroll"><table id="x-cal"></table></div>
+</details>
 
 <details class="sec"><summary>重點個股月營收 <span class="muted">（公開資訊觀測站資料，經 FinMind；點開）</span></summary>
 <div class="scroll"><table id="x-rev"></table></div>
