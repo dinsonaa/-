@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-24T20:00+08:00",
+ "generated_at": "2026-12-24T20:09+08:00",
  "horizons": [
   1,
   5
@@ -210,7 +210,7 @@
       "symbol": "6213",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-24T20:00+08:00",
+      "made_at": "2026-12-24T20:09+08:00",
       "pred_pct": 7.35,
       "lo_pct": 4.53,
       "hi_pct": 13.04,
@@ -404,7 +404,7 @@
       "symbol": "6285",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-24T20:00+08:00",
+      "made_at": "2026-12-24T20:09+08:00",
       "pred_pct": 6.3,
       "lo_pct": 3.88,
       "hi_pct": 11.18,
@@ -681,7 +681,7 @@
       "symbol": "3037",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-24T20:00+08:00",
+      "made_at": "2026-12-24T20:09+08:00",
       "pred_pct": 6.79,
       "lo_pct": 4.19,
       "hi_pct": 12.06,
@@ -930,7 +930,7 @@
       "symbol": "1303",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-24T20:00+08:00",
+      "made_at": "2026-12-24T20:09+08:00",
       "pred_pct": 6.58,
       "lo_pct": 4.06,
       "hi_pct": 11.68,
@@ -1124,7 +1124,7 @@
       "symbol": "6669",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-24T20:00+08:00",
+      "made_at": "2026-12-24T20:09+08:00",
       "pred_pct": 5.79,
       "lo_pct": 3.57,
       "hi_pct": 10.27,
@@ -1422,3997 +1422,759 @@
    },
    "history": [
     {
-     "id": "short5-1218|6669|2026-12-24|h5",
-     "basket": "short5-1218",
      "symbol": "6669",
      "name": "緯穎",
      "h": 5,
      "base_date": "2026-12-24",
-     "base_close": 1675,
      "target_est": "2027-01-04",
-     "made_at": "2026-12-24T18:58+08:00",
-     "version": "盤後",
-     "sigma_pct": 5.23,
-     "pred_tech_pct": 0.18,
-     "pred_tech_raw_pct": 0.71,
-     "shrink": 0.249,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.26,
+     "actual_date": null,
      "pred_pct": 0.44,
      "lo_pct": -13.83,
      "hi_pct": 14.71,
-     "prob_up": 51.2,
-     "pred_close": 1682.33,
-     "lo_close": 1443.34,
-     "hi_close": 1921.33,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.54
-      },
-      {
-       "name": "今天漲跌",
-       "value": 1.61,
-       "pct": -0.03
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.6,
-       "pct": 0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": 1.49,
-       "pct": 0.01
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.2,
-       "pct": 0.19
-      },
-      {
-       "name": "RSI",
-       "value": 0.11,
-       "pct": 0.0
-      },
-      {
-       "name": "量比",
-       "value": 0.36,
-       "pct": -0.6
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.26,
-       "pct": 0.11
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": -0.0
-      },
-      {
-       "name": "夜盤前一晚",
-       "value": 0.0,
-       "pct": -0.04
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": 0.38
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6669|2026-12-24|h1",
-     "basket": "short5-1218",
      "symbol": "6669",
      "name": "緯穎",
      "h": 1,
      "base_date": "2026-12-24",
-     "base_close": 1675,
      "target_est": "2026-12-28",
-     "made_at": "2026-12-24T18:58+08:00",
-     "version": "盤後",
-     "sigma_pct": 5.23,
-     "pred_tech_pct": 0.36,
-     "pred_tech_raw_pct": 0.47,
-     "shrink": 0.767,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": null,
      "pred_pct": 0.36,
      "lo_pct": -5.18,
      "hi_pct": 5.9,
-     "prob_up": 52.6,
-     "pred_close": 1681.04,
-     "lo_close": 1588.2,
-     "hi_close": 1773.87,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.33
-      },
-      {
-       "name": "今天漲跌",
-       "value": 1.61,
-       "pct": 0.12
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.6,
-       "pct": -0.04
-      },
-      {
-       "name": "離 20 日線",
-       "value": 1.49,
-       "pct": 0.03
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.2,
-       "pct": 0.05
-      },
-      {
-       "name": "RSI",
-       "value": 0.11,
-       "pct": -0.01
-      },
-      {
-       "name": "量比",
-       "value": 0.36,
-       "pct": -0.26
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.26,
-       "pct": 0.26
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": -0.02
-      },
-      {
-       "name": "夜盤前一晚",
-       "value": 0.0,
-       "pct": -0.1
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": 0.32
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6285|2026-12-24|h5",
-     "basket": "short5-1218",
      "symbol": "6285",
      "name": "啟碁",
      "h": 5,
      "base_date": "2026-12-24",
-     "base_close": 278.5,
      "target_est": "2027-01-04",
-     "made_at": "2026-12-24T18:58+08:00",
-     "version": "盤後",
-     "sigma_pct": 5.17,
-     "pred_tech_pct": -0.37,
-     "pred_tech_raw_pct": -1.47,
-     "shrink": 0.249,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": null,
      "pred_pct": -0.37,
      "lo_pct": -14.47,
      "hi_pct": 13.74,
-     "prob_up": 49.0,
-     "pred_close": 277.48,
-     "lo_close": 238.21,
-     "hi_close": 316.75,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.53
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.24,
-       "pct": 0.01
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.78,
-       "pct": 0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": 4.36,
-       "pct": 0.04
-      },
-      {
-       "name": "離 60 日線",
-       "value": 1.7,
-       "pct": -0.12
-      },
-      {
-       "name": "RSI",
-       "value": 0.37,
-       "pct": 0.05
-      },
-      {
-       "name": "量比",
-       "value": 0.61,
-       "pct": -0.96
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.3,
-       "pct": 0.13
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": -0.0
-      },
-      {
-       "name": "夜盤前一晚",
-       "value": 0.0,
-       "pct": -0.04
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": -0.27
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6285|2026-12-24|h1",
-     "basket": "short5-1218",
      "symbol": "6285",
      "name": "啟碁",
      "h": 1,
      "base_date": "2026-12-24",
-     "base_close": 278.5,
      "target_est": "2026-12-28",
-     "made_at": "2026-12-24T18:58+08:00",
-     "version": "盤後",
-     "sigma_pct": 5.17,
-     "pred_tech_pct": -0.09,
-     "pred_tech_raw_pct": -0.12,
-     "shrink": 0.767,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": null,
      "pred_pct": -0.09,
      "lo_pct": -5.57,
      "hi_pct": 5.38,
-     "prob_up": 49.3,
-     "pred_close": 278.24,
-     "lo_close": 262.98,
-     "hi_close": 293.49,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.33
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.24,
-       "pct": -0.02
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.78,
-       "pct": -0.06
-      },
-      {
-       "name": "離 20 日線",
-       "value": 4.36,
-       "pct": 0.12
-      },
-      {
-       "name": "離 60 日線",
-       "value": 1.7,
-       "pct": -0.03
-      },
-      {
-       "name": "RSI",
-       "value": 0.37,
-       "pct": -0.19
-      },
-      {
-       "name": "量比",
-       "value": 0.61,
-       "pct": -0.41
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.3,
-       "pct": 0.3
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": -0.02
-      },
-      {
-       "name": "夜盤前一晚",
-       "value": 0.0,
-       "pct": -0.1
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": 0.05
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6213|2026-12-24|h5",
-     "basket": "short5-1218",
      "symbol": "6213",
      "name": "聯茂",
      "h": 5,
      "base_date": "2026-12-24",
-     "base_close": 407.5,
      "target_est": "2027-01-04",
-     "made_at": "2026-12-24T18:58+08:00",
-     "version": "盤後",
-     "sigma_pct": 7.14,
-     "pred_tech_pct": 0.23,
-     "pred_tech_raw_pct": 0.94,
-     "shrink": 0.249,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.36,
+     "actual_date": null,
      "pred_pct": 0.59,
      "lo_pct": -18.9,
      "hi_pct": 20.09,
-     "prob_up": 51.2,
-     "pred_close": 409.91,
-     "lo_close": 330.47,
-     "hi_close": 489.35,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.73
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.55,
-       "pct": -0.01
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -1.33,
-       "pct": -0.02
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.07,
-       "pct": -0.05
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.38,
-       "pct": 0.53
-      },
-      {
-       "name": "RSI",
-       "value": -0.17,
-       "pct": -0.06
-      },
-      {
-       "name": "量比",
-       "value": 0.21,
-       "pct": -0.53
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.4,
-       "pct": -0.3
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": -0.0
-      },
-      {
-       "name": "夜盤前一晚",
-       "value": 0.0,
-       "pct": -0.06
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": 0.53
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6213|2026-12-24|h1",
-     "basket": "short5-1218",
      "symbol": "6213",
      "name": "聯茂",
      "h": 1,
      "base_date": "2026-12-24",
-     "base_close": 407.5,
      "target_est": "2026-12-28",
-     "made_at": "2026-12-24T18:58+08:00",
-     "version": "盤後",
-     "sigma_pct": 7.14,
-     "pred_tech_pct": -0.1,
-     "pred_tech_raw_pct": -0.13,
-     "shrink": 0.767,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": null,
      "pred_pct": -0.1,
      "lo_pct": -7.67,
      "hi_pct": 7.47,
-     "prob_up": 49.5,
-     "pred_close": 407.1,
-     "lo_close": 376.25,
-     "hi_close": 437.96,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.45
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.55,
-       "pct": 0.05
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -1.33,
-       "pct": 0.24
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.07,
-       "pct": -0.12
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.38,
-       "pct": 0.14
-      },
-      {
-       "name": "RSI",
-       "value": -0.17,
-       "pct": 0.24
-      },
-      {
-       "name": "量比",
-       "value": 0.21,
-       "pct": -0.22
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.4,
-       "pct": -0.72
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": -0.02
-      },
-      {
-       "name": "夜盤前一晚",
-       "value": 0.0,
-       "pct": -0.13
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": -0.15
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|3037|2026-12-24|h5",
-     "basket": "short5-1218",
      "symbol": "3037",
      "name": "欣興",
      "h": 5,
      "base_date": "2026-12-24",
-     "base_close": 561,
      "target_est": "2027-01-04",
-     "made_at": "2026-12-24T18:58+08:00",
-     "version": "盤後",
-     "sigma_pct": 7.01,
-     "pred_tech_pct": 0.55,
-     "pred_tech_raw_pct": 2.22,
-     "shrink": 0.249,
-     "adj_news_pct": -0.53,
-     "adj_fund_pct": 0.35,
+     "actual_date": null,
      "pred_pct": 0.38,
      "lo_pct": -18.76,
      "hi_pct": 19.51,
-     "prob_up": 50.8,
-     "pred_close": 563.11,
-     "lo_close": 455.75,
-     "hi_close": 670.47,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.72
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.78,
-       "pct": -0.02
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -0.92,
-       "pct": -0.01
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.16,
-       "pct": -0.05
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.65,
-       "pct": 0.58
-      },
-      {
-       "name": "RSI",
-       "value": -0.21,
-       "pct": -0.07
-      },
-      {
-       "name": "量比",
-       "value": 0.09,
-       "pct": -0.28
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.35,
-       "pct": -0.26
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": -0.0
-      },
-      {
-       "name": "夜盤前一晚",
-       "value": 0.0,
-       "pct": -0.06
-      }
-     ],
-     "news_used": [
-      "12/24證交所盤後定價交易成交金額前20名排行",
-      "欣興12/21~23取得廠務工程一批，計約4.74億元",
-      "欣興8/26~12/23取得廠務工程一批，計約3.56億元",
-      "【公告】欣興取得廠務工程之相關資料",
-      "【公告】欣興取得廠務工程之相關資料"
-     ],
-     "status": "待對答案",
-     "first_pred_pct": 0.27
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|3037|2026-12-24|h1",
-     "basket": "short5-1218",
      "symbol": "3037",
      "name": "欣興",
      "h": 1,
      "base_date": "2026-12-24",
-     "base_close": 561,
      "target_est": "2026-12-28",
-     "made_at": "2026-12-24T18:58+08:00",
-     "version": "盤後",
-     "sigma_pct": 7.01,
-     "pred_tech_pct": 0.11,
-     "pred_tech_raw_pct": 0.14,
-     "shrink": 0.767,
-     "adj_news_pct": -0.35,
-     "adj_fund_pct": 0.0,
+     "actual_date": null,
      "pred_pct": -0.25,
      "lo_pct": -7.68,
      "hi_pct": 7.19,
-     "prob_up": 48.7,
-     "pred_close": 559.62,
-     "lo_close": 517.92,
-     "hi_close": 601.32,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.44
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.78,
-       "pct": 0.07
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -0.92,
-       "pct": 0.17
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.16,
-       "pct": -0.13
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.65,
-       "pct": 0.15
-      },
-      {
-       "name": "RSI",
-       "value": -0.21,
-       "pct": 0.27
-      },
-      {
-       "name": "量比",
-       "value": 0.09,
-       "pct": -0.12
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.35,
-       "pct": -0.62
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": -0.02
-      },
-      {
-       "name": "夜盤前一晚",
-       "value": 0.0,
-       "pct": -0.13
-      }
-     ],
-     "news_used": [
-      "12/24證交所盤後定價交易成交金額前20名排行",
-      "欣興12/21~23取得廠務工程一批，計約4.74億元",
-      "欣興8/26~12/23取得廠務工程一批，計約3.56億元",
-      "【公告】欣興取得廠務工程之相關資料",
-      "【公告】欣興取得廠務工程之相關資料"
-     ],
-     "status": "待對答案",
-     "first_pred_pct": -0.3
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|1303|2026-12-24|h5",
-     "basket": "short5-1218",
      "symbol": "1303",
      "name": "南亞",
      "h": 5,
      "base_date": "2026-12-24",
-     "base_close": 183.5,
      "target_est": "2027-01-04",
-     "made_at": "2026-12-24T18:58+08:00",
-     "version": "盤後",
-     "sigma_pct": 6.26,
-     "pred_tech_pct": 0.42,
-     "pred_tech_raw_pct": 1.67,
-     "shrink": 0.249,
-     "adj_news_pct": 1.41,
-     "adj_fund_pct": 0.31,
+     "actual_date": null,
      "pred_pct": 2.14,
      "lo_pct": -14.96,
      "hi_pct": 19.23,
-     "prob_up": 55.0,
-     "pred_close": 187.42,
-     "lo_close": 156.05,
-     "hi_close": 218.79,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.64
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.0,
-       "pct": 0.0
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -1.06,
-       "pct": -0.01
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.92,
-       "pct": -0.05
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.59,
-       "pct": 0.51
-      },
-      {
-       "name": "RSI",
-       "value": -0.24,
-       "pct": -0.07
-      },
-      {
-       "name": "量比",
-       "value": 0.13,
-       "pct": -0.31
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.37,
-       "pct": -0.24
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": -0.0
-      },
-      {
-       "name": "夜盤前一晚",
-       "value": 0.0,
-       "pct": -0.05
-      }
-     ],
-     "news_used": [
-      "12/23上市外資買超排行前20名",
-      "證交所12/22完成249檔新權證發行申請案審核",
-      "12/22上市外資及陸資買超排行前20名",
-      "台股下挫853點！台積電跌50元 網通「4檔」逆勢收漲停",
-      "證交所12/21完成262檔新權證發行申請案審核"
-     ],
-     "status": "待對答案",
-     "first_pred_pct": 2.1
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|1303|2026-12-24|h1",
-     "basket": "short5-1218",
      "symbol": "1303",
      "name": "南亞",
      "h": 1,
      "base_date": "2026-12-24",
-     "base_close": 183.5,
      "target_est": "2026-12-28",
-     "made_at": "2026-12-24T18:58+08:00",
-     "version": "盤後",
-     "sigma_pct": 6.26,
-     "pred_tech_pct": -0.02,
-     "pred_tech_raw_pct": -0.03,
-     "shrink": 0.767,
-     "adj_news_pct": 0.94,
-     "adj_fund_pct": 0.0,
+     "actual_date": null,
      "pred_pct": 0.92,
      "lo_pct": -5.73,
      "hi_pct": 7.56,
-     "prob_up": 55.5,
-     "pred_close": 185.18,
-     "lo_close": 172.99,
-     "hi_close": 197.36,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.4
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.0,
-       "pct": -0.01
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -1.06,
-       "pct": 0.17
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.92,
-       "pct": -0.14
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.59,
-       "pct": 0.13
-      },
-      {
-       "name": "RSI",
-       "value": -0.24,
-       "pct": 0.26
-      },
-      {
-       "name": "量比",
-       "value": 0.13,
-       "pct": -0.13
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.37,
-       "pct": -0.58
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": -0.02
-      },
-      {
-       "name": "夜盤前一晚",
-       "value": 0.0,
-       "pct": -0.12
-      }
-     ],
-     "news_used": [
-      "12/23上市外資買超排行前20名",
-      "證交所12/22完成249檔新權證發行申請案審核",
-      "12/22上市外資及陸資買超排行前20名",
-      "台股下挫853點！台積電跌50元 網通「4檔」逆勢收漲停",
-      "證交所12/21完成262檔新權證發行申請案審核"
-     ],
-     "status": "待對答案",
-     "first_pred_pct": 0.98
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6669|2026-12-23|h5",
-     "basket": "short5-1218",
      "symbol": "6669",
      "name": "緯穎",
      "h": 5,
      "base_date": "2026-12-23",
-     "base_close": 1545,
      "target_est": "2026-12-31",
-     "made_at": "2026-12-24T08:16+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 5.35,
-     "pred_tech_pct": 0.36,
-     "pred_tech_raw_pct": 1.51,
-     "shrink": 0.237,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.27,
+     "actual_date": null,
      "pred_pct": 0.63,
      "lo_pct": -14.18,
      "hi_pct": 15.44,
-     "prob_up": 51.7,
-     "pred_close": 1554.66,
-     "lo_close": 1325.86,
-     "hi_close": 1783.47,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.53
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.92,
-       "pct": 0.06
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.22,
-       "pct": 0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -0.04,
-       "pct": -0.02
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.68,
-       "pct": 0.31
-      },
-      {
-       "name": "RSI",
-       "value": -0.03,
-       "pct": -0.01
-      },
-      {
-       "name": "量比",
-       "value": 0.39,
-       "pct": -0.65
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.02,
-       "pct": -0.03
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.33,
-       "pct": 0.17
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": 0.44
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6669|2026-12-23|h1",
-     "basket": "short5-1218",
      "symbol": "6669",
      "name": "緯穎",
      "h": 1,
      "base_date": "2026-12-23",
-     "base_close": 1545,
      "target_est": "2026-12-24",
-     "made_at": "2026-12-24T08:16+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 5.35,
-     "pred_tech_pct": 0.7,
-     "pred_tech_raw_pct": 0.82,
-     "shrink": 0.852,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-24",
      "pred_pct": 0.7,
      "lo_pct": -5.02,
      "hi_pct": 6.41,
-     "prob_up": 54.8,
-     "pred_close": 1555.75,
-     "lo_close": 1467.45,
-     "hi_close": 1644.05,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.37
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.92,
-       "pct": 0.04
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.22,
-       "pct": -0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -0.04,
-       "pct": -0.03
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.68,
-       "pct": 0.09
-      },
-      {
-       "name": "RSI",
-       "value": -0.03,
-       "pct": 0.1
-      },
-      {
-       "name": "量比",
-       "value": 0.39,
-       "pct": -0.31
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.02,
-       "pct": -0.09
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.33,
-       "pct": 0.52
-      }
-     ],
-     "news_used": [],
-     "status": "已對答案",
-     "first_pred_pct": 0.11,
-     "actual_date": "2026-12-24",
-     "actual_close": 1675,
      "actual_pct": 8.41,
      "hit": true,
      "hit_tech": true,
-     "in_range": false,
-     "err_pct": 7.71
+     "in_range": false
     },
     {
-     "id": "short5-1218|6285|2026-12-23|h5",
-     "basket": "short5-1218",
      "symbol": "6285",
      "name": "啟碁",
      "h": 5,
      "base_date": "2026-12-23",
-     "base_close": 282,
      "target_est": "2026-12-31",
-     "made_at": "2026-12-24T08:16+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 5.4,
-     "pred_tech_pct": -0.1,
-     "pred_tech_raw_pct": -0.43,
-     "shrink": 0.237,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": null,
      "pred_pct": -0.1,
      "lo_pct": -15.07,
      "hi_pct": 14.86,
-     "prob_up": 49.7,
-     "pred_close": 281.71,
-     "lo_close": 239.51,
-     "hi_close": 323.92,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.54
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.17,
-       "pct": -0.01
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 1.76,
-       "pct": 0.02
-      },
-      {
-       "name": "離 20 日線",
-       "value": 4.89,
-       "pct": 0.11
-      },
-      {
-       "name": "離 60 日線",
-       "value": 1.75,
-       "pct": -0.15
-      },
-      {
-       "name": "RSI",
-       "value": 0.41,
-       "pct": 0.04
-      },
-      {
-       "name": "量比",
-       "value": 0.6,
-       "pct": -0.98
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.34,
-       "pct": 0.15
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.32,
-       "pct": 0.17
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": -0.27
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6285|2026-12-23|h1",
-     "basket": "short5-1218",
      "symbol": "6285",
      "name": "啟碁",
      "h": 1,
      "base_date": "2026-12-23",
-     "base_close": 282,
      "target_est": "2026-12-24",
-     "made_at": "2026-12-24T08:16+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 5.4,
-     "pred_tech_pct": 0.56,
-     "pred_tech_raw_pct": 0.66,
-     "shrink": 0.852,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-24",
      "pred_pct": 0.56,
      "lo_pct": -5.22,
      "hi_pct": 6.34,
-     "prob_up": 53.9,
-     "pred_close": 283.58,
-     "lo_close": 267.29,
-     "hi_close": 299.87,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.37
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.17,
-       "pct": -0.0
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 1.76,
-       "pct": -0.13
-      },
-      {
-       "name": "離 20 日線",
-       "value": 4.89,
-       "pct": 0.15
-      },
-      {
-       "name": "離 60 日線",
-       "value": 1.75,
-       "pct": -0.05
-      },
-      {
-       "name": "RSI",
-       "value": 0.41,
-       "pct": -0.28
-      },
-      {
-       "name": "量比",
-       "value": 0.6,
-       "pct": -0.46
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.34,
-       "pct": 0.44
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.32,
-       "pct": 0.52
-      }
-     ],
-     "news_used": [],
-     "status": "已對答案",
-     "first_pred_pct": -0.03,
-     "actual_date": "2026-12-24",
-     "actual_close": 278.5,
      "actual_pct": -1.24,
      "hit": false,
      "hit_tech": false,
-     "in_range": true,
-     "err_pct": 1.8
+     "in_range": true
     },
     {
-     "id": "short5-1218|6213|2026-12-23|h5",
-     "basket": "short5-1218",
      "symbol": "6213",
      "name": "聯茂",
      "h": 5,
      "base_date": "2026-12-23",
-     "base_close": 392,
      "target_est": "2026-12-31",
-     "made_at": "2026-12-24T08:16+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 7.44,
-     "pred_tech_pct": 0.77,
-     "pred_tech_raw_pct": 3.25,
-     "shrink": 0.237,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.37,
+     "actual_date": null,
      "pred_pct": 1.14,
      "lo_pct": -19.47,
      "hi_pct": 21.76,
-     "prob_up": 52.2,
-     "pred_close": 396.48,
-     "lo_close": 315.67,
-     "hi_close": 477.28,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.74
-      },
-      {
-       "name": "今天漲跌",
-       "value": -1.34,
-       "pct": 0.12
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -1.0,
-       "pct": -0.02
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.45,
-       "pct": -0.11
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.46,
-       "pct": 0.64
-      },
-      {
-       "name": "RSI",
-       "value": -0.21,
-       "pct": -0.05
-      },
-      {
-       "name": "量比",
-       "value": 0.12,
-       "pct": -0.34
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.47,
-       "pct": -0.37
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.23,
-       "pct": 0.16
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": 0.9
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6213|2026-12-23|h1",
-     "basket": "short5-1218",
      "symbol": "6213",
      "name": "聯茂",
      "h": 1,
      "base_date": "2026-12-23",
-     "base_close": 392,
      "target_est": "2026-12-24",
-     "made_at": "2026-12-24T08:16+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 7.44,
-     "pred_tech_pct": 0.42,
-     "pred_tech_raw_pct": 0.5,
-     "shrink": 0.852,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-24",
      "pred_pct": 0.42,
      "lo_pct": -7.53,
      "hi_pct": 8.38,
-     "prob_up": 52.1,
-     "pred_close": 393.66,
-     "lo_close": 362.48,
-     "hi_close": 424.85,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.51
-      },
-      {
-       "name": "今天漲跌",
-       "value": -1.34,
-       "pct": 0.08
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -1.0,
-       "pct": 0.14
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.45,
-       "pct": -0.16
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.46,
-       "pct": 0.19
-      },
-      {
-       "name": "RSI",
-       "value": -0.21,
-       "pct": 0.36
-      },
-      {
-       "name": "量比",
-       "value": 0.12,
-       "pct": -0.16
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.47,
-       "pct": -1.04
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.23,
-       "pct": 0.5
-      }
-     ],
-     "news_used": [],
-     "status": "已對答案",
-     "first_pred_pct": -0.18,
-     "actual_date": "2026-12-24",
-     "actual_close": 407.5,
      "actual_pct": 3.95,
      "hit": true,
      "hit_tech": true,
-     "in_range": true,
-     "err_pct": 3.53
+     "in_range": true
     },
     {
-     "id": "short5-1218|3037|2026-12-23|h5",
-     "basket": "short5-1218",
      "symbol": "3037",
      "name": "欣興",
      "h": 5,
      "base_date": "2026-12-23",
-     "base_close": 532,
      "target_est": "2026-12-31",
-     "made_at": "2026-12-24T08:16+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 7.28,
-     "pred_tech_pct": 0.94,
-     "pred_tech_raw_pct": 3.98,
-     "shrink": 0.237,
-     "adj_news_pct": -1.09,
-     "adj_fund_pct": 0.36,
+     "actual_date": null,
      "pred_pct": 0.22,
      "lo_pct": -19.94,
      "hi_pct": 20.37,
-     "prob_up": 50.4,
-     "pred_close": 533.15,
-     "lo_close": 425.92,
-     "hi_close": 640.37,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.72
-      },
-      {
-       "name": "今天漲跌",
-       "value": -1.27,
-       "pct": 0.11
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -0.67,
-       "pct": -0.01
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.76,
-       "pct": -0.12
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.78,
-       "pct": 0.7
-      },
-      {
-       "name": "RSI",
-       "value": -0.28,
-       "pct": -0.06
-      },
-      {
-       "name": "量比",
-       "value": 0.07,
-       "pct": -0.23
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.43,
-       "pct": -0.33
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.24,
-       "pct": 0.16
-      }
-     ],
-     "news_used": [
-      "【公告】欣興取得廠務工程之相關資料",
-      "【公告】欣興取得廠務工程之相關資料",
-      "12/22上市融券減少排行前20名",
-      "【公告】更正欣興115/12/11庫藏股買回達一定標準申報",
-      "【公告】更正欣興115/12/16庫藏股買回達一定標準申報"
-     ],
-     "status": "待對答案",
-     "first_pred_pct": -0.02
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|3037|2026-12-23|h1",
-     "basket": "short5-1218",
      "symbol": "3037",
      "name": "欣興",
      "h": 1,
      "base_date": "2026-12-23",
-     "base_close": 532,
      "target_est": "2026-12-24",
-     "made_at": "2026-12-24T08:16+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 7.28,
-     "pred_tech_pct": 0.6,
-     "pred_tech_raw_pct": 0.7,
-     "shrink": 0.852,
-     "adj_news_pct": -0.73,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-24",
      "pred_pct": -0.13,
      "lo_pct": -7.91,
      "hi_pct": 7.65,
-     "prob_up": 49.3,
-     "pred_close": 531.31,
-     "lo_close": 489.93,
-     "hi_close": 572.69,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.5
-      },
-      {
-       "name": "今天漲跌",
-       "value": -1.27,
-       "pct": 0.07
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -0.67,
-       "pct": 0.1
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.76,
-       "pct": -0.17
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.78,
-       "pct": 0.21
-      },
-      {
-       "name": "RSI",
-       "value": -0.28,
-       "pct": 0.43
-      },
-      {
-       "name": "量比",
-       "value": 0.07,
-       "pct": -0.11
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.43,
-       "pct": -0.93
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.24,
-       "pct": 0.5
-      }
-     ],
-     "news_used": [
-      "【公告】欣興取得廠務工程之相關資料",
-      "【公告】欣興取得廠務工程之相關資料",
-      "12/22上市融券減少排行前20名",
-      "【公告】更正欣興115/12/11庫藏股買回達一定標準申報",
-      "【公告】更正欣興115/12/16庫藏股買回達一定標準申報"
-     ],
-     "status": "已對答案",
-     "first_pred_pct": -0.73,
-     "actual_date": "2026-12-24",
-     "actual_close": 561,
      "actual_pct": 5.45,
      "hit": false,
      "hit_tech": true,
-     "in_range": true,
-     "err_pct": 5.58
+     "in_range": true
     },
     {
-     "id": "short5-1218|1303|2026-12-23|h5",
-     "basket": "short5-1218",
      "symbol": "1303",
      "name": "南亞",
      "h": 5,
      "base_date": "2026-12-23",
-     "base_close": 183.5,
      "target_est": "2026-12-31",
-     "made_at": "2026-12-24T08:16+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 6.57,
-     "pred_tech_pct": 0.78,
-     "pred_tech_raw_pct": 3.28,
-     "shrink": 0.237,
-     "adj_news_pct": 1.48,
-     "adj_fund_pct": 0.33,
+     "actual_date": null,
      "pred_pct": 2.59,
      "lo_pct": -15.63,
      "hi_pct": 20.8,
-     "prob_up": 55.6,
-     "pred_close": 188.24,
-     "lo_close": 154.83,
-     "hi_close": 221.66,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.65
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.6,
-       "pct": 0.05
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -0.43,
-       "pct": -0.01
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.95,
-       "pct": -0.12
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.53,
-       "pct": 0.58
-      },
-      {
-       "name": "RSI",
-       "value": -0.24,
-       "pct": -0.05
-      },
-      {
-       "name": "量比",
-       "value": 0.09,
-       "pct": -0.24
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.37,
-       "pct": -0.26
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.27,
-       "pct": 0.17
-      }
-     ],
-     "news_used": [
-      "證交所12/22完成249檔新權證發行申請案審核",
-      "12/22上市外資及陸資買超排行前20名",
-      "台股下挫853點！台積電跌50元 網通「4檔」逆勢收漲停",
-      "證交所12/21完成262檔新權證發行申請案審核",
-      "台股跌372點、櫃買翻紅！網通「3檔」逆勢攻漲停"
-     ],
-     "status": "待對答案",
-     "first_pred_pct": 2.38
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|1303|2026-12-23|h1",
-     "basket": "short5-1218",
      "symbol": "1303",
      "name": "南亞",
      "h": 1,
      "base_date": "2026-12-23",
-     "base_close": 183.5,
      "target_est": "2026-12-24",
-     "made_at": "2026-12-24T08:16+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 6.57,
-     "pred_tech_pct": 0.57,
-     "pred_tech_raw_pct": 0.67,
-     "shrink": 0.852,
-     "adj_news_pct": 0.99,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-24",
      "pred_pct": 1.56,
      "lo_pct": -5.47,
      "hi_pct": 8.59,
-     "prob_up": 58.8,
-     "pred_close": 186.36,
-     "lo_close": 173.46,
-     "hi_close": 199.26,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.45
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.6,
-       "pct": 0.03
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -0.43,
-       "pct": 0.07
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.95,
-       "pct": -0.16
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.53,
-       "pct": 0.17
-      },
-      {
-       "name": "RSI",
-       "value": -0.24,
-       "pct": 0.34
-      },
-      {
-       "name": "量比",
-       "value": 0.09,
-       "pct": -0.11
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.37,
-       "pct": -0.72
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.27,
-       "pct": 0.51
-      }
-     ],
-     "news_used": [
-      "證交所12/22完成249檔新權證發行申請案審核",
-      "12/22上市外資及陸資買超排行前20名",
-      "台股下挫853點！台積電跌50元 網通「4檔」逆勢收漲停",
-      "證交所12/21完成262檔新權證發行申請案審核",
-      "台股跌372點、櫃買翻紅！網通「3檔」逆勢攻漲停"
-     ],
-     "status": "已對答案",
-     "first_pred_pct": 0.96,
-     "actual_date": "2026-12-24",
-     "actual_close": 183.5,
      "actual_pct": 0.0,
      "hit": null,
      "hit_tech": null,
-     "in_range": true,
-     "err_pct": 1.56
+     "in_range": true
     },
     {
-     "id": "short5-1218|6669|2026-12-22|h5",
-     "basket": "short5-1218",
      "symbol": "6669",
      "name": "緯穎",
      "h": 5,
      "base_date": "2026-12-22",
-     "base_close": 1625,
      "target_est": "2026-12-30",
-     "made_at": "2026-12-23T08:15+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 5.37,
-     "pred_tech_pct": -0.34,
-     "pred_tech_raw_pct": -1.31,
-     "shrink": 0.258,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.27,
+     "actual_date": null,
      "pred_pct": -0.07,
      "lo_pct": -15.07,
      "hi_pct": 14.93,
-     "prob_up": 49.8,
-     "pred_close": 1623.86,
-     "lo_close": 1380.18,
-     "hi_close": 1867.55,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.61
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.56,
-       "pct": 0.01
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 1.55,
-       "pct": -0.03
-      },
-      {
-       "name": "離 20 日線",
-       "value": 0.99,
-       "pct": 0.01
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.43,
-       "pct": 0.3
-      },
-      {
-       "name": "RSI",
-       "value": 0.07,
-       "pct": 0.0
-      },
-      {
-       "name": "量比",
-       "value": 0.4,
-       "pct": -0.74
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.16,
-       "pct": 0.07
-      },
-      {
-       "name": "費半前一晚",
-       "value": -0.85,
-       "pct": -0.57
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": 0.57
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6669|2026-12-22|h1",
-     "basket": "short5-1218",
      "symbol": "6669",
      "name": "緯穎",
      "h": 1,
      "base_date": "2026-12-22",
-     "base_close": 1625,
      "target_est": "2026-12-23",
-     "made_at": "2026-12-23T08:15+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 5.37,
-     "pred_tech_pct": -1.35,
-     "pred_tech_raw_pct": -1.49,
-     "shrink": 0.906,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-23",
      "pred_pct": -1.35,
      "lo_pct": -7.07,
      "hi_pct": 4.37,
-     "prob_up": 40.7,
-     "pred_close": 1603.07,
-     "lo_close": 1510.18,
-     "hi_close": 1695.95,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.42
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.56,
-       "pct": 0.04
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 1.55,
-       "pct": -0.09
-      },
-      {
-       "name": "離 20 日線",
-       "value": 0.99,
-       "pct": 0.01
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.43,
-       "pct": 0.1
-      },
-      {
-       "name": "RSI",
-       "value": 0.07,
-       "pct": 0.02
-      },
-      {
-       "name": "量比",
-       "value": 0.4,
-       "pct": -0.34
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.16,
-       "pct": 0.17
-      },
-      {
-       "name": "費半前一晚",
-       "value": -0.85,
-       "pct": -1.67
-      }
-     ],
-     "news_used": [],
-     "status": "已對答案",
-     "first_pred_pct": 0.29,
-     "actual_date": "2026-12-23",
-     "actual_close": 1545,
      "actual_pct": -4.92,
      "hit": true,
      "hit_tech": true,
-     "in_range": true,
-     "err_pct": 3.57
+     "in_range": true
     },
     {
-     "id": "short5-1218|6285|2026-12-22|h5",
-     "basket": "short5-1218",
      "symbol": "6285",
      "name": "啟碁",
      "h": 5,
      "base_date": "2026-12-22",
-     "base_close": 279.5,
      "target_est": "2026-12-30",
-     "made_at": "2026-12-23T08:15+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 6.06,
-     "pred_tech_pct": -0.85,
-     "pred_tech_raw_pct": -3.28,
-     "shrink": 0.258,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": null,
      "pred_pct": -0.85,
      "lo_pct": -17.78,
      "hi_pct": 16.08,
-     "prob_up": 48.0,
-     "pred_close": 277.13,
-     "lo_close": 229.81,
-     "hi_close": 324.45,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.69
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.15,
-       "pct": -0.0
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 2.37,
-       "pct": -0.06
-      },
-      {
-       "name": "離 20 日線",
-       "value": 4.68,
-       "pct": 0.18
-      },
-      {
-       "name": "離 60 日線",
-       "value": 1.52,
-       "pct": -0.13
-      },
-      {
-       "name": "RSI",
-       "value": 0.4,
-       "pct": -0.01
-      },
-      {
-       "name": "量比",
-       "value": 0.57,
-       "pct": -1.14
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.33,
-       "pct": 0.2
-      },
-      {
-       "name": "費半前一晚",
-       "value": -0.75,
-       "pct": -0.57
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": -0.24
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6285|2026-12-22|h1",
-     "basket": "short5-1218",
      "symbol": "6285",
      "name": "啟碁",
      "h": 1,
      "base_date": "2026-12-22",
-     "base_close": 279.5,
      "target_est": "2026-12-23",
-     "made_at": "2026-12-23T08:15+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 6.06,
-     "pred_tech_pct": -1.62,
-     "pred_tech_raw_pct": -1.79,
-     "shrink": 0.906,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-23",
      "pred_pct": -1.62,
      "lo_pct": -8.07,
      "hi_pct": 4.83,
-     "prob_up": 40.1,
-     "pred_close": 274.97,
-     "lo_close": 256.94,
-     "hi_close": 293.01,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.47
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.15,
-       "pct": -0.0
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 2.37,
-       "pct": -0.17
-      },
-      {
-       "name": "離 20 日線",
-       "value": 4.68,
-       "pct": 0.16
-      },
-      {
-       "name": "離 60 日線",
-       "value": 1.52,
-       "pct": -0.05
-      },
-      {
-       "name": "RSI",
-       "value": 0.4,
-       "pct": -0.32
-      },
-      {
-       "name": "量比",
-       "value": 0.57,
-       "pct": -0.53
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.33,
-       "pct": 0.5
-      },
-      {
-       "name": "費半前一晚",
-       "value": -0.75,
-       "pct": -1.68
-      }
-     ],
-     "news_used": [],
-     "status": "已對答案",
-     "first_pred_pct": 0.01,
-     "actual_date": "2026-12-23",
-     "actual_close": 282,
      "actual_pct": 0.89,
      "hit": false,
      "hit_tech": false,
-     "in_range": true,
-     "err_pct": 2.51
+     "in_range": true
     },
     {
-     "id": "short5-1218|6213|2026-12-22|h5",
-     "basket": "short5-1218",
      "symbol": "6213",
      "name": "聯茂",
      "h": 5,
      "base_date": "2026-12-22",
-     "base_close": 435.5,
      "target_est": "2026-12-30",
-     "made_at": "2026-12-23T08:15+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 7.39,
-     "pred_tech_pct": 0.51,
-     "pred_tech_raw_pct": 1.98,
-     "shrink": 0.258,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.37,
+     "actual_date": null,
      "pred_pct": 0.88,
      "lo_pct": -19.78,
      "hi_pct": 21.54,
-     "prob_up": 51.7,
-     "pred_close": 439.33,
-     "lo_close": 349.37,
-     "hi_close": 529.29,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.84
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.68,
-       "pct": 0.02
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.11,
-       "pct": 0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -1.23,
-       "pct": -0.11
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.15,
-       "pct": 0.62
-      },
-      {
-       "name": "RSI",
-       "value": -0.13,
-       "pct": 0.01
-      },
-      {
-       "name": "量比",
-       "value": -0.04,
-       "pct": -0.01
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.29,
-       "pct": -0.29
-      },
-      {
-       "name": "費半前一晚",
-       "value": -0.62,
-       "pct": -0.58
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": 1.5
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6213|2026-12-22|h1",
-     "basket": "short5-1218",
      "symbol": "6213",
      "name": "聯茂",
      "h": 1,
      "base_date": "2026-12-22",
-     "base_close": 435.5,
      "target_est": "2026-12-23",
-     "made_at": "2026-12-23T08:15+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 7.39,
-     "pred_tech_pct": -1.38,
-     "pred_tech_raw_pct": -1.52,
-     "shrink": 0.906,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-23",
      "pred_pct": -1.38,
      "lo_pct": -9.25,
      "hi_pct": 6.5,
-     "prob_up": 43.1,
-     "pred_close": 429.5,
-     "lo_close": 395.21,
-     "hi_close": 463.79,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.58
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.68,
-       "pct": 0.06
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.11,
-       "pct": 0.01
-      },
-      {
-       "name": "離 20 日線",
-       "value": -1.23,
-       "pct": -0.1
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.15,
-       "pct": 0.21
-      },
-      {
-       "name": "RSI",
-       "value": -0.13,
-       "pct": 0.28
-      },
-      {
-       "name": "量比",
-       "value": -0.04,
-       "pct": -0.01
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.29,
-       "pct": -0.71
-      },
-      {
-       "name": "費半前一晚",
-       "value": -0.62,
-       "pct": -1.7
-      }
-     ],
-     "news_used": [],
-     "status": "已對答案",
-     "first_pred_pct": 0.28,
-     "actual_date": "2026-12-23",
-     "actual_close": 392,
      "actual_pct": -9.99,
      "hit": true,
      "hit_tech": true,
-     "in_range": false,
-     "err_pct": 8.61
+     "in_range": false
     },
     {
-     "id": "short5-1218|3037|2026-12-22|h5",
-     "basket": "short5-1218",
      "symbol": "3037",
      "name": "欣興",
      "h": 5,
      "base_date": "2026-12-22",
-     "base_close": 586,
      "target_est": "2026-12-30",
-     "made_at": "2026-12-23T08:15+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 7.04,
-     "pred_tech_pct": 0.23,
-     "pred_tech_raw_pct": 0.89,
-     "shrink": 0.258,
-     "adj_news_pct": -0.53,
-     "adj_fund_pct": 0.35,
+     "actual_date": null,
      "pred_pct": 0.05,
      "lo_pct": -19.63,
      "hi_pct": 19.74,
-     "prob_up": 50.1,
-     "pred_close": 586.32,
-     "lo_close": 470.98,
-     "hi_close": 701.66,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.8
-      },
-      {
-       "name": "今天漲跌",
-       "value": -1.42,
-       "pct": 0.04
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.25,
-       "pct": -0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -1.74,
-       "pct": -0.13
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.58,
-       "pct": 0.71
-      },
-      {
-       "name": "RSI",
-       "value": -0.2,
-       "pct": 0.01
-      },
-      {
-       "name": "量比",
-       "value": 0.12,
-       "pct": -0.36
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.28,
-       "pct": -0.27
-      },
-      {
-       "name": "費半前一晚",
-       "value": -0.65,
-       "pct": -0.58
-      }
-     ],
-     "news_used": [
-      "【公告】更正欣興115/12/11庫藏股買回達一定標準申報",
-      "【公告】更正欣興115/12/16庫藏股買回達一定標準申報",
-      "【公告】更正欣興115/12/22庫藏股買回達一定標準申報",
-      "【公告】欣興第九次買回公司股份期間屆滿及執行情形",
-      "欣興 公告本公司第九次買回公司股份期間屆滿及執行情形"
-     ],
-     "status": "待對答案",
-     "first_pred_pct": 1.27
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|3037|2026-12-22|h1",
-     "basket": "short5-1218",
      "symbol": "3037",
      "name": "欣興",
      "h": 1,
      "base_date": "2026-12-22",
-     "base_close": 586,
      "target_est": "2026-12-23",
-     "made_at": "2026-12-23T08:15+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 7.04,
-     "pred_tech_pct": -1.39,
-     "pred_tech_raw_pct": -1.53,
-     "shrink": 0.906,
-     "adj_news_pct": -0.35,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-23",
      "pred_pct": -1.74,
      "lo_pct": -9.24,
      "hi_pct": 5.76,
-     "prob_up": 40.8,
-     "pred_close": 575.81,
-     "lo_close": 531.85,
-     "hi_close": 619.78,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.55
-      },
-      {
-       "name": "今天漲跌",
-       "value": -1.42,
-       "pct": 0.11
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.25,
-       "pct": -0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -1.74,
-       "pct": -0.12
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.58,
-       "pct": 0.24
-      },
-      {
-       "name": "RSI",
-       "value": -0.2,
-       "pct": 0.35
-      },
-      {
-       "name": "量比",
-       "value": 0.12,
-       "pct": -0.17
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.28,
-       "pct": -0.65
-      },
-      {
-       "name": "費半前一晚",
-       "value": -0.65,
-       "pct": -1.69
-      }
-     ],
-     "news_used": [
-      "【公告】更正欣興115/12/11庫藏股買回達一定標準申報",
-      "【公告】更正欣興115/12/16庫藏股買回達一定標準申報",
-      "【公告】更正欣興115/12/22庫藏股買回達一定標準申報",
-      "【公告】欣興第九次買回公司股份期間屆滿及執行情形",
-      "欣興 公告本公司第九次買回公司股份期間屆滿及執行情形"
-     ],
-     "status": "已對答案",
-     "first_pred_pct": 0.3,
-     "actual_date": "2026-12-23",
-     "actual_close": 532,
      "actual_pct": -9.22,
      "hit": true,
      "hit_tech": true,
-     "in_range": true,
-     "err_pct": 7.48
+     "in_range": true
     },
     {
-     "id": "short5-1218|1303|2026-12-22|h5",
-     "basket": "short5-1218",
      "symbol": "1303",
      "name": "南亞",
      "h": 5,
      "base_date": "2026-12-22",
-     "base_close": 191,
      "target_est": "2026-12-30",
-     "made_at": "2026-12-23T08:15+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 6.8,
-     "pred_tech_pct": 0.07,
-     "pred_tech_raw_pct": 0.27,
-     "shrink": 0.258,
-     "adj_news_pct": 1.53,
-     "adj_fund_pct": 0.34,
+     "actual_date": null,
      "pred_pct": 1.94,
      "lo_pct": -17.05,
      "hi_pct": 20.93,
-     "prob_up": 54.1,
-     "pred_close": 194.7,
-     "lo_close": 158.44,
-     "hi_close": 230.97,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.77
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.73,
-       "pct": 0.02
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.16,
-       "pct": 0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.49,
-       "pct": -0.16
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.35,
-       "pct": 0.62
-      },
-      {
-       "name": "RSI",
-       "value": -0.21,
-       "pct": 0.01
-      },
-      {
-       "name": "量比",
-       "value": 0.12,
-       "pct": -0.35
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.3,
-       "pct": -0.28
-      },
-      {
-       "name": "費半前一晚",
-       "value": -0.67,
-       "pct": -0.57
-      }
-     ],
-     "news_used": [
-      "12/22上市外資及陸資買超排行前20名",
-      "台股下挫853點！台積電跌50元 網通「4檔」逆勢收漲停",
-      "證交所12/21完成262檔新權證發行申請案審核",
-      "台股跌372點、櫃買翻紅！網通「3檔」逆勢攻漲停",
-      "《台股盤後》量縮收漲1083點，收復39K、重返月線"
-     ],
-     "status": "待對答案",
-     "first_pred_pct": 2.33
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|1303|2026-12-22|h1",
-     "basket": "short5-1218",
      "symbol": "1303",
      "name": "南亞",
      "h": 1,
      "base_date": "2026-12-22",
-     "base_close": 191,
      "target_est": "2026-12-23",
-     "made_at": "2026-12-23T08:15+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 6.8,
-     "pred_tech_pct": -1.53,
-     "pred_tech_raw_pct": -1.68,
-     "shrink": 0.906,
-     "adj_news_pct": 1.02,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-23",
      "pred_pct": -0.51,
      "lo_pct": -7.74,
      "hi_pct": 6.73,
-     "prob_up": 47.2,
-     "pred_close": 190.03,
-     "lo_close": 176.21,
-     "hi_close": 203.86,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.53
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.73,
-       "pct": 0.06
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.16,
-       "pct": 0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.49,
-       "pct": -0.15
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.35,
-       "pct": 0.21
-      },
-      {
-       "name": "RSI",
-       "value": -0.21,
-       "pct": 0.34
-      },
-      {
-       "name": "量比",
-       "value": 0.12,
-       "pct": -0.16
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.3,
-       "pct": -0.67
-      },
-      {
-       "name": "費半前一晚",
-       "value": -0.67,
-       "pct": -1.69
-      }
-     ],
-     "news_used": [
-      "12/22上市外資及陸資買超排行前20名",
-      "台股下挫853點！台積電跌50元 網通「4檔」逆勢收漲停",
-      "證交所12/21完成262檔新權證發行申請案審核",
-      "台股跌372點、櫃買翻紅！網通「3檔」逆勢攻漲停",
-      "《台股盤後》量縮收漲1083點，收復39K、重返月線"
-     ],
-     "status": "已對答案",
-     "first_pred_pct": 0.99,
-     "actual_date": "2026-12-23",
-     "actual_close": 183.5,
      "actual_pct": -3.93,
      "hit": true,
      "hit_tech": true,
-     "in_range": true,
-     "err_pct": 3.42
+     "in_range": true
     },
     {
-     "id": "short5-1218|6669|2026-12-21|h5",
-     "basket": "short5-1218",
      "symbol": "6669",
      "name": "緯穎",
      "h": 5,
      "base_date": "2026-12-21",
-     "base_close": 1675,
      "target_est": "2026-12-29",
-     "made_at": "2026-12-22T01:16+08:00",
-     "version": "盤後",
-     "sigma_pct": 5.68,
-     "pred_tech_pct": 0.32,
-     "pred_tech_raw_pct": 1.31,
-     "shrink": 0.247,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.28,
+     "actual_date": null,
      "pred_pct": 0.61,
      "lo_pct": -15.28,
      "hi_pct": 16.49,
-     "prob_up": 51.5,
-     "pred_close": 1685.16,
-     "lo_close": 1419.09,
-     "hi_close": 1951.24,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.64
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.82,
-       "pct": -0.05
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 1.58,
-       "pct": 0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": 1.58,
-       "pct": 0.03
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.26,
-       "pct": 0.24
-      },
-      {
-       "name": "RSI",
-       "value": 0.13,
-       "pct": -0.01
-      },
-      {
-       "name": "量比",
-       "value": 0.35,
-       "pct": -0.67
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.26,
-       "pct": 0.15
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": -0.02
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": 0.63
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6669|2026-12-21|h1",
-     "basket": "short5-1218",
      "symbol": "6669",
      "name": "緯穎",
      "h": 1,
      "base_date": "2026-12-21",
-     "base_close": 1675,
      "target_est": "2026-12-22",
-     "made_at": "2026-12-22T08:15+08:00",
-     "version": "盤後",
-     "sigma_pct": 5.68,
-     "pred_tech_pct": 0.18,
-     "pred_tech_raw_pct": 0.83,
-     "shrink": 0.216,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-22",
      "pred_pct": 0.18,
      "lo_pct": -6.14,
      "hi_pct": 6.49,
-     "prob_up": 51.1,
-     "pred_close": 1678.0,
-     "lo_close": 1572.23,
-     "hi_close": 1783.76,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.12
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.82,
-       "pct": 0.06
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 1.58,
-       "pct": -0.02
-      },
-      {
-       "name": "離 20 日線",
-       "value": 1.58,
-       "pct": -0.0
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.26,
-       "pct": 0.02
-      },
-      {
-       "name": "RSI",
-       "value": 0.13,
-       "pct": -0.01
-      },
-      {
-       "name": "量比",
-       "value": 0.35,
-       "pct": -0.08
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.26,
-       "pct": 0.09
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": 0.0
-      }
-     ],
-     "news_used": [],
-     "status": "已對答案",
-     "first_pred_pct": 0.41,
-     "actual_date": "2026-12-22",
-     "actual_close": 1625,
      "actual_pct": -2.99,
      "hit": false,
      "hit_tech": false,
-     "in_range": true,
-     "err_pct": 3.17
+     "in_range": true
     },
     {
-     "id": "short5-1218|6285|2026-12-21|h5",
-     "basket": "short5-1218",
      "symbol": "6285",
      "name": "啟碁",
      "h": 5,
      "base_date": "2026-12-21",
-     "base_close": 277,
      "target_est": "2026-12-29",
-     "made_at": "2026-12-22T08:15+08:00",
-     "version": "盤後",
-     "sigma_pct": 6.3,
-     "pred_tech_pct": 0.13,
-     "pred_tech_raw_pct": 0.65,
-     "shrink": 0.195,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": null,
      "pred_pct": 0.13,
      "lo_pct": -17.57,
      "hi_pct": 17.82,
-     "prob_up": 50.3,
-     "pred_close": 277.35,
-     "lo_close": 228.33,
-     "hi_close": 326.37,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.56
-      },
-      {
-       "name": "今天漲跌",
-       "value": 1.57,
-       "pct": 0.1
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 2.52,
-       "pct": 0.01
-      },
-      {
-       "name": "離 20 日線",
-       "value": 4.72,
-       "pct": 0.05
-      },
-      {
-       "name": "離 60 日線",
-       "value": 1.43,
-       "pct": -0.07
-      },
-      {
-       "name": "RSI",
-       "value": 0.39,
-       "pct": -0.06
-      },
-      {
-       "name": "量比",
-       "value": 0.47,
-       "pct": -0.75
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.5,
-       "pct": 0.29
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": 0.0
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": -0.01
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6285|2026-12-21|h1",
-     "basket": "short5-1218",
      "symbol": "6285",
      "name": "啟碁",
      "h": 1,
      "base_date": "2026-12-21",
-     "base_close": 277,
      "target_est": "2026-12-22",
-     "made_at": "2026-12-22T08:15+08:00",
-     "version": "盤後",
-     "sigma_pct": 6.3,
-     "pred_tech_pct": 0.23,
-     "pred_tech_raw_pct": 1.05,
-     "shrink": 0.216,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-22",
      "pred_pct": 0.23,
      "lo_pct": -6.77,
      "hi_pct": 7.23,
-     "prob_up": 51.3,
-     "pred_close": 277.63,
-     "lo_close": 258.24,
-     "hi_close": 297.02,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.13
-      },
-      {
-       "name": "今天漲跌",
-       "value": 1.57,
-       "pct": 0.13
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 2.52,
-       "pct": -0.03
-      },
-      {
-       "name": "離 20 日線",
-       "value": 4.72,
-       "pct": -0.01
-      },
-      {
-       "name": "離 60 日線",
-       "value": 1.43,
-       "pct": -0.01
-      },
-      {
-       "name": "RSI",
-       "value": 0.39,
-       "pct": -0.08
-      },
-      {
-       "name": "量比",
-       "value": 0.47,
-       "pct": -0.11
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.5,
-       "pct": 0.21
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": 0.0
-      }
-     ],
-     "news_used": [],
-     "status": "已對答案",
-     "first_pred_pct": 0.33,
-     "actual_date": "2026-12-22",
-     "actual_close": 279.5,
      "actual_pct": 0.9,
      "hit": true,
      "hit_tech": true,
-     "in_range": true,
-     "err_pct": 0.67
+     "in_range": true
     },
     {
-     "id": "short5-1218|6213|2026-12-21|h5",
-     "basket": "short5-1218",
      "symbol": "6213",
      "name": "聯茂",
      "h": 5,
      "base_date": "2026-12-21",
-     "base_close": 458.5,
      "target_est": "2026-12-29",
-     "made_at": "2026-12-22T08:14+08:00",
-     "version": "盤後",
-     "sigma_pct": 7.58,
-     "pred_tech_pct": 1.11,
-     "pred_tech_raw_pct": 5.71,
-     "shrink": 0.195,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.38,
+     "actual_date": null,
      "pred_pct": 1.49,
      "lo_pct": -19.79,
      "hi_pct": 22.78,
-     "prob_up": 52.8,
-     "pred_close": 465.35,
-     "lo_close": 367.74,
-     "hi_close": 562.95,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.68
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.35,
-       "pct": -0.03
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.39,
-       "pct": 0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -0.56,
-       "pct": -0.02
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.96,
-       "pct": 0.35
-      },
-      {
-       "name": "RSI",
-       "value": -0.09,
-       "pct": 0.05
-      },
-      {
-       "name": "量比",
-       "value": -0.2,
-       "pct": 0.27
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.19,
-       "pct": -0.18
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": 0.0
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": 1.87
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6213|2026-12-21|h1",
-     "basket": "short5-1218",
      "symbol": "6213",
      "name": "聯茂",
      "h": 1,
      "base_date": "2026-12-21",
-     "base_close": 458.5,
      "target_est": "2026-12-22",
-     "made_at": "2026-12-22T08:14+08:00",
-     "version": "盤後",
-     "sigma_pct": 7.58,
-     "pred_tech_pct": 0.12,
-     "pred_tech_raw_pct": 0.54,
-     "shrink": 0.216,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-22",
      "pred_pct": 0.12,
      "lo_pct": -8.31,
      "hi_pct": 8.54,
-     "prob_up": 50.6,
-     "pred_close": 459.04,
-     "lo_close": 420.42,
-     "hi_close": 497.65,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.16
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.35,
-       "pct": -0.05
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.39,
-       "pct": -0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -0.56,
-       "pct": 0.0
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.96,
-       "pct": 0.04
-      },
-      {
-       "name": "RSI",
-       "value": -0.09,
-       "pct": 0.06
-      },
-      {
-       "name": "量比",
-       "value": -0.2,
-       "pct": 0.04
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.19,
-       "pct": -0.13
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": 0.0
-      }
-     ],
-     "news_used": [],
-     "status": "已對答案",
-     "first_pred_pct": 0.6,
-     "actual_date": "2026-12-22",
-     "actual_close": 435.5,
      "actual_pct": -5.02,
      "hit": false,
      "hit_tech": false,
-     "in_range": true,
-     "err_pct": 5.14
+     "in_range": true
     },
     {
-     "id": "short5-1218|3037|2026-12-21|h5",
-     "basket": "short5-1218",
      "symbol": "3037",
      "name": "欣興",
      "h": 5,
      "base_date": "2026-12-21",
-     "base_close": 651,
      "target_est": "2026-12-29",
-     "made_at": "2026-12-22T08:15+08:00",
-     "version": "盤後",
-     "sigma_pct": 6.96,
-     "pred_tech_pct": 0.68,
-     "pred_tech_raw_pct": 3.47,
-     "shrink": 0.195,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.35,
+     "actual_date": null,
      "pred_pct": 1.03,
      "lo_pct": -18.52,
      "hi_pct": 20.57,
-     "prob_up": 52.1,
-     "pred_close": 657.68,
-     "lo_close": 530.46,
-     "hi_close": 784.9,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.62
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.41,
-       "pct": 0.02
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.49,
-       "pct": 0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -0.4,
-       "pct": -0.02
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.28,
-       "pct": 0.38
-      },
-      {
-       "name": "RSI",
-       "value": -0.09,
-       "pct": 0.04
-      },
-      {
-       "name": "量比",
-       "value": 0.13,
-       "pct": -0.28
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.09,
-       "pct": -0.1
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": 0.0
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": 1.15
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|3037|2026-12-21|h1",
-     "basket": "short5-1218",
      "symbol": "3037",
      "name": "欣興",
      "h": 1,
      "base_date": "2026-12-21",
-     "base_close": 651,
      "target_est": "2026-12-22",
-     "made_at": "2026-12-22T08:15+08:00",
-     "version": "盤後",
-     "sigma_pct": 6.96,
-     "pred_tech_pct": 0.16,
-     "pred_tech_raw_pct": 0.74,
-     "shrink": 0.216,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-22",
      "pred_pct": 0.16,
      "lo_pct": -7.57,
      "hi_pct": 7.89,
-     "prob_up": 50.8,
-     "pred_close": 652.04,
-     "lo_close": 601.7,
-     "hi_close": 702.37,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.14
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.41,
-       "pct": 0.03
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.49,
-       "pct": -0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -0.4,
-       "pct": 0.0
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.28,
-       "pct": 0.04
-      },
-      {
-       "name": "RSI",
-       "value": -0.09,
-       "pct": 0.05
-      },
-      {
-       "name": "量比",
-       "value": 0.13,
-       "pct": -0.04
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.09,
-       "pct": -0.07
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": 0.0
-      }
-     ],
-     "news_used": [],
-     "status": "已對答案",
-     "first_pred_pct": 0.41,
-     "actual_date": "2026-12-22",
-     "actual_close": 586,
      "actual_pct": -9.98,
      "hit": false,
      "hit_tech": false,
-     "in_range": false,
-     "err_pct": 10.14
+     "in_range": false
     },
     {
-     "id": "short5-1218|1303|2026-12-21|h5",
-     "basket": "short5-1218",
      "symbol": "1303",
      "name": "南亞",
      "h": 5,
      "base_date": "2026-12-21",
-     "base_close": 201,
      "target_est": "2026-12-29",
-     "made_at": "2026-12-22T08:15+08:00",
-     "version": "盤後",
-     "sigma_pct": 7.16,
-     "pred_tech_pct": 0.5,
-     "pred_tech_raw_pct": 2.55,
-     "shrink": 0.195,
-     "adj_news_pct": 0.27,
-     "adj_fund_pct": 0.36,
+     "actual_date": null,
      "pred_pct": 1.12,
      "lo_pct": -18.97,
      "hi_pct": 21.22,
-     "prob_up": 52.2,
-     "pred_close": 203.26,
-     "lo_close": 162.86,
-     "hi_close": 243.65,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.64
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.28,
-       "pct": 0.02
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -0.02,
-       "pct": -0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -1.9,
-       "pct": -0.04
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.12,
-       "pct": 0.36
-      },
-      {
-       "name": "RSI",
-       "value": -0.17,
-       "pct": 0.06
-      },
-      {
-       "name": "量比",
-       "value": 0.17,
-       "pct": -0.36
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.21,
-       "pct": -0.19
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": 0.0
-      }
-     ],
-     "news_used": [
-      "《台股盤後》量縮收漲1083點，收復39K、重返月線",
-      "【Hot台股】南亞大漲6%後收斂陷200元保衛戰...網歎「別割我的南亞」 分析師：耐心續抱",
-      "台股漲520點！挑戰39000大關「2檔」資安股攻漲停",
-      "12/18上市投信賣超排行前20名"
-     ],
-     "status": "待對答案",
-     "first_pred_pct": 1.19
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|1303|2026-12-21|h1",
-     "basket": "short5-1218",
      "symbol": "1303",
      "name": "南亞",
      "h": 1,
      "base_date": "2026-12-21",
-     "base_close": 201,
      "target_est": "2026-12-22",
-     "made_at": "2026-12-22T08:15+08:00",
-     "version": "盤後",
-     "sigma_pct": 7.16,
-     "pred_tech_pct": 0.11,
-     "pred_tech_raw_pct": 0.52,
-     "shrink": 0.216,
-     "adj_news_pct": 0.18,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-22",
      "pred_pct": 0.29,
      "lo_pct": -7.66,
      "hi_pct": 8.24,
-     "prob_up": 51.5,
-     "pred_close": 201.59,
-     "lo_close": 185.6,
-     "hi_close": 217.57,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.15
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.28,
-       "pct": 0.02
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -0.02,
-       "pct": 0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -1.9,
-       "pct": 0.01
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.12,
-       "pct": 0.04
-      },
-      {
-       "name": "RSI",
-       "value": -0.17,
-       "pct": 0.08
-      },
-      {
-       "name": "量比",
-       "value": 0.17,
-       "pct": -0.05
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.21,
-       "pct": -0.13
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.0,
-       "pct": 0.0
-      }
-     ],
-     "news_used": [
-      "《台股盤後》量縮收漲1083點，收復39K、重返月線",
-      "【Hot台股】南亞大漲6%後收斂陷200元保衛戰...網歎「別割我的南亞」 分析師：耐心續抱",
-      "台股漲520點！挑戰39000大關「2檔」資安股攻漲停",
-      "12/18上市投信賣超排行前20名"
-     ],
-     "status": "已對答案",
-     "first_pred_pct": 0.36,
-     "actual_date": "2026-12-22",
-     "actual_close": 191,
      "actual_pct": -4.98,
      "hit": false,
      "hit_tech": false,
-     "in_range": true,
-     "err_pct": 5.27
+     "in_range": true
     },
     {
-     "id": "short5-1218|6669|2026-12-18|h5",
-     "basket": "short5-1218",
      "symbol": "6669",
      "name": "緯穎",
      "h": 5,
      "base_date": "2026-12-18",
-     "base_close": 1600,
      "target_est": "2026-12-28",
-     "made_at": "2026-12-21T08:55+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 5.66,
-     "pred_tech_pct": 0.59,
-     "pred_tech_raw_pct": 2.43,
-     "shrink": 0.242,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.28,
+     "actual_date": null,
      "pred_pct": 0.87,
      "lo_pct": -14.87,
      "hi_pct": 16.61,
-     "prob_up": 52.2,
-     "pred_close": 1613.92,
-     "lo_close": 1362.02,
-     "hi_close": 1865.82,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.63
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.4,
-       "pct": -0.03
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 1.13,
-       "pct": 0.02
-      },
-      {
-       "name": "離 20 日線",
-       "value": 0.91,
-       "pct": 0.0
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.54,
-       "pct": 0.27
-      },
-      {
-       "name": "RSI",
-       "value": 0.05,
-       "pct": 0.01
-      },
-      {
-       "name": "量比",
-       "value": 0.19,
-       "pct": -0.38
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.14,
-       "pct": 0.07
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.02,
-       "pct": -0.01
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": -0.08
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6669|2026-12-18|h1",
-     "basket": "short5-1218",
      "symbol": "6669",
      "name": "緯穎",
      "h": 1,
      "base_date": "2026-12-18",
-     "base_close": 1600,
      "target_est": "2026-12-21",
-     "made_at": "2026-12-21T08:55+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 5.66,
-     "pred_tech_pct": 0.43,
-     "pred_tech_raw_pct": 0.51,
-     "shrink": 0.837,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-21",
      "pred_pct": 0.43,
      "lo_pct": -5.64,
      "hi_pct": 6.49,
-     "prob_up": 52.8,
-     "pred_close": 1606.82,
-     "lo_close": 1509.79,
-     "hi_close": 1703.85,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.42
-      },
-      {
-       "name": "今天漲跌",
-       "value": 0.4,
-       "pct": -0.02
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 1.13,
-       "pct": -0.06
-      },
-      {
-       "name": "離 20 日線",
-       "value": 0.91,
-       "pct": 0.01
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.54,
-       "pct": 0.12
-      },
-      {
-       "name": "RSI",
-       "value": 0.05,
-       "pct": 0.03
-      },
-      {
-       "name": "量比",
-       "value": 0.19,
-       "pct": -0.18
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.14,
-       "pct": 0.14
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.02,
-       "pct": -0.03
-      }
-     ],
-     "news_used": [],
-     "status": "已對答案",
-     "first_pred_pct": 0.05,
-     "actual_date": "2026-12-21",
-     "actual_close": 1675,
      "actual_pct": 4.69,
      "hit": true,
      "hit_tech": true,
-     "in_range": true,
-     "err_pct": 4.26
+     "in_range": true
     },
     {
-     "id": "short5-1218|6285|2026-12-18|h5",
-     "basket": "short5-1218",
      "symbol": "6285",
      "name": "啟碁",
      "h": 5,
      "base_date": "2026-12-18",
-     "base_close": 252,
      "target_est": "2026-12-28",
-     "made_at": "2026-12-21T08:55+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 6.05,
-     "pred_tech_pct": 0.32,
-     "pred_tech_raw_pct": 1.32,
-     "shrink": 0.242,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": null,
      "pred_pct": 0.32,
      "lo_pct": -16.53,
      "hi_pct": 17.17,
-     "prob_up": 50.8,
-     "pred_close": 252.8,
-     "lo_close": 210.34,
-     "hi_close": 295.27,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.68
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.23,
-       "pct": 0.03
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 2.01,
-       "pct": 0.03
-      },
-      {
-       "name": "離 20 日線",
-       "value": 3.45,
-       "pct": 0.07
-      },
-      {
-       "name": "離 60 日線",
-       "value": 0.87,
-       "pct": 0.02
-      },
-      {
-       "name": "RSI",
-       "value": 0.28,
-       "pct": -0.06
-      },
-      {
-       "name": "量比",
-       "value": 0.37,
-       "pct": -0.72
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.38,
-       "pct": 0.27
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.02,
-       "pct": -0.01
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": -1.65
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6285|2026-12-18|h1",
-     "basket": "short5-1218",
      "symbol": "6285",
      "name": "啟碁",
      "h": 1,
      "base_date": "2026-12-18",
-     "base_close": 252,
      "target_est": "2026-12-21",
-     "made_at": "2026-12-21T08:55+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 6.05,
-     "pred_tech_pct": 0.44,
-     "pred_tech_raw_pct": 0.52,
-     "shrink": 0.837,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-21",
      "pred_pct": 0.44,
      "lo_pct": -6.05,
      "hi_pct": 6.93,
-     "prob_up": 52.7,
-     "pred_close": 253.11,
-     "lo_close": 236.75,
-     "hi_close": 269.46,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.44
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.23,
-       "pct": 0.03
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 2.01,
-       "pct": -0.13
-      },
-      {
-       "name": "離 20 日線",
-       "value": 3.45,
-       "pct": 0.12
-      },
-      {
-       "name": "離 60 日線",
-       "value": 0.87,
-       "pct": 0.01
-      },
-      {
-       "name": "RSI",
-       "value": 0.28,
-       "pct": -0.19
-      },
-      {
-       "name": "量比",
-       "value": 0.37,
-       "pct": -0.33
-      },
-      {
-       "name": "20 日區間位置",
-       "value": 0.38,
-       "pct": 0.52
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.02,
-       "pct": -0.03
-      }
-     ],
-     "news_used": [],
-     "status": "已對答案",
-     "first_pred_pct": 0.17,
-     "actual_date": "2026-12-21",
-     "actual_close": 277,
      "actual_pct": 9.92,
      "hit": true,
      "hit_tech": true,
-     "in_range": false,
-     "err_pct": 9.48
+     "in_range": false
     },
     {
-     "id": "short5-1218|6213|2026-12-18|h5",
-     "basket": "short5-1218",
      "symbol": "6213",
      "name": "聯茂",
      "h": 5,
      "base_date": "2026-12-18",
-     "base_close": 471,
      "target_est": "2026-12-28",
-     "made_at": "2026-12-21T08:55+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 7.78,
-     "pred_tech_pct": 2.36,
-     "pred_tech_raw_pct": 9.74,
-     "shrink": 0.242,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.39,
+     "actual_date": null,
      "pred_pct": 2.75,
      "lo_pct": -18.9,
      "hi_pct": 24.39,
-     "prob_up": 55.0,
-     "pred_close": 483.94,
-     "lo_close": 381.98,
-     "hi_close": 585.89,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.87
-      },
-      {
-       "name": "今天漲跌",
-       "value": -1.14,
-       "pct": 0.15
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.1,
-       "pct": -0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -0.12,
-       "pct": -0.03
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.85,
-       "pct": 0.44
-      },
-      {
-       "name": "RSI",
-       "value": -0.06,
-       "pct": 0.06
-      },
-      {
-       "name": "量比",
-       "value": -0.45,
-       "pct": 0.93
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.0,
-       "pct": -0.05
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.02,
-       "pct": -0.01
-      }
-     ],
-     "news_used": [],
-     "status": "待對答案",
-     "first_pred_pct": 6.46
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|6213|2026-12-18|h1",
-     "basket": "short5-1218",
      "symbol": "6213",
      "name": "聯茂",
      "h": 1,
      "base_date": "2026-12-18",
-     "base_close": 471,
      "target_est": "2026-12-21",
-     "made_at": "2026-12-21T08:55+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 7.78,
-     "pred_tech_pct": 1.3,
-     "pred_tech_raw_pct": 1.55,
-     "shrink": 0.837,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-21",
      "pred_pct": 1.3,
      "lo_pct": -7.04,
      "hi_pct": 9.64,
-     "prob_up": 56.2,
-     "pred_close": 477.13,
-     "lo_close": 437.85,
-     "hi_close": 516.4,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.57
-      },
-      {
-       "name": "今天漲跌",
-       "value": -1.14,
-       "pct": 0.13
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.1,
-       "pct": 0.01
-      },
-      {
-       "name": "離 20 日線",
-       "value": -0.12,
-       "pct": -0.05
-      },
-      {
-       "name": "離 60 日線",
-       "value": -0.85,
-       "pct": 0.2
-      },
-      {
-       "name": "RSI",
-       "value": -0.06,
-       "pct": 0.18
-      },
-      {
-       "name": "量比",
-       "value": -0.45,
-       "pct": 0.4
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.0,
-       "pct": -0.09
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.02,
-       "pct": -0.06
-      }
-     ],
-     "news_used": [],
-     "status": "已對答案",
-     "first_pred_pct": 1.82,
-     "actual_date": "2026-12-21",
-     "actual_close": 458.5,
      "actual_pct": -2.65,
      "hit": false,
      "hit_tech": false,
-     "in_range": true,
-     "err_pct": 3.95
+     "in_range": true
     },
     {
-     "id": "short5-1218|3037|2026-12-18|h5",
-     "basket": "short5-1218",
      "symbol": "3037",
      "name": "欣興",
      "h": 5,
      "base_date": "2026-12-18",
-     "base_close": 633,
      "target_est": "2026-12-28",
-     "made_at": "2026-12-21T08:55+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 6.98,
-     "pred_tech_pct": 0.97,
-     "pred_tech_raw_pct": 4.0,
-     "shrink": 0.242,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.35,
+     "actual_date": null,
      "pred_pct": 1.32,
      "lo_pct": -18.1,
      "hi_pct": 20.74,
-     "prob_up": 52.7,
-     "pred_close": 641.34,
-     "lo_close": 518.41,
-     "hi_close": 764.27,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.78
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.5,
-       "pct": 0.07
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.31,
-       "pct": 0.0
-      },
-      {
-       "name": "離 20 日線",
-       "value": -0.69,
-       "pct": -0.04
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.4,
-       "pct": 0.51
-      },
-      {
-       "name": "RSI",
-       "value": -0.12,
-       "pct": 0.08
-      },
-      {
-       "name": "量比",
-       "value": 0.1,
-       "pct": -0.28
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.1,
-       "pct": -0.14
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.02,
-       "pct": -0.01
-      }
-     ],
-     "news_used": [
-      "投資台灣再添2案 尖點/達邁加碼產能布局",
-      "《台股盤後》收漲170點、月線得而復失；周K翻紅",
-      "【公告】欣興代子公司UMTC HOLDINGS LIMITED公告擬處分UNIMICRON JAPAN CO.,LTD.全部股權之相關資料(更正公告)",
-      "【公告】欣興公告擬處分UNIMICRON JAPAN CO.,LTD.全部股權之相關資料(更正公告)"
-     ],
-     "status": "待對答案",
-     "first_pred_pct": 2.59
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|3037|2026-12-18|h1",
-     "basket": "short5-1218",
      "symbol": "3037",
      "name": "欣興",
      "h": 1,
      "base_date": "2026-12-18",
-     "base_close": 633,
      "target_est": "2026-12-21",
-     "made_at": "2026-12-21T08:55+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 6.98,
-     "pred_tech_pct": 0.53,
-     "pred_tech_raw_pct": 0.63,
-     "shrink": 0.837,
-     "adj_news_pct": 0.0,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-21",
      "pred_pct": 0.53,
      "lo_pct": -6.96,
      "hi_pct": 8.01,
-     "prob_up": 52.8,
-     "pred_close": 636.33,
-     "lo_close": 588.97,
-     "hi_close": 683.68,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.51
-      },
-      {
-       "name": "今天漲跌",
-       "value": -0.5,
-       "pct": 0.06
-      },
-      {
-       "name": "5 日漲跌",
-       "value": 0.31,
-       "pct": -0.01
-      },
-      {
-       "name": "離 20 日線",
-       "value": -0.69,
-       "pct": -0.07
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.4,
-       "pct": 0.24
-      },
-      {
-       "name": "RSI",
-       "value": -0.12,
-       "pct": 0.24
-      },
-      {
-       "name": "量比",
-       "value": 0.1,
-       "pct": -0.13
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.1,
-       "pct": -0.26
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.02,
-       "pct": -0.05
-      }
-     ],
-     "news_used": [
-      "投資台灣再添2案 尖點/達邁加碼產能布局",
-      "《台股盤後》收漲170點、月線得而復失；周K翻紅",
-      "【公告】欣興代子公司UMTC HOLDINGS LIMITED公告擬處分UNIMICRON JAPAN CO.,LTD.全部股權之相關資料(更正公告)",
-      "【公告】欣興公告擬處分UNIMICRON JAPAN CO.,LTD.全部股權之相關資料(更正公告)"
-     ],
-     "status": "已對答案",
-     "first_pred_pct": 1.19,
-     "actual_date": "2026-12-21",
-     "actual_close": 651,
      "actual_pct": 2.84,
      "hit": true,
      "hit_tech": true,
-     "in_range": true,
-     "err_pct": 2.31
+     "in_range": true
     },
     {
-     "id": "short5-1218|1303|2026-12-18|h5",
-     "basket": "short5-1218",
      "symbol": "1303",
      "name": "南亞",
      "h": 5,
      "base_date": "2026-12-18",
-     "base_close": 197,
      "target_est": "2026-12-28",
-     "made_at": "2026-12-21T08:55+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 7.51,
-     "pred_tech_pct": 0.78,
-     "pred_tech_raw_pct": 3.21,
-     "shrink": 0.242,
-     "adj_news_pct": -0.56,
-     "adj_fund_pct": 0.38,
+     "actual_date": null,
      "pred_pct": 0.59,
      "lo_pct": -20.3,
      "hi_pct": 21.48,
-     "prob_up": 51.1,
-     "pred_close": 198.16,
-     "lo_close": 157.01,
-     "hi_close": 239.31,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.84
-      },
-      {
-       "name": "今天漲跌",
-       "value": -1.14,
-       "pct": 0.15
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -0.68,
-       "pct": -0.02
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.11,
-       "pct": -0.09
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.14,
-       "pct": 0.49
-      },
-      {
-       "name": "RSI",
-       "value": -0.19,
-       "pct": 0.11
-      },
-      {
-       "name": "量比",
-       "value": 0.14,
-       "pct": -0.39
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.25,
-       "pct": -0.3
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.02,
-       "pct": -0.01
-      }
-     ],
-     "news_used": [
-      "12/18上市投信賣超排行前20名",
-      "台化發展綠電/AI中心，石化降載保苯乙烯利差",
-      "證交所12/17完成255檔新權證發行申請案審核"
-     ],
-     "status": "待對答案",
-     "first_pred_pct": 4.02
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
     },
     {
-     "id": "short5-1218|1303|2026-12-18|h1",
-     "basket": "short5-1218",
      "symbol": "1303",
      "name": "南亞",
      "h": 1,
      "base_date": "2026-12-18",
-     "base_close": 197,
      "target_est": "2026-12-21",
-     "made_at": "2026-12-21T08:55+08:00",
-     "version": "盤前（含美股隔夜）",
-     "sigma_pct": 7.51,
-     "pred_tech_pct": 0.37,
-     "pred_tech_raw_pct": 0.44,
-     "shrink": 0.837,
-     "adj_news_pct": -0.38,
-     "adj_fund_pct": 0.0,
+     "actual_date": "2026-12-21",
      "pred_pct": -0.0,
      "lo_pct": -8.05,
      "hi_pct": 8.04,
-     "prob_up": 50.0,
-     "pred_close": 196.99,
-     "lo_close": 181.14,
-     "hi_close": 212.84,
-     "factors": [
-      {
-       "name": "平均漂移",
-       "pct": 0.55
-      },
-      {
-       "name": "今天漲跌",
-       "value": -1.14,
-       "pct": 0.13
-      },
-      {
-       "name": "5 日漲跌",
-       "value": -0.68,
-       "pct": 0.08
-      },
-      {
-       "name": "離 20 日線",
-       "value": -2.11,
-       "pct": -0.15
-      },
-      {
-       "name": "離 60 日線",
-       "value": -1.14,
-       "pct": 0.23
-      },
-      {
-       "name": "RSI",
-       "value": -0.19,
-       "pct": 0.34
-      },
-      {
-       "name": "量比",
-       "value": 0.14,
-       "pct": -0.18
-      },
-      {
-       "name": "20 日區間位置",
-       "value": -0.25,
-       "pct": -0.56
-      },
-      {
-       "name": "費半前一晚",
-       "value": 0.02,
-       "pct": -0.05
-      }
-     ],
-     "news_used": [
-      "12/18上市投信賣超排行前20名",
-      "台化發展綠電/AI中心，石化降載保苯乙烯利差",
-      "證交所12/17完成255檔新權證發行申請案審核"
-     ],
-     "status": "已對答案",
-     "first_pred_pct": 1.55,
-     "actual_date": "2026-12-21",
-     "actual_close": 201,
      "actual_pct": 2.03,
      "hit": null,
      "hit_tech": true,
-     "in_range": true,
-     "err_pct": 2.03
+     "in_range": true
     }
    ]
   }
  ],
- "errors": []
+ "errors": [
+  "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis：HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Max retries exceeded with url: /openapi/v1/tpex_mainboard_peratio"
+ ]
 }
