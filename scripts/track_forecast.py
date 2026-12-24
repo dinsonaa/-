@@ -247,13 +247,16 @@ def backtest(X, Y, base, end, h: int, _inner: bool = False) -> dict:
 
 # ---------- 隔天高低差 ----------
 RNG_STEP = 10
+RNG_FLOOR = 0.1     # 高低差下限（%）
 
 
 def ranges(rows: list[dict]) -> list[float | None]:
     out: list[float | None] = [None]
     for k in range(1, len(rows)):
         pc, h, lo = rows[k - 1]["close"], rows[k].get("high"), rows[k].get("low")
-        out.append((h - lo) / pc * 100 if pc and h and lo and h >= lo else None)
+        # 漲跌停鎖死的那天最高＝最低，高低差是 0；取對數會壞掉，以前整整 22 天都算不出預測（12/24 聯茂就是）。
+        # 改成至少 0.1%（約一兩檔的跳動），當成「非常小」而不是「沒有資料」。
+        out.append(max((h - lo) / pc * 100, RNG_FLOOR) if pc and h and lo and h >= lo else None)
     return out
 
 
