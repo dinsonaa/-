@@ -178,8 +178,8 @@ def calibrate(recs: list[tuple]) -> tuple[dict, dict]:
             for r in rs:
                 if r[0] == d and (x := ratio(r[2], r[3], r[4], r[5])) is not None:
                     oos["n"] += 1; oos["before"] += x <= 1; oos["after"] += x <= k
-    if oos["n"]:
-        oos = {"n": oos["n"], "before": round(oos["before"] / oos["n"], 3), "after": round(oos["after"] / oos["n"], 3)}
+    oos = ({"n": oos["n"], "before": round(oos["before"] / oos["n"], 3), "after": round(oos["after"] / oos["n"], 3)}
+           if oos["n"] else {"n": 0, "before": None, "after": None})   # 前面的日子還不到 20 筆，算不出樣本外
     return scale, oos
 
 
