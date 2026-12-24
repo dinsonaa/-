@@ -1,0 +1,30 @@
+name: 第 12 輪研究（只在研究分支跑）
+
+# 只在 claude/r12-study 分支上跑研究腳本，結果印在執行紀錄裡；不改 main、不碰看板資料。
+on:
+  push:
+    branches: ["claude/r12-study"]
+    paths: ["research/r12/**", ".github/workflows/r12-study.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: r12-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "requests>=2.31" numpy pandas
+      - name: 執行
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python research/r12/$(cat research/r12/RUN)
