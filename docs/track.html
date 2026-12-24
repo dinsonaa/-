@@ -70,6 +70,20 @@ const dir = (p) => (p == null ? "－" : p > 0 ? '<b class="up">漲</b>' : p < 0 
 const ok = (b) => (b == null ? "－" : b ? "✅" : "❌");
 let D, cur = 0;
 
+// 命中率的 95% 範圍（Wilson），用來白話判斷「跟丟銅板分不分得出來」
+function wilson(p, n) {
+  if (!n) return null;
+  const z = 1.96, q = p / 100, d = 1 + z * z / n, c = q + z * z / (2 * n), m = z * Math.sqrt(q * (1 - q) / n + z * z / (4 * n * n));
+  return [(c - m) / d * 100, (c + m) / d * 100];
+}
+function verdict(L, lab) {
+  if (!L.n || L.hit == null) return "";
+  const w = wilson(L.hit, L.n);
+  const say = w[0] > 50 ? `已經明顯比丟銅板（50%）好` : w[1] < 50 ? `明顯比丟銅板（50%）還差` : `跟丟銅板（50%）還分不出來，筆數太少`;
+  const err = L.mae != null && L.mae_zero != null ? (L.mae < L.mae_zero ? `；平均誤差 ${f(L.mae)} 比直接猜「不漲不跌」的 ${f(L.mae_zero)} 小一點` : `；平均誤差 ${f(L.mae)} 沒有比直接猜「不漲不跌」的 ${f(L.mae_zero)} 小`) : "";
+  return `<div class="verdict" style="margin:6px 0;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.12)"><b>白話：</b>${lab}方向到目前猜對 ${pc(L.hit)}（${L.n} 筆，合理範圍約 ${f(w[0], 0)}%～${f(w[1], 0)}%），${say}${err}。</div>`;
+}
+
 function score(h, live, bt) {
   const L = live[h] || { n: 0 }, B = bt[h] || {};
   const lab = h == 1 ? "隔天" : "5 個交易日後";
@@ -91,13 +105,15 @@ function score(h, live, bt) {
         `以波動為單位，越小越好；校準前 ${f(B.raw_same_rows?.rmse_sigma)}。` +
         (B.shrink != null ? `現在預測乘上 ${f(B.shrink)}（樣本外估出；0＝模型沒用、退回猜不變）` : "")) : "")
     : "";
-  return `<h3>${lab}</h3><div class="grid">${liveCards}</div>${btCards ? `<div class="muted" style="margin-top:6px">歷史模擬＝用當時以前的資料訓練、再猜之後的日子（只有技術模型；新聞財報無法回溯），只當參考：</div><div class="grid">${btCards}</div>` : ""}`;
+  return `<h3>${lab}</h3>${verdict(L, lab)}<div class="grid">${liveCards}</div>${btCards ? `<div class="muted" style="margin-top:6px">歷史模擬＝用當時以前的資料訓練、再猜之後的日子（只有技術模型；新聞財報無法回溯），只當參考：</div><div class="grid">${btCards}</div>` : ""}`;
 }
 
 function predCells(p) {
   if (!p) return ["－", "－", "－", "－"];
   return [`${dir(p.pred_pct)} ${sg(p.pred_pct)}`, `${sg(p.lo_pct, 1)} ～ ${sg(p.hi_pct, 1)}`, `${f(p.pred_close)}<div class="muted">${f(p.lo_close)}～${f(p.hi_close)}</div>`, pc(p.prob_up)];
 }
+const HIST_SHOW = 20;
+function showAllHist() { document.querySelectorAll(".hist-more").forEach((e) => (e.style.display = "")); $("hist-btn")?.remove(); }
 
 function detail(s) {
   const parts = Object.entries(s.preds).map(([h, p]) => {
@@ -130,7 +146,9 @@ function rangeSec(b) {
 
 function render() {
   const b = D.baskets[cur];
-  const stocks = b.stocks.map((s) => [`<b>${esc(s.symbol)}</b> ${esc(s.name)}`, `${f(s.close)}<div class="muted">${esc(s.date)}</div>`, ...predCells(s.preds[1]), ...predCells(s.preds[5])]);
+  const nameCell = (s) => `<b>${esc(s.symbol)}</b> ${esc(s.name)}<div class="muted">收 ${f(s.close)}</div>`;
+  const stocks1 = b.stocks.map((s) => [nameCell(s), ...predCells(s.preds[1])]);
+  const stocks5 = b.stocks.map((s) => [nameCell(s), ...predCells(s.preds[5])]);
   const hist = (b.history || []).map((r) => [`${esc(r.symbol)} ${esc(r.name)}`, esc(r.base_date), r.h == 1 ? "隔天" : "5 日", esc(r.actual_date || r.target_est), `${dir(r.pred_pct)} ${sg(r.pred_pct)}`, `${sg(r.lo_pct, 1)}～${sg(r.hi_pct, 1)}`, r.actual_pct == null ? '<span class="muted">待對答案</span>' : sg(r.actual_pct), ok(r.hit), ok(r.hit_tech), r.in_range == null ? "－" : r.in_range ? "是" : "否"]);
   const bySym = Object.entries(b.live_by_symbol || {}).map(([sym, v]) => {
     const s = b.stocks.find((x) => x.symbol == sym) || {};
@@ -141,11 +159,17 @@ function render() {
     <h2>成績單</h2>${score(1, b.live, b.backtest)}${score(5, b.live, b.backtest)}
     <h2>最新預測</h2>
     <p class="muted">預估區間＝約 68% 機會落在裡面。收盤後產生、隔天 08:15 會加入前一晚美股再更新一次，09:00 開盤後鎖定，之後只對答案不再改。</p>
-    ${tbl(["股票", "收盤", "隔天預估", "隔天區間", "隔天預估收盤", "上漲機率", "5 日預估", "5 日區間", "5 日預估收盤", "上漲機率"], stocks)}
+    <p class="muted">「上漲機率」接近 50% 表示模型自己也沒把握，跟丟銅板差不多；這些數字不是買賣建議。</p>
+    <h3>隔天</h3>${tbl(["股票", "預估", "區間", "預估收盤", "上漲機率"], stocks1)}
+    <h3>5 個交易日後</h3>${tbl(["股票", "預估", "區間", "預估收盤", "上漲機率"], stocks5)}
     ${b.stocks.map(detail).join("")}
     ${rangeSec(b)}
     <h2>各檔命中率</h2>${tbl(["股票", "隔天方向命中（筆數）", "5 日方向命中（筆數）", "隔天平均誤差"], bySym)}
-    <h2>預測紀錄</h2>${hist.length ? tbl(["股票", "預測日", "期間", "答案日", "預估", "區間", "實際", "方向對", "只用技術", "在區間內"], hist) : '<p class="muted">還沒有紀錄</p>'}`;
+    <h2>預測紀錄</h2>${hist.length ? tbl(["股票", "預測日", "期間", "答案日", "預估", "區間", "實際", "方向對", "只用技術", "在區間內"], hist) : '<p class="muted">還沒有紀錄</p>'}
+    ${hist.length > HIST_SHOW ? `<button id="hist-btn" onclick="showAllHist()" style="margin-top:6px">顯示全部 ${hist.length} 筆（目前只列最新 ${HIST_SHOW} 筆）</button>` : ""}`;
+  // 預測紀錄先只顯示最新 HIST_SHOW 筆，手機上不用一直往下滑
+  const rows = [...document.querySelectorAll("h2")].find((h) => h.textContent === "預測紀錄")?.nextElementSibling?.querySelectorAll("tr") || [];
+  [...rows].slice(HIST_SHOW + 1).forEach((tr) => { tr.classList.add("hist-more"); tr.style.display = "none"; });
 }
 
 fetch("data/track/latest.json?t=" + Date.now()).then((r) => r.json()).then((d) => {
