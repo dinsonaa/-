@@ -97,6 +97,7 @@
   <div class="muted">盤中提示（以 1 分 K 計算，每 5 分鐘更新；<span id="adv-time">—</span>）</div>
   <div id="advice" style="margin-top:4px">等待資料…</div>
   <div class="muted" id="adv-lines" style="margin-top:4px"></div>
+  <div class="muted" style="margin-top:4px">這段只是依 VWAP、均線、布林通道的位置寫的技術面描述，沒有驗證過準不準，不是買賣建議。盤中預測的真實成績看 <a href="predict.html">預測成績單</a>。</div>
 </div>
 <p class="muted">說明：開頁時先載入今天的 1 分 K 當底圖；1 秒、5 秒 K 只能從打開頁面之後收到的成交開始畫。時間為台北時間。資料僅供參考，不構成投資建議。</p>
 
@@ -320,9 +321,9 @@
     TK = tickOf(p, symbol);
     const trend = e5 > e20 + TK / 2 ? "向上" : e5 < e20 - TK / 2 ? "向下" : "走平";
     let s;
-    if (p > v && trend === "向上") s = `偏多：價格在 VWAP ${rt(v)} 之上、均線${trend}。不追高，回測 VWAP 守住可視為支撐；跌破 ${rt(Math.min(v, lo))} 轉弱。`;
-    else if (p < v && trend === "向下") s = `偏空：價格在 VWAP ${rt(v)} 之下、均線${trend}。反彈到 VWAP 附近易遇壓；站回 ${rt(Math.max(v, up))} 才轉強。`;
-    else s = `盤整：價格在 VWAP ${rt(v)} ${p > v ? "上方" : p < v ? "下方" : "附近"}、均線${trend}。布林區間 ${rt(lo)}～${rt(up)}，等突破再動作。`;
+    if (p > v && trend === "向上") s = `價格在 VWAP ${rt(v)} 之上、均線${trend}。VWAP 是第一個參考價；跌破 ${rt(Math.min(v, lo))} 轉弱。`;
+    else if (p < v && trend === "向下") s = `價格在 VWAP ${rt(v)} 之下、均線${trend}。反彈到 VWAP 附近易遇壓；站回 ${rt(Math.max(v, up))} 才轉強。`;
+    else s = `價格在 VWAP ${rt(v)} ${p > v ? "上方" : p < v ? "下方" : "附近"}、均線${trend}。布林區間 ${rt(lo)}～${rt(up)}。`;
     if (p >= up) s += " 碰到布林上緣，短線偏熱。";
     if (p <= lo) s += " 碰到布林下緣，短線偏冷。";
     $("advice").textContent = s;

@@ -48,6 +48,8 @@
     .tabs { flex-wrap:nowrap; overflow-x:auto; } .tabs button { white-space:nowrap; padding:5px 9px; }
     td.t, .wrap, td:last-child { white-space:normal; }
   }
+  .note-rec { background:#fff8e1; border-left:3px solid #e0a800; padding:6px 10px; margin:8px 0; }
+  @media (prefers-color-scheme: dark) { .note-rec { background:#3a2a10; color:#ffcf8a; } }
 </style>
 </head>
 <body>
@@ -85,15 +87,27 @@ function secA(a) {
 function secB(b) {
   let h = `<h2>B. 台股大盤多空判斷 ${REAL}＋${MODEL}</h2>`;
   if (!b.ok) return h + `<p>${esc(b.verdict)}：${esc(b.note)}</p>`;
-  h += `<p>判斷：${dirTag(b.verdict === "盤整" ? "盤整" : b.verdict)}（規則分數 ${b.score > 0 ? "+" : ""}${b.score}，≥ +2 偏多、≤ −2 偏空）</p>`;
+  h += `<p>判斷：${dirTag(b.verdict === "盤整" ? "盤整" : b.verdict)}（規則分數 ${b.score > 0 ? "+" : ""}${b.score}，≥ +2 偏多、≤ −2 偏空）</p><p class="muted">這個大盤分數沒有存檔對答案，不知道準不準，只當描述。</p>`;
   h += `<div class="grid">${card("加權指數", f(b.close), esc(b.date))}${["5", "10", "20", "60"].map((k) => card(`MA${k}`, f(b.ma[k], 0))).join("")}</div>`;
   h += "<ul>" + b.why.map((w) => `<li>${esc(w)}</li>`).join("") + "</ul>";
   if ((b.facts || []).length) h += tbl(["資料", "數值", "日期", "來源"], b.facts.map((x) => [esc(x.name), esc(x.value), esc(x.date), esc(x.source)]));
   return h;
 }
 
-function secC(stocks) {
-  let h = `<h2>C. 今日值得關注的 10 檔 ${MODEL}</h2><div class="muted">今日 5 檔＋候選名單依選股分數補滿 10 檔；方向、區間、進出場皆為模型產生，不是保證。</div>`;
+// 方向規則的真實成績，放在「偏多／偏空」和進出場價旁邊，免得看起來像買賣訊號
+function recordLine(I) {
+  const L = I?.live || {}, H = I?.history || {};
+  const parts = [];
+  if (L.direction_hit != null) parts.push(`實際紀錄方向猜對 ${f(L.direction_hit, 1)}%（${L.direction_n} 筆，從 ${esc(L.since || "－")}）`);
+  if (H.long_hit != null) parts.push(`過去一年套在這 10 檔，偏多訊號隔天上漲 ${f(H.long_hit, 1)}%，每天都買是 ${f(H.base_up_rate, 1)}%`);
+  if (H.avg_net_pct != null) parts.push(`模擬交易每筆平均 ${f(H.avg_net_pct)}%（扣成本，${H.trades} 筆）`);
+  if (!parts.length) return "";
+  const weak = (H.long_edge_pts == null || H.long_edge_pts < 3) && !(H.avg_net_pct > 0);
+  return `<p class="note-rec">這套方向規則到目前的成績：${parts.join("；")}。${weak ? "看不出有預測能力，下面的偏多、偏空和進出場價只當技術面描述，不是買賣建議。" : "筆數還不多，只當參考，不是買賣建議。"}</p>`;
+}
+
+function secC(stocks, I) {
+  let h = `<h2>C. 今日值得關注的 10 檔 ${MODEL}</h2><div class="muted">今日 5 檔＋候選名單依選股分數補滿 10 檔；方向、區間、進出場皆為模型產生，不是保證。</div>` + recordLine(I);
   h += tbl(["股票", "來源", "收盤", "方向（分數）", "隔日區間", "最高進場", "停損", "停利", "風險報酬比", "回測每筆", "決策"],
     stocks.map((s) => s.ok ? [`${esc(s.symbol)} ${esc(s.name)}`, esc(s.group), f(s.close), `${dirTag(s.direction)} ${s.score > 0 ? "+" : ""}${s.score}`,
       `${f(s.range.low)}～${f(s.range.high)}`, f(s.plan?.max_entry), f(s.plan?.stop), f(s.plan?.take), f(s.plan?.rr),
@@ -180,8 +194,8 @@ fetch(`data/report/latest.json?t=${Date.now()}`, { cache: "no-store" }).then((r)
   $("asof").textContent = `報告產生時間：${d.generated_at}（台北）`;
   window.freshNote?.($("asof"), d.generated_at, { after: "18:00" });
   let h = `<div class="banner ${d.overall.level}">${esc(d.overall.text)}<div class="muted">${esc(d.overall.note)}</div></div>`;
-  h += secA(d.A) + secB(d.B) + secC(d.stocks);
-  h += `<h2>D～G. 個股預測、支撐壓力、模擬進出場、風險報酬比</h2>` + d.stocks.map(stockDetail).join("");
+  h += secA(d.A) + secB(d.B) + secC(d.stocks, d.I);
+  h += `<h2>D～G. 個股預測、支撐壓力、模擬進出場、風險報酬比</h2>` + recordLine(d.I) + d.stocks.map(stockDetail).join("");
   h += secH(d.H) + secI(d.I) + secJ(val);
   h += `<h2>成本與規則</h2><p>${esc(d.costs.note)}（來回合計約 ${f(d.costs.round_trip_pct, 3)}%）</p><ul>${d.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
   if ((d.errors || []).length) h += errBox(`有 ${d.errors.length} 個資料抓取問題，相關欄位已標「資料不足」。`, d.errors);

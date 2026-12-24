@@ -72,7 +72,7 @@ function techHTML(t) {
     ${card("日線趨勢", esc(t.daily_trend), `MA5 ${f(t.ma[5])}｜MA10 ${f(t.ma[10])}｜MA20 ${f(t.ma[20])}｜MA60 ${f(t.ma[60])}`)}
     ${card("週線趨勢", esc(t.weekly.trend), `10 週線 ${f(t.weekly.ma10w)}｜30 週線 ${f(t.weekly.ma30w)}`)}
     ${card("RSI 14", f(t.rsi14, 1), t.rsi14 > 70 ? "過熱" : t.rsi14 < 30 ? "超賣" : "中性")}
-    ${card("MACD", t.macd_hist > 0 ? '<span class="up">偏多</span>' : '<span class="down">偏空</span>', esc(t.macd_state))}
+    ${card("MACD 柱", t.macd_hist > 0 ? '<span class="up">在 0 之上</span>' : '<span class="down">在 0 之下</span>', esc(t.macd_state))}
     ${card("一日平均波動 ATR", f(t.atr_pct) + "%", `約 ${f(t.atr14)} 元`)}
     ${card("60 日趨勢線斜率", sg(t.trendline.slope_pct_per_day, 3) + "／天", "線性回歸")}
     ${card("距一年高點", sg(t.from_hi52_pct), `高 ${f(t.hi52)}／低 ${f(t.lo52)}`)}
