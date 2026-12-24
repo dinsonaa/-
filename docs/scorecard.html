@@ -28,6 +28,7 @@
 <p class="muted" id="when">讀取中…</p>
 <div class="note" id="note"></div>
 <div id="out"></div>
+<script src="freshness.js"></script>
 <script>
 const f = (x, d = 2) => x === null || x === undefined ? "–" : (+x).toFixed(d);
 const cls = v => /看得出是正|看得出比一半好|實際比假設低/.test(v) ? "pos" : /看得出是負|看得出比一半差|實際比假設高/.test(v) ? "neg" : "wait";
@@ -44,6 +45,7 @@ function row(r, label, sub) {
 }
 fetch("data/scorecard/scorecard.json?t=" + Date.now()).then(r => r.json()).then(j => {
   document.getElementById("when").textContent = "更新時間 " + j.generated_at.replace("T", " ");
+  window.freshNote?.(document.getElementById("when"), j.generated_at, { after: "18:30" });
   document.getElementById("note").textContent = j.note;
   let h = "";
   for (const s of j.sections) {

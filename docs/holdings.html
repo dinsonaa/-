@@ -52,11 +52,13 @@
 <div class="muted">買價是你自己說的，沒說的留空（改 data/holdings_config.json）。價格用實際成交價（沒還原權息）。回到買價的機會只是統計，不知道哪一天，也不是投資建議。</div>
 <div class="two" id="holdings"><span class="muted">載入中…</span></div>
 
+<script src="freshness.js"></script>
 <script>
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // 我的持股：使用者自己有買的股票（holdings.json，scripts/holdings.py 每次資料更新後重算）
 fetch(`data/holdings.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
   document.getElementById("hold-time").textContent = `（${j.generated_at.slice(5, 16).replace("T", " ")} 更新）`;
+  window.freshNote?.(document.getElementById("hold-time").closest("h1"), j.generated_at, { after: "18:30" });
   const sg = (x, d = 2) => x === null || x === undefined ? "–" : `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${(+x).toFixed(d)}</span>`;
   const n = (x) => x === null || x === undefined ? "–" : (+x).toLocaleString();
   document.getElementById("holdings").innerHTML = j.holdings.map((h) => {
@@ -96,7 +98,7 @@ fetch(`data/holdings.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
       + ((h.news || []).length ? `<details><summary>最近新聞標題</summary><ul>${h.news.map((x) => `<li>${esc(x.title)}</li>`).join("")}</ul></details>` : "")
       + `</div>`;
   }).join("");
-}).catch(() => { document.getElementById("holdings").innerHTML = `<span class="muted">持股資料還沒產生</span>`; });
+}).catch(() => { document.getElementById("holdings").innerHTML = `<span class="muted">持股資料讀取失敗（可能還沒產生，或正在更新），請過一分鐘再重新整理</span>`; });
 
 </script>
 </body>

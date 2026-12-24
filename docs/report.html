@@ -57,6 +57,7 @@
 <div class="muted" id="asof">載入中…</div>
 <div id="body"></div>
 
+<script src="freshness.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -176,6 +177,7 @@ function secJ(v) {
 fetch(`data/report/latest.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => r.json()).then(async (d) => {
   const val = await fetch(`data/validation.json?t=${Date.now()}`).then((r) => r.json()).catch(() => null);
   $("asof").textContent = `報告產生時間：${d.generated_at}（台北）`;
+  window.freshNote?.($("asof"), d.generated_at, { after: "18:00" });
   let h = `<div class="banner ${d.overall.level}">${esc(d.overall.text)}<div class="muted">${esc(d.overall.note)}</div></div>`;
   h += secA(d.A) + secB(d.B) + secC(d.stocks);
   h += `<h2>D～G. 個股預測、支撐壓力、模擬進出場、風險報酬比</h2>` + d.stocks.map(stockDetail).join("");

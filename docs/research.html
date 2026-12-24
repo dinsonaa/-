@@ -53,6 +53,7 @@
 <div id="body"></div>
 <p class="muted" id="disc"></p>
 
+<script src="freshness.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -221,6 +222,7 @@ Promise.all([getJ("data/kronos/daily_latest.json"), getJ("data/kronos/score.json
   KR.intra = await getJ(`data/kronos/intraday/${today}.json`);
 }).then(() => fetch(`data/research.json?t=${Date.now()}`, { cache: "no-store" })).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
   $("asof").textContent = `產生時間 ${d.generated_at.replace("T", " ")}｜名單依據 ${d.picks_based_on} 收盤`;
+  window.freshNote?.($("asof"), d.generated_at, { after: "18:00" });
   $("disc").textContent = d.disclaimer;
   if (d.errors && d.errors.length) $("msg").innerHTML = `<div class="err">有 ${d.errors.length} 個資料來源抓取失敗（相關欄位會顯示缺資料）：${d.errors.map(esc).join("；")}</div>`;
   const want = location.hash.slice(1);
