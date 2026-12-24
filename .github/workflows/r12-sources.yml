@@ -1,0 +1,30 @@
+name: 第 12 輪：替代來源比對（只在研究分支跑）
+
+# 只讀官方 OpenAPI 目錄與 FinMind 免費版，跟看板存過的數字比；不碰證交所一般網頁。
+on:
+  push:
+    branches: ["claude/r12-study"]
+    paths: ["research/r12/sources.py", ".github/workflows/r12-sources.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r12-sources-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.ref == 'refs/heads/claude/r12-study'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "requests>=2.31"
+      - env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python research/r12/sources.py
