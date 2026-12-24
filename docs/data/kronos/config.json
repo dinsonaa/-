@@ -6,7 +6,8 @@
    "tokenizer": "NeoQuasar/Kronos-Tokenizer-base",
    "model": "NeoQuasar/Kronos-small",
    "lookback_daily": 230,
-   "enabled": true
+   "enabled": false,
+   "disabled_note": "2026-12-24 停用：12/18～12/24 隔天預測比「猜不變」差 36%、盤中差 17%～41%。舊紀錄和成績保留。"
   },
   {
    "id": "tw",
