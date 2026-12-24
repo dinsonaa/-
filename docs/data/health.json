@@ -1,29 +1,29 @@
 {
- "generated_at": "2026-12-23T23:09+08:00",
- "ok": true,
- "bad": 0,
- "summary": "全部資料都是最新的",
+ "generated_at": "2026-12-24T08:40+08:00",
+ "ok": false,
+ "bad": 2,
+ "summary": "這些資料沒有照時間更新或數字對不上：每日量化報告、今日 5 檔研究報告",
  "items": [
   {
    "name": "大盤、個股、當沖候選（status.json）",
-   "updated_at": "2026-12-23T15:37+08:00",
-   "age_hours": 7.5,
+   "updated_at": "2026-12-24T08:23+08:00",
+   "age_hours": 0.3,
    "ok": true,
    "need": "要有 2026-12-23 收盤",
    "note": "目前是 2026-12-23 收盤"
   },
   {
    "name": "兩個來源互相核對（status.json）",
-   "updated_at": "2026-12-23T15:37+08:00",
-   "age_hours": 7.5,
+   "updated_at": "2026-12-24T08:23+08:00",
+   "age_hours": 0.3,
    "ok": true,
    "need": "同一個數字兩個來源要一致",
    "note": "3 項對得上，0 項其中一邊還沒有資料"
   },
   {
    "name": "開盤前檢查表（preopen.json）",
-   "updated_at": "2026-12-23T08:57+08:00",
-   "age_hours": 14.2,
+   "updated_at": "2026-12-24T08:40+08:00",
+   "age_hours": 0.0,
    "ok": true,
    "need": "要有 2026-12-23 開盤前的",
    "note": ""
@@ -31,7 +31,7 @@
   {
    "name": "今日 5 檔停利停損回測（backtest.json）",
    "updated_at": "2026-12-23T08:44+08:00",
-   "age_hours": 14.4,
+   "age_hours": 23.9,
    "ok": true,
    "need": "要有 2026-12-23 開盤前的",
    "note": ""
@@ -39,39 +39,39 @@
   {
    "name": "每日量化報告（report/latest.json）",
    "updated_at": "2026-12-23T15:43+08:00",
-   "age_hours": 7.4,
-   "ok": true,
+   "age_hours": 17.0,
+   "ok": false,
    "need": "要在最新資料更新之後產生",
    "note": ""
   },
   {
    "name": "今日 5 檔研究報告（research.json）",
    "updated_at": "2026-12-23T15:42+08:00",
-   "age_hours": 7.5,
-   "ok": true,
+   "age_hours": 17.0,
+   "ok": false,
    "need": "要在最新資料更新之後產生",
    "note": ""
   },
   {
    "name": "盤中預測（predict/latest.json）",
    "updated_at": "2026-12-23T13:25+08:00",
-   "age_hours": 9.7,
+   "age_hours": 19.3,
    "ok": true,
    "need": "要有 2026-12-23 收盤總結",
    "note": ""
   },
   {
    "name": "固定五檔預測（track/latest.json）",
-   "updated_at": "2026-12-23T17:35+08:00",
-   "age_hours": 5.6,
+   "updated_at": "2026-12-24T08:16+08:00",
+   "age_hours": 0.4,
    "ok": true,
    "need": "每個交易日更新",
    "note": ""
   },
   {
    "name": "籌碼補充、行事曆（extra.json）",
-   "updated_at": "2026-12-23T15:40+08:00",
-   "age_hours": 7.5,
+   "updated_at": "2026-12-24T08:25+08:00",
+   "age_hours": 0.3,
    "ok": true,
    "need": "和資料更新一起",
    "note": ""
@@ -79,34 +79,34 @@
   {
    "name": "規則驗證（validation.json）",
    "updated_at": "2026-12-20T23:31+08:00",
-   "age_hours": 71.6,
+   "age_hours": 81.2,
    "ok": true,
    "need": "每週六更新",
    "note": ""
   },
   {
    "name": "我的持股（holdings.json）",
-   "updated_at": "2026-12-23T19:13+08:00",
-   "age_hours": 3.9,
+   "updated_at": "2026-12-24T07:58+08:00",
+   "age_hours": 0.7,
    "ok": true,
    "need": "和資料更新一起",
    "note": ""
   },
   {
    "name": "休市日曆（holidays.json）",
-   "updated_at": "2026-12-23T15:40+08:00",
-   "age_hours": 7.5,
+   "updated_at": "2026-12-24T08:25+08:00",
+   "age_hours": 0.3,
    "ok": true,
    "need": "要有 2026 年的休市日",
    "note": ""
   },
   {
    "name": "模擬交易對回測（paper/replay.json）",
-   "updated_at": "2026-12-23T15:41+08:00",
-   "age_hours": 7.5,
+   "updated_at": "2026-12-24T08:26+08:00",
+   "age_hours": 0.2,
    "ok": true,
    "need": "模擬每天的部位、損益要和回測一樣",
-   "note": "47 筆對得上，1 筆等資料"
+   "note": "59 筆對得上，5 筆等資料"
   }
  ]
 }
