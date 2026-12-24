@@ -1,14 +1,16 @@
 name: 第 12 輪研究（只在研究分支跑）
 
-# 只在 claude/r12-study 分支上跑研究腳本，結果印在執行紀錄裡；不改 main、不碰看板資料。
+# 只在 claude/r12-study 分支上跑。全市場資料從 FinMind 免費版逐檔抓，存在 Actions 快取（不進 repo）；
+# 一次跑不完就自己排下一次，抓完才分析，只把統計結果 results.json 存回這個研究分支。
 on:
   push:
     branches: ["claude/r12-study"]
-    paths: ["research/r12/**", ".github/workflows/r12-study.yml"]
+    paths: ["research/r12/run.py", ".github/workflows/r12-study.yml"]
   workflow_dispatch: {}
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: r12-${{ github.ref }}
@@ -16,15 +18,43 @@ concurrency:
 
 jobs:
   run:
+    if: github.ref == 'refs/heads/claude/r12-study'
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install "requests>=2.31" numpy pandas
-      - name: 執行
+      - name: 取回之前抓的資料
+        uses: actions/cache/restore@v4
+        with:
+          path: r12data
+          key: r12-data-v1-${{ github.run_id }}
+          restore-keys: r12-data-v1-
+      - name: 抓資料、全部抓完就分析
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
-        run: python research/r12/$(cat research/r12/RUN)
+          R12_DATA: r12data
+        run: python research/r12/run.py
+      - name: 存資料快取
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: r12data
+          key: r12-data-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 還沒抓完就排下一次
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(cat r12_status.txt)" = "more" ]; then gh workflow run r12-study.yml --ref claude/r12-study; fi
+      - name: 存回統計結果
+        if: success()
+        run: |
+          [ -f research/r12/results.json ] || exit 0
+          git config user.name "tw-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/r12/results.json
+          git commit -m "第 12 輪結果" && git push
