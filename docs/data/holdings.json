@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-24T21:05+08:00",
+ "generated_at": "2026-12-24T21:08+08:00",
  "note": "買價是你自己說的。價格用實際成交價（沒還原權息）。回到買價的機會只是統計，不知道哪一天，也不是投資建議。",
  "holdings": [
   {
    "symbol": "2353",
    "cost": 54,
-   "shares": null,
+   "shares": 100,
    "since": "2024-05-30",
    "source": "你說宏碁 2024/05/30 買在 54 元，打算不認賠、繼續等",
    "is_etf": false,
@@ -342,7 +342,47 @@
     "odds_note": "回到含息回本價的機會。「過去走勢」是這檔過去 5 年任何一天起算、之後 N 個交易日內收盤漲到同樣幅度的比例；「隨機漫步」是用最近一年的波動、假設不漲不跌算的碰到機率。兩個都只是統計，不代表這次會發生，也不知道哪一天。",
     "breakeven_with_dividends": 49.4
    },
-   "position": null,
+   "position": {
+    "shares": 100,
+    "lots": [
+     {
+      "date": "2024-05-30",
+      "shares": 100,
+      "price": 54
+     }
+    ],
+    "cost_ntd": 5408,
+    "buy_fee_ntd": 8,
+    "close": 28.75,
+    "close_date": "2026-12-24",
+    "value_ntd": 2875,
+    "sell_cost_ntd": 13,
+    "dividends_ntd": 460,
+    "dividends_detail": [
+     {
+      "ex_date": "2024-06-20",
+      "cash": 1.6,
+      "shares": 100,
+      "ntd": 160
+     },
+     {
+      "ex_date": "2025-06-19",
+      "cash": 1.7,
+      "shares": 100,
+      "ntd": 170
+     },
+     {
+      "ex_date": "2026-06-17",
+      "cash": 1.3,
+      "shares": 100,
+      "ntd": 130
+     }
+    ],
+    "pnl_ntd": -2086,
+    "pnl_pct": -38.57,
+    "pnl_ntd_price_only": -2525,
+    "note": "成本＝股數×買價＋買進手續費；損益＝現在市值－賣出手續費和證交稅（0.1425%＋0.3%）＋已領現金股利－成本。手續費用牌告 0.1425%，沒打券商折扣，所以和券商畫面會差幾元。"
+   },
    "news": [
     {
      "title": "施振榮倡AI第六層「智慧」，看好台灣延伸至應用服務",
@@ -1234,16 +1274,14 @@
   }
  ],
  "total": {
-  "cost_ntd": 27630,
-  "value_ntd": 26262,
-  "sell_cost_ntd": 94,
-  "dividends_ntd": 938,
-  "pnl_ntd": -524,
-  "pnl_pct": -1.9,
-  "count": 2,
-  "missing": [
-   "宏碁 2353"
-  ],
-  "note": "只加有股數的持股；宏碁 2353 還沒有股數，沒算進去。"
+  "cost_ntd": 33038,
+  "value_ntd": 29137,
+  "sell_cost_ntd": 107,
+  "dividends_ntd": 1398,
+  "pnl_ntd": -2610,
+  "pnl_pct": -7.9,
+  "count": 3,
+  "missing": [],
+  "note": "只加有股數的持股。"
  }
 }
