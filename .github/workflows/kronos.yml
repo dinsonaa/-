@@ -27,7 +27,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: kronos
+  group: kronos-${{ github.ref }}
   cancel-in-progress: false
 
 env:

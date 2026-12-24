@@ -25,7 +25,7 @@ permissions:
   actions: write   # 叫醒下游工作（見最後一個步驟）
 
 concurrency:
-  group: update-data
+  group: update-data-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

@@ -16,7 +16,7 @@ permissions:
   actions: write   # 叫醒成績單（見最後一個步驟）
 
 concurrency:
-  group: track
+  group: track-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

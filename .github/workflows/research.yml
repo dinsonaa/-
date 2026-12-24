@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: research
+  group: research-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
