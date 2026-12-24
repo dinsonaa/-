@@ -29,7 +29,7 @@
   td b[class^="s-"] { white-space:nowrap; }
   .s-已核實 { color:var(--down); } .s-待核實 { color:#b06000; } .s-缺資料, .s-有誤 { color:var(--up); }
   ul { margin:4px 0; padding-left:1.3em; }
-  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; margin:8px 0; }
+  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; overflow-wrap:anywhere; margin:8px 0; }
   .sec { border-top:1px solid var(--line); margin-top:16px; }
   .scen { border-left:4px solid var(--line); padding:4px 10px; margin:6px 0; }
   .scen.偏多 { border-color:var(--up); } .scen.偏空 { border-color:var(--down); } .scen.盤整 { border-color:#999; }
@@ -57,6 +57,7 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const errBox = (lead, errs) => `<div class="err">${lead}<details><summary>技術細節（${errs.length} 項）</summary>${errs.map(esc).join("<br>")}</details></div>`;
 const f = (x, d = 2) => (x == null || x === "" || isNaN(x) ? "－" : Number(x).toLocaleString("zh-TW", { maximumFractionDigits: d }));
 const sg = (x, d = 1) => (x == null ? "－" : `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${f(x, d)}%</span>`);
 const card = (k, v, sub = "") => `<div class="card"><div class="muted">${k}</div><div class="v">${v}</div>${sub ? `<div class="muted">${sub}</div>` : ""}</div>`;
@@ -224,7 +225,7 @@ Promise.all([getJ("data/kronos/daily_latest.json"), getJ("data/kronos/score.json
   $("asof").textContent = `產生時間 ${d.generated_at.replace("T", " ")}｜名單依據 ${d.picks_based_on} 收盤`;
   window.freshNote?.($("asof"), d.generated_at, { after: "18:00" });
   $("disc").textContent = d.disclaimer;
-  if (d.errors && d.errors.length) $("msg").innerHTML = `<div class="err">有 ${d.errors.length} 個資料來源抓取失敗（相關欄位會顯示缺資料）：${d.errors.map(esc).join("；")}</div>`;
+  if (d.errors && d.errors.length) $("msg").innerHTML = errBox(`有 ${d.errors.length} 個資料來源抓取失敗，相關欄位會顯示缺資料。`, d.errors);
   const want = location.hash.slice(1);
   let cur = d.symbols.find((s) => s.symbol === want) || d.symbols[0];
   const draw = () => {

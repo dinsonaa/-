@@ -29,7 +29,7 @@
   td b[class^="s-"] { white-space:nowrap; }
   .s-已核實 { color:var(--down); } .s-待核實 { color:#b06000; } .s-缺資料, .s-有誤 { color:var(--up); }
   ul { margin:4px 0; padding-left:1.3em; }
-  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; margin:8px 0; }
+  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; overflow-wrap:anywhere; margin:8px 0; }
   .sec { border-top:1px solid var(--line); margin-top:16px; }
   .scen { border-left:4px solid var(--line); padding:4px 10px; margin:6px 0; }
   .scen.偏多 { border-color:var(--up); } .scen.偏空 { border-color:var(--down); } .scen.盤整 { border-color:#999; }
@@ -61,6 +61,7 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const errBox = (lead, errs) => `<div class="err">${lead}<details><summary>技術細節（${errs.length} 項）</summary>${errs.map(esc).join("<br>")}</details></div>`;
 const f = (x, d = 2) => (x == null || x === "" || isNaN(x) ? "－" : Number(x).toLocaleString("zh-TW", { maximumFractionDigits: d }));
 const sg = (x, d = 2) => (x == null ? "－" : `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${f(x, d)}%</span>`);
 const card = (k, v, sub = "") => `<div class="card"><div class="muted">${k}</div><div class="v">${v}</div>${sub ? `<div class="muted">${sub}</div>` : ""}</div>`;
@@ -183,7 +184,7 @@ fetch(`data/report/latest.json?t=${Date.now()}`, { cache: "no-store" }).then((r)
   h += `<h2>D～G. 個股預測、支撐壓力、模擬進出場、風險報酬比</h2>` + d.stocks.map(stockDetail).join("");
   h += secH(d.H) + secI(d.I) + secJ(val);
   h += `<h2>成本與規則</h2><p>${esc(d.costs.note)}（來回合計約 ${f(d.costs.round_trip_pct, 3)}%）</p><ul>${d.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
-  if ((d.errors || []).length) h += `<div class="err">抓取問題（相關欄位已標資料不足）：<br>${d.errors.map(esc).join("<br>")}</div>`;
+  if ((d.errors || []).length) h += errBox(`有 ${d.errors.length} 個資料抓取問題，相關欄位已標「資料不足」。`, d.errors);
   $("body").innerHTML = h;
 }).catch((e) => { $("asof").textContent = "還沒有報告（第一次會在下一次研究報告更新後產生）"; });
 </script>
