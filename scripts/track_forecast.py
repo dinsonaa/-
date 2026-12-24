@@ -13,7 +13,13 @@
   3. 財報調整（只用在 5 日）：最新月營收年增 ≥30% 且月增 ≥0 → +0.05；年增 <0 → −0.05。
   新聞與財報的調整沒有經過回測，所以權重刻意很小，成績單會分開記「只用技術模型」和「加上新聞財報」兩種分數。
 
+隔天高低差（12/24 起加入，不是方向）：
+  用「昨天、近 5 天、近 22 天的平均高低差」預測隔天（最高−最低）÷ 前一天收盤，5 檔共用一個模型（取對數做迴歸）。
+  80% 範圍用訓練期誤差的 10%／90% 分位。對照組是「近 20 天平均高低差」（一樣先在訓練期校準），兩者都是樣本外比。
+  每天的高低差預測另外記在 range_log.json，隔天收盤後對答案。
+
 輸出：
+  docs/data/track/range_log.json 高低差預測與對答案
   docs/data/track/log.json   每一筆預測與對答案結果（永久保留）
   docs/data/track/log.csv    同上，給試算表用
   docs/data/track/latest.json 網頁用：最新預測、成績單、歷史模擬
@@ -197,6 +203,109 @@ def backtest(X, Y, base, end, h: int, _inner: bool = False) -> dict:
     return out
 
 
+# ---------- 隔天高低差 ----------
+RNG_STEP = 10
+
+
+def ranges(rows: list[dict]) -> list[float | None]:
+    out: list[float | None] = [None]
+    for k in range(1, len(rows)):
+        pc, h, lo = rows[k - 1]["close"], rows[k].get("high"), rows[k].get("low")
+        out.append((h - lo) / pc * 100 if pc and h and lo and h >= lo else None)
+    return out
+
+
+def rng_feat(rg: list, i: int):
+    """第 i 天收盤後可知：昨天（第 i 天）、近 5 天、近 22 天平均高低差的對數；另外回傳近 20 天平均（對照組用）。"""
+    w = rg[i - 21: i + 1]
+    if i < 22 or any(x is None or x <= 0 for x in w):
+        return None, None
+    return [math.log(w[-1]), math.log(sum(w[-5:]) / 5), math.log(sum(w) / 22)], sum(w[-20:]) / 20
+
+
+def rng_samples(data: dict):
+    S = []
+    for sym, rows in data.items():
+        rg = ranges(rows)
+        for i in range(22, len(rows) - 1):
+            x, m20 = rng_feat(rg, i)
+            y = rg[i + 1]
+            if x is None or not y or y <= 0:
+                continue
+            S.append((rows[i + 1]["date"], sym, x, m20, y))
+    return S
+
+
+def ols_fit(X: np.ndarray, y: np.ndarray):
+    A = np.c_[np.ones(len(X)), X]
+    w, *_ = np.linalg.lstsq(A, y, rcond=None)
+    res = y - A @ w
+    return w, float(np.quantile(res, 0.1)), float(np.quantile(res, 0.9))
+
+
+def rng_model(S: list):
+    X = np.array([s[2] for s in S]); y = np.log([s[4] for s in S])
+    return ols_fit(X, y)
+
+
+def rng_backtest(S: list) -> dict:
+    """走步式樣本外：最近 BT_DAYS 天，每 RNG_STEP 天只用之前的資料重新估一次。"""
+    days = sorted({s[0] for s in S})[-BT_DAYS:]
+    P, B, A, inb = [], [], [], []
+    for k in range(0, len(days), RNG_STEP):
+        block = set(days[k: k + RNG_STEP])
+        tr = [s for s in S if s[0] < days[k]]
+        te = [s for s in S if s[0] in block]
+        if len(tr) < 200 or not te:
+            continue
+        w, q10, q90 = rng_model(tr)
+        wb, *_ = ols_fit(np.array([[math.log(s[3])] for s in tr]), np.log([s[4] for s in tr]))
+        for s in te:
+            z = w[0] + np.dot(w[1:], s[2])
+            P.append(math.exp(z)); A.append(s[4])
+            B.append(math.exp(wb[0] + wb[1] * math.log(s[3])))
+            inb.append(math.exp(z + q10) <= s[4] <= math.exp(z + q90))
+    if len(A) < 30:
+        return {"n": len(A), "note": "樣本不足"}
+    P, B, A = np.array(P), np.array(B), np.array(A)
+    mae, mb = float(np.abs(P - A).mean()), float(np.abs(B - A).mean())
+    return {"n": len(A), "days": len(days), "from": days[0], "to": days[-1],
+            "mae_pct": round(mae, 3), "base20_mae_pct": round(mb, 3), "improve_pct": round((1 - mae / mb) * 100, 1),
+            "in_band_pct": round(float(np.mean(inb)) * 100, 1),
+            "note": "誤差單位是高低差的百分點；對照組＝近 20 天平均高低差（先在訓練期校準）；in_band＝落在 80% 範圍內的比例"}
+
+
+def load_range_log() -> list[dict]:
+    p = OUT / "range_log.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+
+
+def score_ranges(rlog: list[dict], data: dict) -> None:
+    for r in rlog:
+        if r.get("actual_pct") is not None:
+            continue
+        rows = data.get(r["symbol"]) or []
+        idx = next((i for i, x in enumerate(rows) if x["date"] == r["base_date"]), None)
+        if idx is None or idx + 1 >= len(rows):
+            continue
+        a = ranges(rows[idx: idx + 2])[1]
+        if a is None:
+            continue
+        r.update(actual_date=rows[idx + 1]["date"], actual_pct=round(a, 2),
+                 in_band=r["lo_pct"] <= a <= r["hi_pct"], err_pct=round(abs(a - r["pred_pct"]), 2),
+                 err_base20_pct=round(abs(a - r["base20_pct"]), 2))
+
+
+def range_live(rlog: list[dict]) -> dict:
+    done = [r for r in rlog if r.get("actual_pct") is not None]
+    if not done:
+        return {"n": 0}
+    mean = lambda xs: round(sum(xs) / len(xs), 2)  # noqa: E731
+    return {"n": len(done), "days": len({r["base_date"] for r in done}), "mae_pct": mean([r["err_pct"] for r in done]),
+            "base20_mae_pct": mean([r["err_base20_pct"] for r in done]),
+            "in_band_pct": mean([100.0 * r["in_band"] for r in done])}
+
+
 # ---------- 新聞、財報調整 ----------
 def news_adj(items: list[dict]) -> tuple[float, list[dict]]:
     cut = now() - dt.timedelta(days=3)
@@ -303,6 +412,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     cfg = json.loads((OUT / "baskets.json").read_text(encoding="utf-8"))
     log = load_log()
+    rlog = load_range_log()
     by_id = {r["id"]: r for r in log}
     us = us_overnight()
     m = R.load_market()
@@ -386,6 +496,36 @@ def main() -> None:
             out_b["stocks"].append(st)
             print(f"{sym} {name} {base} 收 {close}（20 日波動 {sig:.2f}%，新聞 {len(used)} 則淨 {net:+.1f}，{fa_note}）：" + "；".join(
                 f"{h}日 {p['pred_pct']:+.2f}%（{p['lo_pct']:+.1f}～{p['hi_pct']:+.1f}）" for h, p in st["preds"].items()))
+        # 隔天高低差
+        rlog_b = [r for r in rlog if r["basket"] == bk["id"]]
+        score_ranges(rlog_b, data)
+        RS = rng_samples(data)
+        rng_now = {}
+        if len(RS) >= 200:
+            out_b["range_backtest"] = rng_backtest(RS)
+            w, q10, q90 = rng_model(RS)
+            for sym, rows in data.items():
+                rg = ranges(rows)
+                i = len(rows) - 1
+                x, m20 = rng_feat(rg, i)
+                if x is None:
+                    continue
+                z = w[0] + float(np.dot(w[1:], x))
+                base = rows[i]["date"]
+                rec = {"id": f"{bk['id']}|{sym}|{base}|rng", "basket": bk["id"], "symbol": sym, "base_date": base,
+                       "target_est": next_weekday(dt.date.fromisoformat(base)).isoformat(),
+                       "made_at": now().isoformat(timespec="minutes"),
+                       "pred_pct": round(math.exp(z), 2), "lo_pct": round(math.exp(z + q10), 2),
+                       "hi_pct": round(math.exp(z + q90), 2), "base20_pct": round(m20, 2), "today_pct": round(rg[i], 2)}
+                rng_now[sym] = rec
+                old = next((r for r in rlog if r["id"] == rec["id"]), None)
+                if old is None and can_write(base, None):
+                    rlog.append(rec)
+                elif old is not None and old.get("actual_pct") is None and can_write(base, old):
+                    old.update(rec)
+        for st in out_b["stocks"]:
+            st["range"] = rng_now.get(st["symbol"])
+        out_b["range_live"] = range_live(rlog_b)
         mine = [r for r in log if r["basket"] == bk["id"]]
         out_b["live"] = {h: summarize([r for r in mine if r["h"] == h]) for h in HORIZONS}
         out_b["live_by_symbol"] = {s: {h: summarize([r for r in mine if r["h"] == h and r["symbol"] == s]) for h in HORIZONS} for s in names}
@@ -395,6 +535,8 @@ def main() -> None:
     log.sort(key=lambda r: (r["basket"], r["base_date"], r["symbol"], r["h"]))
     (OUT / "log.json").write_text(json.dumps(log, ensure_ascii=False, indent=0), encoding="utf-8")
     write_csv(log)
+    rlog.sort(key=lambda r: (r["basket"], r["base_date"], r["symbol"]))
+    (OUT / "range_log.json").write_text(json.dumps(rlog, ensure_ascii=False, indent=0), encoding="utf-8")
     (OUT / "latest.json").write_text(json.dumps(report, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     for b in report["baskets"]:
         for h, bt in b["backtest"].items():
@@ -403,6 +545,7 @@ def main() -> None:
                   f"獨立天數 {bt.get('independent_days')}；誤差（波動單位）未校準 {r0.get('rmse_sigma')}、校準後 {c.get('rmse_sigma')}、"
                   f"猜不變 {c.get('rmse_zero_sigma')}；上線倍數 {bt.get('shrink')}；不含前一晚美股 {bt.get('without_us')}")
         print(f"[{b['id']}] 權重（1 日）：", b["weights"].get(1))
+        print(f"[{b['id']}] 隔天高低差 歷史模擬：", b.get("range_backtest"), "實盤：", b.get("range_live"))
     if R.errors:
         print("錯誤：", *R.errors, sep="\n  ")
 
