@@ -127,6 +127,12 @@ def fill_port(log: list[dict], pend: list[dict]) -> int:
         need = [a for a in {h, hp} if a != "cash"]
         if any(d not in data[a] for a in need):
             continue
+        if h != hp and PP.switch_blocked(data, hp, h, d):
+            # 和回測同一個規則：要賣的開盤接近跌停、或要買的開盤接近漲停，整筆換倉當作沒成交，維持原本部位
+            r["inputs"] = (r.get("inputs") or "") + "；開盤接近漲跌停，當作沒成交，維持原本部位"
+            h = hp
+            r["position"] = "" if hp == "cash" else hp
+            prev[k] = hp
         over = 0.0
         if hp != "cash":
             b = data[hp][d]
@@ -305,6 +311,11 @@ def fill(log: list[dict]) -> int:
                 pp = prev_pos.get(k, 0)
                 over = (b["raw_open"] / (p["raw_close"] * b["event_ratio"]) - 1) if p else 0.0
                 cost = 0.0
+                if pos != pp and P.open_blocked(P.gap_pct(b, p), "buy" if pos == 1 else "sell"):
+                    # 和回測同一個規則：開盤就接近漲跌停，當作沒成交，維持原本部位，隔天再照規則試
+                    r["inputs"] = (r.get("inputs") or "") + f"；開盤跳空 {P.gap_pct(b, p) * 100:+.1f}%，接近漲跌停，當作沒成交"
+                    pos = pp
+                    r["position"] = str(pp)
                 if pos != pp:
                     cost = P.etf_cost_pct(b["raw_open"], "buy" if pos == 1 else "sell") / 100
                 m = (1 + pp * over) * (1 - cost) * (1 + pos * (b["raw_close"] / b["raw_open"] - 1))
