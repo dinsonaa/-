@@ -63,6 +63,7 @@
 台股微調版：<a href="https://colab.research.google.com/github/dinsonaa/-/blob/main/notebooks/kronos_finetune_tw.ipynb" target="_blank" rel="noopener">在 Colab 開啟訓練筆記本</a>（免費 GPU，練好後兩個模型會並列比較）。</div>
 <div id="kr"></div>
 
+<script src="freshness.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -90,6 +91,7 @@ async function main() {
   }
   if (latest) {
     const o = latest.overall || {};
+    window.freshNote?.($("asof"), `${latest.date}T${String(latest.updated_at || "").slice(11, 16) || "13:30"}`, { after: "14:00", min: "13:00" });
     $("asof").textContent = `${latest.date}　更新於 ${String(latest.updated_at || "").slice(11, 19)}　${latest.final ? "（已收盤，最終成績）" : "（盤中，持續更新）"}`;
     $("cards").innerHTML = [
       ["對答案次數", o.evals ?? "－"],

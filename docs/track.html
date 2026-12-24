@@ -58,6 +58,7 @@
 <div id="body"></div>
 <details><summary>預測方法（公開、可重算）</summary><pre id="method" style="white-space:pre-wrap;font:inherit"></pre></details>
 <p class="muted" id="disc"></p>
+<script src="freshness.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -151,6 +152,7 @@ function render() {
 fetch("data/track/latest.json?t=" + Date.now()).then((r) => r.json()).then((d) => {
   D = d;
   $("asof").textContent = `更新：${d.generated_at.replace("T", " ")}`;
+  window.freshNote?.($("asof"), d.generated_at, { after: "18:00" });
   if (d.errors?.length) $("msg").innerHTML = `<div class="err">部分資料沒抓到：${d.errors.map(esc).join("；")}</div>`;
   $("method").textContent = d.method; $("disc").textContent = d.disclaimer;
   $("tabs").innerHTML = d.baskets.map((b, i) => `<button class="${i == cur ? "on" : ""}" data-i="${i}">${esc(b.name)}</button>`).join("");
