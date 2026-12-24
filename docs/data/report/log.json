@@ -928,7 +928,12 @@
    "stop": 336.0,
    "take": 465.5,
    "rr": 1.82
-  }
+  },
+  "actual_date": "2026-12-24",
+  "actual_close": 394.5,
+  "actual_pct": 4.09,
+  "hit": true,
+  "in_range": true
  },
  {
   "data_date": "2026-12-23",
@@ -947,7 +952,12 @@
    "stop": 1405,
    "take": 1950,
    "rr": 4.36
-  }
+  },
+  "actual_date": "2026-12-24",
+  "actual_close": 1590,
+  "actual_pct": 6.35,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-23",
@@ -966,7 +976,12 @@
    "stop": 785,
    "take": 998,
    "rr": 1.74
-  }
+  },
+  "actual_date": "2026-12-24",
+  "actual_close": 830,
+  "actual_pct": -3.04,
+  "hit": false,
+  "in_range": true
  },
  {
   "data_date": "2026-12-23",
@@ -985,7 +1000,12 @@
    "stop": 50.5,
    "take": 60.9,
    "rr": 1.03
-  }
+  },
+  "actual_date": "2026-12-24",
+  "actual_close": 56.4,
+  "actual_pct": 2.17,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-23",
@@ -1004,7 +1024,12 @@
    "stop": 432,
    "take": 689,
    "rr": 1.85
-  }
+  },
+  "actual_date": "2026-12-24",
+  "actual_close": 537,
+  "actual_pct": 3.67,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-23",
@@ -1023,7 +1048,12 @@
    "stop": 5125,
    "take": 7840,
    "rr": 1.85
-  }
+  },
+  "actual_date": "2026-12-24",
+  "actual_close": 6445,
+  "actual_pct": 6.88,
+  "hit": null,
+  "in_range": false
  },
  {
   "data_date": "2026-12-23",
@@ -1042,7 +1072,12 @@
    "stop": 3305,
    "take": 4745,
    "rr": 1.83
-  }
+  },
+  "actual_date": "2026-12-24",
+  "actual_close": 3670,
+  "actual_pct": -3.04,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-23",
@@ -1061,7 +1096,12 @@
    "stop": 94.5,
    "take": 114.5,
    "rr": 1.41
-  }
+  },
+  "actual_date": "2026-12-24",
+  "actual_close": 109.5,
+  "actual_pct": 7.35,
+  "hit": true,
+  "in_range": false
  },
  {
   "data_date": "2026-12-23",
@@ -1080,7 +1120,12 @@
    "stop": 252.5,
    "take": 341.0,
    "rr": 1.79
-  }
+  },
+  "actual_date": "2026-12-24",
+  "actual_close": 278.5,
+  "actual_pct": -1.24,
+  "hit": false,
+  "in_range": true
  },
  {
   "data_date": "2026-12-23",
@@ -1099,7 +1144,12 @@
    "stop": 1325,
    "take": 1545,
    "rr": 0.68
-  }
+  },
+  "actual_date": "2026-12-24",
+  "actual_close": 1440,
+  "actual_pct": -0.35,
+  "hit": false,
+  "in_range": true
  },
  {
   "data_date": "2026-12-23",
@@ -1118,6 +1168,201 @@
    "stop": 599,
    "take": 827,
    "rr": 1.8
+  },
+  "actual_date": "2026-12-24",
+  "actual_close": 688,
+  "actual_pct": 1.93,
+  "hit": true,
+  "in_range": true
+ },
+ {
+  "data_date": "2026-12-24",
+  "target_date": "2026-12-28",
+  "symbol": "2049",
+  "name": "上銀",
+  "made_at": "2026-12-24T15:42+08:00",
+  "close": 394.5,
+  "score": 5,
+  "direction": "偏多",
+  "range_low": 371.0,
+  "range_high": 418.0,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 409.0,
+   "stop": 351.5,
+   "take": 480.5,
+   "rr": 1.8
+  }
+ },
+ {
+  "data_date": "2026-12-24",
+  "target_date": "2026-12-28",
+  "symbol": "2313",
+  "name": "華通",
+  "made_at": "2026-12-24T15:42+08:00",
+  "close": 178.5,
+  "score": -2,
+  "direction": "中性",
+  "range_low": 167.0,
+  "range_high": 190.0,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 187.0,
+   "stop": 153.5,
+   "take": 230.5,
+   "rr": 1.92
+  }
+ },
+ {
+  "data_date": "2026-12-24",
+  "target_date": "2026-12-28",
+  "symbol": "2464",
+  "name": "盟立",
+  "made_at": "2026-12-24T15:42+08:00",
+  "close": 188.5,
+  "score": 5,
+  "direction": "偏多",
+  "range_low": 176.0,
+  "range_high": 201.0,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 197.0,
+   "stop": 163.0,
+   "take": 240.0,
+   "rr": 1.85
+  }
+ },
+ {
+  "data_date": "2026-12-24",
+  "target_date": "2026-12-28",
+  "symbol": "2891",
+  "name": "中信金",
+  "made_at": "2026-12-24T15:42+08:00",
+  "close": 56.4,
+  "score": 1,
+  "direction": "中性",
+  "range_low": 55.1,
+  "range_high": 57.7,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 57.6,
+   "stop": 52.8,
+   "take": 63.7,
+   "rr": 1.7
+  }
+ },
+ {
+  "data_date": "2026-12-24",
+  "target_date": "2026-12-28",
+  "symbol": "3105",
+  "name": "穩懋",
+  "made_at": "2026-12-24T15:42+08:00",
+  "close": 537,
+  "score": -2,
+  "direction": "中性",
+  "range_low": 502,
+  "range_high": 572,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 566,
+   "stop": 450,
+   "take": 710,
+   "rr": 1.85
+  }
+ },
+ {
+  "data_date": "2026-12-24",
+  "target_date": "2026-12-28",
+  "symbol": "3189",
+  "name": "景碩",
+  "made_at": "2026-12-24T15:42+08:00",
+  "close": 357.5,
+  "score": -4,
+  "direction": "偏空",
+  "range_low": 333.5,
+  "range_high": 381.5,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 379.0,
+   "stop": 292.5,
+   "take": 422.5,
+   "rr": 0.92
+  }
+ },
+ {
+  "data_date": "2026-12-24",
+  "target_date": "2026-12-28",
+  "symbol": "5274",
+  "name": "信驊",
+  "made_at": "2026-12-24T15:42+08:00",
+  "close": 9650,
+  "score": -3,
+  "direction": "偏空",
+  "range_low": 9025,
+  "range_high": 10275,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 10210,
+   "stop": 7965,
+   "take": 13020,
+   "rr": 1.87
+  }
+ },
+ {
+  "data_date": "2026-12-24",
+  "target_date": "2026-12-28",
+  "symbol": "5388",
+  "name": "中磊",
+  "made_at": "2026-12-24T15:42+08:00",
+  "close": 109.5,
+  "score": 3,
+  "direction": "偏多",
+  "range_low": 104.5,
+  "range_high": 114.5,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 112.0,
+   "stop": 102.5,
+   "take": 124.0,
+   "rr": 1.74
+  }
+ },
+ {
+  "data_date": "2026-12-24",
+  "target_date": "2026-12-28",
+  "symbol": "6446",
+  "name": "藥華藥",
+  "made_at": "2026-12-24T15:42+08:00",
+  "close": 1440,
+  "score": 2,
+  "direction": "中性",
+  "range_low": 1385,
+  "range_high": 1495,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 1480,
+   "stop": 1320,
+   "take": 1685,
+   "rr": 1.78
+  }
+ },
+ {
+  "data_date": "2026-12-24",
+  "target_date": "2026-12-28",
+  "symbol": "8046",
+  "name": "南電",
+  "made_at": "2026-12-24T15:42+08:00",
+  "close": 459.5,
+  "score": 1,
+  "direction": "中性",
+  "range_low": 431.0,
+  "range_high": 488.0,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 486.0,
+   "stop": 379.5,
+   "take": 549.5,
+   "rr": 1.03
   }
  }
 ]
