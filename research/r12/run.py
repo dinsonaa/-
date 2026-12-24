@@ -23,6 +23,8 @@ S = requests.Session()
 if _T:
     S.headers["Authorization"] = f"Bearer {_T}"
 T0 = time.time()
+# 看板自己的排程週一 08:00 前後要用同一把 FinMind 金鑰：台北 12/27（日）20:00 以後一律不再抓、不再排下一次
+STOP_AT = time.mktime(time.strptime(os.environ.get("R12_STOP_UTC", "2026-12-27 12:00"), "%Y-%m-%d %H:%M")) - time.timezone
 DATASETS = [("price", "TaiwanStockPrice", True), ("div", "TaiwanStockDividendResult", True),
             ("rev", "TaiwanStockMonthRevenue", True), ("margin", "TaiwanStockMarginPurchaseShortSale", True)]
 _last = [0.0]
@@ -101,6 +103,10 @@ def fetch_all(u):
     print(f"股票 {len(ids)} 檔（現存 {u['n_alive']}、2012 後下市 {u['n_delisted']}），還要抓 {len(todo)} 次", flush=True)
     n = 0
     for k, ds, sid in todo:
+        if time.time() > STOP_AT:
+            print("到了截止時間（台北 12/27 20:00），停止抓取，不再排下一次", flush=True)
+            open("r12_status.txt", "w").write("stopped")
+            sys.exit(0)
         if time.time() - T0 > TIME_BUDGET:
             print(f"這次時間到，抓了 {n} 次，剩 {len(todo) - n} 次", flush=True)
             return False
@@ -331,8 +337,13 @@ def analyze(u):
 
 
 if __name__ == "__main__":
+    if time.time() > STOP_AT:
+        print("已過截止時間，不抓", flush=True)
+        open("r12_status.txt", "w").write("stopped")
+        sys.exit(0)
     u = universe()
     done = fetch_all(u)
-    open("r12_status.txt", "w").write("done" if done else "more")
+    if not os.path.exists("r12_status.txt"):
+        open("r12_status.txt", "w").write("done" if done else "more")
     if done:
         analyze(u)
