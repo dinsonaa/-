@@ -1,26 +1,26 @@
 {
- "generated_at": "2026-12-20T23:45:01+08:00",
+ "generated_at": "2026-12-24T10:13:11+08:00",
  "eval_start": "2015-01-01",
  "split": "2021-01-01",
- "data_end": "2026-12-18",
+ "data_end": "2026-12-23",
  "night_convention": {
-  "checked": 13214,
+  "checked": 13224,
   "median_gap_night_close_to_day_open_pct": 0.182,
   "median_gap_night_open_to_day_close_pct": 0.602,
   "night_belongs_to": "next_day"
  },
  "night_signal_hits": {
   "gap": {
-   "days": 898,
+   "days": 900,
    "hit_pct": 95.7
   },
   "open_to_close": {
-   "days": 898,
+   "days": 900,
    "hit_pct": 68.2
   },
   "tx_open_to_close": {
-   "days": 898,
-   "hit_pct": 47.9
+   "days": 900,
+   "hit_pct": 48.0
   }
  },
  "costs": {
@@ -38,20 +38,20 @@
    "kind": "etf",
    "start": "2015-01-01",
    "full": {
-    "days": 2910,
-    "total_pct": 629.49,
-    "cagr_pct": 18.78,
-    "vol_pct": 20.57,
-    "sharpe": 0.94,
+    "days": 2913,
+    "total_pct": 605.57,
+    "cagr_pct": 18.41,
+    "vol_pct": 20.64,
+    "sharpe": 0.92,
     "max_dd_pct": -32.75,
-    "t_stat": 3.19,
+    "t_stat": 3.14,
     "base": {
      "total_pct": 0.0,
      "cagr_pct": 0.0,
      "sharpe": null,
      "max_dd_pct": 0.0
     },
-    "t_vs_base": 3.19,
+    "t_vs_base": 3.14,
     "trades": 0
    },
    "dev": {
@@ -72,20 +72,20 @@
     "trades": 0
    },
    "holdout": {
-    "days": 1442,
-    "total_pct": 246.84,
-    "cagr_pct": 24.28,
-    "vol_pct": 24.27,
-    "sharpe": 1.02,
+    "days": 1445,
+    "total_pct": 235.47,
+    "cagr_pct": 23.5,
+    "vol_pct": 24.37,
+    "sharpe": 0.99,
     "max_dd_pct": -32.75,
-    "t_stat": 2.43,
+    "t_stat": 2.37,
     "base": {
      "total_pct": 0.0,
      "cagr_pct": 0.0,
      "sharpe": null,
      "max_dd_pct": 0.0
     },
-    "t_vs_base": 2.43,
+    "t_vs_base": 2.37,
     "trades": 0
    },
    "passes": true,
@@ -101,7 +101,7 @@
     "2023": 24.95,
     "2024": 49.28,
     "2025": 36.71,
-    "2026": 37.2
+    "2026": 32.7
    }
   },
   {
@@ -110,26 +110,26 @@
    "kind": "etf",
    "start": "2015-01-01",
    "full": {
-    "days": 2910,
-    "total_pct": 118.82,
-    "cagr_pct": 7.02,
+    "days": 2913,
+    "total_pct": 113.0,
+    "cagr_pct": 6.76,
     "vol_pct": 13.25,
-    "sharpe": 0.58,
+    "sharpe": 0.56,
     "max_dd_pct": -29.88,
-    "t_stat": 1.96,
+    "t_stat": 1.9,
     "base": {
-     "days": 2910,
-     "total_pct": 629.49,
-     "cagr_pct": 18.78,
-     "vol_pct": 20.57,
-     "sharpe": 0.94,
+     "days": 2913,
+     "total_pct": 605.57,
+     "cagr_pct": 18.41,
+     "vol_pct": 20.64,
+     "sharpe": 0.92,
      "max_dd_pct": -32.75,
-     "t_stat": 3.19
+     "t_stat": 3.14
     },
-    "t_vs_base": -2.51,
-    "trades": 151,
-    "win_rate_pct": 32.5,
-    "avg_net_pct": 0.653
+    "t_vs_base": -2.5,
+    "trades": 152,
+    "win_rate_pct": 32.2,
+    "avg_net_pct": 0.631
    },
    "dev": {
     "days": 1468,
@@ -154,26 +154,26 @@
     "avg_net_pct": 0.513
    },
    "holdout": {
-    "days": 1442,
-    "total_pct": 81.45,
-    "cagr_pct": 10.97,
+    "days": 1445,
+    "total_pct": 76.63,
+    "cagr_pct": 10.43,
     "vol_pct": 15.13,
-    "sharpe": 0.76,
+    "sharpe": 0.73,
     "max_dd_pct": -20.56,
-    "t_stat": 1.83,
+    "t_stat": 1.75,
     "base": {
-     "days": 1442,
-     "total_pct": 246.84,
-     "cagr_pct": 24.28,
-     "vol_pct": 24.27,
-     "sharpe": 1.02,
+     "days": 1445,
+     "total_pct": 235.47,
+     "cagr_pct": 23.5,
+     "vol_pct": 24.37,
+     "sharpe": 0.99,
      "max_dd_pct": -32.75,
-     "t_stat": 2.43
+     "t_stat": 2.37
     },
-    "t_vs_base": -1.65,
-    "trades": 76,
-    "win_rate_pct": 34.2,
-    "avg_net_pct": 0.791
+    "t_vs_base": -1.63,
+    "trades": 77,
+    "win_rate_pct": 33.8,
+    "avg_net_pct": 0.746
    },
    "passes": false,
    "by_year_pct": {
@@ -188,7 +188,7 @@
     "2023": -2.51,
     "2024": 20.8,
     "2025": 22.56,
-    "2026": 16.87
+    "2026": 13.76
    }
   },
   {
@@ -197,23 +197,23 @@
    "kind": "etf",
    "start": "2015-01-01",
    "full": {
-    "days": 2910,
+    "days": 2913,
     "total_pct": 275.51,
-    "cagr_pct": 12.14,
-    "vol_pct": 14.56,
+    "cagr_pct": 12.13,
+    "vol_pct": 14.55,
     "sharpe": 0.86,
     "max_dd_pct": -23.59,
     "t_stat": 2.92,
     "base": {
-     "days": 2910,
-     "total_pct": 629.49,
-     "cagr_pct": 18.78,
-     "vol_pct": 20.57,
-     "sharpe": 0.94,
+     "days": 2913,
+     "total_pct": 605.57,
+     "cagr_pct": 18.41,
+     "vol_pct": 20.64,
+     "sharpe": 0.92,
      "max_dd_pct": -32.75,
-     "t_stat": 3.19
+     "t_stat": 3.14
     },
-    "t_vs_base": -1.6,
+    "t_vs_base": -1.53,
     "trades": 80,
     "win_rate_pct": 31.2,
     "avg_net_pct": 2.14
@@ -241,23 +241,23 @@
     "avg_net_pct": 1.532
    },
    "holdout": {
-    "days": 1442,
+    "days": 1445,
     "total_pct": 164.68,
-    "cagr_pct": 18.54,
-    "vol_pct": 17.22,
+    "cagr_pct": 18.5,
+    "vol_pct": 17.2,
     "sharpe": 1.07,
     "max_dd_pct": -23.59,
     "t_stat": 2.57,
     "base": {
-     "days": 1442,
-     "total_pct": 246.84,
-     "cagr_pct": 24.28,
-     "vol_pct": 24.27,
-     "sharpe": 1.02,
+     "days": 1445,
+     "total_pct": 235.47,
+     "cagr_pct": 23.5,
+     "vol_pct": 24.37,
+     "sharpe": 0.99,
      "max_dd_pct": -32.75,
-     "t_stat": 2.43
+     "t_stat": 2.37
     },
-    "t_vs_base": -0.88,
+    "t_vs_base": -0.79,
     "trades": 39,
     "win_rate_pct": 35.9,
     "avg_net_pct": 2.778
@@ -284,23 +284,23 @@
    "kind": "etf",
    "start": "2015-01-01",
    "full": {
-    "days": 2910,
+    "days": 2913,
     "total_pct": 380.81,
-    "cagr_pct": 14.57,
-    "vol_pct": 15.66,
+    "cagr_pct": 14.55,
+    "vol_pct": 15.65,
     "sharpe": 0.95,
     "max_dd_pct": -21.7,
     "t_stat": 3.22,
     "base": {
-     "days": 2910,
-     "total_pct": 629.49,
-     "cagr_pct": 18.78,
-     "vol_pct": 20.57,
-     "sharpe": 0.94,
+     "days": 2913,
+     "total_pct": 605.57,
+     "cagr_pct": 18.41,
+     "vol_pct": 20.64,
+     "sharpe": 0.92,
      "max_dd_pct": -32.75,
-     "t_stat": 3.19
+     "t_stat": 3.14
     },
-    "t_vs_base": -1.15,
+    "t_vs_base": -1.07,
     "trades": 51,
     "win_rate_pct": 25.5,
     "avg_net_pct": 4.387
@@ -328,23 +328,23 @@
     "avg_net_pct": 2.345
    },
    "holdout": {
-    "days": 1442,
+    "days": 1445,
     "total_pct": 216.99,
-    "cagr_pct": 22.34,
-    "vol_pct": 18.91,
+    "cagr_pct": 22.29,
+    "vol_pct": 18.89,
     "sharpe": 1.16,
     "max_dd_pct": -21.7,
     "t_stat": 2.78,
     "base": {
-     "days": 1442,
-     "total_pct": 246.84,
-     "cagr_pct": 24.28,
-     "vol_pct": 24.27,
-     "sharpe": 1.02,
+     "days": 1445,
+     "total_pct": 235.47,
+     "cagr_pct": 23.5,
+     "vol_pct": 24.37,
+     "sharpe": 0.99,
      "max_dd_pct": -32.75,
-     "t_stat": 2.43
+     "t_stat": 2.37
     },
-    "t_vs_base": -0.43,
+    "t_vs_base": -0.34,
     "trades": 21,
     "win_rate_pct": 38.1,
     "avg_net_pct": 7.304
@@ -371,23 +371,23 @@
    "kind": "etf",
    "start": "2015-01-01",
    "full": {
-    "days": 2910,
+    "days": 2913,
     "total_pct": 350.41,
-    "cagr_pct": 13.92,
-    "vol_pct": 16.62,
+    "cagr_pct": 13.9,
+    "vol_pct": 16.61,
     "sharpe": 0.87,
     "max_dd_pct": -24.4,
     "t_stat": 2.95,
     "base": {
-     "days": 2910,
-     "total_pct": 629.49,
-     "cagr_pct": 18.78,
-     "vol_pct": 20.57,
-     "sharpe": 0.94,
+     "days": 2913,
+     "total_pct": 605.57,
+     "cagr_pct": 18.41,
+     "vol_pct": 20.64,
+     "sharpe": 0.92,
      "max_dd_pct": -32.75,
-     "t_stat": 3.19
+     "t_stat": 3.14
     },
-    "t_vs_base": -1.36,
+    "t_vs_base": -1.27,
     "trades": 29,
     "win_rate_pct": 31.0,
     "avg_net_pct": 7.265
@@ -415,23 +415,23 @@
     "avg_net_pct": 4.337
    },
    "holdout": {
-    "days": 1442,
+    "days": 1445,
     "total_pct": 200.48,
-    "cagr_pct": 21.2,
-    "vol_pct": 19.92,
-    "sharpe": 1.07,
+    "cagr_pct": 21.15,
+    "vol_pct": 19.9,
+    "sharpe": 1.06,
     "max_dd_pct": -24.4,
     "t_stat": 2.55,
     "base": {
-     "days": 1442,
-     "total_pct": 246.84,
-     "cagr_pct": 24.28,
-     "vol_pct": 24.27,
-     "sharpe": 1.02,
+     "days": 1445,
+     "total_pct": 235.47,
+     "cagr_pct": 23.5,
+     "vol_pct": 24.37,
+     "sharpe": 0.99,
      "max_dd_pct": -32.75,
-     "t_stat": 2.43
+     "t_stat": 2.37
     },
-    "t_vs_base": -0.6,
+    "t_vs_base": -0.5,
     "trades": 13,
     "win_rate_pct": 30.8,
     "avg_net_pct": 10.868
@@ -458,23 +458,23 @@
    "kind": "etf",
    "start": "2018-08-28",
    "full": {
-    "days": 2017,
+    "days": 2020,
     "total_pct": 107.73,
-    "cagr_pct": 9.56,
-    "vol_pct": 13.5,
+    "cagr_pct": 9.55,
+    "vol_pct": 13.49,
     "sharpe": 0.74,
     "max_dd_pct": -24.68,
     "t_stat": 2.1,
     "base": {
-     "days": 2017,
-     "total_pct": 424.55,
-     "cagr_pct": 23.01,
-     "vol_pct": 22.85,
-     "sharpe": 1.02,
+     "days": 2020,
+     "total_pct": 407.35,
+     "cagr_pct": 22.46,
+     "vol_pct": 22.93,
+     "sharpe": 1.0,
      "max_dd_pct": -32.75,
-     "t_stat": 2.89
+     "t_stat": 2.83
     },
-    "t_vs_base": -2.04,
+    "t_vs_base": -1.96,
     "trades": 109,
     "win_rate_pct": 45.9,
     "avg_net_pct": 0.758
@@ -502,23 +502,23 @@
     "avg_net_pct": 0.753
    },
    "holdout": {
-    "days": 1442,
+    "days": 1445,
     "total_pct": 63.44,
-    "cagr_pct": 8.96,
-    "vol_pct": 13.78,
+    "cagr_pct": 8.95,
+    "vol_pct": 13.77,
     "sharpe": 0.69,
     "max_dd_pct": -24.68,
     "t_stat": 1.65,
     "base": {
-     "days": 1442,
-     "total_pct": 246.84,
-     "cagr_pct": 24.28,
-     "vol_pct": 24.27,
-     "sharpe": 1.02,
+     "days": 1445,
+     "total_pct": 235.47,
+     "cagr_pct": 23.5,
+     "vol_pct": 24.37,
+     "sharpe": 0.99,
      "max_dd_pct": -32.75,
-     "t_stat": 2.43
+     "t_stat": 2.37
     },
-    "t_vs_base": -1.82,
+    "t_vs_base": -1.74,
     "trades": 74,
     "win_rate_pct": 47.3,
     "avg_net_pct": 0.76
@@ -542,23 +542,23 @@
    "kind": "etf",
    "start": "2018-06-05",
    "full": {
-    "days": 2076,
+    "days": 2079,
     "total_pct": 481.88,
-    "cagr_pct": 23.83,
-    "vol_pct": 21.22,
+    "cagr_pct": 23.8,
+    "vol_pct": 21.21,
     "sharpe": 1.11,
     "max_dd_pct": -32.75,
     "t_stat": 3.2,
     "base": {
-     "days": 2076,
-     "total_pct": 443.28,
-     "cagr_pct": 22.81,
-     "vol_pct": 22.62,
-     "sharpe": 1.02,
+     "days": 2079,
+     "total_pct": 425.47,
+     "cagr_pct": 22.28,
+     "vol_pct": 22.69,
+     "sharpe": 1.0,
      "max_dd_pct": -32.75,
-     "t_stat": 2.93
+     "t_stat": 2.87
     },
-    "t_vs_base": 0.19,
+    "t_vs_base": 0.32,
     "trades": 7,
     "win_rate_pct": 42.9,
     "avg_net_pct": 71.207
@@ -586,23 +586,23 @@
     "avg_net_pct": 501.495
    },
    "holdout": {
-    "days": 1442,
+    "days": 1445,
     "total_pct": 272.46,
-    "cagr_pct": 25.83,
-    "vol_pct": 22.38,
+    "cagr_pct": 25.77,
+    "vol_pct": 22.36,
     "sharpe": 1.14,
     "max_dd_pct": -32.75,
     "t_stat": 2.72,
     "base": {
-     "days": 1442,
-     "total_pct": 246.84,
-     "cagr_pct": 24.28,
-     "vol_pct": 24.27,
-     "sharpe": 1.02,
+     "days": 1445,
+     "total_pct": 235.47,
+     "cagr_pct": 23.5,
+     "vol_pct": 24.37,
+     "sharpe": 0.99,
      "max_dd_pct": -32.75,
-     "t_stat": 2.43
+     "t_stat": 2.37
     },
-    "t_vs_base": 0.21,
+    "t_vs_base": 0.33,
     "trades": 6,
     "win_rate_pct": 33.3,
     "avg_net_pct": -0.507
@@ -626,23 +626,23 @@
    "kind": "etf",
    "start": "2018-01-01",
    "full": {
-    "days": 2176,
+    "days": 2179,
     "total_pct": 237.56,
-    "cagr_pct": 15.13,
-    "vol_pct": 16.6,
+    "cagr_pct": 15.11,
+    "vol_pct": 16.59,
     "sharpe": 0.93,
     "max_dd_pct": -23.53,
     "t_stat": 2.74,
     "base": {
-     "days": 2176,
-     "total_pct": 458.71,
-     "cagr_pct": 22.05,
-     "vol_pct": 22.34,
-     "sharpe": 1.0,
+     "days": 2179,
+     "total_pct": 440.39,
+     "cagr_pct": 21.55,
+     "vol_pct": 22.42,
+     "sharpe": 0.98,
      "max_dd_pct": -32.75,
-     "t_stat": 2.95
+     "t_stat": 2.89
     },
-    "t_vs_base": -1.36,
+    "t_vs_base": -1.28,
     "trades": 0
    },
    "dev": {
@@ -666,23 +666,23 @@
     "trades": 0
    },
    "holdout": {
-    "days": 1442,
+    "days": 1445,
     "total_pct": 175.99,
-    "cagr_pct": 19.41,
-    "vol_pct": 18.01,
-    "sharpe": 1.08,
+    "cagr_pct": 19.37,
+    "vol_pct": 17.99,
+    "sharpe": 1.07,
     "max_dd_pct": -21.7,
     "t_stat": 2.57,
     "base": {
-     "days": 1442,
-     "total_pct": 246.84,
-     "cagr_pct": 24.28,
-     "vol_pct": 24.27,
-     "sharpe": 1.02,
+     "days": 1445,
+     "total_pct": 235.47,
+     "cagr_pct": 23.5,
+     "vol_pct": 24.37,
+     "sharpe": 0.99,
      "max_dd_pct": -32.75,
-     "t_stat": 2.43
+     "t_stat": 2.37
     },
-    "t_vs_base": -0.78,
+    "t_vs_base": -0.69,
     "trades": 0
    },
    "passes": false,
@@ -715,23 +715,23 @@
    "kind": "fut",
    "start": "2015-01-05",
    "full": {
-    "days": 2915,
-    "total_pct": 200.17,
-    "cagr_pct": 9.97,
+    "days": 2918,
+    "total_pct": 204.84,
+    "cagr_pct": 10.1,
     "vol_pct": 14.86,
-    "sharpe": 0.71,
+    "sharpe": 0.72,
     "max_dd_pct": -27.79,
-    "t_stat": 2.43,
+    "t_stat": 2.46,
     "base": {
      "total_pct": 0.0,
      "cagr_pct": 0.0,
      "sharpe": null,
      "max_dd_pct": 0.0
     },
-    "t_vs_base": 2.43,
-    "trades": 2915,
-    "win_rate_pct": 55.4,
-    "avg_net_pct": 0.042
+    "t_vs_base": 2.46,
+    "trades": 2918,
+    "win_rate_pct": 55.3,
+    "avg_net_pct": 0.043
    },
    "dev": {
     "days": 1468,
@@ -753,23 +753,23 @@
     "avg_net_pct": 0.015
    },
    "holdout": {
-    "days": 1447,
-    "total_pct": 146.75,
-    "cagr_pct": 17.03,
+    "days": 1450,
+    "total_pct": 150.59,
+    "cagr_pct": 17.31,
     "vol_pct": 18.33,
-    "sharpe": 0.95,
+    "sharpe": 0.96,
     "max_dd_pct": -23.98,
-    "t_stat": 2.28,
+    "t_stat": 2.31,
     "base": {
      "total_pct": 0.0,
      "cagr_pct": 0.0,
      "sharpe": null,
      "max_dd_pct": 0.0
     },
-    "t_vs_base": 2.28,
-    "trades": 1447,
+    "t_vs_base": 2.31,
+    "trades": 1450,
     "win_rate_pct": 55.1,
-    "avg_net_pct": 0.069
+    "avg_net_pct": 0.07
    },
    "passes": true,
    "by_year_pct": {
@@ -784,7 +784,7 @@
     "2023": 12.48,
     "2024": 9.17,
     "2025": 19.12,
-    "2026": 56.48
+    "2026": 58.91
    }
   },
   {
@@ -793,23 +793,23 @@
    "kind": "fut",
    "start": "2015-01-05",
    "full": {
-    "days": 2915,
-    "total_pct": -72.29,
-    "cagr_pct": -10.5,
-    "vol_pct": 13.38,
-    "sharpe": -0.76,
-    "max_dd_pct": -73.18,
-    "t_stat": -2.59,
+    "days": 2918,
+    "total_pct": -73.72,
+    "cagr_pct": -10.9,
+    "vol_pct": 13.44,
+    "sharpe": -0.79,
+    "max_dd_pct": -73.88,
+    "t_stat": -2.69,
     "base": {
      "total_pct": 0.0,
      "cagr_pct": 0.0,
      "sharpe": null,
      "max_dd_pct": 0.0
     },
-    "t_vs_base": -2.59,
-    "trades": 2915,
+    "t_vs_base": -2.69,
+    "trades": 2918,
     "win_rate_pct": 49.5,
-    "avg_net_pct": -0.04
+    "avg_net_pct": -0.042
    },
    "dev": {
     "days": 1468,
@@ -831,23 +831,23 @@
     "avg_net_pct": -0.035
    },
    "holdout": {
-    "days": 1447,
-    "total_pct": -52.09,
-    "cagr_pct": -12.03,
-    "vol_pct": 14.78,
-    "sharpe": -0.79,
-    "max_dd_pct": -55.54,
-    "t_stat": -1.9,
+    "days": 1450,
+    "total_pct": -54.56,
+    "cagr_pct": -12.81,
+    "vol_pct": 14.88,
+    "sharpe": -0.85,
+    "max_dd_pct": -56.69,
+    "t_stat": -2.03,
     "base": {
      "total_pct": 0.0,
      "cagr_pct": 0.0,
      "sharpe": null,
      "max_dd_pct": 0.0
     },
-    "t_vs_base": -1.9,
-    "trades": 1447,
+    "t_vs_base": -2.03,
+    "trades": 1450,
     "win_rate_pct": 49.6,
-    "avg_net_pct": -0.046
+    "avg_net_pct": -0.05
    },
    "passes": false,
    "by_year_pct": {
@@ -862,7 +862,7 @@
     "2023": -1.67,
     "2024": -0.21,
     "2025": -6.01,
-    "2026": -27.39
+    "2026": -31.13
    }
   },
   {
@@ -871,23 +871,23 @@
    "kind": "fut",
    "start": "2015-01-05",
    "full": {
-    "days": 2915,
-    "total_pct": -35.57,
-    "cagr_pct": -3.73,
-    "vol_pct": 9.09,
-    "sharpe": -0.37,
+    "days": 2918,
+    "total_pct": -32.56,
+    "cagr_pct": -3.34,
+    "vol_pct": 9.16,
+    "sharpe": -0.33,
     "max_dd_pct": -37.13,
-    "t_stat": -1.27,
+    "t_stat": -1.11,
     "base": {
      "total_pct": 0.0,
      "cagr_pct": 0.0,
      "sharpe": null,
      "max_dd_pct": 0.0
     },
-    "t_vs_base": -1.27,
-    "trades": 898,
-    "win_rate_pct": 46.1,
-    "avg_net_pct": -0.044
+    "t_vs_base": -1.11,
+    "trades": 900,
+    "win_rate_pct": 46.2,
+    "avg_net_pct": -0.038
    },
    "dev": {
     "days": 1468,
@@ -909,23 +909,23 @@
     "avg_net_pct": -0.109
    },
    "holdout": {
-    "days": 1447,
-    "total_pct": -18.97,
-    "cagr_pct": -3.6,
-    "vol_pct": 11.31,
-    "sharpe": -0.27,
+    "days": 1450,
+    "total_pct": -15.18,
+    "cagr_pct": -2.82,
+    "vol_pct": 11.42,
+    "sharpe": -0.19,
     "max_dd_pct": -23.75,
-    "t_stat": -0.64,
+    "t_stat": -0.46,
     "base": {
      "total_pct": 0.0,
      "cagr_pct": 0.0,
      "sharpe": null,
      "max_dd_pct": 0.0
     },
-    "t_vs_base": -0.64,
-    "trades": 698,
-    "win_rate_pct": 47.0,
-    "avg_net_pct": -0.025
+    "t_vs_base": -0.46,
+    "trades": 700,
+    "win_rate_pct": 47.1,
+    "avg_net_pct": -0.018
    },
    "passes": false,
    "by_year_pct": {
@@ -940,7 +940,7 @@
     "2023": -0.26,
     "2024": 2.71,
     "2025": -3.5,
-    "2026": -13.39
+    "2026": -9.34
    }
   },
   {
@@ -949,23 +949,23 @@
    "kind": "fut",
    "start": "2015-01-05",
    "full": {
-    "days": 2915,
-    "total_pct": -33.41,
-    "cagr_pct": -3.45,
-    "vol_pct": 11.03,
-    "sharpe": -0.26,
+    "days": 2918,
+    "total_pct": -30.8,
+    "cagr_pct": -3.13,
+    "vol_pct": 11.08,
+    "sharpe": -0.23,
     "max_dd_pct": -46.62,
-    "t_stat": -0.9,
+    "t_stat": -0.79,
     "base": {
      "total_pct": 0.0,
      "cagr_pct": 0.0,
      "sharpe": null,
      "max_dd_pct": 0.0
     },
-    "t_vs_base": -0.9,
-    "trades": 1546,
+    "t_vs_base": -0.79,
+    "trades": 1547,
     "win_rate_pct": 46.6,
-    "avg_net_pct": -0.022
+    "avg_net_pct": -0.019
    },
    "dev": {
     "days": 1468,
@@ -987,23 +987,23 @@
     "avg_net_pct": -0.019
    },
    "holdout": {
-    "days": 1447,
-    "total_pct": -22.54,
-    "cagr_pct": -4.35,
-    "vol_pct": 12.49,
-    "sharpe": -0.29,
+    "days": 1450,
+    "total_pct": -19.5,
+    "cagr_pct": -3.7,
+    "vol_pct": 12.58,
+    "sharpe": -0.24,
     "max_dd_pct": -35.81,
-    "t_stat": -0.7,
+    "t_stat": -0.57,
     "base": {
      "total_pct": 0.0,
      "cagr_pct": 0.0,
      "sharpe": null,
      "max_dd_pct": 0.0
     },
-    "t_vs_base": -0.7,
-    "trades": 879,
-    "win_rate_pct": 45.6,
-    "avg_net_pct": -0.024
+    "t_vs_base": -0.57,
+    "trades": 880,
+    "win_rate_pct": 45.7,
+    "avg_net_pct": -0.019
    },
    "passes": false,
    "by_year_pct": {
@@ -1018,7 +1018,7 @@
     "2023": -2.88,
     "2024": 10.64,
     "2025": -13.33,
-    "2026": -0.22
+    "2026": 3.69
    }
   },
   {
@@ -1027,23 +1027,23 @@
    "kind": "fut",
    "start": "2015-01-05",
    "full": {
-    "days": 2915,
-    "total_pct": -49.51,
-    "cagr_pct": -5.74,
-    "vol_pct": 10.34,
-    "sharpe": -0.52,
+    "days": 2918,
+    "total_pct": -49.91,
+    "cagr_pct": -5.8,
+    "vol_pct": 10.33,
+    "sharpe": -0.53,
     "max_dd_pct": -52.94,
-    "t_stat": -1.77,
+    "t_stat": -1.79,
     "base": {
      "total_pct": 0.0,
      "cagr_pct": 0.0,
      "sharpe": null,
      "max_dd_pct": 0.0
     },
-    "t_vs_base": -1.77,
-    "trades": 1184,
+    "t_vs_base": -1.79,
+    "trades": 1185,
     "win_rate_pct": 48.6,
-    "avg_net_pct": -0.052
+    "avg_net_pct": -0.053
    },
    "dev": {
     "days": 1468,
@@ -1065,23 +1065,23 @@
     "avg_net_pct": -0.074
    },
    "holdout": {
-    "days": 1447,
-    "total_pct": -29.61,
-    "cagr_pct": -5.93,
-    "vol_pct": 11.93,
-    "sharpe": -0.45,
+    "days": 1450,
+    "total_pct": -30.16,
+    "cagr_pct": -6.05,
+    "vol_pct": 11.92,
+    "sharpe": -0.46,
     "max_dd_pct": -35.77,
-    "t_stat": -1.09,
+    "t_stat": -1.11,
     "base": {
      "total_pct": 0.0,
      "cagr_pct": 0.0,
      "sharpe": null,
      "max_dd_pct": 0.0
     },
-    "t_vs_base": -1.09,
-    "trades": 763,
-    "win_rate_pct": 49.8,
-    "avg_net_pct": -0.041
+    "t_vs_base": -1.11,
+    "trades": 764,
+    "win_rate_pct": 49.7,
+    "avg_net_pct": -0.042
    },
    "passes": false,
    "by_year_pct": {
@@ -1096,7 +1096,7 @@
     "2023": -5.32,
     "2024": -6.22,
     "2025": -3.43,
-    "2026": -2.04
+    "2026": -2.8
    }
   }
  ]
