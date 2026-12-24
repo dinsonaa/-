@@ -288,13 +288,14 @@ def picks_section(log: list[dict]) -> dict:
 # ---------------------------------------------------------------- 4. 盤中預測、5. 固定五檔、6. 價差
 def predict_section() -> dict:
     h = [x for x in (read_json(DATA / "predict" / "summary.json").get("history") or []) if x.get("horizon_sec") == 900]
-    trades = [(x.get("trades") or 0, x.get("trade_avg_pct")) for x in h]
+    trades = [(x.get("shadow_trades", x.get("trades")) or 0, x.get("shadow_trade_avg_pct", x.get("trade_avg_pct"))) for x in h]
     nt = sum(k for k, a in trades if a is not None)
     avg = round(sum(k * a for k, a in trades if a is not None) / nt, 3) if nt else None
     return {"key": "predict", "title": "盤中 15 分鐘預測（今日 5 檔）",
             "question": "預測 15 分鐘後的價格，有沒有比「價格不變」準？模型說夠付成本的訊號，扣成本後賺不賺？",
             "unit_note": "準多少＝每天平均誤差比「價格不變」少幾 %（負的代表更差）。訊號是扣當沖成本和 1 跳價差後的平均。",
-            "rows": [{"key": "mae_improve", "label": "每天比「價格不變」準多少", **mean_ci([x["improve_pct"] for x in h]),
+            "rows": [{"key": "mae_improve", "label": "模型每天比「價格不變」準多少",
+                      **mean_ci([x.get("shadow_improve_pct", x["improve_pct"]) for x in h]),
                       "dates": [x["date"] for x in h]},
                      {"key": "trades", "label": "可交易訊號扣成本後平均", "n": nt, "unit": "%", "mean": avg, "lo": None, "hi": None,
                       "days_needed": None, "days": sum(1 for k, a in trades if k),

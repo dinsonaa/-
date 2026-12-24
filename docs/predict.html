@@ -106,6 +106,11 @@ async function main() {
         x.calls ?? "－", pct(x.dir_hit), pct(x.band_cover, 0), x.trades ?? "－", x.trade_avg_pct == null ? "－" : `${x.trade_avg_pct > 0 ? "+" : ""}${f(x.trade_avg_pct, 3)}%`, f(x.now?.price ?? x.close, 2), f(x.vwap, 2), `<span style="white-space:normal">${esc(x.advice || "－")}</span>`,
       ]));
     if (latest.cost_note) $("cards").insertAdjacentHTML("afterend", `<p class="muted">${esc(latest.cost_note)}</p>`);
+    if (latest.gate_note) $("cards").insertAdjacentHTML("afterend",
+      `<p class="muted"><b>${o.gate ? "採用模型的預測" : "目前不採用模型，顯示「價格不變」和波動區間"}</b>：${esc(latest.gate_note)}`
+      + (o.shadow_improve_pct == null ? "" : ` 模型自己今天比「不變」${o.shadow_improve_pct >= 0 ? "準" : "差"} ${Math.abs(o.shadow_improve_pct).toFixed(2)}%`)
+      + (o.shadow_trades ? `，它會喊的 ${o.shadow_trades} 次可交易訊號扣成本後平均 ${o.shadow_trade_avg_pct > 0 ? "+" : ""}${f(o.shadow_trade_avg_pct, 3)}%（沒有採用）` : "")
+      + "。</p>");
     if (!sum && latest.model) sum = { model: latest.model, signals: Object.keys(latest.model.beta || {}), history: [] };
   }
   const hist = (sum && sum.history) || [];
