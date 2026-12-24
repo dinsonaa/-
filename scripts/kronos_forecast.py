@@ -8,6 +8,14 @@
 每次預測抽樣多條路徑，取中位數當預測值，10%～90% 分位當區間。
 成績和「猜價格不變」比，誤差小才算有用。
 
+12/24 起：
+- 原版模型停用（docs/data/kronos/config.json enabled=false）：12/18～12/24 隔天預測比「不變」差 36%、盤中差 17%～41%。
+  舊紀錄和成績保留。
+- 區間校準：模型抽 16～20 條路徑算出來的 10%～90% 區間太窄，實際只包住約一半（應該八成）。
+  現在把區間依「過去實際誤差」放寬：每種（日 K／盤中、第幾步）各自算「實際落點離中位數的距離 ÷ 原本半個區間」的 80% 分位，
+  當作放寬倍數（至少 1、最多 5，至少要 20 筆才放寬），存在 score.json 的 band_scale。新的預測用它放寬，
+  原本的區間另外存成 p10_raw、p90_raw。成績單另外算「每天只用前幾天的資料定倍數」的樣本外包住比例（band_oos）。
+
 環境變數：FUGLE_API_KEY（必填）、KRONOS_DIR（Kronos 原始碼位置，預設 ./Kronos）、
           FORCE=1（測試用：不管時間直接跑一輪盤中）
 模型設定：docs/data/kronos/config.json（微調好的台股模型會加在這裡）
@@ -119,10 +127,60 @@ def sample_paths(pred, dfs: list[pd.DataFrame], futs: list[pd.Series], h: int, n
     return out
 
 
-def summarize(paths: np.ndarray, last: float) -> dict:
+BAND_MIN_N, BAND_MAX = 20, 5.0
+CALIB_SINCE = "2026-12-24"
+
+
+def band_scales(kind: str, mid: str) -> dict[int, float]:
+    """score.json 裡這個模型每一步的放寬倍數（沒有就是 1）。"""
+    try:
+        sc = json.loads((OUT / "score.json").read_text(encoding="utf-8")).get("band_scale", {})
+        return {int(h): float(v["k"]) for h, v in sc.get(kind, {}).get(mid, {}).items()}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def summarize(paths: np.ndarray, last: float, scale: dict[int, float] | None = None) -> dict:
     q = lambda p: [round(float(x), 3) for x in np.percentile(paths, p, axis=0)]  # noqa: E731
-    return {"p10": q(10), "p50": q(50), "p90": q(90),
-            "prob_up": [round(float((paths[:, j] > last).mean()), 3) for j in range(paths.shape[1])]}
+    p10, p50, p90 = q(10), q(50), q(90)
+    out = {"p10": p10, "p50": p50, "p90": p90,
+           "prob_up": [round(float((paths[:, j] > last).mean()), 3) for j in range(paths.shape[1])]}
+    if scale:
+        ks = [scale.get(j + 1, 1.0) for j in range(len(p50))]
+        out.update(p10_raw=p10, p90_raw=p90, band_scale=[round(k, 2) for k in ks],
+                   p10=[round(m - k * (m - lo), 3) for m, lo, k in zip(p50, p10, ks)],
+                   p90=[round(m + k * (hi - m), 3) for m, hi, k in zip(p50, p90, ks)])
+    return out
+
+
+def ratio(pred: float, lo: float, hi: float, act: float) -> float | None:
+    """實際落點離中位數的距離 ÷ 原本那一邊的半個區間（> 1 代表落在區間外）。"""
+    half = (hi - pred) if act >= pred else (pred - lo)
+    return abs(act - pred) / half if half > 0 else None
+
+
+def calibrate(recs: list[tuple]) -> tuple[dict, dict]:
+    """recs：(日期, 第幾步, 中位數, 原 p10, 原 p90, 實際)。回傳（全部資料算的倍數, 樣本外包住比例）。
+    樣本外：每一天只用之前的日子定倍數，再看那一天包住幾成；前面不到 20 筆的日子不算。"""
+    by_h: dict[int, list] = {}
+    for r in recs:
+        by_h.setdefault(r[1], []).append(r)
+    scale, oos = {}, {"n": 0, "before": 0, "after": 0}
+    for h, rs in by_h.items():
+        rat = [x for x in (ratio(r[2], r[3], r[4], r[5]) for r in rs) if x is not None]
+        if len(rat) >= BAND_MIN_N:
+            scale[h] = {"k": round(min(BAND_MAX, max(1.0, float(np.quantile(rat, 0.8)))), 3), "n": len(rat)}
+        for d in sorted({r[0] for r in rs}):
+            prior = [x for x in (ratio(r[2], r[3], r[4], r[5]) for r in rs if r[0] < d) if x is not None]
+            if len(prior) < BAND_MIN_N:
+                continue
+            k = min(BAND_MAX, max(1.0, float(np.quantile(prior, 0.8))))
+            for r in rs:
+                if r[0] == d and (x := ratio(r[2], r[3], r[4], r[5])) is not None:
+                    oos["n"] += 1; oos["before"] += x <= 1; oos["after"] += x <= k
+    oos = ({"n": oos["n"], "before": round(oos["before"] / oos["n"], 3), "after": round(oos["after"] / oos["n"], 3)}
+           if oos["n"] else {"n": 0, "before": None, "after": None})   # 前面的日子還不到 20 筆，算不出樣本外
+    return scale, oos
 
 
 def to_df(rows: list[dict]) -> pd.DataFrame:
@@ -176,11 +234,12 @@ def run_daily(cfg: dict) -> None:
         paths = sample_paths(predictor(m), dfs, futs, DAILY_H, DAILY_N)
         log(f"{m['name']}：{len(syms)} 檔 × {DAILY_N} 條路徑，{time.time() - t0:.0f} 秒")
         rep["models"][m["id"]] = {"name": m["name"], "lookback": lb, "symbols": {}}
+        sc = band_scales("daily", m["id"])
         for s, df, p in zip(syms, dfs, paths):
             last = float(df["close"].iloc[-1])
             rep["models"][m["id"]]["symbols"][s] = {
                 "name": data[s][0], "last_date": data[s][1][-1]["date"][:10], "last_close": last,
-                "history": [[r["date"][:10], r["close"]] for r in data[s][1][-30:]], **summarize(p, last)}
+                "history": [[r["date"][:10], r["close"]] for r in data[s][1][-30:]], **summarize(p, last, sc)}
     (OUT / "daily").mkdir(parents=True, exist_ok=True)
     (OUT / "daily" / f"{today}.json").write_text(json.dumps(rep, ensure_ascii=False), encoding="utf-8")
     (OUT / "daily_latest.json").write_text(json.dumps(rep, ensure_ascii=False), encoding="utf-8")
@@ -234,11 +293,12 @@ def intraday_round(cfg: dict, state: dict, syms: list[tuple[str, str]]) -> None:
         t0 = time.time()
         paths = sample_paths(predictor(m), dfs, futs, INTRA_H, INTRA_N)
         log(f"{m['name']} 盤中：{len(keep)} 檔，{time.time() - t0:.0f} 秒")
+        sc = band_scales("intraday", m["id"])
         for s, df, fut, p in zip(keep, dfs, futs, paths):
             last = float(df["close"].iloc[-1])
             state["rounds"].append({"model": m["id"], "symbol": s, "name": data[s][0], "made_at": cut.strftime("%H:%M"),
                                     "last_bar": str(df["ts"].iloc[-1])[11:16], "last_close": last,
-                                    "times": [str(t)[11:16] for t in fut], **summarize(p, last)})
+                                    "times": [str(t)[11:16] for t in fut], **summarize(p, last, sc)})
     # 用最新 K 棒對答案
     for r in state["rounds"]:
         if r.get("actual") or r["symbol"] not in data:
@@ -253,6 +313,7 @@ def score() -> None:
     cfg = load_cfg()
     names = {m["id"]: m["name"] for m in cfg["models"]}
     agg: dict = {}
+    raw: dict = {}   # (kind, 模型) → [(日期, 第幾步, 中位數, 原 p10, 原 p90, 實際)]，校準區間用
 
     def add(key, h, pred, lo, hi, last, act):
         a = agg.setdefault(key, {})
@@ -277,6 +338,8 @@ def score() -> None:
                 for h in range(min(len(after), len(x["p50"]))):
                     act = actual[s][after[h]]
                     add(("daily", mid), h + 1, x["p50"][h], x["p10"][h], x["p90"][h], x["last_close"], act)
+                    raw.setdefault(("daily", mid), []).append((rep["date"], h + 1, x["p50"][h], (x.get("p10_raw") or x["p10"])[h],
+                                                               (x.get("p90_raw") or x["p90"])[h], act))
                     dm = day["models"].setdefault(mid, {"n": 0, "err": 0.0, "naive": 0.0})
                     if h == 0:
                         dm["n"] += 1; dm["err"] += abs(x["p50"][0] - act) / x["last_close"] * 100
@@ -289,6 +352,8 @@ def score() -> None:
             if r.get("actual"):
                 for h, act in enumerate(r["actual"]):
                     add(("intraday", r["model"]), h + 1, r["p50"][h], r["p10"][h], r["p90"][h], r["last_close"], act)
+                    raw.setdefault(("intraday", r["model"]), []).append((st["date"], h + 1, r["p50"][h], (r.get("p10_raw") or r["p10"])[h],
+                                                                         (r.get("p90_raw") or r["p90"])[h], act))
 
     def fin(b):
         return {"n": b["n"], "mae_pct": round(b["err"] / b["n"], 3), "naive_mae_pct": round(b["naive"] / b["n"], 3),
@@ -296,7 +361,16 @@ def score() -> None:
                 "dir_hit": round(b["hits"] / b["calls"], 3) if b["calls"] else None, "calls": b["calls"],
                 "band_cover": round(b["cover"] / b["n"], 3)}
 
-    out = {"updated_at": now().isoformat(timespec="minutes"), "models": names, "daily": {}, "intraday": {}, "daily_by_day": []}
+    out = {"updated_at": now().isoformat(timespec="minutes"), "models": names, "daily": {}, "intraday": {}, "daily_by_day": [],
+           "enabled": {m["id"]: m.get("enabled", True) for m in cfg["models"]},
+           "band_note": (f"{CALIB_SINCE} 起新的預測區間依過去實際誤差放寬（band_scale），目標包住八成；"
+                         "band_oos 是每天只用前幾天定倍數的樣本外包住比例（before＝原本的區間，after＝放寬後）。"),
+           "band_scale": {"daily": {}, "intraday": {}}, "band_oos": {"daily": {}, "intraday": {}}}
+    for (kind, mid), rs in raw.items():
+        sc, oos = calibrate(rs)
+        out["band_scale"][kind][mid] = {str(h): v for h, v in sorted(sc.items())}
+        out["band_oos"][kind][mid] = oos
+        log(f"區間校準 {kind} {mid}：倍數 {{{', '.join(f'{h}:{v['k']}' for h, v in sorted(sc.items()))}}}；樣本外包住 {oos}")
     for (kind, mid), hs in agg.items():
         out[kind][mid] = {str(h): fin(b) for h, b in sorted(hs.items())}
     for d in days:
