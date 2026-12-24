@@ -115,6 +115,19 @@ function detail(s) {
     <p class="muted">月營收：${esc(s.fund_note)}${s.month_rev?.note ? "（公司說明：" + esc(s.month_rev.note) + "）" : ""}</p></details>`;
 }
 
+function rangeSec(b) {
+  const rs = b.stocks.filter((s) => s.range);
+  if (!rs.length) return "";
+  const rows = rs.map((s) => [`${esc(s.symbol)} ${esc(s.name)}`, f(s.range.today_pct) + "%", `<b>${f(s.range.pred_pct)}%</b>`,
+    `${f(s.range.lo_pct)}～${f(s.range.hi_pct)}%`, f(s.range.base20_pct) + "%"]);
+  const bt = b.range_backtest || {}, lv = b.range_live || {};
+  const btTxt = bt.n >= 30 ? `過去 ${bt.days} 天樣本外（${bt.n} 筆）：平均誤差 ${f(bt.mae_pct)} 個百分點，用近 20 天平均是 ${f(bt.base20_mae_pct)}（${bt.improve_pct > 0 ? "準" : "差"} ${f(Math.abs(bt.improve_pct), 1)}%）；實際落在 80% 範圍內 ${f(bt.in_band_pct, 1)}%。` : "歷史模擬樣本不足。";
+  const lvTxt = lv.n ? `上線以來 ${lv.days} 天（${lv.n} 筆）：平均誤差 ${f(lv.mae_pct)}，近 20 天平均 ${f(lv.base20_mae_pct)}；落在範圍內 ${f(lv.in_band_pct, 1)}%。` : "上線紀錄還沒有對到答案。";
+  return `<h2>隔天會動多大（高低差）</h2>
+    <p class="muted">高低差＝隔天最高價減最低價，除以今天收盤。這不是猜漲跌，是猜隔天波動大不大，可以拿來估停損停利要抓多寬。${btTxt}${lvTxt}</p>
+    ${tbl(["股票", "今天高低差", "隔天預估", "80% 範圍", "近 20 天平均"], rows)}`;
+}
+
 function render() {
   const b = D.baskets[cur];
   const stocks = b.stocks.map((s) => [`<b>${esc(s.symbol)}</b> ${esc(s.name)}`, `${f(s.close)}<div class="muted">${esc(s.date)}</div>`, ...predCells(s.preds[1]), ...predCells(s.preds[5])]);
@@ -130,6 +143,7 @@ function render() {
     <p class="muted">預估區間＝約 68% 機會落在裡面。收盤後產生、隔天 08:15 會加入前一晚美股再更新一次，09:00 開盤後鎖定，之後只對答案不再改。</p>
     ${tbl(["股票", "收盤", "隔天預估", "隔天區間", "隔天預估收盤", "上漲機率", "5 日預估", "5 日區間", "5 日預估收盤", "上漲機率"], stocks)}
     ${b.stocks.map(detail).join("")}
+    ${rangeSec(b)}
     <h2>各檔命中率</h2>${tbl(["股票", "隔天方向命中（筆數）", "5 日方向命中（筆數）", "隔天平均誤差"], bySym)}
     <h2>預測紀錄</h2>${hist.length ? tbl(["股票", "預測日", "期間", "答案日", "預估", "區間", "實際", "方向對", "只用技術", "在區間內"], hist) : '<p class="muted">還沒有紀錄</p>'}`;
 }
