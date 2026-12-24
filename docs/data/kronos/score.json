@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-24T13:26+08:00",
+ "updated_at": "2026-12-24T16:13+08:00",
  "models": {
   "base": "Kronos-small 原版",
   "tw": "Kronos-small 台股微調"
@@ -7,60 +7,78 @@
  "daily": {
   "base": {
    "1": {
+    "n": 30,
+    "mae_pct": 4.761,
+    "naive_mae_pct": 3.614,
+    "improve_pct": -31.7,
+    "dir_hit": 0.533,
+    "calls": 30,
+    "band_cover": 0.567
+   },
+   "2": {
     "n": 24,
-    "mae_pct": 5.063,
-    "naive_mae_pct": 3.711,
-    "improve_pct": -36.4,
+    "mae_pct": 5.46,
+    "naive_mae_pct": 4.561,
+    "improve_pct": -19.7,
     "dir_hit": 0.5,
     "calls": 24,
     "band_cover": 0.542
    },
-   "2": {
-    "n": 18,
-    "mae_pct": 5.831,
-    "naive_mae_pct": 4.943,
-    "improve_pct": -17.9,
-    "dir_hit": 0.444,
-    "calls": 18,
-    "band_cover": 0.444
-   },
    "3": {
+    "n": 18,
+    "mae_pct": 6.939,
+    "naive_mae_pct": 7.661,
+    "improve_pct": 9.4,
+    "dir_hit": 0.722,
+    "calls": 18,
+    "band_cover": 0.611
+   },
+   "4": {
     "n": 12,
-    "mae_pct": 6.967,
-    "naive_mae_pct": 8.885,
-    "improve_pct": 21.6,
-    "dir_hit": 0.833,
+    "mae_pct": 7.146,
+    "naive_mae_pct": 7.265,
+    "improve_pct": 1.6,
+    "dir_hit": 0.5,
     "calls": 12,
-    "band_cover": 0.75
+    "band_cover": 0.833
    }
   },
   "tw": {
    "1": {
+    "n": 30,
+    "mae_pct": 3.705,
+    "naive_mae_pct": 3.614,
+    "improve_pct": -2.5,
+    "dir_hit": 0.6,
+    "calls": 30,
+    "band_cover": 0.733
+   },
+   "2": {
     "n": 24,
-    "mae_pct": 3.789,
-    "naive_mae_pct": 3.711,
-    "improve_pct": -2.1,
+    "mae_pct": 4.681,
+    "naive_mae_pct": 4.561,
+    "improve_pct": -2.6,
     "dir_hit": 0.583,
     "calls": 24,
     "band_cover": 0.708
    },
-   "2": {
-    "n": 18,
-    "mae_pct": 5.271,
-    "naive_mae_pct": 4.943,
-    "improve_pct": -6.6,
-    "dir_hit": 0.556,
-    "calls": 18,
-    "band_cover": 0.722
-   },
    "3": {
+    "n": 18,
+    "mae_pct": 8.098,
+    "naive_mae_pct": 7.661,
+    "improve_pct": -5.7,
+    "dir_hit": 0.444,
+    "calls": 18,
+    "band_cover": 0.444
+   },
+   "4": {
     "n": 12,
-    "mae_pct": 9.563,
-    "naive_mae_pct": 8.885,
-    "improve_pct": -7.6,
-    "dir_hit": 0.417,
+    "mae_pct": 8.579,
+    "naive_mae_pct": 7.265,
+    "improve_pct": -18.1,
+    "dir_hit": 0.333,
     "calls": 12,
-    "band_cover": 0.333
+    "band_cover": 0.583
    }
   }
  },
@@ -222,6 +240,126 @@
     "n": 6,
     "improve_pct": 4.1
    }
+  },
+  {
+   "date": "2026-12-24",
+   "base": {
+    "n": 6,
+    "improve_pct": -10.0
+   },
+   "tw": {
+    "n": 6,
+    "improve_pct": -4.5
+   }
   }
- ]
+ ],
+ "enabled": {
+  "base": false,
+  "tw": true
+ },
+ "band_note": "2026-12-24 起新的預測區間依過去實際誤差放寬（band_scale），目標包住八成；band_oos 是每天只用前幾天定倍數的樣本外包住比例（before＝原本的區間，after＝放寬後）。",
+ "band_scale": {
+  "daily": {
+   "base": {
+    "1": {
+     "k": 2.001,
+     "n": 30
+    },
+    "2": {
+     "k": 1.381,
+     "n": 24
+    }
+   },
+   "tw": {
+    "1": {
+     "k": 1.199,
+     "n": 30
+    },
+    "2": {
+     "k": 1.255,
+     "n": 24
+    }
+   }
+  },
+  "intraday": {
+   "base": {
+    "1": {
+     "k": 1.965,
+     "n": 159
+    },
+    "2": {
+     "k": 1.798,
+     "n": 163
+    },
+    "3": {
+     "k": 1.893,
+     "n": 164
+    },
+    "4": {
+     "k": 1.989,
+     "n": 165
+    },
+    "5": {
+     "k": 1.971,
+     "n": 165
+    },
+    "6": {
+     "k": 1.743,
+     "n": 165
+    }
+   },
+   "tw": {
+    "1": {
+     "k": 2.07,
+     "n": 159
+    },
+    "2": {
+     "k": 2.061,
+     "n": 163
+    },
+    "3": {
+     "k": 2.131,
+     "n": 164
+    },
+    "4": {
+     "k": 1.877,
+     "n": 165
+    },
+    "5": {
+     "k": 2.085,
+     "n": 165
+    },
+    "6": {
+     "k": 2.013,
+     "n": 165
+    }
+   }
+  }
+ },
+ "band_oos": {
+  "daily": {
+   "base": {
+    "n": 6,
+    "before": 0.667,
+    "after": 0.833
+   },
+   "tw": {
+    "n": 6,
+    "before": 0.833,
+    "after": 0.833
+   }
+  },
+  "intraday": {
+   "base": {
+    "n": 738,
+    "before": 0.546,
+    "after": 0.78
+   },
+   "tw": {
+    "n": 740,
+    "before": 0.532,
+    "after": 0.789
+   }
+  }
+ }
 }
