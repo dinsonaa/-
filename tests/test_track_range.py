@@ -28,6 +28,14 @@ class RangeTest(unittest.TestCase):
         self.assertIsNone(T.ranges(rows)[0])
         self.assertAlmostEqual(T.ranges(rows)[1], 5.0)
 
+    def test_locked_limit_day_still_forecasts(self):
+        rows = fake_rows(60, 2)
+        rows[50]["high"] = rows[50]["low"] = rows[50]["close"]   # 漲停鎖死
+        rg = T.ranges(rows)
+        self.assertAlmostEqual(rg[50], T.RNG_FLOOR)
+        x, m20 = T.rng_feat(rg, len(rows) - 1)
+        self.assertIsNotNone(x)
+
     def test_backtest_beats_flat_average_on_clustered_vol(self):
         data = {str(s): fake_rows(300, s) for s in range(5)}
         S = T.rng_samples(data)
