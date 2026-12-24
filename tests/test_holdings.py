@@ -20,6 +20,27 @@ class HoldingsTest(unittest.TestCase):
         self.assertEqual(rw, sorted(rw))
         self.assertLess(rw[0], 5)
 
+    def test_position_lots_and_dividends(self):
+        h = {"lots": [{"date": "2025-03-14", "shares": 20, "price": 121.25}, {"date": "2025-05-13", "shares": 30, "price": 129.5},
+                      {"date": "2025-10-07", "shares": 50, "price": 159.5}]}
+        divs = [{"ex_date": "2025-06-30", "cash": 4.2047}, {"ex_date": "2026-06-18", "cash": 7.2778},
+                {"ex_date": "2027-06-18", "cash": 9.0}]
+        x = H.position(h, 155.0, "2026-12-24", divs, False)
+        self.assertEqual(x["shares"], 100)
+        self.assertEqual([d["shares"] for d in x["dividends_detail"]], [50, 100])   # 6/30 只有 10/07 以前買的領到；還沒到的不算
+        self.assertEqual(x["dividends_ntd"], round(50 * 4.2047) + round(100 * 7.2778))
+        self.assertEqual(x["value_ntd"], 15500)
+        self.assertEqual(x["pnl_ntd"], x["value_ntd"] - x["sell_cost_ntd"] + x["dividends_ntd"] - x["cost_ntd"])
+        self.assertIsNone(H.position({}, 10.0, "2026-12-24", [], False))
+
+    def test_totals_skip_missing_shares(self):
+        a = {"symbol": "8462", "name": "柏文", "position": {"cost_ntd": 100, "value_ntd": 120, "sell_cost_ntd": 1, "dividends_ntd": 5, "pnl_ntd": 24}}
+        b = {"symbol": "2353", "name": "宏碁", "position": None}
+        t = H.totals([a, b])
+        self.assertEqual(t["pnl_ntd"], 24)
+        self.assertEqual(t["missing"], ["宏碁 2353"])
+        self.assertIn("沒算進去", t["note"])
+
     def test_kd_range(self):
         rows = [{"high": 10 + i % 5, "low": 8 + i % 5, "close": 9 + i % 5} for i in range(40)]
         for k, d in H.kd(rows):

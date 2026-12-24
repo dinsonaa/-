@@ -49,7 +49,8 @@
 <body>
 <p class="muted"><a href="index.html">← 回看板</a></p>
 <h1>我的持股 <span class="muted" id="hold-time"></span></h1>
-<div class="muted">買價是你自己說的，沒說的留空（改 data/holdings_config.json）。價格用實際成交價（沒還原權息）。回到買價的機會只是統計，不知道哪一天，也不是投資建議。</div>
+<div class="muted">買價、股數是你自己說的或券商庫存截圖，沒說的留空（改 data/holdings_config.json）。價格用實際成交價（沒還原權息）。回到買價的機會只是統計，不知道哪一天，也不是投資建議。</div>
+<div id="total"></div>
 <div class="two" id="holdings"><span class="muted">載入中…</span></div>
 
 <script src="freshness.js"></script>
@@ -61,6 +62,20 @@ fetch(`data/holdings.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
   window.freshNote?.(document.getElementById("hold-time").closest("h1"), j.generated_at, { after: "18:30" });
   const sg = (x, d = 2) => x === null || x === undefined ? "–" : `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${(+x).toFixed(d)}</span>`;
   const n = (x) => x === null || x === undefined ? "–" : (+x).toLocaleString();
+  const yuan = (x) => x === null || x === undefined ? "–" : `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${Math.round(x).toLocaleString()}</span>`;
+  // 股數和金額（你 12/24 選擇直接寫進看板）
+  const T = j.total || {};
+  if (T.cost_ntd) document.getElementById("total").innerHTML = `<h2>合計（${T.count} 檔）</h2><div class="grid">`
+    + `<div class="card"><div class="muted">成本</div><div class="v">${n(T.cost_ntd)} 元</div></div>`
+    + `<div class="card"><div class="muted">現在市值</div><div class="v">${n(T.value_ntd)} 元</div></div>`
+    + `<div class="card"><div class="muted">已領現金股利</div><div class="v">${n(T.dividends_ntd)} 元</div></div>`
+    + `<div class="card"><div class="muted">損益（含股利、扣賣出成本）</div><div class="v">${yuan(T.pnl_ntd)} 元</div><div class="muted">${sg(T.pnl_pct)}%</div></div>`
+    + `</div><div class="muted">${esc(T.note || "")}</div>`;
+  const posHTML = (q) => !q ? `<div class="muted" style="margin-top:4px">股數還沒填，金額和合計先不算</div>`
+    : `<div style="margin-top:6px"><b>${n(q.shares)} 股</b>：成本 ${n(q.cost_ntd)} 元、市值 ${n(q.value_ntd)} 元、已領股利 ${n(q.dividends_ntd)} 元；`
+      + `損益 <b>${yuan(q.pnl_ntd)} 元</b>（${sg(q.pnl_pct)}%，賣出要付 ${n(q.sell_cost_ntd)} 元已先扣）`
+      + (q.lots.length > 1 ? `<br><span class="muted">分 ${q.lots.length} 批：${q.lots.map((x) => `${esc(x.date)} ${x.shares} 股 ${x.price}`).join("、")}</span>` : "")
+      + `<br><span class="muted">${esc(q.note || "")}</span></div>`;
   document.getElementById("holdings").innerHTML = j.holdings.map((h) => {
     const t = h.tech || {}, v = h.vs_cost, f = h.flows || {}, m = h.margin || {}, rv = h.revenue || {}, va = h.valuation || {};
     if (!t.close) return `<div class="card"><b>${esc(h.symbol)}</b> 算不出來：${esc((h.errors || []).join("；"))}</div>`;
@@ -80,7 +95,7 @@ fetch(`data/holdings.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
     const al = (h.alerts || []).map((a) => `<li class="${a.triggered ? "up" : "muted"}">${a.triggered ? "⚠️ " : ""}${esc(a.name)}：${esc(a.rule)}${a.note ? `（${esc(a.note)}）` : ""}</li>`).join("");
     const ma = t.ma || {};
     return `<div class="card"><div><b>${esc(h.name || "")} ${esc(h.symbol)}</b> <span class="muted">${esc(h.industry || "")} ${esc(t.date)}</span></div>`
-      + `<div class="v">${t.close} ${sg(t.chg_pct)}%</div><div>${cost}</div>${odds}`
+      + `<div class="v">${t.close} ${sg(t.chg_pct)}%</div><div>${cost}</div>${posHTML(h.position)}${odds}`
       + `<div style="margin-top:6px"><b>技術面</b>：${esc(t.trend)}；均線 5 日 ${ma[5]}、20 日 ${ma[20]}、60 日 ${ma[60]}、120 日 ${ma[120]}、240 日 ${ma[240] ?? "–"}；`
       + `KD ${t.k}/${t.d}${t.kd_cross ? "，" + esc(t.kd_cross) : ""}${t.kd_zone ? "，" + esc(t.kd_zone) : ""}；RSI ${t.rsi14}；`
       + `支撐 ${(t.support || []).join("、") || "–"}，壓力 ${(t.resistance || []).join("、") || "–"}；一年高低 ${t.hi52}／${t.lo52}；一年波動 ${t.vol_year_pct}%</div>`

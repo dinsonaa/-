@@ -306,6 +306,7 @@ def analyze(h: dict, t: dt.datetime) -> dict:
     cost = h.get("cost")
     if cost:
         out["vs_cost"] = vs_cost(h, rows, c, vol, out.get("dividends") or [], etf)
+    out["position"] = position(h, p, rows[-1]["date"], out.get("dividends") or [], etf)
     out["news"] = news(sym, out.get("market") or "上市")
     out["alerts"] = alerts(out)
     return out
@@ -362,6 +363,58 @@ def vs_cost(h: dict, rows: list[dict], c: list[float], vol: float, divs: list[di
                          "不代表這次會發生，也不知道哪一天。")}
     if got:
         out["breakeven_with_dividends"] = round(cost - got, 2)   # 舊欄位：只扣股利、不含手續費稅
+    return out
+
+
+def position(h: dict, close: float, close_date: str, divs: list[dict], etf: bool) -> dict | None:
+    """股數和金額（使用者 12/24 選擇公開）：每一批的成本、已領現金股利、現在市值，扣估計的賣出手續費和證交稅後的損益（元）。
+    手續費用牌告 0.1425%，沒打券商折扣，所以和券商畫面會差幾元。除息日前一天以前買的那一批才算有領到。"""
+    lots = h.get("lots") or []
+    if not lots:
+        return None
+    tax = TAX_ETF if etf else TAX_STOCK
+    shares = sum(int(x["shares"]) for x in lots)
+    gross_cost = sum(x["shares"] * x["price"] for x in lots)
+    buy_fee = sum(round(x["shares"] * x["price"] * FEE / 100) for x in lots)
+    divs_got = []
+    for d in divs:
+        ex = d.get("ex_date")
+        if not ex or ex > close_date or not d.get("cash"):
+            continue
+        n = sum(int(x["shares"]) for x in lots if x["date"] < ex)
+        if n:
+            divs_got.append({"ex_date": ex, "cash": d["cash"], "shares": n, "ntd": round(n * d["cash"])})
+    if h.get("dividends_as_of"):     # 設定檔記的已領股利（照股數加權）比抓到的除息紀錄更早的部分
+        seen = sum(x["ntd"] for x in divs_got)
+        cfg_total = round(float(h.get("dividends_received") or 0) * shares)
+        if cfg_total > seen:
+            divs_got.insert(0, {"ex_date": None, "cash": None, "shares": shares, "ntd": cfg_total - seen,
+                                "note": "設定檔記的、抓不到除息紀錄的部分"})
+    div_ntd = sum(x["ntd"] for x in divs_got)
+    value = round(shares * close)
+    sell_cost = round(value * FEE / 100) + round(value * tax / 100)
+    cost_ntd = round(gross_cost) + buy_fee
+    pnl = value - sell_cost + div_ntd - cost_ntd
+    return {"shares": shares, "lots": [{"date": x["date"], "shares": x["shares"], "price": x["price"]} for x in lots],
+            "cost_ntd": cost_ntd, "buy_fee_ntd": buy_fee, "close": close, "close_date": close_date,
+            "value_ntd": value, "sell_cost_ntd": sell_cost, "dividends_ntd": div_ntd, "dividends_detail": divs_got,
+            "pnl_ntd": pnl, "pnl_pct": round(pnl / cost_ntd * 100, 2) if cost_ntd else None,
+            "pnl_ntd_price_only": value - round(gross_cost),
+            "note": (f"成本＝股數×買價＋買進手續費；損益＝現在市值－賣出手續費和證交稅（{FEE}%＋{tax}%）＋已領現金股利－成本。"
+                     "手續費用牌告 0.1425%，沒打券商折扣，所以和券商畫面會差幾元。")}
+
+
+def totals(items: list[dict]) -> dict:
+    have = [x for x in items if x.get("position")]
+    miss = [f"{x.get('name') or ''} {x.get('symbol')}".strip() for x in items if not x.get("position")]
+    if not have:
+        return {}
+    k = ("cost_ntd", "value_ntd", "sell_cost_ntd", "dividends_ntd", "pnl_ntd")
+    out = {key: sum(x["position"][key] for x in have) for key in k}
+    out["pnl_pct"] = round(out["pnl_ntd"] / out["cost_ntd"] * 100, 2) if out["cost_ntd"] else None
+    out["count"] = len(have)
+    out["missing"] = miss
+    out["note"] = ("只加有股數的持股" + (f"；{'、'.join(miss)} 還沒有股數，沒算進去" if miss else "") + "。")
     return out
 
 
@@ -523,7 +576,7 @@ def run() -> dict:
             items.append({"symbol": h.get("symbol"), "cost": h.get("cost"), "errors": [str(e)]})
     return {"generated_at": t.isoformat(timespec="minutes"),
             "note": ("買價是你自己說的。價格用實際成交價（沒還原權息）。回到買價的機會只是統計，不知道哪一天，也不是投資建議。"),
-            "holdings": items}
+            "holdings": items, "total": totals(items)}
 
 
 def main() -> int:
