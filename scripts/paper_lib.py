@@ -28,6 +28,21 @@ FUT_SLIP_PTS = 1.0      # 期貨每邊滑價 1 點
 PAPER_CAPITAL = 1_000_000
 
 
+LIMIT_GAP = 0.095   # 開盤跳空到 ±9.5% 以上（接近 ±10% 漲跌停）：要買的當作買不到、要賣的當作賣不掉，隔天再試
+
+
+def gap_pct(bar: dict, prev: dict | None) -> float:
+    """開盤相對前一天收盤的跳空（已扣除除權息、分割的參考價調整）。"""
+    if not prev or not prev.get("raw_close"):
+        return 0.0
+    return bar["raw_open"] / (prev["raw_close"] * bar.get("event_ratio", 1.0)) - 1
+
+
+def open_blocked(gap: float, side: str) -> bool:
+    """回測和每天的模擬交易共用同一個規則。"""
+    return (side == "buy" and gap >= LIMIT_GAP) or (side == "sell" and gap <= -LIMIT_GAP)
+
+
 def etf_tick(price: float) -> float:
     return 0.01 if price < 50 else 0.05
 

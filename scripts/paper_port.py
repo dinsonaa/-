@@ -106,6 +106,16 @@ def target(name: str, data: dict[str, dict[str, dict]], dates: list[str], i: int
     raise ValueError(name)
 
 
+def switch_blocked(data: dict[str, dict[str, dict]], frm: str, to: str, d: str) -> bool:
+    """單一標的換倉（frm → to，"cash" 表示空手）：賣的那檔開盤接近跌停、或買的那檔開盤接近漲停，就整筆不換。"""
+    def blocked(a: str, side: str) -> bool:
+        if a == "cash" or d not in data.get(a, {}):
+            return False
+        prev = [x for x in data[a] if x < d]
+        return P.open_blocked(P.gap_pct(data[a][d], data[a][max(prev)] if prev else None), side)
+    return blocked(frm, "sell") or blocked(to, "buy")
+
+
 def run(name: str, data: dict[str, dict[str, dict]], dates: list[str], start: str) -> tuple[dict[str, float], list[dict]]:
     """從 start 開始用 100 萬模擬。回傳 {日期: 報酬} 與換倉紀錄。"""
     vals: dict[str, float] = {}
@@ -129,7 +139,11 @@ def run(name: str, data: dict[str, dict[str, dict]], dates: list[str], start: st
         if tgt is not None:
             total = cash + sum(vals.values())
             cur = {a: v / total for a, v in vals.items()} if total else {}
-            if any(abs(tgt.get(a, 0) - cur.get(a, 0)) > 0.02 for a in set(tgt) | set(cur)):
+            frm = max(cur, key=cur.get) if cur else "cash"
+            to = max(tgt, key=tgt.get) if tgt else "cash"
+            if (len(tgt) <= 1 and len(cur) <= 1 and frm != to and switch_blocked(data, frm, to, d)):
+                pass   # 開盤接近漲跌停：今天不換，隔天再試（每天的模擬交易用同一個規則）
+            elif any(abs(tgt.get(a, 0) - cur.get(a, 0)) > 0.02 for a in set(tgt) | set(cur)):
                 cost = 0.0
                 for a in set(tgt) | set(vals):
                     want = total * tgt.get(a, 0.0)

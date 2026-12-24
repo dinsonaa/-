@@ -39,8 +39,8 @@ def run_etf(bars: list[dict], sig: list[int | None]) -> tuple[dict[str, float], 
         want = sig[i - 1] if sig[i - 1] is not None else 0
         m = 1 + pos * (b["adj_open"] / p["adj_close"] - 1)
         if want != pos:
-            gap = b["raw_open"] / (p["raw_close"] * b["event_ratio"]) - 1
-            blocked = (want == 1 and gap >= 0.095) or (want == 0 and gap <= -0.095)
+            gap = P.gap_pct(b, p)
+            blocked = P.open_blocked(gap, "buy" if want == 1 else "sell")
             if not blocked:
                 side = "buy" if want == 1 else "sell"
                 m *= 1 - P.etf_cost_pct(b["raw_open"], side) / 100
