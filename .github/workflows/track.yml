@@ -24,7 +24,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      # 排隊等前一次跑完的工作，要從分支「現在」的最新版開始，不能用被觸發當下的舊版本，
+      # 不然前一次存回的結果會跟這次衝突（12/24 20:12 失敗的原因）。
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -42,7 +46,7 @@ jobs:
           git add docs/data/track
           git diff --cached --quiet && { echo "沒有新結果"; exit 0; }
           git commit -m "五檔預測 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
-          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep $((i * 5)); done
+          for i in 1 2 3 4 5; do { git pull --rebase origin main || { git rebase --abort 2>/dev/null; false; }; } && git push && exit 0; sleep $((i * 5)); done
           exit 1
       - name: 測試分支：把結果放到 Actions 的 Artifacts 方便檢查
         if: github.ref != 'refs/heads/main'
