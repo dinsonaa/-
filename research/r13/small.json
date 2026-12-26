@@ -1,5 +1,5 @@
 {
- "made": "2026-12-26 04:47",
+ "made": "2026-12-26 04:56",
  "dev_months": 144,
  "versions": {
   "前 5 名・每月換": {
@@ -133,7 +133,10 @@
    ]
   ],
   "months": 179,
-  "worst_month_pct": -23.4
+  "worst_month_pct": -23.4,
+  "max_drawdown_pct": -42.6,
+  "max_drawdown_0050_pct": -30.4,
+  "months_below_peak_max": 23
  },
  "random5": {
   "draws": 300,
