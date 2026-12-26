@@ -98,10 +98,12 @@ def avail_date(q_end):
 
 
 def pick(tbl, names):
+    """依序取第一個有值的欄位（舊年度和新年度的項目名稱可能不同，逐列補）。"""
+    out = None
     for n in names:
         if n in tbl.columns:
-            return tbl[n]
-    return None
+            out = tbl[n] if out is None else out.combine_first(tbl[n])
+    return out
 
 
 def fund_table(sid):
@@ -116,6 +118,8 @@ def fund_table(sid):
     span = pd.Series(ti.index, index=ti.index).diff(3).dt.days
     ttm = ttm[(span >= 250) & (span <= 300)]
     t = pd.DataFrame(index=tb.index.union(ttm.index))
+    # 已確認：FinMind 損益表是單季數字（含第四季；2330 2024 Q4 營收 8,684.6 億＝台積電公布的單季營收），四季相加＝近四季。
+    # 資產負債表 2012 年第一季才開始有（2012/5/16 起可用），所以訊號從 2012 年 6 月左右才有。
     t["gp"] = pick(ttm, ["GrossProfit"])
     t["oi"] = pick(ttm, ["OperatingIncome"])
     t["assets"] = pick(tb, ["TotalAssets"])
@@ -123,6 +127,8 @@ def fund_table(sid):
     t["equity"] = pick(tb, ["EquityAttributableToOwnersOfParent", "Equity", "TotalEquity"])
     t["cash"] = pick(tb, ["CashAndCashEquivalents"])
     t["capital"] = pick(tb, ["OrdinaryShare", "CapitalStock", "Capital"])
+    if t["liab"].isna().all() and t["assets"].notna().any() and t["equity"].notna().any():
+        t["liab"] = t["assets"] - t["equity"]          # 沒有總負債欄位時，用總資產減權益
     t["avail"] = [avail_date(d) for d in t.index]
     return t.sort_index()
 
