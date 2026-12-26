@@ -95,6 +95,16 @@ def simulate(steps, etf_r_by_step, n=5, every=1, rng=None, start=0, length=None,
     return {"final": final, "etf": e_val, "put": START_CASH + MONTHLY * (k - 1), "months": k}
 
 
+def max_under(r):
+    w = (1 + r).cumprod(); peak, n, best = 0.0, 0, 0
+    for x in w:
+        if x >= peak:
+            peak, n = x, 0
+        else:
+            n += 1; best = max(best, n)
+    return best
+
+
 def main():
     u = r12.universe()
     R, C, M = r12.build_panels(u)
@@ -140,7 +150,10 @@ def main():
                                 "cagr_time_weighted_pct": round(100 * (float((1 + rs["p"]).prod()) ** (12 / len(rs)) - 1), 1),
                                 "share_of_gains_from_top5_stocks_pct": round(100 * sum(v for _, v in top) / tot, 1) if tot else None,
                                 "top5_stocks_gain_ntd": [[k, round(v)] for k, v in top],
-                                "months": len(rs), "worst_month_pct": round(100 * float(rs["p"].min()), 1)}
+                                "months": len(rs), "worst_month_pct": round(100 * float(rs["p"].min()), 1),
+                                "max_drawdown_pct": round(100 * float(((1 + rs["p"]).cumprod() / (1 + rs["p"]).cumprod().cummax() - 1).min()), 1),
+                                "max_drawdown_0050_pct": round(100 * float(((1 + rs["e"]).cumprod() / (1 + rs["e"]).cumprod().cummax() - 1).min()), 1),
+                                "months_below_peak_max": int(max_under(rs["p"]))}
     print("診斷", json.dumps(out["diag_top5_monthly"], ensure_ascii=False), flush=True)
     rng = np.random.default_rng(13)
     draws = [simulate(steps, er, 5, 1, rng=rng, length=dev_len) for _ in range(300)]
