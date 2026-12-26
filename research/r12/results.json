@@ -1,0 +1,95 @@
+{
+ "made": "2026-12-26 04:15",
+ "stocks": 2190,
+ "days": 3910,
+ "first": "2011-01-03",
+ "last": "2026-12-24",
+ "n_alive": 2173,
+ "n_delisted_since_2012": 57,
+ "results": [
+  {
+   "idea": "H1 營收意外（做多最高組）",
+   "months_dev": 144,
+   "months_hold": 35,
+   "avg_stocks": 800.2011173184358,
+   "dev_excess_pct_per_month": 0.765,
+   "dev_excess_pct_per_year": 10.34,
+   "dev_p_boot": 0.0,
+   "dev_ls_t": 11.33,
+   "dev_quintiles_pct": [
+    0.121,
+    0.549,
+    1.161,
+    1.617,
+    2.174
+   ],
+   "dev_years_positive": "12/12",
+   "dev_long_turnover": 0.58,
+   "hold_excess_pct_per_month": 0.684,
+   "hold_months_positive": "27/35",
+   "checks": {
+    "1_dev_mean_boot": true,
+    "2_ls_t_ge_3": true,
+    "3_years_ge_8": true,
+    "4_holdout_pos": true
+   },
+   "verdict": "站得住"
+  },
+  {
+   "idea": "H2 低 MAX（做多最低組）",
+   "months_dev": 144,
+   "months_hold": 35,
+   "avg_stocks": 828.8659217877095,
+   "dev_excess_pct_per_month": -0.604,
+   "dev_excess_pct_per_year": -6.81,
+   "dev_p_boot": 0.9999,
+   "dev_ls_t": -1.07,
+   "dev_quintiles_pct": [
+    0.794,
+    1.123,
+    1.151,
+    1.353,
+    1.157
+   ],
+   "dev_years_positive": "2/12",
+   "dev_long_turnover": 0.58,
+   "hold_excess_pct_per_month": -0.9,
+   "hold_months_positive": "14/35",
+   "checks": {
+    "1_dev_mean_boot": false,
+    "2_ls_t_ge_3": false,
+    "3_years_ge_8": false,
+    "4_holdout_pos": false
+   },
+   "verdict": "不成立"
+  },
+  {
+   "idea": "H3 融資減少（做多最低組）",
+   "months_dev": 144,
+   "months_hold": 35,
+   "avg_stocks": 786.9050279329609,
+   "dev_excess_pct_per_month": -0.541,
+   "dev_excess_pct_per_year": -6.97,
+   "dev_p_boot": 1.0,
+   "dev_ls_t": -4.16,
+   "dev_quintiles_pct": [
+    0.962,
+    0.994,
+    1.006,
+    0.987,
+    1.603
+   ],
+   "dev_years_positive": "0/12",
+   "dev_long_turnover": 0.74,
+   "hold_excess_pct_per_month": -1.08,
+   "hold_months_positive": "6/35",
+   "checks": {
+    "1_dev_mean_boot": false,
+    "2_ls_t_ge_3": false,
+    "3_years_ge_8": false,
+    "4_holdout_pos": false
+   },
+   "verdict": "不成立"
+  }
+ ]
+}
