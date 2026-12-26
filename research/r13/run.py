@@ -10,6 +10,9 @@ os.environ.setdefault("R12_STOP_UTC", "2099-01-01 00:00")
 import run as r12  # noqa: E402
 
 DEV_END = "2023-12-31"
+# 台股每天漲跌最多 10%（2015 年 6 月前是 7%）。原始收盤價單日變動超過 11% 幾乎都是減資、分割、面額變更造成的
+# 價格跳動（除權息已經用參考價處理）。這些日子的報酬當 0，不然會被當成真的賺賠。
+LIMIT = 0.11
 
 
 def etf_returns(index):
@@ -28,7 +31,10 @@ def etf_returns(index):
             i = c.index.get_loc(dt)
             if i > 0:
                 r.iloc[i] = c.iloc[i] / c.iloc[i - 1] * (bp / ap) - 1
-    return r.reindex(index).fillna(0)
+    r = r.reindex(index).fillna(0)
+    bad = r.abs() > LIMIT
+    print(f"0050 單日漲跌超過 {LIMIT:.0%} 的日子（多半是分割）：{[str(d.date()) for d in r.index[bad]]}", flush=True)
+    return r.where(~bad, 0.0)
 
 
 def run_bt(signal, R, C, M, fdates, etf_r, univ="large", top_n=200, cost_mult=1.0, every=1, delist_pen=0.0, buffer=False):
@@ -124,11 +130,17 @@ def main():
     u = r12.universe()
     R, C, M = r12.build_panels(u)
     print(f"價格面板：{R.shape[1]} 檔、{R.shape[0]} 天", flush=True)
+    raw = R.copy()
+    bad = R.abs() > LIMIT
+    nbad = int(bad.sum().sum())
+    print(f"單日漲跌超過 {LIMIT:.0%}（多半是減資、分割）：{nbad} 筆、{int(bad.any().sum())} 檔", flush=True)
+    R = R.where(~bad, 0.0)
     fdates = r12.formation_dates(R.index[R.index >= "2012-01-01"])
     sur = r12.sur_signal(u, fdates)
     etf_r = etf_returns(R.index)
     out = {"made": time.strftime("%Y-%m-%d %H:%M"), "stocks": int(R.shape[1]), "first": str(R.index[0].date()),
            "last": str(R.index[-1].date()), "runs": {}}
+    out["limit_moves_zeroed"] = nbad
     cases = [("大型股（主要）", {"univ": "large"}, 12),
              ("小型股（對照）", {"univ": "small"}, 12),
              ("大型股・成本加倍", {"univ": "large", "cost_mult": 2.0}, 12),
@@ -137,9 +149,13 @@ def main():
              ("大型股・下市再扣 30%", {"univ": "large", "delist_pen": 0.3}, 12),
              ("小型股・下市再扣 30%", {"univ": "small", "delist_pen": 0.3}, 12),
              ("全市場・下市再扣 30%", {"univ": "all", "delist_pen": 0.3}, 12)]
+    cases.append(("大型股・沒修正減資分割（原始，對照）", {"univ": "large", "_raw": True}, 12))
+    cases.append(("全市場・沒修正減資分割（第 12 輪原樣）", {"univ": "all", "_raw": True}, 12))
     for name, kw, py in cases:
         try:
-            o = stats(run_bt(sur, R, C, M, fdates, etf_r, **kw), py)
+            kw = dict(kw)
+            RR = raw if kw.pop("_raw", False) else R
+            o = stats(run_bt(sur, RR, C, M, fdates, etf_r, **kw), py)
         except Exception as e:  # noqa: BLE001
             import traceback
             traceback.print_exc()
