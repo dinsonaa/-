@@ -1,13 +1,25 @@
-"""只印狀態碼和訊息，看免費版能不能拿財報資料。不印金鑰或帳號資料。"""
+"""只印狀態碼、項目名稱和幾個數字，檢查財報欄位。不印金鑰或帳號資料。"""
 import os, requests
 T = os.environ.get("FINMIND_TOKEN", "")
 H = {"Authorization": f"Bearer {T}"} if T else {}
-for ds, start in [("TaiwanStockPrice", "2026-12-20"), ("TaiwanStockFinancialStatements", "2025-01-01"),
-                  ("TaiwanStockBalanceSheet", "2026-01-01")]:
+
+
+def get(ds, sid, start, end):
     r = requests.get("https://api.finmindtrade.com/api/v4/data", headers=H,
-                     params={"dataset": ds, "data_id": "2330", "start_date": start}, timeout=60)
-    try:
-        j = r.json(); msg = str(j.get("msg"))[:200]; n = len(j.get("data") or [])
-    except Exception:
-        msg, n = r.text[:200], 0
-    print(ds, r.status_code, msg, "rows", n, flush=True)
+                     params={"dataset": ds, "data_id": sid, "start_date": start, "end_date": end}, timeout=60)
+    return r.status_code, (r.json().get("data") or []) if r.status_code == 200 else []
+
+
+for sid in ("2330", "8462"):
+    for y in ("2010", "2024"):
+        code, inc = get("TaiwanStockFinancialStatements", sid, f"{y}-01-01", f"{y}-12-31")
+        print(sid, y, "income", code, "types:", sorted({x["type"] for x in inc}), flush=True)
+        for x in inc:
+            if x["type"] in ("Revenue", "GrossProfit", "OperatingIncome", "IncomeAfterTaxes"):
+                print("  ", x["date"], x["type"], x["value"], flush=True)
+        code, bal = get("TaiwanStockBalanceSheet", sid, f"{y}-01-01", f"{y}-12-31")
+        print(sid, y, "balance", code, "types:", sorted({x["type"] for x in bal if not x["type"].endswith("_per")}), flush=True)
+        for x in bal:
+            if x["type"] in ("TotalAssets", "Liabilities", "TotalLiabilities", "Equity", "EquityAttributableToOwnersOfParent",
+                             "TotalEquity", "CashAndCashEquivalents", "OrdinaryShare", "CapitalStock") and x["date"].endswith("12-31"):
+                print("  ", x["date"], x["type"], x["value"], flush=True)
