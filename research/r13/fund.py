@@ -165,9 +165,9 @@ def analyze(u, ids, R, C, M):
     fdates = r12.formation_dates(R.index[R.index >= "2012-01-01"])
     etf_r = r13.etf_returns(R.index)
     sig = signals(ids, C, fdates)
-    keep = [s for s in R.columns if s in set(ids)]   # 選股池：前 300 大候選、排除金融
-    R2, C2, M2 = R[keep], C[keep], M[keep]
-    out = {"made": time.strftime("%Y-%m-%d %H:%M"), "stocks": len(keep), "runs": {}}
+    # 選股池：每月成交金額前 200 大（含金融一起排），金融股和沒有財報的沒有訊號，自動排除
+    R2, C2, M2 = R, C, M
+    out = {"made": time.strftime("%Y-%m-%d %H:%M"), "stocks_with_statements": len(ids), "runs": {}}
     for name, s in sig.items():
         try:
             o = r13.stats(r13.run_bt(s, R2, C2, M2, fdates, etf_r, univ="large"), 12)
