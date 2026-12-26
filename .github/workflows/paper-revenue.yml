@@ -1,0 +1,59 @@
+name: 模擬交易：月營收意外 5 檔
+
+# 紙上交易，不會下任何單。規則見 scripts/paper_revenue.py（和研究分支 research/r13/small.py 同一套）。
+# main：每個交易日收盤後更新市值；換股日收盤成交；每月 10 日後第一個交易日收盤後寫下下個月的 5 檔（commit 時間＝決定的證明）。
+#       那一天要逐檔抓約 300 檔的股價和月營收，請求之間隔 20 秒，留額度給看板自己的排程，大約要 3～4 小時。
+# 分支：只跑單元測試和不做決定的試算，不存任何東西。
+on:
+  schedule:
+    - cron: "50 9 * * 1-5"    # 台北 17:50
+    - cron: "30 13 * * 1-5"   # 台北 21:30（備用）
+  workflow_dispatch:
+    inputs:
+      retry:
+        description: "這個月的決定失敗過三次後，要再試一次就勾"
+        type: boolean
+        default: false
+  push:
+    branches: ["claude/**"]
+    paths: ["scripts/paper_revenue.py", "tests/test_paper_revenue.py", ".github/workflows/paper-revenue.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-revenue-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest
+      - name: 單元測試
+        run: python -m pytest -q tests/test_paper_revenue.py
+      - name: 分支測試：不做決定、不存檔
+        if: github.ref != 'refs/heads/main'
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python scripts/paper_revenue.py --dry-run --no-decide
+      - name: 更新、存回 main
+        if: github.ref == 'refs/heads/main'
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: |
+          git config user.name "tw-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/paper_revenue.py ${{ inputs.retry && '--retry' || '' }}
+          git add docs/data/paper/revenue/
+          git diff --cached --quiet && exit 0
+          git commit -q -m "月營收 5 檔模擬 $(TZ=Asia/Taipei date +'%m/%d %H:%M')"
+          for i in 1 2 3 4 5; do { git pull --rebase -q origin main || { git rebase --abort 2>/dev/null; false; }; } && git push -q && exit 0; sleep $((i * 5)); done
+          exit 1
