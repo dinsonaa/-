@@ -1,25 +1,13 @@
-"""只印狀態碼、項目名稱和幾個數字，檢查財報欄位。不印金鑰或帳號資料。"""
+"""資產負債表從哪一年開始有。只印日期和筆數。"""
 import os, requests
 T = os.environ.get("FINMIND_TOKEN", "")
 H = {"Authorization": f"Bearer {T}"} if T else {}
-
-
-def get(ds, sid, start, end):
-    r = requests.get("https://api.finmindtrade.com/api/v4/data", headers=H,
-                     params={"dataset": ds, "data_id": sid, "start_date": start, "end_date": end}, timeout=60)
-    return r.status_code, (r.json().get("data") or []) if r.status_code == 200 else []
-
-
-for sid in ("2330", "8462"):
-    for y in ("2010", "2024"):
-        code, inc = get("TaiwanStockFinancialStatements", sid, f"{y}-01-01", f"{y}-12-31")
-        print(sid, y, "income", code, "types:", sorted({x["type"] for x in inc}), flush=True)
-        for x in inc:
-            if x["type"] in ("Revenue", "GrossProfit", "OperatingIncome", "IncomeAfterTaxes"):
-                print("  ", x["date"], x["type"], x["value"], flush=True)
-        code, bal = get("TaiwanStockBalanceSheet", sid, f"{y}-01-01", f"{y}-12-31")
-        print(sid, y, "balance", code, "types:", sorted({x["type"] for x in bal if not x["type"].endswith("_per")}), flush=True)
-        for x in bal:
-            if x["type"] in ("TotalAssets", "Liabilities", "TotalLiabilities", "Equity", "EquityAttributableToOwnersOfParent",
-                             "TotalEquity", "CashAndCashEquivalents", "OrdinaryShare", "CapitalStock") and x["date"].endswith("12-31"):
-                print("  ", x["date"], x["type"], x["value"], flush=True)
+for sid in ("2330", "2317", "1101"):
+    r = requests.get("https://api.finmindtrade.com/api/v4/data", headers=H, timeout=60,
+                     params={"dataset": "TaiwanStockBalanceSheet", "data_id": sid, "start_date": "2005-01-01", "end_date": "2014-12-31"})
+    d = r.json().get("data") or []
+    dates = sorted({x["date"] for x in d})
+    has = sorted({x["date"] for x in d if x["type"] in ("TotalAssets",)})
+    eq = sorted({x["date"] for x in d if x["type"] in ("EquityAttributableToOwnersOfParent", "Equity")})
+    sh = sorted({x["date"] for x in d if x["type"] in ("OrdinaryShare",)})
+    print(sid, r.status_code, "dates", dates[:3], "...", len(dates), "TotalAssets", has[:2], "Equity", eq[:2], "OrdinaryShare", sh[:2], flush=True)
