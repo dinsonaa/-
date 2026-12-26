@@ -1,0 +1,46 @@
+name: 第 13 輪研究（只在研究分支跑）
+
+# 用第 12 輪快取的全市場資料（不進 repo），只把統計結果 research/r13/results.json 存回研究分支。
+on:
+  push:
+    branches: ["claude/r12-study"]
+    paths: ["research/r13/run.py", ".github/workflows/r13-study.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: r13-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.ref == 'refs/heads/claude/r12-study'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "requests>=2.31" numpy pandas
+      - name: 取回第 12 輪的資料
+        uses: actions/cache/restore@v4
+        with:
+          path: r12data
+          key: r12-data-v1-none
+          restore-keys: r12-data-v1-
+      - name: 測試
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          R12_DATA: r12data
+        run: python research/r13/run.py
+      - name: 存回統計結果
+        run: |
+          git config user.name "tw-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/r13/results.json
+          git commit -m "第 13 輪結果" && git push
