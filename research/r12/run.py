@@ -183,12 +183,15 @@ def sur_signal(u, fdates):
         if not v:
             continue
         df = pd.DataFrame(v)
+        df = df.dropna(subset=["revenue_year", "revenue_month", "revenue"])
         try:
             df["ym"] = df["revenue_year"].astype(int) * 12 + df["revenue_month"].astype(int) - 1
         except Exception:
             continue
         s = df.drop_duplicates("ym").set_index("ym")["revenue"].astype(float).sort_index()
         s = s[s > 0]
+        if s.empty:
+            continue
         s = s.reindex(range(int(s.index.min()), int(s.index.max()) + 1))   # 補齊月份，shift(12) 才是去年同月
         yoy = (s / s.shift(12) - 1).replace([np.inf, -np.inf], np.nan)
         out = {}
@@ -322,16 +325,18 @@ def analyze(u):
     out = {"made": time.strftime("%Y-%m-%d %H:%M"), "stocks": int(R.shape[1]),
            "days": int(R.shape[0]), "first": str(R.index[0].date()), "last": str(R.index[-1].date()),
            "n_alive": u["n_alive"], "n_delisted_since_2012": u["n_delisted"], "results": []}
-    sur = sur_signal(u, fdates)
-    out["results"].append(evaluate("H1 營收意外（做多最高組）", backtest(sur, R, C, M, fdates, "high"), "high"))
-    print(json.dumps(out["results"][-1], ensure_ascii=False), flush=True)
-    mx = R.rolling(21, min_periods=15).max().reindex(fdates)
-    bt2 = backtest(mx, R, C, M, fdates, "low")
-    out["results"].append(evaluate("H2 低 MAX（做多最低組）", bt2, "low"))
-    print(json.dumps(out["results"][-1], ensure_ascii=False), flush=True)
-    mg = margin_signal(u, fdates, R.index, vol_shares)
-    out["results"].append(evaluate("H3 融資減少（做多最低組）", backtest(mg, R, C, M, fdates, "low"), "low"))
-    print(json.dumps(out["results"][-1], ensure_ascii=False), flush=True)
+    import traceback
+    ideas = [("H1 營收意外（做多最高組）", lambda: sur_signal(u, fdates), "high"),
+             ("H2 低 MAX（做多最低組）", lambda: R.rolling(21, min_periods=15).max().reindex(fdates), "low"),
+             ("H3 融資減少（做多最低組）", lambda: margin_signal(u, fdates, R.index, vol_shares), "low")]
+    for name, make, d in ideas:
+        try:
+            sig = make()
+            out["results"].append(evaluate(name, backtest(sig, R, C, M, fdates, d), d))
+        except Exception:
+            traceback.print_exc()
+            out["results"].append({"idea": name, "verdict": "程式出錯，沒算出來"})
+        print(json.dumps(out["results"][-1], ensure_ascii=False), flush=True)
     json.dump(out, open("research/r12/results.json", "w"), ensure_ascii=False, indent=1)
     print("RESULTS_DONE", flush=True)
 
