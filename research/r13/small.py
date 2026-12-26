@@ -44,7 +44,7 @@ def prep(R, C, M, signal, fdates, top_n=200):
     return steps
 
 
-def simulate(steps, etf_r_by_step, n=5, every=1, rng=None, start=0, length=None):
+def simulate(steps, etf_r_by_step, n=5, every=1, rng=None, start=0, length=None, diag=None):
     hold, cash, e_val = {}, 0.0, 0.0
     end = len(steps) if length is None else min(len(steps), start + length)
     k = 0
@@ -79,8 +79,16 @@ def simulate(steps, etf_r_by_step, n=5, every=1, rng=None, start=0, length=None)
                         continue
                     cash -= sh * p * (1 + SLIP) + fee(sh * p)
                     hold[s] = hold.get(s, 0.0) + sh * p
+        v0 = sum(hold.values()) + cash
+        if diag is not None:
+            diag.setdefault("gain", {})
+            for s in hold:
+                diag["gain"][s] = diag["gain"].get(s, 0.0) + hold[s] * float(st["hr"].get(s, 0.0))
+            diag.setdefault("names", []).append(len([x for x in hold]))
         for s in hold:
             hold[s] *= 1 + float(st["hr"].get(s, 0.0))
+        if diag is not None and v0 > 0:
+            diag.setdefault("ret", []).append((str(st["ent"].date()), (sum(hold.values()) + cash) / v0 - 1, etf_r_by_step[j]))
         e_val *= 1 + etf_r_by_step[j]
         k += 1
     final = sum(hold.values()) + cash
@@ -122,6 +130,18 @@ def main():
             "roll5_worst_final": round(min(x["final"] for x in roll)),
             "hold_final": round(hold["final"]), "hold_0050": round(hold["etf"]), "hold_put": hold["put"]}
         print(name, json.dumps(out["versions"][name], ensure_ascii=False), flush=True)
+    dg = {}
+    simulate(steps, er, 5, 1, diag=dg)
+    rs = pd.DataFrame(dg["ret"], columns=["d", "p", "e"]); rs["y"] = rs["d"].str[:4]
+    yr = rs.groupby("y").apply(lambda g: [round(100 * ((1 + g["p"]).prod() - 1), 1), round(100 * ((1 + g["e"]).prod() - 1), 1)])
+    tot = sum(v for v in dg["gain"].values() if v > 0)
+    top = sorted(dg["gain"].items(), key=lambda kv: -kv[1])[:5]
+    out["diag_top5_monthly"] = {"per_year_pct_strategy_vs_0050": {k: v for k, v in yr.items()},
+                                "cagr_time_weighted_pct": round(100 * (float((1 + rs["p"]).prod()) ** (12 / len(rs)) - 1), 1),
+                                "share_of_gains_from_top5_stocks_pct": round(100 * sum(v for _, v in top) / tot, 1) if tot else None,
+                                "top5_stocks_gain_ntd": [[k, round(v)] for k, v in top],
+                                "months": len(rs), "worst_month_pct": round(100 * float(rs["p"].min()), 1)}
+    print("診斷", json.dumps(out["diag_top5_monthly"], ensure_ascii=False), flush=True)
     rng = np.random.default_rng(13)
     draws = [simulate(steps, er, 5, 1, rng=rng, length=dev_len) for _ in range(300)]
     f = np.array([d["final"] for d in draws]); e = draws[0]["etf"]
