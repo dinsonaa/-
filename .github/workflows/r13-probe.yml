@@ -1,0 +1,18 @@
+name: 第 13 輪：財報資料能不能拿（只在研究分支跑）
+on:
+  push:
+    branches: ["claude/r12-study"]
+    paths: ["research/r13/probe_fund.py", ".github/workflows/r13-probe.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/claude/r12-study'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install "requests>=2.31"
+      - env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python research/r13/probe_fund.py
