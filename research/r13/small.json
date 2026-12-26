@@ -1,0 +1,64 @@
+{
+ "made": "2026-12-26 04:45",
+ "dev_months": 144,
+ "versions": {
+  "前 5 名・每月換": {
+   "dev_final": 4098456,
+   "dev_0050": 1104210,
+   "dev_put": 479000.0,
+   "roll5_starts": 85,
+   "roll5_beats_0050_pct": 100.0,
+   "roll5_median_vs_0050_pct": 103.5,
+   "roll5_worst_vs_0050_pct": 4.8,
+   "roll5_best_vs_0050_pct": 220.4,
+   "roll5_worst_final": 313918,
+   "hold_final": 442449,
+   "hold_0050": 309317,
+   "hold_put": 152000.0
+  },
+  "前 5 名・每 3 個月換": {
+   "dev_final": 2516340,
+   "dev_0050": 1104210,
+   "dev_put": 479000.0,
+   "roll5_starts": 85,
+   "roll5_beats_0050_pct": 85.9,
+   "roll5_median_vs_0050_pct": 40.9,
+   "roll5_worst_vs_0050_pct": -23.7,
+   "roll5_best_vs_0050_pct": 166.3,
+   "roll5_worst_final": 219689,
+   "hold_final": 228635,
+   "hold_0050": 309317,
+   "hold_put": 152000.0
+  },
+  "前 10 名・每月換": {
+   "dev_final": 3618778,
+   "dev_0050": 1104210,
+   "dev_put": 479000.0,
+   "roll5_starts": 85,
+   "roll5_beats_0050_pct": 97.6,
+   "roll5_median_vs_0050_pct": 45.0,
+   "roll5_worst_vs_0050_pct": -3.0,
+   "roll5_best_vs_0050_pct": 140.7,
+   "roll5_worst_final": 278062,
+   "hold_final": 362086,
+   "hold_0050": 309317,
+   "hold_put": 152000.0
+  }
+ },
+ "random5": {
+  "draws": 300,
+  "dev_0050": 1104210,
+  "p10": 952558,
+  "median": 1571308,
+  "p90": 2801523,
+  "worst": 437110,
+  "best": 5765984,
+  "beats_0050_pct": 77.0
+ },
+ "checks": {
+  "1_dev_beats_0050": true,
+  "2_random_75pct": true,
+  "3_roll5_majority": true
+ },
+ "pass": true
+}
