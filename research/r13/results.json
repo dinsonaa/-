@@ -1,0 +1,272 @@
+{
+ "made": "2026-12-26 04:25",
+ "stocks": 2190,
+ "first": "2011-01-03",
+ "last": "2026-12-24",
+ "runs": {
+  "大型股（主要）": {
+   "periods_dev": 144,
+   "periods_hold": 35,
+   "avg_universe": 192.9,
+   "dev_excess_pct_per_period": 0.812,
+   "dev_p_boot": 0.0,
+   "dev_ls_t": 7.6,
+   "dev_quintiles_pct": [
+    0.064,
+    0.577,
+    1.251,
+    1.512,
+    2.171
+   ],
+   "dev_years_positive": "11/12",
+   "dev_cagr_long": 20.76,
+   "dev_cagr_bench": 10.1,
+   "dev_cagr_0050": 11.71,
+   "dev_mdd_long": -34.3,
+   "dev_mdd_0050": -30.4,
+   "dev_turnover": 0.58,
+   "hold_excess_pct_per_period": 1.423,
+   "hold_periods_positive": "26/35",
+   "hold_cagr_long": 37.22,
+   "hold_cagr_0050": -11.38,
+   "checks": {
+    "1_excess_p_lt_0.05": true,
+    "2_ls_t_ge_2": true,
+    "3_years_ge_8": true,
+    "4_beats_0050": true
+   },
+   "pass": true
+  },
+  "小型股（對照）": {
+   "periods_dev": 144,
+   "periods_hold": 35,
+   "avg_universe": 607.3,
+   "dev_excess_pct_per_period": 0.811,
+   "dev_p_boot": 0.0,
+   "dev_ls_t": 11.14,
+   "dev_quintiles_pct": [
+    0.114,
+    0.604,
+    1.213,
+    1.575,
+    2.216
+   ],
+   "dev_years_positive": "12/12",
+   "dev_cagr_long": 21.43,
+   "dev_cagr_bench": 10.48,
+   "dev_cagr_0050": 11.71,
+   "dev_mdd_long": -20.7,
+   "dev_mdd_0050": -30.4,
+   "dev_turnover": 0.65,
+   "hold_excess_pct_per_period": 0.549,
+   "hold_periods_positive": "24/35",
+   "hold_cagr_long": 10.39,
+   "hold_cagr_0050": -11.38,
+   "checks": {
+    "1_excess_p_lt_0.05": true,
+    "2_ls_t_ge_2": true,
+    "3_years_ge_8": true,
+    "4_beats_0050": true
+   },
+   "pass": true
+  },
+  "大型股・成本加倍": {
+   "periods_dev": 144,
+   "periods_hold": 35,
+   "avg_universe": 192.9,
+   "dev_excess_pct_per_period": 0.567,
+   "dev_p_boot": 0.002,
+   "dev_ls_t": 7.6,
+   "dev_quintiles_pct": [
+    0.064,
+    0.577,
+    1.251,
+    1.512,
+    2.171
+   ],
+   "dev_years_positive": "11/12",
+   "dev_cagr_long": 15.33,
+   "dev_cagr_bench": 8.24,
+   "dev_cagr_0050": 11.71,
+   "dev_mdd_long": -35.7,
+   "dev_mdd_0050": -30.4,
+   "dev_turnover": 0.58,
+   "hold_excess_pct_per_period": 1.188,
+   "hold_periods_positive": "23/35",
+   "hold_cagr_long": 30.96,
+   "hold_cagr_0050": -11.38,
+   "checks": {
+    "1_excess_p_lt_0.05": true,
+    "2_ls_t_ge_2": true,
+    "3_years_ge_8": true,
+    "4_beats_0050": true
+   },
+   "pass": true
+  },
+  "大型股・每 3 個月換一次": {
+   "periods_dev": 48,
+   "periods_hold": 11,
+   "avg_universe": 192.9,
+   "dev_excess_pct_per_period": 2.458,
+   "dev_p_boot": 0.0,
+   "dev_ls_t": 5.32,
+   "dev_quintiles_pct": [
+    0.753,
+    2.562,
+    2.462,
+    3.943,
+    5.85
+   ],
+   "dev_years_positive": "11/12",
+   "dev_cagr_long": 19.99,
+   "dev_cagr_bench": 9.99,
+   "dev_cagr_0050": 11.71,
+   "dev_mdd_long": -27.7,
+   "dev_mdd_0050": -30.4,
+   "dev_turnover": 0.73,
+   "hold_excess_pct_per_period": 2.852,
+   "hold_periods_positive": "7/11",
+   "hold_cagr_long": 53.79,
+   "hold_cagr_0050": -3.45,
+   "checks": {
+    "1_excess_p_lt_0.05": true,
+    "2_ls_t_ge_2": true,
+    "3_years_ge_8": true,
+    "4_beats_0050": true
+   },
+   "pass": true
+  },
+  "大型股・緩衝（前四成不賣）": {
+   "periods_dev": 144,
+   "periods_hold": 35,
+   "avg_universe": 192.9,
+   "dev_excess_pct_per_period": 0.918,
+   "dev_p_boot": 0.0,
+   "dev_ls_t": 7.6,
+   "dev_quintiles_pct": [
+    0.064,
+    0.577,
+    1.251,
+    1.512,
+    2.171
+   ],
+   "dev_years_positive": "12/12",
+   "dev_cagr_long": 22.31,
+   "dev_cagr_bench": 10.1,
+   "dev_cagr_0050": 11.71,
+   "dev_mdd_long": -33.6,
+   "dev_mdd_0050": -30.4,
+   "dev_turnover": 0.36,
+   "hold_excess_pct_per_period": 1.493,
+   "hold_periods_positive": "24/35",
+   "hold_cagr_long": 38.4,
+   "hold_cagr_0050": -11.38,
+   "checks": {
+    "1_excess_p_lt_0.05": true,
+    "2_ls_t_ge_2": true,
+    "3_years_ge_8": true,
+    "4_beats_0050": true
+   },
+   "pass": true
+  },
+  "大型股・下市再扣 30%": {
+   "periods_dev": 144,
+   "periods_hold": 35,
+   "avg_universe": 192.9,
+   "dev_excess_pct_per_period": 0.813,
+   "dev_p_boot": 0.0,
+   "dev_ls_t": 7.6,
+   "dev_quintiles_pct": [
+    0.064,
+    0.577,
+    1.251,
+    1.506,
+    2.171
+   ],
+   "dev_years_positive": "11/12",
+   "dev_cagr_long": 20.76,
+   "dev_cagr_bench": 10.09,
+   "dev_cagr_0050": 11.71,
+   "dev_mdd_long": -34.3,
+   "dev_mdd_0050": -30.4,
+   "dev_turnover": 0.58,
+   "hold_excess_pct_per_period": 1.427,
+   "hold_periods_positive": "26/35",
+   "hold_cagr_long": 37.22,
+   "hold_cagr_0050": -11.38,
+   "checks": {
+    "1_excess_p_lt_0.05": true,
+    "2_ls_t_ge_2": true,
+    "3_years_ge_8": true,
+    "4_beats_0050": true
+   },
+   "pass": true
+  },
+  "小型股・下市再扣 30%": {
+   "periods_dev": 144,
+   "periods_hold": 35,
+   "avg_universe": 607.3,
+   "dev_excess_pct_per_period": 0.812,
+   "dev_p_boot": 0.0,
+   "dev_ls_t": 11.16,
+   "dev_quintiles_pct": [
+    0.11,
+    0.597,
+    1.21,
+    1.569,
+    2.212
+   ],
+   "dev_years_positive": "12/12",
+   "dev_cagr_long": 21.38,
+   "dev_cagr_bench": 10.41,
+   "dev_cagr_0050": 11.71,
+   "dev_mdd_long": -20.7,
+   "dev_mdd_0050": -30.4,
+   "dev_turnover": 0.65,
+   "hold_excess_pct_per_period": 0.548,
+   "hold_periods_positive": "24/35",
+   "hold_cagr_long": 10.32,
+   "hold_cagr_0050": -11.38,
+   "checks": {
+    "1_excess_p_lt_0.05": true,
+    "2_ls_t_ge_2": true,
+    "3_years_ge_8": true,
+    "4_beats_0050": true
+   },
+   "pass": true
+  },
+  "全市場・下市再扣 30%": {
+   "periods_dev": 144,
+   "periods_hold": 35,
+   "avg_universe": 800.2,
+   "dev_excess_pct_per_period": 0.766,
+   "dev_p_boot": 0.0,
+   "dev_ls_t": 11.34,
+   "dev_quintiles_pct": [
+    0.117,
+    0.544,
+    1.159,
+    1.612,
+    2.171
+   ],
+   "dev_years_positive": "12/12",
+   "dev_cagr_long": 21.41,
+   "dev_cagr_bench": 11.07,
+   "dev_cagr_0050": 11.71,
+   "dev_mdd_long": -22.0,
+   "dev_mdd_0050": -30.4,
+   "dev_turnover": 0.58,
+   "hold_excess_pct_per_period": 0.684,
+   "hold_periods_positive": "27/35",
+   "hold_cagr_long": 15.52,
+   "hold_cagr_0050": -11.38,
+   "checks": {
+    "1_excess_p_lt_0.05": true,
+    "2_ls_t_ge_2": true,
+    "3_years_ge_8": true,
+    "4_beats_0050": true
+   },
+   "pass": true
+  }
+ }
+}
