@@ -1,0 +1,118 @@
+{
+ "made": "2026-12-26 05:03",
+ "cases": {
+  "原本（10 日後、沒算漲跌停）": {
+   "dev_cagr_tw": 35.4,
+   "dev_0050_cagr_tw": 11.7,
+   "hold_cagr_tw": 69.3,
+   "hold_0050_cagr_tw": 43.4,
+   "blocked": {
+    "buy": 0,
+    "sell": 0
+   }
+  },
+  "原本＋漲停買不到、跌停賣不掉": {
+   "dev_cagr_tw": 29.8,
+   "dev_0050_cagr_tw": 11.7,
+   "hold_cagr_tw": 63.7,
+   "hold_0050_cagr_tw": 43.4,
+   "blocked": {
+    "buy": 24,
+    "sell": 12
+   }
+  },
+  "15 日後才進場＋漲跌停": {
+   "dev_cagr_tw": 25.5,
+   "dev_0050_cagr_tw": 11.6,
+   "hold_cagr_tw": 45.8,
+   "hold_0050_cagr_tw": 44.2,
+   "blocked": {
+    "buy": 27,
+    "sell": 5
+   }
+  },
+  "20 日後才進場＋漲跌停": {
+   "dev_cagr_tw": 29.5,
+   "dev_0050_cagr_tw": 11.8,
+   "hold_cagr_tw": 67.9,
+   "hold_0050_cagr_tw": 41.7,
+   "blocked": {
+    "buy": 19,
+    "sell": 7
+   }
+  }
+ },
+ "finmind_rev_rows_2330": [
+  {
+   "date": "2026-09-01",
+   "revenue_year": 2026,
+   "revenue_month": 8
+  },
+  {
+   "date": "2026-10-01",
+   "revenue_year": 2026,
+   "revenue_month": 9
+  },
+  {
+   "date": "2026-11-01",
+   "revenue_year": 2026,
+   "revenue_month": 10
+  },
+  {
+   "date": "2026-12-01",
+   "revenue_year": 2026,
+   "revenue_month": 11
+  }
+ ],
+ "example": {
+  "entry_day": "2020-06-12",
+  "top5": [
+   "4171",
+   "9921",
+   "3529",
+   "2357",
+   "2376"
+  ]
+ },
+ "dependence": {
+  "all_cagr_tw": 35.9,
+  "all_0050_cagr_tw": 17.3,
+  "top5_stock_months": [
+   [
+    "2020-06-12",
+    "4743",
+    33.7
+   ],
+   [
+    "2020-05-12",
+    "4743",
+    27.9
+   ],
+   [
+    "2018-04-12",
+    "2492",
+    24.4
+   ],
+   [
+    "2017-08-14",
+    "4721",
+    20.4
+   ],
+   [
+    "2026-09-14",
+    "6672",
+    16.9
+   ]
+  ],
+  "without_top5_stock_months_cagr": 26.7,
+  "best_year": "2020",
+  "best_year_pct": 147.8,
+  "without_best_year_cagr": 30.1,
+  "0050_without_that_year_cagr": 15.9,
+  "without_both_cagr": 25.4
+ },
+ "timing_checks": {
+  "universe_window": "訊號日往前 20 個交易日（含訊號日），進場是下一個交易日收盤",
+  "revenue_used": "訊號日在 m 月 10 日之後，用 m-1 月營收；比較基準是 m-2 往前 12 個月的年增率"
+ }
+}
