@@ -1,6 +1,6 @@
 """第 13 輪之四：投資大師方法（PREREG_investors.md）。
 先從 FinMind 抓財報（損益表、資產負債表），存在 Actions 快取，不進 repo；抓完才分析。
-只抓「2012 年以後曾經是成交金額前 300 大」的股票（含下市），夠涵蓋前 200 大選股池。"""
+只抓「2012 年以後曾經是成交金額前 200 大」的股票（含下市），剛好涵蓋每月前 200 大的選股池。"""
 import json, os, sys, time
 import numpy as np
 import pandas as pd
@@ -37,7 +37,7 @@ def fload(kind, sid):
 
 
 def candidates(u, R, C, M):
-    p = os.path.join(FDATA, "candidates.json")
+    p = os.path.join(FDATA, "candidates200.json")
     if os.path.exists(p):
         return json.load(open(p))
     fdates = r12.formation_dates(R.index[R.index >= "2012-01-01"])
@@ -48,7 +48,7 @@ def candidates(u, R, C, M):
         i0 = pos[fd]
         liq = M.iloc[max(0, i0 - 19): i0 + 1].mean()
         ok = (liq >= 1e7) & (C.iloc[i0] >= 10)
-        ever |= set(liq[ok[ok].index].sort_values(ascending=False).index[:300])
+        ever |= set(liq[ok[ok].index].sort_values(ascending=False).index[:200])   # 選股池就是每月前 200 大
     out = sorted(ever - fin)
     os.makedirs(FDATA, exist_ok=True)
     json.dump(out, open(p, "w"))
@@ -68,7 +68,12 @@ def download(ids):
             print(f"這次時間到，抓了 {n} 次，剩 {len(todo) - n} 次", flush=True)
             open("fund_status.txt", "w").write("more")
             return False
-        rows = r12.fm(ds, data_id=s, start_date="2009-01-01", end_date=r12.END)
+        try:
+            rows = r12.fm(ds, data_id=s, start_date="2009-01-01", end_date=r12.END)
+        except RuntimeError:
+            print(f"FinMind 一直到上限，這次先停，抓了 {n} 次，下一次接著抓", flush=True)
+            open("fund_status.txt", "w").write("more")
+            return False
         if n == 0:
             print(f"  {ds} 的項目名稱：{sorted({x.get('type') for x in rows})[:80]}", flush=True)
         if k == "inc":
