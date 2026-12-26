@@ -1,0 +1,129 @@
+{
+ "made": "2026-12-26 18:02",
+ "stocks_with_statements": 1227,
+ "runs": {
+  "葛拉漢・便宜（淨值÷市值）": {
+   "periods_dev": 139,
+   "periods_hold": 35,
+   "avg_universe": 188.3,
+   "dev_excess_pct_per_period": -0.273,
+   "dev_p_boot": 0.9064,
+   "dev_ls_t": -0.99,
+   "dev_quintiles_pct": [
+    1.263,
+    1.006,
+    1.292,
+    0.926,
+    0.878
+   ],
+   "dev_years_positive": "5/12",
+   "dev_cagr_long": 6.28,
+   "dev_cagr_bench": 9.48,
+   "dev_cagr_0050": 12.58,
+   "dev_mdd_long": -32.8,
+   "dev_mdd_0050": -30.4,
+   "dev_turnover": 0.34,
+   "hold_excess_pct_per_period": -0.498,
+   "hold_periods_positive": "16/35",
+   "hold_cagr_long": 12.11,
+   "hold_cagr_0050": 42.13,
+   "checks": {
+    "1_excess_p_lt_0.05": false,
+    "2_ls_t_ge_2": false,
+    "3_years_ge_8": false,
+    "4_beats_0050": false
+   },
+   "pass": false,
+   "checks_investors": {
+    "1_boot": false,
+    "2_t3": false,
+    "3_years": false,
+    "4_beats_0050": false
+   },
+   "pass_investors": false,
+   "coverage_median": 1121
+  },
+  "巴菲特・品質（毛利÷總資產）": {
+   "periods_dev": 139,
+   "periods_hold": 35,
+   "avg_universe": 184.4,
+   "dev_excess_pct_per_period": 0.073,
+   "dev_p_boot": 0.2988,
+   "dev_ls_t": 1.37,
+   "dev_quintiles_pct": [
+    0.675,
+    1.094,
+    1.102,
+    1.375,
+    1.176
+   ],
+   "dev_years_positive": "7/12",
+   "dev_cagr_long": 9.96,
+   "dev_cagr_bench": 9.59,
+   "dev_cagr_0050": 12.58,
+   "dev_mdd_long": -43.1,
+   "dev_mdd_0050": -30.4,
+   "dev_turnover": 0.25,
+   "hold_excess_pct_per_period": 0.446,
+   "hold_periods_positive": "17/35",
+   "hold_cagr_long": 22.72,
+   "hold_cagr_0050": 42.13,
+   "checks": {
+    "1_excess_p_lt_0.05": false,
+    "2_ls_t_ge_2": false,
+    "3_years_ge_8": false,
+    "4_beats_0050": false
+   },
+   "pass": false,
+   "checks_investors": {
+    "1_boot": false,
+    "2_t3": false,
+    "3_years": false,
+    "4_beats_0050": false
+   },
+   "pass_investors": false,
+   "coverage_median": 1074
+  },
+  "葛林布雷・神奇公式": {
+   "periods_dev": 139,
+   "periods_hold": 35,
+   "avg_universe": 184.7,
+   "dev_excess_pct_per_period": -0.344,
+   "dev_p_boot": 0.9575,
+   "dev_ls_t": 0.01,
+   "dev_quintiles_pct": [
+    0.778,
+    1.205,
+    1.315,
+    1.317,
+    0.783
+   ],
+   "dev_years_positive": "3/12",
+   "dev_cagr_long": 4.71,
+   "dev_cagr_bench": 9.54,
+   "dev_cagr_0050": 12.58,
+   "dev_mdd_long": -46.6,
+   "dev_mdd_0050": -30.4,
+   "dev_turnover": 0.3,
+   "hold_excess_pct_per_period": -0.323,
+   "hold_periods_positive": "16/35",
+   "hold_cagr_long": 14.07,
+   "hold_cagr_0050": 42.13,
+   "checks": {
+    "1_excess_p_lt_0.05": false,
+    "2_ls_t_ge_2": false,
+    "3_years_ge_8": false,
+    "4_beats_0050": false
+   },
+   "pass": false,
+   "checks_investors": {
+    "1_boot": false,
+    "2_t3": false,
+    "3_years": false,
+    "4_beats_0050": false
+   },
+   "pass_investors": false,
+   "coverage_median": 1073
+  }
+ }
+}
