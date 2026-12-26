@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模擬交易：月營收意外 5 檔</title>
+<style>
+  :root { --up:#d93026; --down:#1e8e3e; --fg:#1f1f1f; --muted:#666; --line:#e3e3e3; --panel:#fafafa; --bg:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#aaa; --line:#333; --panel:#1c1c1c; --bg:#121212; } body { background:var(--bg); } }
+  body { font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; color:var(--fg); margin:0 auto; max-width:900px; padding:16px; line-height:1.55; }
+  h1 { font-size:1.4rem; margin:0 0 4px; } h2 { font-size:1.1rem; margin:20px 0 4px; }
+  a { color:#4a90e2; }
+  .muted { color:var(--muted); font-size:.85rem; }
+  .note { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:.9rem; margin:8px 0; }
+  .warn { background:#fff4e5; color:#8a4b00; border-radius:10px; padding:8px 12px; font-size:.9rem; margin:8px 0; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; font-variant-numeric:tabular-nums; margin-top:6px; }
+  th, td { border-bottom:1px solid var(--line); padding:4px 6px; text-align:right; vertical-align:top; }
+  th:first-child, td:first-child, td.t { text-align:left; }
+  .pos { color:var(--up); font-weight:600; } .neg { color:var(--down); font-weight:600; }
+  .scroll { overflow-x:auto; }
+  @media (max-width: 600px) { body { padding:10px; } table { font-size:.8rem; } th, td { padding:4px 3px; } }
+</style>
+</head>
+<body>
+<p class="muted"><a href="index.html">← 回看板</a>　<a href="scorecard.html">實盤成績單</a></p>
+<h1>模擬交易：月營收意外 5 檔</h1>
+<p class="muted" id="when">讀取中…</p>
+<div class="warn">這是紙上交易，沒有真的下單。研究裡的回測成績很好，但還要看幾個月的模擬紀錄，現在不要用真錢照做。</div>
+<div id="out"></div>
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const n0 = x => x === null || x === undefined ? "–" : Math.round(+x).toLocaleString("zh-TW");
+const pc = x => x === null || x === undefined ? "–" : `<span class="${x > 0 ? "pos" : x < 0 ? "neg" : ""}">${x > 0 ? "+" : ""}${(+x).toFixed(2)}%</span>`;
+fetch("data/paper/revenue/summary.json?t=" + Date.now()).then(r => r.json()).then(j => {
+  document.getElementById("when").textContent = "更新時間 " + j.generated_at.replace("T", " ") + (j.last_mark ? `（算到 ${j.last_mark} 收盤）` : "（還沒開始成交）");
+  let h = `<p>${esc(j.label)}</p>`;
+  h += `<div class="scroll"><table><tr><th>項目</th><th>這個方法</th><th>同樣的錢買 0050</th></tr>`
+    + `<tr><td>投入</td><td>${n0(j.contributed)}</td><td>${n0(j.contributed)}</td></tr>`
+    + `<tr><td>現在市值</td><td>${n0(j.equity)}</td><td>${n0(j.equity_0050)}</td></tr>`
+    + `<tr><td>損益</td><td>${pc(j.pnl_pct)}</td><td>${pc(j.pnl_0050_pct)}</td></tr>`
+    + `<tr><td>最大跌幅（模擬開始以來）</td><td>${pc(j.max_drawdown_pct)}</td><td>–</td></tr></table></div>`;
+  h += `<h2>目前持股</h2>`;
+  if (!j.holdings.length) h += `<p class="muted">還沒有持股。</p>`;
+  else {
+    h += `<div class="scroll"><table><tr><th>股票</th><th>股數</th><th>買進日</th><th>成本</th><th>市值</th></tr>`;
+    for (const x of j.holdings) h += `<tr><td class="t">${esc(x.stock)} ${esc(x.name)}</td><td>${x.shares}</td><td>${esc(x.bought)}</td><td>${n0(x.cost)}</td><td>${n0(x.value)}</td></tr>`;
+    h += `</table></div><p class="muted">現金 ${n0(j.cash)} 元。市值含除權息還原。</p>`;
+  }
+  h += `<h2>每月決定</h2>`;
+  for (const d of [...j.decisions].reverse()) {
+    const top = (d.top_named || []).slice(0, 5).map(x => `${esc(x[0])} ${esc(x[2])}`).join("、");
+    h += `<div class="note"><b>${esc(d.month)}</b>：用 ${esc(d.revenue_month)} 營收，訊號日 ${esc(d.formation_day)}，`
+      + `${d.status === "done" ? `${esc(d.executed_on)} 收盤成交` : `預定 ${esc(d.entry_day)} 收盤成交`}。<br>前 5 名：${top}`
+      + (d.late_note ? `<br><span class="muted">${esc(d.late_note)}</span>` : "")
+      + ((d.trades || []).length ? "<br>" + d.trades.map(t => `${esc(t.side)} ${esc(t.stock)} ${esc(t.name)} ${t.shares} 股 @${t.price ?? "–"}（${n0(t.ntd)} 元）`).join("<br>") : "")
+      + ((d.blocked || []).length ? "<br>" + d.blocked.map(b => `<span class="muted">${esc(b.stock)}：${esc(b.why)}</span>`).join("<br>") : "")
+      + `</div>`;
+  }
+  const b = j.backtest;
+  h += `<h2>回測對照（研究，不是實際成績）</h2><div class="scroll"><table>`
+    + `<tr><td class="t">${esc(b.period)} 年化</td><td>${b.cagr_dev_pct}%</td><td class="t">0050 ${b.cagr_dev_0050_pct}%</td></tr>`
+    + `<tr><td class="t" colspan="3"><span class="muted">${esc(b.cagr_dev_note)}</span></td></tr>`
+    + `<tr><td class="t">晚到 15 日、20 日後才進場</td><td>${b.cagr_dev_delay15_pct}%、${b.cagr_dev_delay20_pct}%</td><td></td></tr>`
+    + `<tr><td class="t">拿掉最好的 5 筆和最好的一年</td><td>${b.cagr_all_without_best_pct}%</td><td class="t">0050 ${b.cagr_all_0050_pct}%（不拿掉）</td></tr>`
+    + `<tr><td class="t">最大跌幅</td><td>${b.max_drawdown_pct}%</td><td class="t">0050 ${b.max_drawdown_0050_pct}%</td></tr>`
+    + `<tr><td class="t">隨機抽 5 檔贏 0050 的比例</td><td>${b.random5_beats_0050_pct}%</td><td></td></tr>`
+    + `<tr><td class="t">2024 年以後</td><td colspan="2" class="t">${esc(b.since_2024)}</td></tr></table></div>`
+    + `<p class="muted">${esc(b.checks_note)}</p>`;
+  h += `<p class="muted">${esc(j.note)} ${esc(j.universe_note)} ${esc(j.cost_note)}</p>`;
+  document.getElementById("out").innerHTML = h;
+}).catch(e => { document.getElementById("when").textContent = "還沒有模擬紀錄，或讀取失敗：" + e; });
+</script>
+</body>
+</html>
