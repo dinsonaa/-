@@ -1,0 +1,78 @@
+{
+ "made": "2026-12-27 11:53",
+ "note": "描述：K 是事後比較的，不是事前登記的確認",
+ "cases": {
+  "前 5 名內不賣": {
+   "+0.0%": {
+    "dev_cagr": 24.0,
+    "dev_0050": 11.7,
+    "dev_final": 3029377,
+    "dev_final_0050": 1104210,
+    "hold_cagr": 52.2,
+    "sells_per_month": 4.28
+   },
+   "+0.5%": {
+    "dev_cagr": 12.1,
+    "dev_0050": 11.7,
+    "dev_final": 1282579,
+    "dev_final_0050": 1098681,
+    "hold_cagr": 37.5,
+    "sells_per_month": 4.28
+   }
+  },
+  "前 10 名內不賣": {
+   "+0.0%": {
+    "dev_cagr": 26.1,
+    "dev_0050": 11.7,
+    "dev_final": 3405328,
+    "dev_final_0050": 1104210,
+    "hold_cagr": 55.6,
+    "sells_per_month": 3.64
+   },
+   "+0.5%": {
+    "dev_cagr": 15.7,
+    "dev_0050": 11.7,
+    "dev_final": 1605270,
+    "dev_final_0050": 1098681,
+    "hold_cagr": 42.4,
+    "sells_per_month": 3.64
+   }
+  },
+  "前 20 名內不賣": {
+   "+0.0%": {
+    "dev_cagr": 19.0,
+    "dev_0050": 11.7,
+    "dev_final": 2185011,
+    "dev_final_0050": 1104210,
+    "hold_cagr": 68.4,
+    "sells_per_month": 3.04
+   },
+   "+0.5%": {
+    "dev_cagr": 10.8,
+    "dev_0050": 11.7,
+    "dev_final": 1206435,
+    "dev_final_0050": 1098681,
+    "hold_cagr": 57.3,
+    "sells_per_month": 3.04
+   }
+  },
+  "前 40 名內不賣": {
+   "+0.0%": {
+    "dev_cagr": 22.3,
+    "dev_0050": 11.7,
+    "dev_final": 2826801,
+    "dev_final_0050": 1104210,
+    "hold_cagr": 62.1,
+    "sells_per_month": 2.28
+   },
+   "+0.5%": {
+    "dev_cagr": 16.0,
+    "dev_0050": 11.7,
+    "dev_final": 1822165,
+    "dev_final_0050": 1098681,
+    "hold_cagr": 54.8,
+    "sells_per_month": 2.28
+   }
+  }
+ }
+}
