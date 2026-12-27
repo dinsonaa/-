@@ -158,7 +158,7 @@ function secI(i) {
   o += `<h3>實際紀錄（從 ${esc(L.since || "－")} 開始，每天存檔後對答案）</h3><div class="grid">
     ${card("已對答案", `${L.predictions} 筆`)}${card("方向命中率", L.direction_hit != null ? f(L.direction_hit, 1) + "%" : "資料不足", `${L.direction_n} 筆（中性不計）`)}
     ${card("落在預測區間", L.range_cover != null ? f(L.range_cover, 1) + "%" : "資料不足", "目標約 68%")}
-    ${card("模擬交易", `${L.trades} 筆`, L.trades ? `勝率 ${f(L.trade_win, 1)}%，每筆 ${sg(L.trade_avg)}，合計 ${sg(L.trade_total, 1)}` : "還沒有完成的模擬交易")}</div>`;
+    ${card("模擬交易", `${L.trades} 筆`, L.trades ? `勝率 ${f(L.trade_win, 1)}%，每筆 ${sg(L.trade_avg)}，合計 ${sg(L.trade_total, 1)}（扣成本）` : "還沒有完成的模擬交易")}</div>`;
   o += `<h3>歷史回測（今天 10 檔過去一年，含手續費、證交稅、滑價）</h3><div class="grid">
     ${card("偏多訊號隔日上漲比例", H.long_hit != null ? f(H.long_hit, 1) + "%" : "－", `${H.long_signals} 次；隨便買的上漲比例 ${f(H.base_up_rate, 1)}%`)}
     ${card("模擬交易", `${H.trades} 筆`, `每筆平均 ${sg(H.avg_net_pct)}`)}</div>` +

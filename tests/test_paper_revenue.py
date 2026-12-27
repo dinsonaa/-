@@ -181,3 +181,10 @@ class KeepLineTest(unittest.TestCase):
         R.execute_keep(st, self.dec(ids, "2026-12"), bars.get, "2026-12-28")
         self.assertEqual(sorted(st["hold"]), sorted(ids[1:6]))
         self.assertEqual(st["blocked"][0]["items"][0]["stock"], ids[0])
+
+
+class DrawdownTest(unittest.TestCase):
+    def test_new_money_does_not_hide_a_fall(self):
+        daily = [{"equity": 50000, "contributed": 50000}, {"equity": 40000, "contributed": 50000},
+                 {"equity": 43000, "contributed": 53000}]          # 跌 20% 後存 3,000，市值看起來回升
+        self.assertAlmostEqual(R.twr_drawdown(daily), -0.2, places=9)
