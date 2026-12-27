@@ -1,0 +1,32 @@
+{
+ "made": "2026-12-27 12:15",
+ "0050_tr_by_dividends": {
+  "from": "2012-01-02",
+  "to": "2023-12-29",
+  "dividends_found": 22,
+  "cagr_pct": 12.23
+ },
+ "0050_twr_research_2012_2023": 11.7,
+ "core_satellite_twr": {
+  "0%": {
+   "twr_mdd_monthly_pct": -30.4,
+   "twr_cagr": 11.7
+  },
+  "10%": {
+   "twr_mdd_monthly_pct": -28.4,
+   "twr_cagr": 13.2
+  },
+  "20%": {
+   "twr_mdd_monthly_pct": -26.8,
+   "twr_cagr": 14.6
+  },
+  "30%": {
+   "twr_mdd_monthly_pct": -25.6,
+   "twr_cagr": 15.8
+  },
+  "50%": {
+   "twr_mdd_monthly_pct": -30.9,
+   "twr_cagr": 18.1
+  }
+ }
+}
