@@ -17,7 +17,7 @@ bk, sm, r13 = r14.bk, r14.sm, r14.r13
 
 
 def tr_0050_by_dividends(a="2012-01-01", b="2023-12-31"):
-    p = pd.DataFrame(r12.fm("TaiwanStockPrice", data_id="0050", start_date="2011-12-01", end_date="2024-01-31"))
+    p = pd.DataFrame(r12.fm("TaiwanStockPrice", data_id="0050", start_date="2011-12-01", end_date="2024-02-29"))
     p["date"] = pd.to_datetime(p["date"]); c = p.drop_duplicates("date").set_index("date")["close"].astype(float).sort_index()
     dv = r12.fm("TaiwanStockDividend", data_id="0050", start_date="2011-01-01", end_date="2024-12-31")
     cash = {}
@@ -40,6 +40,7 @@ def main():
     out = {"made": time.strftime("%Y-%m-%d %H:%M")}
     try:
         out["0050_tr_by_dividends"] = tr_0050_by_dividends()
+        out["0050_tr_by_dividends_same_window_as_research"] = tr_0050_by_dividends("2012-01-13", "2024-01-12")
     except Exception as e:  # noqa: BLE001
         out["0050_tr_by_dividends"] = {"error": f"{type(e).__name__} {e}"[:200]}
     print("0050", out["0050_tr_by_dividends"], flush=True)
