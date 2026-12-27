@@ -1,0 +1,252 @@
+{
+ "made": "2026-12-27 12:07",
+ "data": {
+  "tw_first": "1999-01-05",
+  "0050_first": "2003-06-30",
+  "spy_first": "1999-01-04",
+  "vt_first": "2008-06-26",
+  "fx_first": "1983-10-03",
+  "last": "2026-12-24"
+ },
+ "check_00646": {
+  "from": "2015-12-14",
+  "actual_cagr": 13.46,
+  "proxy_cagr": 14.14
+ },
+ "results": {
+  "5 年": {
+   "100% 0050": {
+    "starts": 265,
+    "first_start": "2000-01-04",
+    "put": 227000.0,
+    "median_final": 304518,
+    "worst_final": 164618,
+    "worst_start": "2004-02-02",
+    "loses_to_0050_pct": 0.0,
+    "median_vs_0050_pct": 0.0,
+    "worst_window_mdd_pct": -66.2,
+    "start_2000_01": 241936.2041209558,
+    "start_2007_10": 250093.51326267887,
+    "base_same_starts_median": 304518,
+    "base_same_starts_worst": 164618
+   },
+   "0050 七成＋美股三成": {
+    "starts": 265,
+    "first_start": "2000-01-04",
+    "put": 227000.0,
+    "median_final": 311841,
+    "worst_final": 165235,
+    "worst_start": "2004-02-02",
+    "loses_to_0050_pct": 55.8,
+    "median_vs_0050_pct": -0.8,
+    "worst_window_mdd_pct": -54.7,
+    "start_2000_01": 239893.0719542225,
+    "start_2007_10": 254880.32627617902,
+    "base_same_starts_median": 304518,
+    "base_same_starts_worst": 164618
+   },
+   "0050 五成＋美股五成": {
+    "starts": 265,
+    "first_start": "2000-01-04",
+    "put": 227000.0,
+    "median_final": 310929,
+    "worst_final": 165100,
+    "worst_start": "2004-03-01",
+    "loses_to_0050_pct": 56.2,
+    "median_vs_0050_pct": -1.5,
+    "worst_window_mdd_pct": -51.7,
+    "start_2000_01": 237588.88225942454,
+    "start_2007_10": 257026.77600069862,
+    "base_same_starts_median": 304518,
+    "base_same_starts_worst": 164618
+   },
+   "0050 七成＋全球三成": {
+    "starts": 162,
+    "first_start": "2008-08-01",
+    "put": 227000.0,
+    "median_final": 314253,
+    "worst_final": 246076,
+    "worst_start": "2015-04-01",
+    "loses_to_0050_pct": 75.9,
+    "median_vs_0050_pct": -2.8,
+    "worst_window_mdd_pct": -41.6,
+    "start_2000_01": null,
+    "start_2007_10": null,
+    "base_same_starts_median": 318260,
+    "base_same_starts_worst": 247621
+   },
+   "0050 五成＋全球五成": {
+    "starts": 162,
+    "first_start": "2008-08-01",
+    "put": 227000.0,
+    "median_final": 310015,
+    "worst_final": 238768,
+    "worst_start": "2015-04-01",
+    "loses_to_0050_pct": 76.5,
+    "median_vs_0050_pct": -4.7,
+    "worst_window_mdd_pct": -41.5,
+    "start_2000_01": null,
+    "start_2007_10": null,
+    "base_same_starts_median": 318260,
+    "base_same_starts_worst": 247621
+   },
+   "100% 美股（參考）": {
+    "starts": 265,
+    "first_start": "2000-01-04",
+    "put": 227000.0,
+    "median_final": 316568,
+    "worst_final": 152659,
+    "worst_start": "2004-03-01",
+    "loses_to_0050_pct": 59.2,
+    "median_vs_0050_pct": -3.7,
+    "worst_window_mdd_pct": -52.6,
+    "start_2000_01": 228912.9729267221,
+    "start_2007_10": 258542.56215392845,
+    "base_same_starts_median": 304518,
+    "base_same_starts_worst": 164618
+   }
+  },
+  "10 年": {
+   "100% 0050": {
+    "starts": 205,
+    "first_start": "2000-01-04",
+    "put": 407000.0,
+    "median_final": 674441,
+    "worst_final": 517785,
+    "worst_start": "2000-07-03",
+    "loses_to_0050_pct": 0.0,
+    "median_vs_0050_pct": 0.0,
+    "worst_window_mdd_pct": -66.2,
+    "start_2000_01": 588249.4551668108,
+    "start_2007_10": 672993.5318944077,
+    "base_same_starts_median": 674441,
+    "base_same_starts_worst": 517785
+   },
+   "0050 七成＋美股三成": {
+    "starts": 205,
+    "first_start": "2000-01-04",
+    "put": 407000.0,
+    "median_final": 710685,
+    "worst_final": 477334,
+    "worst_start": "2000-07-03",
+    "loses_to_0050_pct": 47.3,
+    "median_vs_0050_pct": 0.7,
+    "worst_window_mdd_pct": -54.7,
+    "start_2000_01": 531524.2581582413,
+    "start_2007_10": 700268.5157506659,
+    "base_same_starts_median": 674441,
+    "base_same_starts_worst": 517785
+   },
+   "0050 五成＋美股五成": {
+    "starts": 205,
+    "first_start": "2000-01-04",
+    "put": 407000.0,
+    "median_final": 730766,
+    "worst_final": 449345,
+    "worst_start": "2000-07-03",
+    "loses_to_0050_pct": 47.3,
+    "median_vs_0050_pct": 1.0,
+    "worst_window_mdd_pct": -51.7,
+    "start_2000_01": 493237.3033899645,
+    "start_2007_10": 715466.1971428874,
+    "base_same_starts_median": 674441,
+    "base_same_starts_worst": 517785
+   },
+   "0050 七成＋全球三成": {
+    "starts": 102,
+    "first_start": "2008-08-01",
+    "put": 407000.0,
+    "median_final": 810858,
+    "worst_final": 557518,
+    "worst_start": "2010-04-01",
+    "loses_to_0050_pct": 98.0,
+    "median_vs_0050_pct": -7.5,
+    "worst_window_mdd_pct": -41.6,
+    "start_2000_01": null,
+    "start_2007_10": null,
+    "base_same_starts_median": 871510,
+    "base_same_starts_worst": 581790
+   },
+   "0050 五成＋全球五成": {
+    "starts": 102,
+    "first_start": "2008-08-01",
+    "put": 407000.0,
+    "median_final": 762115,
+    "worst_final": 540999,
+    "worst_start": "2010-04-01",
+    "loses_to_0050_pct": 98.0,
+    "median_vs_0050_pct": -12.3,
+    "worst_window_mdd_pct": -41.5,
+    "start_2000_01": null,
+    "start_2007_10": null,
+    "base_same_starts_median": 871510,
+    "base_same_starts_worst": 581790
+   },
+   "100% 美股（參考）": {
+    "starts": 205,
+    "first_start": "2000-01-04",
+    "put": 407000.0,
+    "median_final": 754733,
+    "worst_final": 377159,
+    "worst_start": "2000-07-03",
+    "loses_to_0050_pct": 49.3,
+    "median_vs_0050_pct": 0.5,
+    "worst_window_mdd_pct": -52.6,
+    "start_2000_01": 397957.0147428795,
+    "start_2007_10": 741330.8005813619,
+    "base_same_starts_median": 674441,
+    "base_same_starts_worst": 517785
+   }
+  }
+ },
+ "full_period_mdd": {
+  "100% 0050": {
+   "from": "2000-01-03",
+   "mdd_pct": -66.2,
+   "mdd_0050_same_period_pct": -66.2,
+   "final": 8612107,
+   "final_0050": 8612107,
+   "put": 1019000.0
+  },
+  "0050 七成＋美股三成": {
+   "from": "2000-01-03",
+   "mdd_pct": -54.7,
+   "mdd_0050_same_period_pct": -66.2,
+   "final": 7787140,
+   "final_0050": 8612107,
+   "put": 1019000.0
+  },
+  "0050 五成＋美股五成": {
+   "from": "2000-01-03",
+   "mdd_pct": -51.7,
+   "mdd_0050_same_period_pct": -66.2,
+   "final": 7185326,
+   "final_0050": 8612107,
+   "put": 1019000.0
+  },
+  "0050 七成＋全球三成": {
+   "from": "2008-07-26",
+   "mdd_pct": -41.6,
+   "mdd_0050_same_period_pct": -41.9,
+   "final": 3575365,
+   "final_0050": 4396239,
+   "put": 710000.0
+  },
+  "0050 五成＋全球五成": {
+   "from": "2008-07-26",
+   "mdd_pct": -41.5,
+   "mdd_0050_same_period_pct": -41.9,
+   "final": 3094683,
+   "final_0050": 4396239,
+   "put": 710000.0
+  },
+  "100% 美股（參考）": {
+   "from": "2000-01-03",
+   "mdd_pct": -52.6,
+   "mdd_0050_same_period_pct": -66.2,
+   "final": 5609159,
+   "final_0050": 8612107,
+   "put": 1019000.0
+  }
+ }
+}
