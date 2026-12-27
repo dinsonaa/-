@@ -1,0 +1,91 @@
+{
+ "made": "2026-12-27 11:36",
+ "dev_months": 144,
+ "placebo": {
+  "real_cagr": 29.8,
+  "placebo_p5": 2.3,
+  "placebo_median": 9.5,
+  "placebo_p75": 13.1,
+  "placebo_p95": 19.4,
+  "placebo_max": 28.8,
+  "share_of_placebo_at_or_above_real": 0.0,
+  "reverse_cagr": -0.8,
+  "stale_12m_cagr": 1.8,
+  "dev_0050_cagr": 11.7,
+  "checks": {
+   "1_real_above_p95": true,
+   "2_reverse_below_median": true,
+   "3_stale_not_above_p75": true
+  }
+ },
+ "odd_lot_slippage": {
+  "+0.0%": {
+   "dev_cagr": 29.8,
+   "final": 2594360,
+   "final_0050": 1104210
+  },
+  "+0.3%": {
+   "dev_cagr": 29.8,
+   "final": 1528612,
+   "final_0050": 1100893
+  },
+  "+0.5%": {
+   "dev_cagr": 29.9,
+   "final": 1098319,
+   "final_0050": 1098681
+  },
+  "+1.0%": {
+   "dev_cagr": 29.9,
+   "final": 518271,
+   "final_0050": 1093153
+  }
+ },
+ "core_satellite": {
+  "0%": {
+   "dev_final": 1104210,
+   "dev_put": 479000.0,
+   "dev_mdd_pct": -28.4,
+   "roll5_loses_to_0050_pct": 0.0,
+   "roll5_worst_vs_0050_pct": 0.0,
+   "roll5_median_vs_0050_pct": 0.0
+  },
+  "10%": {
+   "dev_final": 1249803,
+   "dev_put": 479000.0,
+   "dev_mdd_pct": -26.7,
+   "roll5_loses_to_0050_pct": 2.4,
+   "roll5_worst_vs_0050_pct": -0.0,
+   "roll5_median_vs_0050_pct": 5.5
+  },
+  "20%": {
+   "dev_final": 1399963,
+   "dev_put": 479000.0,
+   "dev_mdd_pct": -25.3,
+   "roll5_loses_to_0050_pct": 1.2,
+   "roll5_worst_vs_0050_pct": -0.1,
+   "roll5_median_vs_0050_pct": 11.2
+  },
+  "30%": {
+   "dev_final": 1545897,
+   "dev_put": 479000.0,
+   "dev_mdd_pct": -24.3,
+   "roll5_loses_to_0050_pct": 0.0,
+   "roll5_worst_vs_0050_pct": 0.3,
+   "roll5_median_vs_0050_pct": 16.7
+  },
+  "50%": {
+   "dev_final": 1847403,
+   "dev_put": 479000.0,
+   "dev_mdd_pct": -29.5,
+   "roll5_loses_to_0050_pct": 0.0,
+   "roll5_worst_vs_0050_pct": 0.5,
+   "roll5_median_vs_0050_pct": 27.8
+  }
+ },
+ "months_needed": {
+  "monthly_diff_mean_pct": 1.69,
+  "monthly_diff_sd_pct": 9.25,
+  "months_for_t2_if_backtest_true": 120,
+  "months_for_t2_if_half": 480
+ }
+}
