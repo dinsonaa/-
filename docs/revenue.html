@@ -71,6 +71,22 @@ fetch("data/paper/revenue/summary.json?t=" + Date.now()).then(r => r.json()).the
     + `<p class="muted">${esc(b.checks_note)}</p>`;
   h += `<p class="muted">${esc(j.note)} ${esc(j.universe_note)} ${esc(j.cost_note)}</p>`;
   document.getElementById("out").innerHTML = h;
+  fetch("data/paper/revenue/summary_keep40.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).then(k => {
+    if (!k) return;
+    let g = `<h2>第二條線：前 40 名內不賣</h2><p>${esc(k.label)}</p>`
+      + `<div class="scroll"><table><tr><th>項目</th><th>這條線</th><th>同樣的錢買 0050</th></tr>`
+      + `<tr><td>投入</td><td>${n0(k.contributed)}</td><td>${n0(k.contributed)}</td></tr>`
+      + `<tr><td>現在市值</td><td>${n0(k.equity)}</td><td>${n0(k.equity_0050)}</td></tr>`
+      + `<tr><td>損益</td><td>${pc(k.pnl_pct)}</td><td>${pc(k.pnl_0050_pct)}</td></tr></table></div>`;
+    if (k.holdings.length) {
+      g += `<div class="scroll"><table><tr><th>股票</th><th>股數</th><th>買進日</th><th>成本</th><th>市值</th></tr>`;
+      for (const x of k.holdings) g += `<tr><td class="t">${esc(x.stock)} ${esc(x.name)}</td><td>${x.shares}</td><td>${esc(x.bought)}</td><td>${n0(x.cost)}</td><td>${n0(x.value)}</td></tr>`;
+      g += `</table></div>`;
+    } else g += `<p class="muted">還沒有持股（和原本那條同一天開始）。</p>`;
+    if ((k.trades || []).length) g += `<div class="note">` + k.trades.slice(-10).map(t => `${esc(t.day)} ${esc(t.side)} ${esc(t.stock)} ${esc(t.name)} ${t.shares} 股 @${t.price ?? "–"}（${n0(t.ntd)} 元）`).join("<br>") + `</div>`;
+    g += `<p class="muted">${esc(k.rule)}</p><p class="muted">${esc(k.backtest)}</p>`;
+    document.getElementById("out").insertAdjacentHTML("beforeend", g);
+  }).catch(() => {});
 }).catch(e => { document.getElementById("when").textContent = "還沒有模擬紀錄，或讀取失敗：" + e; });
 </script>
 </body>
