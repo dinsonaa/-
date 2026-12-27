@@ -38,6 +38,8 @@ def sim_path(steps, er, n=5, start=0, length=None, cash0=None, monthly=None):
         add = c0 if k == 0 else mo
         cash += add
         e_val += add - sm.fee(add) - add * sm.SLIP
+        v_pre = sum(hold.values()) + cash          # 換股前（已加這個月的新錢）：報酬要扣到這次的交易成本
+        e_pre = e_val
         picks = st["rank"][:n]
         dr = st["day_r"]
         for s in [s for s in hold if s not in picks]:
@@ -60,12 +62,12 @@ def sim_path(steps, er, n=5, start=0, length=None, cash0=None, monthly=None):
                     continue
                 cash -= sh * p * (1 + sm.SLIP) + sm.fee(sh * p)
                 hold[s] = hold.get(s, 0.0) + sh * p
-        v0 = sum(hold.values()) + cash
         for s in hold:
             hold[s] *= 1 + float(st["hr"].get(s, 0.0))
         e_val *= 1 + er[j]
-        if v0 > 0:
-            ret.append((str(st["ent"].date()), (sum(hold.values()) + cash) / v0 - 1, er[j]))
+        if v_pre > 0:
+            # 第 13 輪 small.py、break.py 的時間加權報酬是用換股「後」的市值當分母，沒扣到交易成本；這裡改成換股前
+            ret.append((str(st["ent"].date()), (sum(hold.values()) + cash) / v_pre - 1, e_val / e_pre - 1 if e_pre > 0 else er[j]))
         path.append((str(st["ent"].date()), sum(hold.values()) + cash, e_val))
         k += 1
     return {"final": sum(hold.values()) + cash, "etf": e_val, "ret": ret, "path": path}
@@ -114,6 +116,27 @@ def main():
                       "checks": {"1_real_above_p95": real > p95, "2_reverse_below_median": rev_c < p50,
                                  "3_stale_not_above_p75": stale_c <= p75}}
     print("安慰劑", json.dumps(out["placebo"], ensure_ascii=False), flush=True)
+
+    # 更正第 13 輪的時間加權年化（扣交易成本）
+    out["r13_corrected"] = {}
+    for name, day in (("10 日後（原本）", 10), ("15 日後", 15), ("20 日後", 20)):
+        f2 = bk.fdates_after(R.index[R.index >= "2012-01-01"], day)
+        st2 = steps if day == 10 else bk.prep2(R, C, M, r12.sur_signal(u, f2), f2)
+        er2 = er if day == 10 else bk.er_for(st2, R, etf_r)
+        o = sim_path(st2, er2)
+        rs = pd.DataFrame(o["ret"], columns=["d", "p", "e"]); rs["y"] = rs["d"].str[:4]
+        yr = rs.groupby("y")["p"].apply(lambda g: (1 + g).prod() - 1)
+        by = yr.idxmax()
+        dl = sum(1 for x in o["ret"] if x[0] <= DEV_END)
+        od = sim_path(st2, er2, length=dl)
+        out["r13_corrected"][name] = {"dev_cagr": dev_cagr(o), "dev_0050_cagr": bk.cagr(x[2] for x in o["ret"] if x[0] <= DEV_END),
+                                      "dev_final": round(od["final"]), "dev_final_0050": round(od["etf"]),
+                                      "all_cagr": bk.cagr(rs["p"]), "all_0050_cagr": bk.cagr(rs["e"]),
+                                      "best_year": by, "all_without_best_year_cagr": bk.cagr(rs[rs["y"] != by]["p"]),
+                                      "hold_cagr": bk.cagr(x[1] for x in o["ret"] if x[0] > DEV_END),
+                                      "hold_0050_cagr": bk.cagr(x[2] for x in o["ret"] if x[0] > DEV_END),
+                                      "mdd_all": mdd(np.cumprod(1 + rs["p"].values)), "mdd_0050_all": mdd(np.cumprod(1 + rs["e"].values))}
+        print(name, json.dumps(out["r13_corrected"][name], ensure_ascii=False), flush=True)
 
     # 零股滑價（描述）
     base_slip = sm.SLIP
