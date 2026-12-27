@@ -1,16 +1,16 @@
 {
- "made": "2026-12-27 11:36",
+ "made": "2026-12-27 11:40",
  "dev_months": 144,
  "placebo": {
-  "real_cagr": 29.8,
-  "placebo_p5": 2.3,
-  "placebo_median": 9.5,
-  "placebo_p75": 13.1,
-  "placebo_p95": 19.4,
-  "placebo_max": 28.8,
+  "real_cagr": 22.5,
+  "placebo_p5": -4.2,
+  "placebo_median": 2.5,
+  "placebo_p75": 5.8,
+  "placebo_p95": 11.7,
+  "placebo_max": 20.5,
   "share_of_placebo_at_or_above_real": 0.0,
-  "reverse_cagr": -0.8,
-  "stale_12m_cagr": 1.8,
+  "reverse_cagr": -6.1,
+  "stale_12m_cagr": -4.0,
   "dev_0050_cagr": 11.7,
   "checks": {
    "1_real_above_p95": true,
@@ -18,24 +18,68 @@
    "3_stale_not_above_p75": true
   }
  },
+ "r13_corrected": {
+  "10 日後（原本）": {
+   "dev_cagr": 22.5,
+   "dev_0050_cagr": 11.7,
+   "dev_final": 2594360,
+   "dev_final_0050": 1104210,
+   "all_cagr": 28.1,
+   "all_0050_cagr": 17.3,
+   "best_year": "2020",
+   "all_without_best_year_cagr": 22.7,
+   "hold_cagr": 54.4,
+   "hold_0050_cagr": 43.4,
+   "mdd_all": -44.0,
+   "mdd_0050_all": -30.4
+  },
+  "15 日後": {
+   "dev_cagr": 18.1,
+   "dev_0050_cagr": 11.6,
+   "dev_final": 1901414,
+   "dev_final_0050": 1084152,
+   "all_cagr": 21.7,
+   "all_0050_cagr": 17.3,
+   "best_year": "2025",
+   "all_without_best_year_cagr": 18.1,
+   "hold_cagr": 37.6,
+   "hold_0050_cagr": 44.2,
+   "mdd_all": -45.0,
+   "mdd_0050_all": -30.2
+  },
+  "20 日後": {
+   "dev_cagr": 22.0,
+   "dev_0050_cagr": 11.8,
+   "dev_final": 2940576,
+   "dev_final_0050": 1135554,
+   "all_cagr": 28.3,
+   "all_0050_cagr": 17.1,
+   "best_year": "2020",
+   "all_without_best_year_cagr": 21.4,
+   "hold_cagr": 58.2,
+   "hold_0050_cagr": 41.7,
+   "mdd_all": -45.9,
+   "mdd_0050_all": -30.4
+  }
+ },
  "odd_lot_slippage": {
   "+0.0%": {
-   "dev_cagr": 29.8,
+   "dev_cagr": 22.5,
    "final": 2594360,
    "final_0050": 1104210
   },
   "+0.3%": {
-   "dev_cagr": 29.8,
+   "dev_cagr": 15.2,
    "final": 1528612,
    "final_0050": 1100893
   },
   "+0.5%": {
-   "dev_cagr": 29.9,
+   "dev_cagr": 10.7,
    "final": 1098319,
    "final_0050": 1098681
   },
   "+1.0%": {
-   "dev_cagr": 29.9,
+   "dev_cagr": 0.1,
    "final": 518271,
    "final_0050": 1093153
   }
@@ -83,9 +127,9 @@
   }
  },
  "months_needed": {
-  "monthly_diff_mean_pct": 1.69,
-  "monthly_diff_sd_pct": 9.25,
-  "months_for_t2_if_backtest_true": 120,
-  "months_for_t2_if_half": 480
+  "monthly_diff_mean_pct": 1.19,
+  "monthly_diff_sd_pct": 9.21,
+  "months_for_t2_if_backtest_true": 240,
+  "months_for_t2_if_half": 957
  }
 }
