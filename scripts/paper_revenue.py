@@ -335,12 +335,23 @@ def update_marks(st: dict, upto: dt.date) -> None:
     st["last_mark"] = last
 
 
+def twr_drawdown(daily: list[dict]) -> float:
+    """最大跌幅用時間加權：每月存入的錢不算成賺的，不然跌幅會被新錢蓋掉。"""
+    nav, peak, dd, prev = 1.0, 1.0, 0.0, None
+    for x in daily:
+        if prev is not None:
+            base = prev["equity"] + (x["contributed"] - prev["contributed"])
+            if base > 0:
+                nav *= x["equity"] / base
+                peak = max(peak, nav)
+                dd = min(dd, nav / peak - 1)
+        prev = x
+    return dd
+
+
 def summarize(st: dict) -> dict:
     eq, ev = equity(st), st["etf"]["value"]
-    dd, peak = 0.0, 0.0
-    for x in st["daily"]:
-        peak = max(peak, x["equity"])
-        dd = min(dd, x["equity"] / peak - 1 if peak else 0)
+    dd = twr_drawdown(st["daily"])
     return {"generated_at": dt.datetime.now(TZ).isoformat(timespec="seconds"),
             "label": "模擬交易：月營收意外最高的 5 檔（5 萬元起、每月加 3,000 元、零股）",
             "note": "紙上交易，沒有真的下單。決定在訊號日收盤後寫下（commit 時間就是證明），下一個交易日收盤成交。",
@@ -442,10 +453,7 @@ def execute_keep(st: dict, dec: dict, bar_of, day: str) -> dict:
 
 def summarize_keep(st: dict) -> dict:
     eq, ev = equity(st), st["etf"]["value"]
-    dd, peak = 0.0, 0.0
-    for x in st["daily"]:
-        peak = max(peak, x["equity"])
-        dd = min(dd, x["equity"] / peak - 1 if peak else 0)
+    dd = twr_drawdown(st["daily"])
     return {"generated_at": dt.datetime.now(TZ).isoformat(timespec="seconds"), "label": KEEP_LABEL, "rule": KEEP_RULE,
             "backtest": KEEP_BACKTEST, "last_mark": st["last_mark"], "contributed": round(st["contributed"]),
             "equity": round(eq), "equity_0050": round(ev), "cash": round(st["cash"]),
