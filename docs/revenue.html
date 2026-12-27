@@ -61,10 +61,13 @@ fetch("data/paper/revenue/summary.json?t=" + Date.now()).then(r => r.json()).the
     + `<tr><td class="t">${esc(b.period)} 年化</td><td>${b.cagr_dev_pct}%</td><td class="t">0050 ${b.cagr_dev_0050_pct}%</td></tr>`
     + `<tr><td class="t" colspan="3"><span class="muted">${esc(b.cagr_dev_note)}</span></td></tr>`
     + `<tr><td class="t">晚到 15 日、20 日後才進場</td><td>${b.cagr_dev_delay15_pct}%、${b.cagr_dev_delay20_pct}%</td><td></td></tr>`
-    + `<tr><td class="t">拿掉最好的 5 筆和最好的一年</td><td>${b.cagr_all_without_best_pct}%</td><td class="t">0050 ${b.cagr_all_0050_pct}%（不拿掉）</td></tr>`
+    + `<tr><td class="t">拿掉最好的一年</td><td>${b.cagr_all_without_best_pct}%</td><td class="t">0050 ${b.cagr_all_0050_pct}%（不拿掉）</td></tr>`
     + `<tr><td class="t">最大跌幅</td><td>${b.max_drawdown_pct}%</td><td class="t">0050 ${b.max_drawdown_0050_pct}%</td></tr>`
     + `<tr><td class="t">隨機抽 5 檔贏 0050 的比例</td><td>${b.random5_beats_0050_pct}%</td><td></td></tr>`
-    + `<tr><td class="t">2024 年以後</td><td colspan="2" class="t">${esc(b.since_2024)}</td></tr></table></div>`
+    + `<tr><td class="t">2024 年以後</td><td colspan="2" class="t">${esc(b.since_2024)}</td></tr>`
+    + (b.placebo ? `<tr><td class="t">隨機選股對照</td><td colspan="2" class="t">${esc(b.placebo)}</td></tr>` : "")
+    + (b.cost_sensitivity ? `<tr><td class="t">交易成本</td><td colspan="2" class="t">${esc(b.cost_sensitivity)}</td></tr>` : "")
+    + `</table></div>`
     + `<p class="muted">${esc(b.checks_note)}</p>`;
   h += `<p class="muted">${esc(j.note)} ${esc(j.universe_note)} ${esc(j.cost_note)}</p>`;
   document.getElementById("out").innerHTML = h;

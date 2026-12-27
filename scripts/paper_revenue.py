@@ -43,19 +43,21 @@ UP, DOWN = 0.095, -0.095
 GAP = float(os.environ.get("REV_GAP", 18))   # 每次向 FinMind 要資料至少隔幾秒，留額度給看板自己的排程
 
 BACKTEST = {
-    "period": "2012/1～2023/12（2024 以後在研究裡已經看過一次，另列）",
-    "rule_note": "研究分支 research/r13 的 small.py、break.py；成本、零股、最低手續費都算",
-    "cagr_dev_pct": 29.8, "cagr_dev_0050_pct": 11.7,
-    "cagr_dev_note": "已算漲停買不到、跌停賣不掉（時間加權年化）",
-    "cagr_dev_delay15_pct": 25.5, "cagr_dev_delay20_pct": 29.5,
-    "cagr_all_without_best_pct": 25.4, "cagr_all_0050_pct": 17.3,
-    "cagr_all_without_best_note": "2012/1～2026/12 拿掉貢獻最大的 5 個股票×月份和最好的 2020 年",
-    "max_drawdown_pct": -42.6, "max_drawdown_0050_pct": -30.4, "max_drawdown_note": "沒算漲跌停的版本",
+    "period": "2012/1～2023/12（2024 以後在研究裡已經看過，另列）",
+    "rule_note": "研究分支 research/r14/results.json（r13_corrected）；成本、零股、最低手續費、漲停買不到、跌停賣不掉都算",
+    "cagr_dev_pct": 22.5, "cagr_dev_0050_pct": 11.7,
+    "cagr_dev_note": "扣交易成本後的時間加權年化（12/27 更正：之前頁面上的 29.8% 漏扣了換股成本）",
+    "cagr_dev_delay15_pct": 18.1, "cagr_dev_delay20_pct": 22.0,
+    "cagr_all_without_best_pct": 22.7, "cagr_all_0050_pct": 17.3,
+    "cagr_all_without_best_note": "2012/1～2026/12 拿掉最好的 2020 年",
+    "max_drawdown_pct": -44.0, "max_drawdown_0050_pct": -30.4, "max_drawdown_note": "2012～2026，時間加權",
     "random5_beats_0050_pct": 77.0,
-    "since_2024": "2024 年 +14.0%（0050 +51.7%）；2024/1～2026/12 時間加權年化 63.7%（0050 43.4%）",
-    "checks_note": "已做：晚幾天進場、漲跌停買賣不到、資料時間、拿掉最好的幾筆和最好的一年，都還贏 0050。"
-                   "還沒辦法確認：FinMind 的月營收是不是第一次公布的數字（公司事後更正的話會用到更正後的）。"
-                   "模擬成績累積幾個月之前，不要用真錢。",
+    "placebo": "同一套流程隨機選 5 檔 500 次：中位數年化 2.5%，最好的一次 20.5%，都比不上 22.5%",
+    "cost_sensitivity": "成本是最大的弱點：買賣每邊再多 0.3% 年化剩 15.2%，多 0.5% 剩 10.7%（和 0050 差不多），多 1% 剩 0.1%",
+    "since_2024": "2024/1～2026/12 時間加權年化 54.4%（0050 43.4%）",
+    "checks_note": "已做：安慰劑、反向、舊訊號、晚幾天進場、漲跌停、拿掉最好的一年，都還贏 0050。"
+                   "還沒辦法確認：FinMind 的月營收是不是第一次公布的數字；零股實際成交的成本。"
+                   "照回測的波動，要很多年的模擬紀錄才能在統計上證明它比 0050 好；前幾個月主要是看成交和成本跟回測對不對得上。",
 }
 
 _last = [0.0]
