@@ -142,3 +142,42 @@ class FormationTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KeepLineTest(unittest.TestCase):
+    """第二條線：前 40 名內不賣。"""
+    def dec(self, ids, month="2027-01"):
+        return {"month": month, "rank": [[s, 1.0] for s in ids], "top": [[s, 1.0] for s in ids[:10]],
+                "top_named": [[s, 1.0, "n" + s] for s in ids[:10]]}
+
+    def test_keeps_inside_top40_and_refills(self):
+        st = R.new_state(); st.pop("decisions"); st.update({"done_months": [], "trades": []})
+        ids = [f"{1000 + i}" for i in range(60)]
+        bars = {s: bar(100.0, 0) for s in ids}
+        R.execute_keep(st, self.dec(ids, "2026-12"), bars.get, "2026-12-28")
+        self.assertEqual(sorted(st["hold"]), ids[:5])
+        # 下個月：原本前 5 名掉到第 6～45 名，前 40 名內的不賣；掉到第 41 名以後的賣掉，從最前面補
+        new_order = ids[10:50] + ids[0:5] + ids[50:]      # 原本 5 檔在第 41～45 名 → 賣
+        R.execute_keep(st, self.dec(new_order), bars.get, "2027-01-12")
+        self.assertEqual(sorted(st["hold"]), sorted(ids[10:15]))
+        self.assertEqual(st["done_months"], ["2026-12", "2027-01"])
+        self.assertEqual(st["contributed"], 53000)
+
+    def test_no_sell_inside_top40(self):
+        st = R.new_state(); st.pop("decisions"); st.update({"done_months": [], "trades": []})
+        ids = [f"{2000 + i}" for i in range(60)]
+        bars = {s: bar(100.0, 0) for s in ids}
+        R.execute_keep(st, self.dec(ids, "2026-12"), bars.get, "2026-12-28")
+        order = ids[5:40] + ids[:5] + ids[40:]          # 原本 5 檔掉到第 36～40 名，還在前 40 名
+        R.execute_keep(st, self.dec(order), bars.get, "2027-01-12")
+        self.assertEqual(sorted(st["hold"]), ids[:5])
+        self.assertFalse([t for t in st["trades"] if t["side"] == "賣"])
+
+    def test_limit_up_skips_to_next(self):
+        st = R.new_state(); st.pop("decisions"); st.update({"done_months": [], "trades": []})
+        ids = [f"{3000 + i}" for i in range(60)]
+        bars = {s: bar(100.0, 0) for s in ids}
+        bars[ids[0]] = bar(110.0, 10.0)                  # 第一名漲停：換第 6 名
+        R.execute_keep(st, self.dec(ids, "2026-12"), bars.get, "2026-12-28")
+        self.assertEqual(sorted(st["hold"]), sorted(ids[1:6]))
+        self.assertEqual(st["blocked"][0]["items"][0]["stock"], ids[0])

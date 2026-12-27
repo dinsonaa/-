@@ -245,12 +245,18 @@ def equity(st: dict) -> float:
 
 
 # ---------------------------------------------------------------- 連網的部分
+_bars_cache: dict[tuple[str, str], list[dict]] = {}
+
+
 def bars_since(code: str, start: str) -> list[dict]:
+    if (code, start) in _bars_cache:      # 同一次執行裡兩條模擬線共用，省 FinMind 次數
+        return _bars_cache[(code, start)]
     wait = GAP - (time.time() - _last[0])
     if wait > 0:
         time.sleep(wait)
     _last[0] = time.time()
-    return P.etf_bars(code, start)
+    _bars_cache[(code, start)] = P.etf_bars(code, start)
+    return _bars_cache[(code, start)]
 
 
 def decide(fd: dt.date, entry_day: dt.date, held: list[str]) -> dict:
@@ -294,6 +300,7 @@ def decide(fd: dt.date, entry_day: dt.date, held: list[str]) -> dict:
             "decided_at": dt.datetime.now(TZ).isoformat(timespec="seconds"), "candidates": len(ids),
             "universe": min(len(liq), TOP_UNIV), "with_signal": len(top), "failed": fail,
             "top": [[s, round(v, 3)] for s, v in top[:10]],
+            "rank": [[s, round(v, 3)] for s, v in top],          # 全部排名（第二條模擬線「前 40 名內不賣」要用）
             "top_named": [[s, round(v, 3), names.get(s, "")] for s, v in top[:10]], "status": "pending"}
 
 
@@ -349,6 +356,138 @@ def summarize(st: dict) -> dict:
             "decisions": st["decisions"][-6:], "decide_errors": st.get("decide_tries", {}), "backtest": BACKTEST}
 
 
+# ---------------------------------------------------------------- 第二條線：前 40 名內不賣（2026-12-27 寫下，12/28 收盤和原本那條同一天開始）
+KEEP_K = 40
+KEEP_LABEL = "模擬交易第二條線：月營收意外 5 檔，持股只要還在前 40 名就不賣（換股比較少）"
+KEEP_RULE = ("規則（2026-12-27 寫下、之後不改）：每月同一份排名、同一天收盤成交。持股掉出前 40 名才賣（跌停賣不掉）；"
+             "空出來的位置從排名最前面、還沒持有的依序補到 5 檔，當天漲停或沒成交的跳過換下一名；"
+             "沒有空位時，新錢買在市值最小的那檔。錢、成本、0050 對照都和原本那條一樣。")
+KEEP_BACKTEST = ("回測（描述，不是事前登記的確認）：2012～2023 扣成本後年化 22.3%（0050 11.7%），"
+                 "買賣每邊多 0.5% 成本時 16.0%；每月平均賣 2.3 檔（原本 4.3 檔）。門檻 40 是看過舊資料後挑的，所以要看之後的實際紀錄。")
+
+
+def read_keep() -> dict:
+    p = OUT / "state_keep40.json"
+    if p.exists():
+        return json.loads(p.read_text(encoding="utf-8"))
+    st = new_state()
+    st.pop("decisions", None)
+    st.update({"rule": KEEP_RULE, "done_months": [], "trades": []})
+    return st
+
+
+def execute_keep(st: dict, dec: dict, bar_of, day: str) -> dict:
+    """bar_of(代號) 回傳當天的 bar 或 None（需要時才抓）。"""
+    first = st["contributed"] == 0
+    add = START_CASH if first else MONTHLY
+    st["cash"] += add
+    st["contributed"] += add
+    st["etf"]["value"] += add - fee(add) - add * SLIP
+    ranked = [s for s, _ in (dec.get("rank") or dec["top"])]
+    keep = set(ranked[:KEEP_K])
+    names = {x[0]: x[2] for x in dec.get("top_named", [])}
+    trades, blocked = [], []
+    for s in [s for s in st["hold"] if s not in keep]:
+        b = bar_of(s)
+        if b and day_ret(b) <= DOWN:
+            blocked.append({"stock": s, "why": "跌停賣不掉，下個月再賣"})
+            continue
+        h = st["hold"].pop(s)
+        got = h["value"] * (1 - SLIP - TAX) - fee(h["value"])
+        st["cash"] += got
+        trades.append({"day": day, "side": "賣", "stock": s, "name": h.get("name", ""), "shares": h["shares"],
+                       "price": b["raw_close"] if b else None, "ntd": round(got)})
+    need = N_PICK - len(st["hold"])
+    new, bars = [], {}
+    for s in ranked:
+        if len(new) >= need:
+            break
+        if s in st["hold"]:
+            continue
+        b = bar_of(s)
+        if not b:
+            blocked.append({"stock": s, "why": "當天沒有成交資料，換下一名"})
+            continue
+        if day_ret(b) >= UP:
+            blocked.append({"stock": s, "why": "漲停買不到，換下一名"})
+            continue
+        new.append(s)
+        bars[s] = b
+    targets = new if new else ([min(st["hold"], key=lambda k: st["hold"][k]["value"])] if st["hold"] else [])
+    if targets:
+        each = st["cash"] / len(targets)
+        for s in targets:
+            b = bars.get(s) or bar_of(s)
+            if not b:
+                continue
+            p = b["raw_close"]
+            sh = int(each / (p * (1 + SLIP) * (1 + FEE)))
+            while sh > 0 and sh * p * (1 + SLIP) + fee(sh * p) > each:
+                sh -= 1
+            if sh <= 0:
+                blocked.append({"stock": s, "why": "錢不夠買一股"})
+                continue
+            pay = sh * p * (1 + SLIP) + fee(sh * p)
+            st["cash"] -= pay
+            h = st["hold"].setdefault(s, {"shares": 0, "value": 0.0, "cost": 0.0, "bought": day, "name": names.get(s, "")})
+            h["shares"] += sh
+            h["value"] += sh * p
+            h["cost"] += pay
+            trades.append({"day": day, "side": "買", "stock": s, "name": h["name"], "shares": sh, "price": p, "ntd": round(pay)})
+    st["done_months"].append(dec["month"])
+    st["trades"] = (st["trades"] + trades)[-200:]
+    st.setdefault("blocked", []).append({"month": dec["month"], "day": day, "items": blocked})
+    return st
+
+
+def summarize_keep(st: dict) -> dict:
+    eq, ev = equity(st), st["etf"]["value"]
+    dd, peak = 0.0, 0.0
+    for x in st["daily"]:
+        peak = max(peak, x["equity"])
+        dd = min(dd, x["equity"] / peak - 1 if peak else 0)
+    return {"generated_at": dt.datetime.now(TZ).isoformat(timespec="seconds"), "label": KEEP_LABEL, "rule": KEEP_RULE,
+            "backtest": KEEP_BACKTEST, "last_mark": st["last_mark"], "contributed": round(st["contributed"]),
+            "equity": round(eq), "equity_0050": round(ev), "cash": round(st["cash"]),
+            "pnl_pct": round((eq / st["contributed"] - 1) * 100, 2) if st["contributed"] else None,
+            "pnl_0050_pct": round((ev / st["contributed"] - 1) * 100, 2) if st["contributed"] else None,
+            "max_drawdown_pct": round(dd * 100, 2),
+            "holdings": [{"stock": s, "name": h.get("name", ""), "shares": h["shares"], "bought": h["bought"],
+                          "cost": round(h["cost"]), "value": round(h["value"])} for s, h in st["hold"].items()],
+            "trades": st["trades"][-30:], "blocked": st.get("blocked", [])[-6:]}
+
+
+def run_keep(today: dt.date, main_st: dict, dry: bool) -> None:
+    st = read_keep()
+    if st["last_mark"]:
+        update_marks(st, today)
+    if cal.is_trading_day(today):
+        start = (today - dt.timedelta(days=10)).isoformat()
+
+        def bar_of(code: str) -> dict | None:
+            bs = [b for b in bars_since(code, start) if b["date"] == today.isoformat()]
+            return bs[0] if bs else None
+
+        for dec in main_st["decisions"]:
+            if dec["month"] in st["done_months"] or dec["entry_day"] > today.isoformat():
+                continue
+            if dec["month"] < "2026-12":
+                continue
+            if not bar_of("0050"):
+                print("第二條線：今天還沒有收盤資料，晚點再試", flush=True)
+                break
+            execute_keep(st, dec, bar_of, today.isoformat())
+            st["last_mark"] = today.isoformat()
+    if st["last_mark"] and (not st["daily"] or st["daily"][-1]["date"] != st["last_mark"]):
+        st["daily"].append({"date": st["last_mark"], "equity": round(equity(st), 1),
+                            "equity_0050": round(st["etf"]["value"], 1), "contributed": st["contributed"]})
+    if dry:
+        print("第二條線：", json.dumps(summarize_keep(st), ensure_ascii=False)[:1500])
+        return
+    (OUT / "state_keep40.json").write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+    (OUT / "summary_keep40.json").write_text(json.dumps(summarize_keep(st), ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def run(today: dt.date, dry: bool, no_decide: bool = False) -> int:
     st = read_state()
     held = list(st["hold"])
@@ -397,6 +536,10 @@ def run(today: dt.date, dry: bool, no_decide: bool = False) -> int:
     if st["last_mark"] and (not st["daily"] or st["daily"][-1]["date"] != st["last_mark"]):
         st["daily"].append({"date": st["last_mark"], "equity": round(equity(st), 1),
                             "equity_0050": round(st["etf"]["value"], 1), "contributed": st["contributed"]})
+    try:
+        run_keep(today, st, dry)
+    except Exception as e:  # noqa: BLE001  第二條線出錯不影響原本那條
+        print("第二條線這次失敗：", type(e).__name__, e, flush=True)
     if dry:
         print(json.dumps(summarize(st), ensure_ascii=False)[:3000])
         return 0
