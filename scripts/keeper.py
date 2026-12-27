@@ -38,7 +38,9 @@ PLAN: list[tuple[dt.time, str, dict]] = [
     (dt.time(15, 20), "update-data.yml", {"mode": "scheduled"}),  # 盤後：它自己等到 15:37，三大法人沒出來就重試到 17:30
     (dt.time(15, 52), "track.yml", {}),                           # 固定五檔對答案＋預測下一天
     (dt.time(17, 35), "track.yml", {}),                           # 備援
+    (dt.time(17, 50), "paper-revenue.yml", {}),                   # 月營收 5 檔模擬：市值、換股日成交、訊號日寫決定
     (dt.time(18, 50), "update-data.yml", {"mode": "scheduled"}),  # 晚報 19:47 前最後一次檢查（做過就直接結束）
+    (dt.time(21, 30), "paper-revenue.yml", {}),                   # 備援（做過就不會重做）
 ]
 
 
