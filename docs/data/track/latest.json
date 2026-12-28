@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-26T00:45+08:00",
+ "generated_at": "2026-12-28T08:17+08:00",
  "horizons": [
   1,
   5
@@ -210,7 +210,7 @@
       "symbol": "6213",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-26T00:45+08:00",
+      "made_at": "2026-12-28T08:17+08:00",
       "pred_pct": 7.33,
       "lo_pct": 4.53,
       "hi_pct": 13.02,
@@ -404,7 +404,7 @@
       "symbol": "6285",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-26T00:45+08:00",
+      "made_at": "2026-12-28T08:17+08:00",
       "pred_pct": 6.29,
       "lo_pct": 3.89,
       "hi_pct": 11.18,
@@ -421,49 +421,21 @@
      "sigma_pct": 7.01,
      "news": [
       {
-       "title": "12/24證交所盤後定價交易成交金額前20名排行",
-       "link": "https://tw.stock.yahoo.com/news/12-24%E8%AD%89%E4%BA%A4%E6%89%80%E7%9B%A4%E5%BE%8C%E5%AE%9A%E5%83%B9%E4%BA%A4%E6%98%93%E6%88%90%E4%BA%A4%E9%87%91%E9%A1%8D%E5%89%8D20%E5%90%8D%E6%8E%92%E8%A1%8C-083100081.html",
-       "time": "2026-12-24T16:31+08:00",
-       "tone": "中性",
-       "kind": "事件／事實"
-      },
-      {
-       "title": "欣興12/21~23取得廠務工程一批，計約4.74億元",
-       "link": "https://tw.stock.yahoo.com/news/%E6%AC%A3%E8%88%8812-21-23%E5%8F%96%E5%BE%97%E5%BB%A0%E5%8B%99%E5%B7%A5%E7%A8%8B-%E6%89%B9-%E8%A8%88%E7%B4%844-011300874.html",
-       "time": "2026-12-24T09:13+08:00",
-       "tone": "中性",
-       "kind": "事件／事實"
-      },
-      {
-       "title": "欣興8/26~12/23取得廠務工程一批，計約3.56億元",
-       "link": "https://tw.stock.yahoo.com/news/%E6%AC%A3%E8%88%888-26-12-23%E5%8F%96%E5%BE%97%E5%BB%A0%E5%8B%99%E5%B7%A5%E7%A8%8B-%E6%89%B9-011100573.html",
-       "time": "2026-12-24T09:11+08:00",
-       "tone": "中性",
-       "kind": "事件／事實"
-      },
-      {
-       "title": "【公告】欣興取得廠務工程之相關資料",
-       "link": "https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E6%AC%A3%E8%88%88%E5%8F%96%E5%BE%97%E5%BB%A0%E5%8B%99%E5%B7%A5%E7%A8%8B%E4%B9%8B%E7%9B%B8%E9%97%9C%E8%B3%87%E6%96%99-103152672.html",
-       "time": "2026-12-23T18:31+08:00",
+       "title": "【公告】(補充115/10/13公告)欣興收到桃園市政府勞動檢查處准予復工通知函",
+       "link": "https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E8%A3%9C%E5%85%85115-10-13%E5%85%AC%E5%91%8A-%E6%AC%A3%E8%88%88%E6%94%B6%E5%88%B0%E6%A1%83%E5%9C%92%E5%B8%82%E6%94%BF%E5%BA%9C%E5%8B%9E%E5%8B%95%E6%AA%A2%E6%9F%A5%E8%99%95%E5%87%86%E4%BA%88%E5%BE%A9%E5%B7%A5%E9%80%9A%E7%9F%A5%E5%87%BD-132554654.html",
+       "time": "2026-12-27T21:25+08:00",
        "tone": "中性",
        "kind": "公司公告"
       },
       {
-       "title": "【公告】欣興取得廠務工程之相關資料",
-       "link": "https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E6%AC%A3%E8%88%88%E5%8F%96%E5%BE%97%E5%BB%A0%E5%8B%99%E5%B7%A5%E7%A8%8B%E4%B9%8B%E7%9B%B8%E9%97%9C%E8%B3%87%E6%96%99-103150260.html",
-       "time": "2026-12-23T18:31+08:00",
+       "title": "台股封關前3劇本！小心殺千點 南電、欣興PCB止血4訊號",
+       "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E5%B0%81%E9%97%9C%E5%89%8D3%E5%8A%87%E6%9C%AC-%E5%B0%8F%E5%BF%83%E6%AE%BA%E5%8D%83%E9%BB%9E-%E5%8D%97%E9%9B%BB-%E6%AC%A3%E8%88%88pcb%E6%AD%A2%E8%A1%804%E8%A8%8A%E8%99%9F-042745728.html",
+       "time": "2026-12-27T12:27+08:00",
        "tone": "中性",
-       "kind": "公司公告"
-      },
-      {
-       "title": "12/22上市融券減少排行前20名",
-       "link": "https://tw.stock.yahoo.com/news/12-22%E4%B8%8A%E5%B8%82%E8%9E%8D%E5%88%B8%E6%B8%9B%E5%B0%91%E6%8E%92%E8%A1%8C%E5%89%8D20%E5%90%8D-233200315.html",
-       "time": "2026-12-23T07:32+08:00",
-       "tone": "偏空",
        "kind": "事件／事實"
       }
      ],
-     "news_net": -1.0,
+     "news_net": 0.0,
      "fund_note": "2026-11 營收年增 71.1%、月增 4.0%（偏多）",
      "month_rev": {
       "ym": "2026-11",
@@ -485,21 +457,21 @@
        "base_date": "2026-12-24",
        "base_close": 561,
        "target_est": "2026-12-28",
-       "made_at": "2026-12-26T00:45+08:00",
+       "made_at": "2026-12-28T08:17+08:00",
        "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 7.01,
        "pred_tech_pct": -0.45,
        "pred_tech_raw_pct": -0.57,
        "shrink": 0.784,
-       "adj_news_pct": -0.35,
+       "adj_news_pct": 0.0,
        "adj_fund_pct": 0.0,
-       "pred_pct": -0.8,
-       "lo_pct": -8.22,
-       "hi_pct": 6.63,
-       "prob_up": 45.7,
-       "pred_close": 556.53,
-       "lo_close": 514.86,
-       "hi_close": 598.19,
+       "pred_pct": -0.45,
+       "lo_pct": -7.87,
+       "hi_pct": 6.98,
+       "prob_up": 47.6,
+       "pred_close": 558.49,
+       "lo_close": 516.83,
+       "hi_close": 600.16,
        "factors": [
         {
          "name": "平均漂移",
@@ -552,11 +524,8 @@
         }
        ],
        "news_used": [
-        "12/24證交所盤後定價交易成交金額前20名排行",
-        "欣興12/21~23取得廠務工程一批，計約4.74億元",
-        "欣興8/26~12/23取得廠務工程一批，計約3.56億元",
-        "【公告】欣興取得廠務工程之相關資料",
-        "【公告】欣興取得廠務工程之相關資料"
+        "【公告】(補充115/10/13公告)欣興收到桃園市政府勞動檢查處准予復工通知函",
+        "台股封關前3劇本！小心殺千點 南電、欣興PCB止血4訊號"
        ],
        "status": "待對答案",
        "first_pred_pct": -0.3
@@ -570,30 +539,30 @@
        "base_date": "2026-12-24",
        "base_close": 561,
        "target_est": "2027-01-04",
-       "made_at": "2026-12-25T11:54+08:00",
+       "made_at": "2026-12-28T08:17+08:00",
        "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 7.01,
        "pred_tech_pct": 0.33,
-       "pred_tech_raw_pct": 1.32,
-       "shrink": 0.249,
-       "adj_news_pct": -0.53,
+       "pred_tech_raw_pct": 1.25,
+       "shrink": 0.263,
+       "adj_news_pct": 0.0,
        "adj_fund_pct": 0.35,
-       "pred_pct": 0.15,
-       "lo_pct": -18.98,
-       "hi_pct": 19.29,
-       "prob_up": 50.3,
-       "pred_close": 561.86,
-       "lo_close": 454.5,
-       "hi_close": 669.22,
+       "pred_pct": 0.68,
+       "lo_pct": -18.45,
+       "hi_pct": 19.81,
+       "prob_up": 51.4,
+       "pred_close": 564.82,
+       "lo_close": 457.5,
+       "hi_close": 672.14,
        "factors": [
         {
          "name": "平均漂移",
-         "pct": 0.72
+         "pct": 0.73
         },
         {
          "name": "今天漲跌",
          "value": 0.78,
-         "pct": -0.02
+         "pct": -0.03
         },
         {
          "name": "5 日漲跌",
@@ -603,45 +572,42 @@
         {
          "name": "離 20 日線",
          "value": -2.16,
-         "pct": -0.05
+         "pct": -0.09
         },
         {
          "name": "離 60 日線",
          "value": -1.65,
-         "pct": 0.58
+         "pct": 0.64
         },
         {
          "name": "RSI",
          "value": -0.21,
-         "pct": -0.07
+         "pct": -0.11
         },
         {
          "name": "量比",
          "value": 0.09,
-         "pct": -0.28
+         "pct": -0.31
         },
         {
          "name": "20 日區間位置",
          "value": -0.35,
-         "pct": -0.26
+         "pct": -0.2
         },
         {
          "name": "費半前一晚",
          "value": -0.13,
-         "pct": -0.02
+         "pct": -0.03
         },
         {
          "name": "夜盤前一晚",
          "value": -0.11,
-         "pct": -0.27
+         "pct": -0.26
         }
        ],
        "news_used": [
-        "12/24證交所盤後定價交易成交金額前20名排行",
-        "欣興12/21~23取得廠務工程一批，計約4.74億元",
-        "欣興8/26~12/23取得廠務工程一批，計約3.56億元",
-        "【公告】欣興取得廠務工程之相關資料",
-        "【公告】欣興取得廠務工程之相關資料"
+        "【公告】(補充115/10/13公告)欣興收到桃園市政府勞動檢查處准予復工通知函",
+        "台股封關前3劇本！小心殺千點 南電、欣興PCB止血4訊號"
        ],
        "status": "待對答案",
        "first_pred_pct": 0.27
@@ -653,7 +619,7 @@
       "symbol": "3037",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-26T00:45+08:00",
+      "made_at": "2026-12-28T08:17+08:00",
       "pred_pct": 6.78,
       "lo_pct": 4.19,
       "hi_pct": 12.05,
@@ -668,23 +634,8 @@
      "date": "2026-12-24",
      "close": 183.5,
      "sigma_pct": 6.26,
-     "news": [
-      {
-       "title": "12/23上市外資買超排行前20名",
-       "link": "https://tw.stock.yahoo.com/news/12-23%E4%B8%8A%E5%B8%82%E5%A4%96%E8%B3%87%E8%B2%B7%E8%B6%85%E6%8E%92%E8%A1%8C%E5%89%8D20%E5%90%8D-233100317.html",
-       "time": "2026-12-24T07:31+08:00",
-       "tone": "偏多",
-       "kind": "事件／事實"
-      },
-      {
-       "title": "證交所12/22完成249檔新權證發行申請案審核",
-       "link": "https://tw.stock.yahoo.com/news/%E8%AD%89%E4%BA%A4%E6%89%8012-22%E5%AE%8C%E6%88%90249%E6%AA%94%E6%96%B0%E6%AC%8A%E8%AD%89%E7%99%BC%E8%A1%8C%E7%94%B3%E8%AB%8B%E6%A1%88%E5%AF%A9%E6%A0%B8-013100468.html",
-       "time": "2026-12-23T09:31+08:00",
-       "tone": "中性",
-       "kind": "事件／事實"
-      }
-     ],
-     "news_net": 1.0,
+     "news": [],
+     "news_net": 0.0,
      "fund_note": "2026-11 營收年增 80.5%、月增 9.1%（偏多）",
      "month_rev": {
       "ym": "2026-11",
@@ -706,21 +657,21 @@
        "base_date": "2026-12-24",
        "base_close": 183.5,
        "target_est": "2026-12-28",
-       "made_at": "2026-12-26T00:45+08:00",
+       "made_at": "2026-12-28T08:17+08:00",
        "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 6.26,
        "pred_tech_pct": -0.58,
        "pred_tech_raw_pct": -0.74,
        "shrink": 0.784,
-       "adj_news_pct": 0.31,
+       "adj_news_pct": 0.0,
        "adj_fund_pct": 0.0,
-       "pred_pct": -0.27,
-       "lo_pct": -6.9,
-       "hi_pct": 6.36,
-       "prob_up": 48.4,
-       "pred_close": 183.0,
-       "lo_close": 170.83,
-       "hi_close": 195.18,
+       "pred_pct": -0.58,
+       "lo_pct": -7.22,
+       "hi_pct": 6.05,
+       "prob_up": 46.5,
+       "pred_close": 182.43,
+       "lo_close": 170.26,
+       "hi_close": 194.6,
        "factors": [
         {
          "name": "平均漂移",
@@ -772,10 +723,7 @@
          "pct": -0.56
         }
        ],
-       "news_used": [
-        "12/23上市外資買超排行前20名",
-        "證交所12/22完成249檔新權證發行申請案審核"
-       ],
+       "news_used": [],
        "status": "待對答案",
        "first_pred_pct": 0.98
       },
@@ -788,21 +736,21 @@
        "base_date": "2026-12-24",
        "base_close": 183.5,
        "target_est": "2027-01-04",
-       "made_at": "2026-12-26T00:45+08:00",
+       "made_at": "2026-12-28T08:17+08:00",
        "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 6.26,
        "pred_tech_pct": 0.18,
        "pred_tech_raw_pct": 0.69,
        "shrink": 0.263,
-       "adj_news_pct": 0.47,
+       "adj_news_pct": 0.0,
        "adj_fund_pct": 0.31,
-       "pred_pct": 0.96,
-       "lo_pct": -16.12,
-       "hi_pct": 18.05,
-       "prob_up": 52.2,
-       "pred_close": 185.27,
-       "lo_close": 153.91,
-       "hi_close": 216.63,
+       "pred_pct": 0.49,
+       "lo_pct": -16.59,
+       "hi_pct": 17.58,
+       "prob_up": 51.2,
+       "pred_close": 184.41,
+       "lo_close": 153.05,
+       "hi_close": 215.77,
        "factors": [
         {
          "name": "平均漂移",
@@ -854,10 +802,7 @@
          "pct": -0.26
         }
        ],
-       "news_used": [
-        "12/23上市外資買超排行前20名",
-        "證交所12/22完成249檔新權證發行申請案審核"
-       ],
+       "news_used": [],
        "status": "待對答案",
        "first_pred_pct": 2.1
       }
@@ -868,7 +813,7 @@
       "symbol": "1303",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-26T00:45+08:00",
+      "made_at": "2026-12-28T08:17+08:00",
       "pred_pct": 6.58,
       "lo_pct": 4.06,
       "hi_pct": 11.68,
@@ -1062,7 +1007,7 @@
       "symbol": "6669",
       "base_date": "2026-12-24",
       "target_est": "2026-12-28",
-      "made_at": "2026-12-26T00:45+08:00",
+      "made_at": "2026-12-28T08:17+08:00",
       "pred_pct": 5.79,
       "lo_pct": 3.57,
       "hi_pct": 10.27,
@@ -1456,9 +1401,9 @@
      "base_date": "2026-12-24",
      "target_est": "2027-01-04",
      "actual_date": null,
-     "pred_pct": 0.15,
-     "lo_pct": -18.98,
-     "hi_pct": 19.29,
+     "pred_pct": 0.68,
+     "lo_pct": -18.45,
+     "hi_pct": 19.81,
      "actual_pct": null,
      "hit": null,
      "hit_tech": null,
@@ -1471,9 +1416,9 @@
      "base_date": "2026-12-24",
      "target_est": "2026-12-28",
      "actual_date": null,
-     "pred_pct": -0.8,
-     "lo_pct": -8.22,
-     "hi_pct": 6.63,
+     "pred_pct": -0.45,
+     "lo_pct": -7.87,
+     "hi_pct": 6.98,
      "actual_pct": null,
      "hit": null,
      "hit_tech": null,
@@ -1486,9 +1431,9 @@
      "base_date": "2026-12-24",
      "target_est": "2027-01-04",
      "actual_date": null,
-     "pred_pct": 0.96,
-     "lo_pct": -16.12,
-     "hi_pct": 18.05,
+     "pred_pct": 0.49,
+     "lo_pct": -16.59,
+     "hi_pct": 17.58,
      "actual_pct": null,
      "hit": null,
      "hit_tech": null,
@@ -1501,9 +1446,9 @@
      "base_date": "2026-12-24",
      "target_est": "2026-12-28",
      "actual_date": null,
-     "pred_pct": -0.27,
-     "lo_pct": -6.9,
-     "hi_pct": 6.36,
+     "pred_pct": -0.58,
+     "lo_pct": -7.22,
+     "hi_pct": 6.05,
      "actual_pct": null,
      "hit": null,
      "hit_tech": null,
