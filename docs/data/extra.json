@@ -1,46 +1,46 @@
 {
- "generated_at": "2026-12-24T15:39+08:00",
+ "generated_at": "2026-12-28T08:27+08:00",
  "trade_date": "2026-12-24",
  "margin": {
-  "date": "2026-12-23",
-  "margin_lots": 8563149.0,
-  "margin_chg": 59519.0,
-  "short_lots": 225216.0,
-  "short_chg": 15207.0,
-  "short_margin_ratio": 2.63,
-  "margin_amount_yi": 4202.3,
-  "margin_amount_chg_yi": -41.0
+  "date": "2026-12-24",
+  "margin_lots": 8542124.0,
+  "margin_chg": -21024.0,
+  "short_lots": 240891.0,
+  "short_chg": 15675.0,
+  "short_margin_ratio": 2.82,
+  "margin_amount_yi": 4204.0,
+  "margin_amount_chg_yi": 1.7
  },
  "sbl": {
-  "date": "2026-12-23",
-  "sold_lots": 91861,
-  "balance_lots": 17194816,
-  "balance_chg_lots": -30132,
+  "date": "2026-12-24",
+  "sold_lots": 57677,
+  "balance_lots": 17140142,
+  "balance_chg_lots": -54674,
   "top": [
+   {
+    "symbol": "00685L",
+    "name": "群益臺灣加權正2",
+    "sold_lots": 7457
+   },
    {
     "symbol": "00406A",
     "name": "主動中信台灣收益",
-    "sold_lots": 14588
+    "sold_lots": 5505
    },
    {
     "symbol": "00981A",
     "name": "主動統一台股增長",
-    "sold_lots": 10177
+    "sold_lots": 2357
    },
    {
-    "symbol": "00685L",
-    "name": "群益臺灣加權正2",
-    "sold_lots": 9676
+    "symbol": "1802",
+    "name": "台玻",
+    "sold_lots": 1981
    },
    {
-    "symbol": "0050",
-    "name": "元大台灣50",
-    "sold_lots": 8238
-   },
-   {
-    "symbol": "00918",
-    "name": "大華優利高填息30",
-    "sold_lots": 3636
+    "symbol": "2409",
+    "name": "友達",
+    "sold_lots": 1300
    }
   ]
  },
@@ -86,15 +86,15 @@
   "chg": 0.28,
   "pct": 0.1,
   "foreign_yi": 63.7,
-  "trust_yi": -38.37,
+  "trust_yi": -57.31,
   "dealer_yi": 3.51,
   "inst_date": "2026-12-24"
  },
  "macro": {
   "us10y": {
-   "date": "2026-12-22",
-   "value": 5.02,
-   "chg_bp": 0
+   "date": "2026-12-24",
+   "value": 5.04,
+   "chg_bp": 1
   },
   "fed": {
    "rate": 4.25,
@@ -102,20 +102,12 @@
    "prev": 4.0
   },
   "ndx": {
-   "price": 27865.04,
-   "pct": 1.22,
-   "time": "12/24 05:06"
+   "price": 28003.51,
+   "pct": 0.5,
+   "time": "12/25 03:15"
   }
  },
  "calendar": [
-  {
-   "date": "2026-12-27 前後",
-   "time": "下午 4:00",
-   "event": "台灣景氣燈號（上月）",
-   "source": "推估：國發會通常每月 27 日前後公布",
-   "estimated": true,
-   "why": "景氣循環位置：藍燈低迷、紅燈過熱"
-  },
   {
    "date": "2027-01-07～09",
    "time": "下午 4:00",
@@ -171,158 +163,54 @@
    "source": "推估：財政部通常每月 7～9 日公布",
    "estimated": true,
    "why": "電子與半導體出口景氣"
+  },
+  {
+   "date": "2027-02-10～15",
+   "time": "晚上 9:30（夏令 8:30）",
+   "event": "美國 CPI 通膨",
+   "source": "推估：通常在每月 10～15 日，以美國勞工統計局公布為準",
+   "estimated": true,
+   "why": "通膨高 → 利率難降 → 科技股估值壓力"
   }
  ],
  "news": {
-  "count": 146,
+  "count": 4,
   "watch": [
    {
-    "date": "2026-12-23",
-    "symbol": "2412",
-    "name": "中華電",
-    "title": "代子公司智趣王數位科技(股)公司公告向中華電信(股)公司\r\n取得使用權資產",
-    "watch": true
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "2412",
-    "name": "中華電",
-    "title": "董事會通過重要人事案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "2330",
-    "name": "台積電",
-    "title": "公告本公司116年度第1期無擔保普通公司債(綠色債券)\r\n主要發行條件",
-    "watch": true
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "3711",
-    "name": "日月光投控",
-    "title": "代子公司日月光半導體製造(股)公司公告\r\n向拓和工程股份有限公司取得供營業用之廠務工程",
-    "watch": true
-   },
-   {
-    "date": "2026-12-23",
+    "date": "2026-12-27",
     "symbol": "3037",
     "name": "欣興",
-    "title": "本公司取得廠務工程之相關資料",
-    "watch": true
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "3037",
-    "name": "欣興",
-    "title": "本公司取得廠務工程之相關資料",
+    "title": "(補充115/10/13公告)本公司收到桃園市政府勞動檢查處\r\n准予復工通知函",
     "watch": true
    }
   ],
   "latest": [
    {
-    "date": "2026-12-23",
-    "symbol": "2412",
-    "name": "中華電",
-    "title": "代子公司智趣王數位科技(股)公司公告向中華電信(股)公司\r\n取得使用權資產",
-    "watch": true
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "2412",
-    "name": "中華電",
-    "title": "董事會通過重要人事案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "2330",
-    "name": "台積電",
-    "title": "公告本公司116年度第1期無擔保普通公司債(綠色債券)\r\n主要發行條件",
-    "watch": true
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "3711",
-    "name": "日月光投控",
-    "title": "代子公司日月光半導體製造(股)公司公告\r\n向拓和工程股份有限公司取得供營業用之廠務工程",
-    "watch": true
-   },
-   {
-    "date": "2026-12-23",
+    "date": "2026-12-27",
     "symbol": "3037",
     "name": "欣興",
-    "title": "本公司取得廠務工程之相關資料",
+    "title": "(補充115/10/13公告)本公司收到桃園市政府勞動檢查處\r\n准予復工通知函",
     "watch": true
    },
    {
-    "date": "2026-12-23",
-    "symbol": "3037",
-    "name": "欣興",
-    "title": "本公司取得廠務工程之相關資料",
-    "watch": true
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "6177",
-    "name": "達麗",
-    "title": "代海外子公司PARK AT SAN TAN LLC公告取得美國亞利桑那州商辦",
+    "date": "2026-12-27",
+    "symbol": "6873",
+    "name": "泓德能源",
+    "title": "公告本公司法人董事改派代表人",
     "watch": false
    },
    {
-    "date": "2026-12-23",
-    "symbol": "1795",
-    "name": "美時",
-    "title": "本公司今日接獲US FDA通知，旗下505(b)(2)新藥LP757\r\n(cabozantinib)已獲得US FDA最終核准並取得藥證",
+    "date": "2026-12-27",
+    "symbol": "1522",
+    "name": "堤維西",
+    "title": "公告本公司及子公司Beste Motor Co., Ltd.與\r\nVarrocCorp Holding BV 及Varroc Engineering Limited\r\n就過渡管理協議仲裁案及股東協議仲裁費用達成和解",
     "watch": false
    },
    {
-    "date": "2026-12-23",
-    "symbol": "2428",
-    "name": "興勤",
-    "title": "澄清經濟日報報導",
-    "watch": false
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "9802",
-    "name": "鈺齊-KY",
-    "title": "澄清2026/12/22經濟日報及2026/12/23工商時報有關報導",
-    "watch": false
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "6753",
-    "name": "龍德造船",
-    "title": "澄清媒體報導",
-    "watch": false
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "4540",
-    "name": "全球傳動",
-    "title": "澄清115/12/23工商時報報導",
-    "watch": false
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "2524",
-    "name": "京城",
-    "title": "本公司受邀參加統一證券舉辦之法人說明會",
-    "watch": false
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "2723",
-    "name": "美食-KY",
-    "title": "代子公司公告資金貸與處理準則\r\n第22條應申報事項",
-    "watch": false
-   },
-   {
-    "date": "2026-12-23",
-    "symbol": "2723",
-    "name": "美食-KY",
-    "title": "代子公司公告\r\n背書保證處理準則\r\n第25條應申報事項",
+    "date": "2026-12-27",
+    "symbol": "3432",
+    "name": "台端",
+    "title": "依臺灣證券交易所股份有限公司臺證上一字第1121801204\r\n號函辦理",
     "watch": false
    }
   ]
