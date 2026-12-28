@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T15:46+08:00",
+ "generated_at": "2026-12-28T18:51+08:00",
  "overall": {
   "level": "wait",
   "text": "今日建議觀望：10 檔都沒有同時符合「方向偏多、回測期望值為正、風險報酬比 ≥ 1.5、大盤不偏空」",
@@ -227,6 +227,36 @@
   ],
   "news": [
    {
+    "title": "不封鎖改「買斷」？美媒：川普翻轉64年禁運政策　美國成古巴最大貿易夥伴",
+    "time": "2026-12-28 17:30",
+    "link": "https://news.cnyes.com/news/id/6706587"
+   },
+   {
+    "title": "華爾街樂觀看2027年日股 分享三大投資主軸",
+    "time": "2026-12-28 17:10",
+    "link": "https://news.cnyes.com/news/id/6706435"
+   },
+   {
+    "title": "川普：美國預計不會對古巴發動進一步打擊  盧比歐正與古巴領導階層溝通",
+    "time": "2026-12-28 16:50",
+    "link": "https://news.cnyes.com/news/id/6706609"
+   },
+   {
+    "title": "黃仁勳稱輝達將進軍AI模型領域！不只賣晶片、更要成為頂尖AI模型公司",
+    "time": "2026-12-28 16:40",
+    "link": "https://news.cnyes.com/news/id/6706050"
+   },
+   {
+    "title": "OpenAI成長引擎熄火！11月營收較Q4目標落後42%　2027年IPO前遇致命考驗",
+    "time": "2026-12-28 16:10",
+    "link": "https://news.cnyes.com/news/id/6706515"
+   },
+   {
+    "title": "三星合作夥伴憑證遭駭 外洩1600餘筆員工個資 凸顯供應鏈資安風險",
+    "time": "2026-12-28 16:10",
+    "link": "https://news.cnyes.com/news/id/6706480"
+   },
+   {
     "title": "AI投資前景不明 日本11月工業產值僅小幅成長0.2%",
     "time": "2026-12-28 15:40",
     "link": "https://news.cnyes.com/news/id/6706418"
@@ -235,36 +265,6 @@
     "title": "多重尾部風險遭嚴重低估！瑞士Syz銀行列2027年十大意外情景　AI攻擊央行支付系統居首",
     "time": "2026-12-28 15:20",
     "link": "https://news.cnyes.com/news/id/6706390"
-   },
-   {
-    "title": "川普：美軍已對古巴發動「精準打擊」摧毀哈瓦那港軍事設施",
-    "time": "2026-12-28 15:19",
-    "link": "https://news.cnyes.com/news/id/6706509"
-   },
-   {
-    "title": "川普重砲批聯準會是「比中俄更危險的敵人」 喊話要求全球最低利率",
-    "time": "2026-12-28 15:10",
-    "link": "https://news.cnyes.com/news/id/6706492"
-   },
-   {
-    "title": "Megaspeed遭新加坡起訴！涉處理犯罪所得、曾進口至少46億美元輝達硬體",
-    "time": "2026-12-28 15:00",
-    "link": "https://news.cnyes.com/news/id/6706371"
-   },
-   {
-    "title": "金融業首遭AI駭客攻擊！中國逾50家支付機構銀企直聯端口遭入侵　有企業損失達千萬",
-    "time": "2026-12-28 14:30",
-    "link": "https://news.cnyes.com/news/id/6706438"
-   },
-   {
-    "title": "日銀12月會議紀要：日元貶值與物價壓力升溫 驅動今年第三次升息",
-    "time": "2026-12-28 14:10",
-    "link": "https://news.cnyes.com/news/id/6706413"
-   },
-   {
-    "title": "范斯主動提議與伊朗直接談判！附WhatsApp聯絡方式、德黑蘭至今未回應",
-    "time": "2026-12-28 13:09",
-    "link": "https://news.cnyes.com/news/id/6706100"
    }
   ],
   "news_source": "鉅亨網國際股市新聞（只列標題，未經查證）"
@@ -1013,7 +1013,7 @@
     "atr": 592.14,
     "vol20": 0.06
    },
-   "vol_ratio": 0.69,
+   "vol_ratio": 0.7,
    "score": -2,
    "direction": "中性",
    "why": [
