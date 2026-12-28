@@ -68,6 +68,14 @@ def check(t: dt.datetime | None = None) -> dict:
     add("大盤、個股、當沖候選（status.json）", ts(st.get("updated_at")), td and td >= exp.isoformat(),
         f"要有 {exp} 收盤", f"目前是 {td} 收盤" + (f"；{len(st.get('errors') or [])} 項沒抓到" if st.get("errors") else ""))
 
+    om = st.get("otc_missing") or {}
+    otc_err = [e for e in st.get("errors") or [] if e.startswith("上櫃行情")]
+    add("上櫃行情（status.json）", ts(st.get("updated_at")), not om and not otc_err, "上櫃股票的收盤行情要抓到",
+        ("上櫃行情這次沒抓到，當沖候選和今日 5 檔只從上市股票挑"
+         + ("（原因：櫃買中心逾時，排程會再試）" if om.get("reason") == "timeout" else
+            "（原因：櫃買中心拒絕或限流，這次不再試）" if om.get("reason") == "refused" else ""))
+        if (om or otc_err) else "有抓到")
+
     cc = st.get("crosscheck")
     if cc is not None:
         bad_cc = [x for x in cc if x.get("ok") is False]
