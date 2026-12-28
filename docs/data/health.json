@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T15:43+08:00",
+ "generated_at": "2026-12-28T15:44+08:00",
  "ok": false,
  "bad": 2,
  "summary": "這些資料沒有照時間更新或數字對不上：每日量化報告、今日 5 檔研究報告",
@@ -79,15 +79,15 @@
   {
    "name": "規則驗證（validation.json）",
    "updated_at": "2026-12-26T16:11+08:00",
-   "age_hours": 47.5,
+   "age_hours": 47.6,
    "ok": true,
    "need": "每週六更新",
    "note": ""
   },
   {
    "name": "我的持股（holdings.json）",
-   "updated_at": "2026-12-28T15:20+08:00",
-   "age_hours": 0.4,
+   "updated_at": "2026-12-28T15:44+08:00",
+   "age_hours": 0.0,
    "ok": true,
    "need": "和資料更新一起",
    "note": ""
@@ -102,8 +102,8 @@
   },
   {
    "name": "模擬交易對回測（paper/replay.json）",
-   "updated_at": "2026-12-28T15:20+08:00",
-   "age_hours": 0.4,
+   "updated_at": "2026-12-28T15:44+08:00",
+   "age_hours": 0.0,
    "ok": true,
    "need": "模擬每天的部位、損益要和回測一樣",
    "note": "82 筆對得上，1 筆等資料"
