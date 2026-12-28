@@ -1,18 +1,59 @@
 {
- "generated_at": "2026-12-27T20:04:48+08:00",
+ "generated_at": "2026-12-28T17:51:46+08:00",
  "label": "模擬交易：月營收意外最高的 5 檔（5 萬元起、每月加 3,000 元、零股）",
  "note": "紙上交易，沒有真的下單。決定在訊號日收盤後寫下（commit 時間就是證明），下一個交易日收盤成交。",
  "universe_note": "選股池只看研究資料裡 2026 年 7 月以後曾是成交金額前 300 大的股票和目前持股，新冒出來的大型股可能漏掉。",
  "cost_note": "手續費 0.1425% 打 2.8 折（國泰證券電子下單，文章數字，沒向券商確認）、每筆最低 1 元；證交稅 0.3%；買賣各 0.1% 滑價。",
- "last_mark": null,
- "contributed": 0,
- "equity": 0,
- "equity_0050": 0,
- "cash": 0,
- "pnl_pct": null,
- "pnl_0050_pct": null,
+ "last_mark": "2026-12-28",
+ "contributed": 50000,
+ "equity": 49931,
+ "equity_0050": 49930,
+ "cash": 574,
+ "pnl_pct": -0.14,
+ "pnl_0050_pct": -0.14,
  "max_drawdown_pct": 0.0,
- "holdings": [],
+ "holdings": [
+  {
+   "stock": "4919",
+   "name": "新唐",
+   "shares": 88,
+   "bought": "2026-12-28",
+   "cost": 9914,
+   "value": 9900
+  },
+  {
+   "stock": "5536",
+   "name": "聖暉*",
+   "shares": 13,
+   "bought": "2026-12-28",
+   "cost": 9633,
+   "value": 9620
+  },
+  {
+   "stock": "2367",
+   "name": "燿華",
+   "shares": 271,
+   "bought": "2026-12-28",
+   "cost": 9987,
+   "value": 9973
+  },
+  {
+   "stock": "3045",
+   "name": "台灣大",
+   "shares": 80,
+   "bought": "2026-12-28",
+   "cost": 9934,
+   "value": 9920
+  },
+  {
+   "stock": "6456",
+   "name": "GIS-KY",
+   "shares": 176,
+   "bought": "2026-12-28",
+   "cost": 9958,
+   "value": 9944
+  }
+ ],
  "decisions": [
   {
    "month": "2026-12",
@@ -118,8 +159,53 @@
      "智邦"
     ]
    ],
-   "status": "pending",
-   "late_note": "訊號日是 2026-12-11，到 2026-12-26 才寫下決定（第一次開始或排程失敗），用的資料仍只到 2026-12-11"
+   "status": "done",
+   "late_note": "訊號日是 2026-12-11，到 2026-12-26 才寫下決定（第一次開始或排程失敗），用的資料仍只到 2026-12-11",
+   "executed_on": "2026-12-28",
+   "trades": [
+    {
+     "side": "買",
+     "stock": "4919",
+     "name": "新唐",
+     "shares": 88,
+     "price": 112.5,
+     "ntd": 9914
+    },
+    {
+     "side": "買",
+     "stock": "5536",
+     "name": "聖暉*",
+     "shares": 13,
+     "price": 740.0,
+     "ntd": 9633
+    },
+    {
+     "side": "買",
+     "stock": "2367",
+     "name": "燿華",
+     "shares": 271,
+     "price": 36.8,
+     "ntd": 9987
+    },
+    {
+     "side": "買",
+     "stock": "3045",
+     "name": "台灣大",
+     "shares": 80,
+     "price": 124.0,
+     "ntd": 9934
+    },
+    {
+     "side": "買",
+     "stock": "6456",
+     "name": "GIS-KY",
+     "shares": 176,
+     "price": 56.5,
+     "ntd": 9958
+    }
+   ],
+   "blocked": [],
+   "added_ntd": 50000.0
   }
  ],
  "decide_errors": {
