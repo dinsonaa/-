@@ -38,6 +38,14 @@ FINMIND_TOKEN = os.environ.get("FINMIND_TOKEN", "").strip()
 
 ERRORS: list[str] = []
 BLOCKED: set[str] = set()  # 這次執行中已經拒絕我們的主機，不再重試
+OTC_MISSING: dict = {}     # 上櫃行情沒抓到時記原因（timeout＝逾時或連線中斷，可以晚點再試；refused＝被拒絕或限流，不再試）
+
+
+def transient(exc: Exception) -> bool:
+    """逾時、連線中斷這類暫時性的錯誤（不是被拒絕、不是格式錯）。"""
+    t = f"{type(exc).__name__} {exc}"
+    return any(k in t for k in ("timed out", "Timeout", "ConnectionError", "Connection aborted", "Connection reset",
+                                "RemoteDisconnected", "Max retries exceeded")) and "HTTP 403" not in t and "HTTP 429" not in t
 NOW = dt.datetime.now(TZ)
 
 
@@ -325,8 +333,13 @@ def official_quotes(day: dt.date | None) -> dict[str, dict]:
                     "close": close, "prev_close": r2(close - chg),
                     "volume": (num(d[7]) or 0) / 1000, "value": num(d[8]) or 0,
                 }
+        if not any(q.get("market") == "上櫃" for q in quotes.values()):
+            raise RuntimeError("櫃買中心回傳的上櫃行情是空的")
     except Exception as e:  # noqa: BLE001
         fail("上櫃行情（櫃買中心）", e)
+        host = "www.tpex.org.tw"
+        OTC_MISSING.update({"reason": "refused" if host in BLOCKED else ("timeout" if transient(e) else "other"),
+                            "error": f"{type(e).__name__}: {e}"[:300], "at": NOW.isoformat(timespec="minutes")})
     return quotes
 
 
@@ -1039,6 +1052,8 @@ def main() -> int:
     status = {"updated_at": NOW.isoformat(timespec="minutes"),
               "trade_date": day.isoformat() if day else None,
               "errors": ERRORS, "crosscheck": checks}
+    if OTC_MISSING:
+        status["otc_missing"] = OTC_MISSING     # 上櫃行情缺：排程守門員看 reason 決定要不要晚點重抓，健康檢查會標出來
     (DATA / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     log(f"完成，{len(ERRORS)} 個錯誤")
     # 證交所指數也抓不到才算整體失敗（通常代表網路或來源出問題）

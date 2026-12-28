@@ -125,6 +125,15 @@ def health() -> None:
         log(f"資料健康檢查失敗：{e}")
 
 
+OTC_RETRIES = 3   # 上櫃行情逾時：盤後每 10 分鐘再抓一次，最多 3 次（被拒絕或限流就不再試）
+
+
+def otc_transient(st: dict) -> bool:
+    """這次的上櫃行情是不是因為逾時或連線中斷才缺（看 fetch_data 寫的 otc_missing）。
+    舊版沒有這個欄位的 status.json（例如 12/28 那次）不補抓，免得改到已經記下的今日 5 檔。"""
+    return (st.get("otc_missing") or {}).get("reason") == "timeout"
+
+
 def main() -> int:
     run_now = bool(os.environ.get("RUN_NOW"))
     t = now()
@@ -141,7 +150,18 @@ def main() -> int:
     elif sessions.get("post") != today:
         session = "post"
     else:
-        log("今天的盤前、盤後更新都已完成，這次略過")
+        st0 = read_status()
+        if (not run_now and st0.get("trade_date") == today and otc_transient(st0)
+                and dt.time(17, 0) <= t.time() < dt.time(20, 0)):
+            # 18:50 那班：盤後上櫃行情因為逾時還缺著，再抓一次（當沖候選、今日 5 檔會跟著重算；
+            # 成績單只記隔天 09:00 前最後一版的 5 檔，所以不會改到已經記下的紀錄）
+            log("上櫃行情之前逾時沒抓到，晚報前再抓一次")
+            st = fetch()
+            st["sessions"] = sessions
+            STATUS.write_text(json.dumps(st, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            save(f"補抓上櫃行情 {now():%Y-%m-%d %H:%M}")
+        else:
+            log("今天的盤前、盤後更新都已完成，這次略過")
         health()   # 18:50 那班：晚報 19:47 前再確認一次各份資料
         return 0
 
@@ -152,6 +172,7 @@ def main() -> int:
             return 0
         sleep_until(TARGET[session])
 
+    otc_tries = 0
     while True:
         sync()
         sessions = read_status().get("sessions", {})
@@ -161,8 +182,11 @@ def main() -> int:
         # 以前只有「三大法人缺」才重試，證交所晚出收盤時會把昨天的資料當成今天的盤後更新，直接結束。
         # 休市日交易日不會變，重試到 17:30 就停，不影響其他東西。
         not_out = st.get("trade_date") != today and cal.is_trading_day(t.date())
-        retry = (not run_now and session == "post" and (missing_inst or not_out)
+        otc_retry = otc_transient(st) and otc_tries < OTC_RETRIES
+        retry = (not run_now and session == "post" and (missing_inst or not_out or otc_retry)
                  and now().time() < POST_DEADLINE)
+        if retry and otc_retry and not (missing_inst or not_out):
+            otc_tries += 1
         if not retry and not run_now:
             mark_done(session, sessions)
         else:
@@ -171,7 +195,8 @@ def main() -> int:
         save(f"資料更新 {now():%Y-%m-%d %H:%M}")
         if not retry:
             break
-        log(("今天的收盤資料還沒出來" if not_out else "三大法人還沒公布") + "，10 分鐘後重試")
+        log(("今天的收盤資料還沒出來" if not_out else "三大法人還沒公布" if missing_inst else f"上櫃行情逾時（第 {otc_tries} 次重試）")
+            + "，10 分鐘後重試")
         time.sleep(600)
 
     if session == "pre":
