@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-29T08:26+08:00",
- "trade_date": "2026-12-28",
+ "generated_at": "2026-12-29T15:39+08:00",
+ "trade_date": "2026-12-29",
  "margin": {
   "date": "2026-12-28",
   "margin_lots": 8543195.0,
@@ -45,50 +45,50 @@
   ]
  },
  "futures_inst": {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "rows": [
    {
     "who": "外資",
-    "long_oi": 6590,
-    "short_oi": 105222,
-    "net_oi": -98632,
-    "net_deal": 716
+    "long_oi": 5134,
+    "short_oi": 107128,
+    "net_oi": -101994,
+    "net_deal": -3482
    },
    {
     "who": "投信",
-    "long_oi": 102145,
-    "short_oi": 3828,
-    "net_oi": 98317,
-    "net_deal": -300
+    "long_oi": 104900,
+    "short_oi": 3589,
+    "net_oi": 101311,
+    "net_deal": 2994
    },
    {
     "who": "自營商",
-    "long_oi": 1675,
-    "short_oi": 5015,
-    "net_oi": -3340,
-    "net_deal": -667
+    "long_oi": 1467,
+    "short_oi": 5831,
+    "net_oi": -4364,
+    "net_deal": -997
    }
   ]
  },
  "options": {
-  "date": "2026-12-28",
-  "pc_volume": 79.8,
-  "pc_oi": 62.5,
-  "call_oi": 145956,
-  "put_oi": 91242,
-  "foreign_call_net": 9749,
-  "foreign_put_net": -25,
-  "inst_date": "2026-12-28"
+  "date": "2026-12-29",
+  "pc_volume": 138.4,
+  "pc_oi": 63.8,
+  "call_oi": 99248,
+  "put_oi": 63276,
+  "foreign_call_net": 11717,
+  "foreign_put_net": 492,
+  "inst_date": "2026-12-29"
  },
  "tpex": {
-  "date": "2026-12-28",
-  "close": 288.87,
-  "chg": -1.35,
-  "pct": -0.47,
-  "foreign_yi": 18.64,
-  "trust_yi": 44.07,
-  "dealer_yi": -3.22,
-  "inst_date": "2026-12-28"
+  "date": "2026-12-29",
+  "close": 300.75,
+  "chg": 11.88,
+  "pct": 4.11,
+  "foreign_yi": 22.98,
+  "trust_yi": 33.9,
+  "dealer_yi": 10.72,
+  "inst_date": "2026-12-29"
  },
  "macro": {
   "us10y": {
@@ -241,9 +241,23 @@
    },
    {
     "date": "2026-12-28",
+    "symbol": "2408",
+    "name": "南亞科",
+    "title": "公告本公司取得機器設備",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
     "symbol": "2308",
     "name": "台達電",
     "title": "本公司代子公司Delta Electronics (Thailand) Public Company Limited公告向非關係\r\n人取得供營業使用之設備",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司禮鼎半導體科技(深圳)股份有限公司公告取得機器設備",
     "watch": true
    }
   ],
@@ -313,9 +327,23 @@
    },
    {
     "date": "2026-12-28",
+    "symbol": "2408",
+    "name": "南亞科",
+    "title": "公告本公司取得機器設備",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
     "symbol": "2308",
     "name": "台達電",
     "title": "本公司代子公司Delta Electronics (Thailand) Public Company Limited公告向非關係\r\n人取得供營業使用之設備",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司禮鼎半導體科技(深圳)股份有限公司公告取得機器設備",
     "watch": true
    },
    {
@@ -337,20 +365,6 @@
     "symbol": "6515",
     "name": "穎崴",
     "title": "澄清媒體報導",
-    "watch": false
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2351",
-    "name": "順德",
-    "title": "澄清12/25經濟日報對本公司之新聞報導",
-    "watch": false
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2423",
-    "name": "固緯",
-    "title": "固緯電子受邀參加台新證券舉辦之線上法說會",
     "watch": false
    }
   ]
@@ -483,40 +497,49 @@
    "published": "2026-12-11"
   },
   {
-   "symbol": "3653",
-   "name": "健策",
+   "symbol": "4958",
+   "name": "臻鼎-KY",
    "month": "2026-11",
-   "revenue_yi": 34.7,
-   "mom": 12.9,
-   "yoy": 103.9,
-   "published": "2026-12-07"
+   "revenue_yi": 257.5,
+   "mom": -5.3,
+   "yoy": 42.1,
+   "published": "2026-12-04"
   },
   {
-   "symbol": "3008",
-   "name": "大立光",
+   "symbol": "8299",
+   "name": "群聯",
    "month": "2026-11",
-   "revenue_yi": 49.8,
-   "mom": -14.8,
-   "yoy": -6.1,
-   "published": "2026-12-05"
-  },
-  {
-   "symbol": "3036",
-   "name": "文曄",
-   "month": "2026-11",
-   "revenue_yi": 2348.0,
-   "mom": -13.1,
-   "yoy": 101.4,
-   "published": "2026-12-10"
-  },
-  {
-   "symbol": "5388",
-   "name": "中磊",
-   "month": "2026-11",
-   "revenue_yi": 75.3,
-   "mom": 0.3,
-   "yoy": 55.0,
+   "revenue_yi": 302.2,
+   "mom": -4.2,
+   "yoy": 330.3,
    "published": "2026-12-08"
+  },
+  {
+   "symbol": "2408",
+   "name": "南亞科",
+   "month": "2026-11",
+   "revenue_yi": 473.3,
+   "mom": 1.8,
+   "yoy": 365.4,
+   "published": "2026-12-03"
+  },
+  {
+   "symbol": "3529",
+   "name": "力旺",
+   "month": "2026-11",
+   "revenue_yi": 3.8,
+   "mom": -47.8,
+   "yoy": 9.7,
+   "published": "2026-12-08"
+  },
+  {
+   "symbol": "2379",
+   "name": "瑞昱",
+   "month": "2026-11",
+   "revenue_yi": 137.8,
+   "mom": 15.1,
+   "yoy": 55.1,
+   "published": "2026-12-07"
   }
  ],
  "errors": []
