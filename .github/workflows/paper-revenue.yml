@@ -16,7 +16,8 @@ on:
         default: false
   push:
     branches: ["claude/**"]
-    paths: ["scripts/paper_revenue.py", "tests/test_paper_revenue.py", ".github/workflows/paper-revenue.yml"]
+    paths: ["scripts/paper_revenue.py", "tests/test_paper_revenue.py", ".github/workflows/paper-revenue.yml",
+            "scripts/revenue_log.py", "tests/test_revenue_log.py"]
 
 permissions:
   contents: write
@@ -38,7 +39,19 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt pytest
       - name: 單元測試
-        run: python -m pytest -q tests/test_paper_revenue.py
+        run: python -m pytest -q tests/test_paper_revenue.py tests/test_revenue_log.py
+      # 月營收第一次看到的數字：原始數字只放在 Actions 快取（FinMind 不准轉發原始資料），看板只放統計
+      - name: 讀月營收紀錄（快取）
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/revlog
+          key: revlog-${{ github.run_id }}
+          restore-keys: revlog-
+      - name: 分支測試：月營收紀錄只抓 3 檔、不存
+        if: github.ref != 'refs/heads/main'
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python scripts/revenue_log.py --batch 3 && cat docs/data/paper/revenue/revenue_check.json
       - name: 分支測試：不做決定、不存檔
         if: github.ref != 'refs/heads/main'
         env:
@@ -57,3 +70,21 @@ jobs:
           git commit -q -m "月營收 5 檔模擬 $(TZ=Asia/Taipei date +'%m/%d %H:%M')"
           for i in 1 2 3 4 5; do { git pull --rebase -q origin main || { git rebase --abort 2>/dev/null; false; }; } && git push -q && exit 0; sleep $((i * 5)); done
           exit 1
+      - name: 月營收修正紀錄（失敗不影響模擬交易）
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: |
+          python scripts/revenue_log.py
+          git add docs/data/paper/revenue/revenue_check.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "月營收修正紀錄 $(TZ=Asia/Taipei date +'%m/%d %H:%M')"
+          for i in 1 2 3 4 5; do { git pull --rebase -q origin main || { git rebase --abort 2>/dev/null; false; }; } && git push -q && exit 0; sleep $((i * 5)); done
+          exit 1
+      - name: 存月營收紀錄（快取）
+        if: always() && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/revlog
+          key: revlog-${{ github.run_id }}
