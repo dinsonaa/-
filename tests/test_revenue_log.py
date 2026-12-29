@@ -45,7 +45,7 @@ class RevenueLogTest(unittest.TestCase):
         try:
             R.STORE, R.FP, R.OUT, R.GAP = d / "cache" / "s.json", d / "fp.json", d, 0
             (d / "candidates.json").write_text(json.dumps({"ids": ["2330", "2317"]}))
-            os.environ["FINMIND_TOKEN"] = "secret"
+            os.environ.pop("FINMIND_TOKEN", None)   # 這個 repo 沒設 FinMind 金鑰，沒有金鑰也要能存指紋
             sys.argv = ["revenue_log.py", "--batch", "5"]
             vals = {"2330": 100.0, "2317": 50.0}
             R.P.fm = lambda ds, sid, start, end=None: [row(2026, 11, vals[sid])]
@@ -53,7 +53,6 @@ class RevenueLogTest(unittest.TestCase):
             R.main()
             fp_text = (d / "fp.json").read_text()
             self.assertNotIn("100.0", fp_text)          # repo 裡沒有原始數字
-            self.assertNotIn("secret", fp_text)
             R.STORE.unlink()                             # 快取不見
             vals["2330"] = 103.0                         # 之後營收被改
             R.now = lambda: dt.datetime(2027, 2, 11, 17, 50, tzinfo=R.TZ)
@@ -78,17 +77,20 @@ class RevenueLogTest(unittest.TestCase):
                 os.environ["FINMIND_TOKEN"] = old[6]
             sys.argv = old[7]
 
-    def test_changed_key_not_a_revision(self):
-        import os
-        os.environ["FINMIND_TOKEN"] = "k1"
+    def test_old_fingerprint_format_not_a_revision(self):
         st = {}
         R.update(st, "2330", [row(2026, 11, 100.0)], "2026-12-29")
         doc = R.to_fp(st)
-        os.environ["FINMIND_TOKEN"] = "k2"
+        doc["fp_kind"] = "old"
         st2 = R.from_fp(doc, "2027-02-11")
         self.assertEqual(R.update(st2, "2330", [row(2026, 11, 100.0)], "2027-02-11"), [])
-        self.assertTrue(any("金鑰不同" in x for x in st2["cache_lost"]))
-        os.environ.pop("FINMIND_TOKEN", None)
+        self.assertTrue(any("格式不同" in x for x in st2["cache_lost"]))
+
+    def test_fp_written_without_token(self):
+        st = {}
+        R.update(st, "2330", [row(2026, 11, 100.0)], "2026-12-29")
+        doc = R.to_fp(st)
+        self.assertEqual(len(doc["seen"]["2330:2026-11"][3]), 3)
 
     def test_bad_rows_skipped(self):
         st = {}

@@ -10,8 +10,8 @@
 FinMind 條款不准轉發原始資料，所以原始數字只放在 GitHub Actions 的快取（.cache/revlog/），
 看板上只放統計（docs/data/paper/revenue/revenue_check.json：查了幾筆、改過幾筆、改了幾 %）。
 快取 7 天沒用就會被 GitHub 刪掉（例如春節休市），所以另外把每筆的「指紋」存進 repo
-（docs/data/paper/revenue/revenue_fp.json）：第一次看到的日期、FinMind 建立日期，和用 FinMind 金鑰
-做的 HMAC 指紋（看不出原始數字）。快取不見時從指紋接回去：開始日期和筆數不會歸零，之後數字變了
+（docs/data/paper/revenue/revenue_fp.json）：第一次看到的日期、FinMind 建立日期，和只有 3 個字的指紋
+（看不出原始數字）。快取不見時從指紋接回去：開始日期和筆數不會歸零，之後數字變了
 還是認得出來（只是算不出改了幾 %），revenue_check.json 會寫出哪天快取不見。
 每次最多 60 次請求、每次間隔 10 秒，加上兩條模擬線目前持有的股票每次都查。
 
@@ -22,9 +22,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
-import hmac
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -52,30 +50,24 @@ def load(p: Path, default):
         return default
 
 
-def secret() -> str:
-    return os.environ.get("FINMIND_TOKEN") or ""
+FP_KIND = "sha256-3hex"
 
 
-def fingerprint(key: str, v: float, k: str | None = None) -> str | None:
-    """看不出原始數字的指紋：HMAC-SHA256（金鑰＝FinMind 金鑰），只留 16 碼。沒有金鑰就不做。"""
-    k = secret() if k is None else k
-    if not k:
-        return None
-    return hmac.new(k.encode(), f"{key}:{float(v)!r}".encode(), hashlib.sha256).hexdigest()[:16]
-
-
-def key_check(k: str | None = None) -> str | None:
-    """金鑰換了的話舊指紋全部對不上，用這個認出來，不要誤當成修正。"""
-    k = secret() if k is None else k
-    return hmac.new(k.encode(), b"revenue-log-key-check", hashlib.sha256).hexdigest()[:16] if k else None
+def fingerprint(key: str, v: float) -> str:
+    """看不出原始數字的指紋：SHA-256 只留 3 個十六進位字（4,096 種）。
+    數字變了，指紋有 4,095/4,096 的機會跟著變；反過來從指紋猜不回營收（同一個指紋對應非常多種數字）。
+    不用金鑰：這個 repo 的 FinMind 金鑰沒有設定（12/29 發現），用金鑰的話指紋做不出來。"""
+    return hashlib.sha256(f"{key}:{float(v)!r}".encode()).hexdigest()[:3]
 
 
 def to_fp(store: dict) -> dict:
     """要存進 repo 的部分：沒有任何原始營收數字。"""
     return {"note": "月營收第一次看到的日期和指紋（HMAC，看不出原始數字），快取不見時用來接回紀錄。",
-            "started": store.get("started"), "cursor": store.get("cursor", 0), "key_check": key_check(),
+            "started": store.get("started"), "cursor": store.get("cursor", 0), "fp_kind": FP_KIND,
             "cache_lost": store.get("cache_lost", []),
-            "seen": {k: [x["first_seen"], x["last_seen"], x.get("ct"), x.get("fp"), x.get("first_fp")]
+            "seen": {k: [x["first_seen"], x["last_seen"], x.get("ct"),
+                         fingerprint(k, x["last"]) if x.get("last") is not None else x.get("fp"),
+                         fingerprint(k, x["first"]) if x.get("first") is not None else x.get("first_fp")]
                      for k, x in sorted(store.get("seen", {}).items())},
             "revisions": [{k: r.get(k) for k in ("key", "found", "first_seen", "change_pct", "ct_old", "ct_new")}
                           for r in store.get("revisions", [])]}
@@ -83,13 +75,13 @@ def to_fp(store: dict) -> dict:
 
 def from_fp(doc: dict, today: str) -> dict:
     """快取不見：從 repo 裡的指紋接回去。原始數字（last）是空的，之後用指紋比。"""
-    same_key = doc.get("key_check") and doc.get("key_check") == key_check()
+    same_key = doc.get("fp_kind") == FP_KIND
     seen = {k: {"first": None, "first_seen": v[0], "last": None, "last_seen": v[1], "ct": v[2],
                 "fp": v[3] if same_key else None, "first_fp": v[4] if same_key else None}
             for k, v in (doc.get("seen") or {}).items()}
     return {"started": doc.get("started"), "cursor": doc.get("cursor", 0), "seen": seen,
             "revisions": list(doc.get("revisions") or []),
-            "cache_lost": list(doc.get("cache_lost") or []) + [today] + ([] if same_key else [f"{today} 金鑰不同，舊指紋不能比"])}
+            "cache_lost": list(doc.get("cache_lost") or []) + [today] + ([] if same_key else [f"{today} 指紋格式不同，舊指紋不能比"])}
 
 
 def update(store: dict, sid: str, rows: list[dict], today: str) -> list[dict]:
@@ -218,7 +210,7 @@ def main() -> int:
         done += 1
     STORE.parent.mkdir(parents=True, exist_ok=True)
     STORE.write_text(json.dumps(store, ensure_ascii=False), encoding="utf-8")
-    if secret():
+    if store.get("seen"):
         FP.write_text(json.dumps(to_fp(store), ensure_ascii=False, separators=(",", ":")).replace('],"', '],\n"') + "\n",
                       encoding="utf-8")
     (OUT / "revenue_check.json").write_text(json.dumps(summary(store, t), ensure_ascii=False, indent=1) + "\n",
