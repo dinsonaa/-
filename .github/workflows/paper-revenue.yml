@@ -77,7 +77,7 @@ jobs:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
         run: |
           python scripts/revenue_log.py
-          git add docs/data/paper/revenue/revenue_check.json
+          git add docs/data/paper/revenue/revenue_check.json docs/data/paper/revenue/revenue_fp.json
           git diff --cached --quiet && exit 0
           git commit -q -m "月營收修正紀錄 $(TZ=Asia/Taipei date +'%m/%d %H:%M')"
           for i in 1 2 3 4 5; do { git pull --rebase -q origin main || { git rebase --abort 2>/dev/null; false; }; } && git push -q && exit 0; sleep $((i * 5)); done
