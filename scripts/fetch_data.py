@@ -406,20 +406,14 @@ CNYES_KEYS = {"price": "6", "change": "11", "pct": "56", "time": "200007"}
 
 
 def us_quote_label(t: dt.datetime) -> str:
-    """鉅亨美股報價的時間 → 「M/D 美股收盤」或「M/D HH:MM 美股盤中」。
+    """鉅亨美股報價的時間 → 「M/D 美股收盤」或「美股盤中（台北 M/D HH:MM，還沒收盤）」。
     盤後更新跑太晚（台北深夜）時，抓到的是美股盤中價，不能標成收盤（12/19 00:42 那次就標錯了）。
-    美股正常交易 09:30～16:00（紐約時間，自動處理夏令時間）；國定假日不另外判斷。"""
-    from zoneinfo import ZoneInfo
-    et = t.astimezone(ZoneInfo("America/New_York"))
-    if et.weekday() < 5 and dt.time(9, 30) <= et.time() < dt.time(16, 0):
+    休市日、提早收盤照 us_calendar（12/24 是 13:00 收盤，以前把 14:15 的價格標成「盤中」）。"""
+    import us_calendar as usc
+    if usc.is_open(t):
         tp = t.astimezone(TZ)
         return f"美股盤中（台北 {md(tp.date())} {tp:%H:%M}，還沒收盤）"
-    d = et.date()
-    if et.time() < dt.time(9, 30) or et.weekday() >= 5:   # 開盤前或週末：價格是上一個交易日收盤
-        d -= dt.timedelta(days=1)
-        while d.weekday() >= 5:
-            d -= dt.timedelta(days=1)
-    return f"{md(d)} 美股收盤"
+    return f"{md(usc.last_closed_session(t))} 美股收盤"
 
 
 def cnyes_quotes(symbols: list[str]) -> dict[str, dict]:
@@ -843,9 +837,14 @@ def build_signals(market_rows: list[dict], ohlc: list[dict], fx_hist: list[tuple
                      "status": "已達成" if oi < oi_max else "未達成"})
     if len(fx_hist) >= 6:
         (last_day, last), avg5 = fx_hist[-1], sum(v for _, v in fx_hist[-6:-1]) / 5
+        # 台銀匯率 FinMind 要到隔天早上才有當天的（12/17～12/29 盤後 15:37 都還是前一天）：
+        # 匯率日期不是這份資料的交易日，就不判斷達成與否，免得拿舊匯率說「已達成」
+        trade = ohlc[-1]["date"].isoformat() if ohlc else None
+        fresh = trade is None or last_day >= trade
         rows.append({"signal": "新台幣止貶", "threshold": "美元兌台幣低於前 5 日平均（台銀即期中價）",
                      "current": f"{last:.3f}（{md(dt.date.fromisoformat(last_day))}；前 5 日平均 {avg5:.3f}）",
-                     "status": "已達成" if last < avg5 else "未達成"})
+                     "status": ("已達成" if last < avg5 else "未達成") if fresh
+                     else f"等 {md(dt.date.fromisoformat(trade))} 匯率（明早更新）"})
     if ohlc:
         closes = [r["close"] for r in ohlc]
         m20 = ma(closes, 20)
