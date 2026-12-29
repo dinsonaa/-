@@ -1,0 +1,17 @@
+{
+ "generated_at": "2026-12-29T21:31+08:00",
+ "started": "2026-12-29",
+ "stocks": 115,
+ "records": 1610,
+ "rechecked": 0,
+ "revisions": 0,
+ "revised_records": 0,
+ "recent": [],
+ "create_time": {
+  "with_create_time": 1150,
+  "created_after_decision_day": 269,
+  "median_days_late": 8
+ },
+ "cache_lost": [],
+ "note": "第一次看到的數字從 2026-12-29 開始記，之前的月份只能看到之後有沒有再被改；沒辦法知道 FinMind 在開始記之前是不是已經換成更正後的數字。"
+}
