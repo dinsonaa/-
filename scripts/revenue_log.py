@@ -24,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paper_lib as P  # noqa: E402
+import tw_calendar as cal  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "data" / "paper" / "revenue"
@@ -71,6 +72,32 @@ def update(store: dict, sid: str, rows: list[dict], today: str) -> list[dict]:
     return found
 
 
+def formation_day(ym: str) -> dt.date:
+    """這個營收月份會被哪一天的決定用到：次月 10 日後第一個交易日（收盤後決定）。"""
+    y, m = int(ym[:4]), int(ym[5:7])
+    y2, m2 = (y + 1, 1) if m == 12 else (y, m + 1)
+    return cal.next_trading_day(dt.date(y2, m2, 10))
+
+
+def ct_check(seen: dict) -> dict:
+    """FinMind create_time（2026 年 4 月才有這個欄位）和決定日比：晚於決定日＝那天可能還看不到這筆。"""
+    n = late = 0
+    days = []
+    for k, x in seen.items():
+        ct = x.get("ct")
+        if not ct:
+            continue
+        n += 1
+        f = formation_day(k.split(":")[1])
+        d = (dt.date.fromisoformat(ct) - f).days
+        if d > 0:
+            late += 1
+            days.append(d)
+    days.sort()
+    return {"with_create_time": n, "created_after_decision_day": late,
+            "median_days_late": days[len(days) // 2] if days else None}
+
+
 def summary(store: dict, t: dt.datetime) -> dict:
     """只放統計，不放原始營收數字。"""
     seen = store.get("seen", {})
@@ -87,6 +114,7 @@ def summary(store: dict, t: dt.datetime) -> dict:
         "recent": [{"stock": r["key"].split(":")[0], "month": r["key"].split(":")[1], "found": r["found"],
                     "first_seen": r["first_seen"], "change_pct": r["change_pct"],
                     "create_time_changed": r.get("ct_old") != r.get("ct_new")} for r in revs[-20:]],
+        "create_time": ct_check(seen),
         "note": "第一次看到的數字從 " + str(store.get("started")) + " 開始記，之前的月份只能看到之後有沒有再被改；"
                 "沒辦法知道 FinMind 在開始記之前是不是已經換成更正後的數字。",
     }

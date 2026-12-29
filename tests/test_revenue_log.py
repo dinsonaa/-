@@ -28,6 +28,14 @@ class RevenueLogTest(unittest.TestCase):
         self.assertEqual((s["records"], s["revisions"], s["rechecked"]), (2, 1, 1))
         self.assertNotIn("100.0", str(s["recent"]))   # 看板不放原始營收數字
 
+    def test_create_time_vs_decision_day(self):
+        st = {}
+        r1 = {**row(2026, 3, 1.0), "create_time": "2026-04-21"}   # 4/13 是決定日，4/21 才建 → 晚了
+        r2 = {**row(2026, 5, 1.0), "create_time": "2026-06-06"}
+        R.update(st, "4919", [r1, r2], "2026-12-29")
+        c = R.ct_check(st["seen"])
+        self.assertEqual((c["with_create_time"], c["created_after_decision_day"]), (2, 1))
+
     def test_bad_rows_skipped(self):
         st = {}
         R.update(st, "1101", [{"revenue_year": 2026}, row(2026, 10, "x")], "2026-12-29")

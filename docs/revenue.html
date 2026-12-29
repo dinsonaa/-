@@ -133,6 +133,9 @@ Promise.all([
       + `目前記了 ${n0(rc.stocks)} 檔、${n0(rc.records)} 筆，其中 ${n0(rc.rechecked)} 筆已經重新查過，`
       + `<b>${n0(rc.revised_records)} 筆被改過</b>。</p>`;
     if ((rc.recent || []).length) h += `<div class="note">` + rc.recent.map(x => `${esc(x.stock)} ${esc(x.month)}：${esc(x.found)} 發現改了 ${x.change_pct ?? "–"}%（第一次看到是 ${esc(x.first_seen)}）`).join("<br>") + `</div>`;
+    const c = rc.create_time;
+    if (c && c.with_create_time) h += `<p>FinMind 從 2026 年 4 月起每筆營收有「建立日期」：${n0(c.with_create_time)} 筆裡有 ${n0(c.created_after_decision_day)} 筆是在決定日之後才建的`
+      + (c.created_after_decision_day ? `（中位數晚 ${c.median_days_late} 天，那天做決定時可能還看不到）` : "") + `。更早的月份沒有這個欄位，查不到。</p>`;
     h += `<p class="muted">${esc(rc.note)}</p>`;
   }
   document.getElementById("checks").innerHTML = h;
