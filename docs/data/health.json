@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T18:50+08:00",
+ "generated_at": "2026-12-29T18:52+08:00",
  "ok": false,
  "bad": 1,
  "summary": "這些資料沒有照時間更新或數字對不上：月營收修正紀錄",
@@ -7,7 +7,7 @@
   {
    "name": "大盤、個股、當沖候選（status.json）",
    "updated_at": "2026-12-29T15:37+08:00",
-   "age_hours": 3.2,
+   "age_hours": 3.3,
    "ok": true,
    "need": "要有 2026-12-29 收盤",
    "note": "目前是 2026-12-29 收盤"
@@ -15,7 +15,7 @@
   {
    "name": "上櫃行情（status.json）",
    "updated_at": "2026-12-29T15:37+08:00",
-   "age_hours": 3.2,
+   "age_hours": 3.3,
    "ok": true,
    "need": "上櫃股票的收盤行情要抓到",
    "note": "有抓到"
@@ -23,7 +23,7 @@
   {
    "name": "兩個來源互相核對（status.json）",
    "updated_at": "2026-12-29T15:37+08:00",
-   "age_hours": 3.2,
+   "age_hours": 3.3,
    "ok": true,
    "need": "同一個數字兩個來源要一致",
    "note": "3 項對得上，0 項其中一邊還沒有資料"
@@ -31,7 +31,7 @@
   {
    "name": "收盤、三大法人、期貨未平倉的日期（taiex、fut_oi、market.csv）",
    "updated_at": "2026-12-29T15:37+08:00",
-   "age_hours": 3.2,
+   "age_hours": 3.3,
    "ok": true,
    "need": "要有 12/29",
    "note": "都到 12/29"
@@ -39,7 +39,7 @@
   {
    "name": "美股報價的日期（market.csv）",
    "updated_at": "2026-12-29T15:37+08:00",
-   "age_hours": 3.2,
+   "age_hours": 3.3,
    "ok": true,
    "need": "美股最近一次收盤要有 12/28",
    "note": "都到 12/28"
@@ -47,7 +47,7 @@
   {
    "name": "台幣匯率訊號（signals.csv）",
    "updated_at": "2026-12-29T15:37+08:00",
-   "age_hours": 3.2,
+   "age_hours": 3.3,
    "ok": true,
    "need": "要有 12/28 的台銀匯率；不是 12/29 的匯率就不判斷達成",
    "note": "匯率 12/28，狀態「等 12/29 匯率（明早更新）」"
@@ -55,7 +55,7 @@
   {
    "name": "期貨法人、選擇權、櫃買法人的日期（extra.json）",
    "updated_at": "2026-12-29T15:37+08:00",
-   "age_hours": 3.2,
+   "age_hours": 3.3,
    "ok": true,
    "need": "要有 12/29",
    "note": "都到 12/29"
@@ -63,7 +63,7 @@
   {
    "name": "融資融券、借券的日期（extra.json）",
    "updated_at": "2026-12-29T15:37+08:00",
-   "age_hours": 3.2,
+   "age_hours": 3.3,
    "ok": true,
    "need": "晚上 9 點後公布，要有 12/28",
    "note": "都到 12/28"
@@ -71,7 +71,7 @@
   {
    "name": "今日 5 檔依據的收盤（picks.json）",
    "updated_at": "2026-12-29T15:37+08:00",
-   "age_hours": 3.2,
+   "age_hours": 3.3,
    "ok": true,
    "need": "要有 12/29",
    "note": "都到 12/29"
@@ -79,7 +79,7 @@
   {
    "name": "持股收盤的日期（holdings.json）",
    "updated_at": "2026-12-29T15:37+08:00",
-   "age_hours": 3.2,
+   "age_hours": 3.3,
    "ok": true,
    "need": "每檔要有 12/29",
    "note": "都到 12/29"
@@ -87,7 +87,7 @@
   {
    "name": "月營收模擬的估值日期（paper/revenue）",
    "updated_at": "2026-12-29T15:37+08:00",
-   "age_hours": 3.2,
+   "age_hours": 3.3,
    "ok": true,
    "need": "17:50 更新，要有 12/29",
    "note": "都到 12/29"
@@ -95,7 +95,7 @@
   {
    "name": "月營收修正紀錄（paper/revenue/revenue_check.json）",
    "updated_at": "2026-12-29T15:37+08:00",
-   "age_hours": 3.2,
+   "age_hours": 3.3,
    "ok": false,
    "need": "17:50、21:30 模擬交易後寫，要有 12/29",
    "note": "修正紀錄 停在 沒有日期"
@@ -118,16 +118,16 @@
   },
   {
    "name": "每日量化報告（report/latest.json）",
-   "updated_at": "2026-12-29T15:47+08:00",
-   "age_hours": 3.1,
+   "updated_at": "2026-12-29T18:52+08:00",
+   "age_hours": 0.0,
    "ok": true,
    "need": "要在最新資料更新之後產生",
    "note": ""
   },
   {
    "name": "今日 5 檔研究報告（research.json）",
-   "updated_at": "2026-12-29T15:46+08:00",
-   "age_hours": 3.1,
+   "updated_at": "2026-12-29T18:52+08:00",
+   "age_hours": 0.0,
    "ok": true,
    "need": "要在最新資料更新之後產生",
    "note": ""
@@ -135,7 +135,7 @@
   {
    "name": "盤中預測（predict/latest.json）",
    "updated_at": "2026-12-29T13:25+08:00",
-   "age_hours": 5.4,
+   "age_hours": 5.5,
    "ok": true,
    "need": "要有 2026-12-29 收盤總結",
    "note": ""
@@ -143,7 +143,7 @@
   {
    "name": "固定五檔預測（track/latest.json）",
    "updated_at": "2026-12-29T17:36+08:00",
-   "age_hours": 1.2,
+   "age_hours": 1.3,
    "ok": true,
    "need": "每個交易日更新",
    "note": ""
@@ -166,8 +166,8 @@
   },
   {
    "name": "我的持股（holdings.json）",
-   "updated_at": "2026-12-29T15:41+08:00",
-   "age_hours": 3.2,
+   "updated_at": "2026-12-29T18:50+08:00",
+   "age_hours": 0.0,
    "ok": true,
    "need": "和資料更新一起",
    "note": ""
@@ -182,8 +182,8 @@
   },
   {
    "name": "模擬交易對回測（paper/replay.json）",
-   "updated_at": "2026-12-29T15:41+08:00",
-   "age_hours": 3.1,
+   "updated_at": "2026-12-29T18:50+08:00",
+   "age_hours": 0.0,
    "ok": true,
    "need": "模擬每天的部位、損益要和回測一樣",
    "note": "101 筆對得上，1 筆等資料"
