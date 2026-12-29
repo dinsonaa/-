@@ -51,6 +51,116 @@ def expected_trade_date(t: dt.datetime) -> dt.date:
     return cal.prev_trading_day(d)
 
 
+def read_csv(name: str) -> list[dict]:
+    import csv
+    try:
+        with open(DATA / name, encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def md_date(text: str, t: dt.datetime) -> dt.date | None:
+    """備註裡第一個「M/D」→ 日期（年份取離 t 最近的那一年）。"""
+    import re
+    m = re.search(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])", text or "")
+    if not m:
+        return None
+    try:
+        d = dt.date(t.year, int(m.group(1)), int(m.group(2)))
+    except ValueError:
+        return None
+    return d.replace(year=t.year - 1) if d > t.date() + dt.timedelta(days=7) else d
+
+
+def iso(x) -> dt.date | None:
+    try:
+        return dt.date.fromisoformat(str(x)[:10])
+    except ValueError:
+        return None
+
+
+def us_date(note: str, t: dt.datetime) -> dt.date | None:
+    """market.csv 美股備註的美股日期：「12/28 美股收盤」是紐約日期；「美股盤中（台北 12/25 03:15…」換算成紐約日期。"""
+    import re
+    m = re.search(r"台北 (\d{1,2})/(\d{1,2}) (\d{1,2}):(\d{2})", note or "")
+    if m:
+        import us_calendar as usc
+        d = md_date(f"{m.group(1)}/{m.group(2)}", t)
+        if d is None:
+            return None
+        tp = dt.datetime(d.year, d.month, d.day, int(m.group(3)), int(m.group(4)), tzinfo=TPE)
+        return tp.astimezone(usc.ET).date()
+    return md_date(note, t)
+
+
+def date_items(t: dt.datetime, exp: dt.date, main_ok: bool = True) -> list[tuple]:
+    """各份資料自己寫的日期，和「現在應該要有哪一天」比（只看日期欄位，不看檔案時間）。
+    每項各有自己的公布時間：融資融券、借券 21:00 後才有當天；台銀匯率隔天早上才有；美股看最近一次收盤。
+    main_ok=False（整份收盤資料都還沒更新，上面那項已經標出來）時，跟著收盤更新的幾項就不重複列。
+    回傳 (名稱, 對不對, 要有什麼, 說明)。"""
+    import us_calendar as usc
+    out = []
+
+    def one(name, got, want, what):
+        bad = [f"{k} 停在 {md(v) if v else '沒有日期'}" for k, v in got if not v or v < want]
+        out.append((name, not bad, f"{what}要有 {md(want)}", "；".join(bad) or f"都到 {md(want)}"))
+
+    tx = read_csv("taiex.csv")
+    fo = read_csv("fut_oi.csv")
+    mk = {r["metric"]: r for r in read_csv("market.csv")}
+    got = [("加權指數日線", iso(tx[-1]["date"]) if tx else None), ("外資台指期未平倉", iso(fo[-1]["date"]) if fo else None)]
+    for k in ("外資現貨買賣超", "投信買賣超", "自營商買賣超", "外資台指期淨空單"):
+        if k in mk:
+            got.append((k, md_date(mk[k]["note"], t)))
+    if main_ok:
+        one("收盤、三大法人、期貨未平倉的日期（taiex、fut_oi、market.csv）", got, exp, "")
+
+    us_exp = usc.last_closed_session(t)
+    got = [(k, us_date(mk[k]["note"], t)) for k in ("費城半導體指數", "輝達 NVDA", "台積電 ADR", "美光 MU") if k in mk]
+    if got:
+        one("美股報價的日期（market.csv）", got, us_exp, "美股最近一次收盤")
+
+    # 台銀匯率：FinMind 隔天早上才有前一天的（12/17～12/29 每天盤後 15:37 都還是前一天）
+    fx_exp = cal.prev_trading_day(t.date()) if t.time() >= dt.time(8, 30) else cal.prev_trading_day(cal.prev_trading_day(t.date()))
+    sig = {r["signal"]: r for r in read_csv("signals.csv")}
+    if "新台幣止貶" in sig:
+        r = sig["新台幣止貶"]
+        d = md_date(r["current"], t)
+        out.append(("台幣匯率訊號（signals.csv）", bool(d and d >= fx_exp) and not (d < exp and r["status"] in ("已達成", "未達成")),
+                    f"要有 {md(fx_exp)} 的台銀匯率；不是 {md(exp)} 的匯率就不判斷達成",
+                    f"匯率 {md(d) if d else '沒有日期'}，狀態「{r['status']}」"))
+
+    ex = read("extra.json")
+    # 融資融券、借券 21:00 後才公布，隔天 08:23 那次更新才抓得到 → 當天晚上都還是前一個交易日，不算過期
+    margin_exp = exp if t.date() > exp else cal.prev_trading_day(exp)
+    got = [(k, iso((ex.get(k) or {}).get("date"))) for k in ("futures_inst", "options", "tpex") if ex.get(k)]
+    if got and main_ok:
+        one("期貨法人、選擇權、櫃買法人的日期（extra.json）", got, exp, "")
+    got = [(k, iso((ex.get(k) or {}).get("date"))) for k in ("margin", "sbl") if ex.get(k)]
+    if got:
+        one("融資融券、借券的日期（extra.json）", got, margin_exp, "晚上 9 點後公布，")
+
+    pk = read("picks.json")
+    if pk and main_ok:
+        one("今日 5 檔依據的收盤（picks.json）", [("今日 5 檔", iso(pk.get("based_on")))], exp, "")
+    hd = read("holdings.json")
+    got = [(x.get("symbol"), iso((x.get("tech") or {}).get("date"))) for x in hd.get("holdings") or []]
+    if got and main_ok:
+        one("持股收盤的日期（holdings.json）", got, exp, "每檔")
+    mark_exp = t.date() if cal.is_trading_day(t.date()) and t.time() >= dt.time(18, 0) else cal.prev_trading_day(t.date())
+    got = [(n, iso(read(f).get("last_mark"))) for n, f in (("月營收 5 檔", "paper/revenue/summary.json"),
+                                                         ("月營收 前 40 名續抱", "paper/revenue/summary_keep40.json"))
+           if read(f).get("last_mark")]   # 還沒有第一次成交（沒有 last_mark）就不檢查
+    if got:
+        one("月營收模擬的估值日期（paper/revenue）", got, mark_exp, "17:50 更新，")
+    return out
+
+
+def md(d: dt.date) -> str:
+    return f"{d.month}/{d.day}"
+
+
 def check(t: dt.datetime | None = None) -> dict:
     t = t or now()
     today = t.date()
@@ -82,6 +192,9 @@ def check(t: dt.datetime | None = None) -> dict:
         add("兩個來源互相核對（status.json）", ts(st.get("updated_at")), not bad_cc, "同一個數字兩個來源要一致",
             "；".join(f"{x['name']}：{x['a_source']} {x['a']}、{x['b_source']} {x['b']}" for x in bad_cc)
             or f"{sum(x.get('ok') is True for x in cc)} 項對得上，{sum(x.get('ok') is None for x in cc)} 項其中一邊還沒有資料")
+
+    for name, ok, need, note in date_items(t, exp, bool(td and td >= exp.isoformat())):
+        add(name, ts(st.get("updated_at")), ok, need, note)
 
     morning_done = trading and t.time() >= dt.time(8, 50)
     last_open = today if morning_done else cal.prev_trading_day(today)
