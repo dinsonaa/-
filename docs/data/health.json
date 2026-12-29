@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T15:40+08:00",
+ "generated_at": "2026-12-29T15:41+08:00",
  "ok": false,
  "bad": 3,
  "summary": "這些資料沒有照時間更新或數字對不上：每日量化報告、今日 5 檔研究報告、我的持股",
@@ -135,7 +135,7 @@
   {
    "name": "固定五檔預測（track/latest.json）",
    "updated_at": "2026-12-29T15:38+08:00",
-   "age_hours": 0.0,
+   "age_hours": 0.1,
    "ok": true,
    "need": "每個交易日更新",
    "note": ""
