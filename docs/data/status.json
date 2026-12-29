@@ -1,9 +1,7 @@
 {
-  "updated_at": "2026-12-28T15:37+08:00",
+  "updated_at": "2026-12-29T08:23+08:00",
   "trade_date": "2026-12-28",
-  "errors": [
-    "上櫃行情（櫃買中心）: RuntimeError: https://www.tpex.org.tw/www/zh-tw/afterTrading/otc 讀取失敗：HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out."
-  ],
+  "errors": [],
   "crosscheck": [
     {
       "name": "加權指數 12/28 收盤",
@@ -19,9 +17,9 @@
     {
       "name": "外資現貨買賣超 12/28",
       "a_source": "證交所",
-      "a": 14.66,
+      "a": 17.06,
       "b_source": "FinMind",
-      "b": 14.66,
+      "b": 17.06,
       "diff": 0.0,
       "tolerance": 0.1,
       "unit": "億元",
@@ -41,6 +39,6 @@
   ],
   "sessions": {
     "post": "2026-12-28",
-    "pre": "2026-12-28"
+    "pre": "2026-12-29"
   }
 }

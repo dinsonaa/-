@@ -1,46 +1,46 @@
 {
- "generated_at": "2026-12-28T15:43+08:00",
+ "generated_at": "2026-12-29T08:26+08:00",
  "trade_date": "2026-12-28",
  "margin": {
-  "date": "2026-12-24",
-  "margin_lots": 8542124.0,
-  "margin_chg": -21024.0,
-  "short_lots": 240891.0,
-  "short_chg": 15675.0,
-  "short_margin_ratio": 2.82,
-  "margin_amount_yi": 4204.0,
-  "margin_amount_chg_yi": 1.7
+  "date": "2026-12-28",
+  "margin_lots": 8543195.0,
+  "margin_chg": 1072.0,
+  "short_lots": 218324.0,
+  "short_chg": -22567.0,
+  "short_margin_ratio": 2.56,
+  "margin_amount_yi": 4177.3,
+  "margin_amount_chg_yi": -26.6
  },
  "sbl": {
-  "date": "2026-12-24",
-  "sold_lots": 57677,
-  "balance_lots": 17140142,
-  "balance_chg_lots": -54674,
+  "date": "2026-12-28",
+  "sold_lots": 57293,
+  "balance_lots": 17163793,
+  "balance_chg_lots": 23651,
   "top": [
    {
     "symbol": "00685L",
     "name": "群益臺灣加權正2",
-    "sold_lots": 7457
-   },
-   {
-    "symbol": "00406A",
-    "name": "主動中信台灣收益",
-    "sold_lots": 5505
+    "sold_lots": 9019
    },
    {
     "symbol": "00981A",
     "name": "主動統一台股增長",
-    "sold_lots": 2357
+    "sold_lots": 5211
    },
    {
-    "symbol": "1802",
-    "name": "台玻",
-    "sold_lots": 1981
+    "symbol": "00878",
+    "name": "國泰永續高股息",
+    "sold_lots": 3743
    },
    {
-    "symbol": "2409",
-    "name": "友達",
-    "sold_lots": 1300
+    "symbol": "00919",
+    "name": "群益台灣精選高息",
+    "sold_lots": 2828
+   },
+   {
+    "symbol": "00406A",
+    "name": "主動中信台灣收益",
+    "sold_lots": 2330
    }
   ]
  },
@@ -86,7 +86,7 @@
   "chg": -1.35,
   "pct": -0.47,
   "foreign_yi": 18.64,
-  "trust_yi": 41.09,
+  "trust_yi": 44.07,
   "dealer_yi": -3.22,
   "inst_date": "2026-12-28"
  },
@@ -102,9 +102,9 @@
    "prev": 4.0
   },
   "ndx": {
-   "price": 28003.51,
-   "pct": 0.5,
-   "time": "12/25 03:15"
+   "price": 27924.63,
+   "pct": -0.28,
+   "time": "12/29 05:06"
   }
  },
  "calendar": [
@@ -174,43 +174,183 @@
   }
  ],
  "news": {
-  "count": 4,
+  "count": 169,
   "watch": [
    {
-    "date": "2026-12-27",
-    "symbol": "3037",
-    "name": "欣興",
-    "title": "(補充115/10/13公告)本公司收到桃園市政府勞動檢查處\r\n准予復工通知函",
+    "date": "2026-12-28",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司矽品精密工業(股)公司公告取得廠務工程",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2412",
+    "name": "中華電",
+    "title": "本公司將召開線上法說會說明115年第4季營運成果",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2412",
+    "name": "中華電",
+    "title": "代子公司中華系統整合(股)公司公告向中華電信(股)公司取得使用權資產",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2412",
+    "name": "中華電",
+    "title": "更正115年11月資金貸與資訊揭露明細表",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代子公司中國信託育樂股份有限公司公告向關係人取得使用權資產",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2308",
+    "name": "台達電",
+    "title": "本公司代子公司Delta International Holding Limited\r\nB.V.公告決議召集115年股東臨時會",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2308",
+    "name": "台達電",
+    "title": "本公司代子公司Delta International Holding Limited\r\nB.V.公告115年股東臨時會重要決議事項",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2308",
+    "name": "台達電",
+    "title": "本公司代子公司Delta International Holding Limited B.V.公告\r\n董事會決議發放股利",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2308",
+    "name": "台達電",
+    "title": "本公司代子公司Delta International Holding Limited B.V.\r\n公告現金股利除息基準日",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2308",
+    "name": "台達電",
+    "title": "本公司代子公司Delta Electronics (Thailand) Public Company Limited公告向非關係\r\n人取得供營業使用之設備",
     "watch": true
    }
   ],
   "latest": [
    {
-    "date": "2026-12-27",
-    "symbol": "3037",
-    "name": "欣興",
-    "title": "(補充115/10/13公告)本公司收到桃園市政府勞動檢查處\r\n准予復工通知函",
+    "date": "2026-12-28",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司矽品精密工業(股)公司公告取得廠務工程",
     "watch": true
    },
    {
-    "date": "2026-12-27",
-    "symbol": "6873",
-    "name": "泓德能源",
-    "title": "公告本公司法人董事改派代表人",
+    "date": "2026-12-28",
+    "symbol": "2412",
+    "name": "中華電",
+    "title": "本公司將召開線上法說會說明115年第4季營運成果",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2412",
+    "name": "中華電",
+    "title": "代子公司中華系統整合(股)公司公告向中華電信(股)公司取得使用權資產",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2412",
+    "name": "中華電",
+    "title": "更正115年11月資金貸與資訊揭露明細表",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代子公司中國信託育樂股份有限公司公告向關係人取得使用權資產",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2308",
+    "name": "台達電",
+    "title": "本公司代子公司Delta International Holding Limited\r\nB.V.公告決議召集115年股東臨時會",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2308",
+    "name": "台達電",
+    "title": "本公司代子公司Delta International Holding Limited\r\nB.V.公告115年股東臨時會重要決議事項",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2308",
+    "name": "台達電",
+    "title": "本公司代子公司Delta International Holding Limited B.V.公告\r\n董事會決議發放股利",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2308",
+    "name": "台達電",
+    "title": "本公司代子公司Delta International Holding Limited B.V.\r\n公告現金股利除息基準日",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2308",
+    "name": "台達電",
+    "title": "本公司代子公司Delta Electronics (Thailand) Public Company Limited公告向非關係\r\n人取得供營業使用之設備",
+    "watch": true
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2344",
+    "name": "華邦電",
+    "title": "本公司資通安全事故之說明",
     "watch": false
    },
    {
-    "date": "2026-12-27",
-    "symbol": "1522",
-    "name": "堤維西",
-    "title": "公告本公司及子公司Beste Motor Co., Ltd.與\r\nVarrocCorp Holding BV 及Varroc Engineering Limited\r\n就過渡管理協議仲裁案及股東協議仲裁費用達成和解",
+    "date": "2026-12-28",
+    "symbol": "3596",
+    "name": "智易",
+    "title": "澄清媒體報導",
     "watch": false
    },
    {
-    "date": "2026-12-27",
-    "symbol": "3432",
-    "name": "台端",
-    "title": "依臺灣證券交易所股份有限公司臺證上一字第1121801204\r\n號函辦理",
+    "date": "2026-12-28",
+    "symbol": "6515",
+    "name": "穎崴",
+    "title": "澄清媒體報導",
+    "watch": false
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2351",
+    "name": "順德",
+    "title": "澄清12/25經濟日報對本公司之新聞報導",
+    "watch": false
+   },
+   {
+    "date": "2026-12-28",
+    "symbol": "2423",
+    "name": "固緯",
+    "title": "固緯電子受邀參加台新證券舉辦之線上法說會",
     "watch": false
    }
   ]
