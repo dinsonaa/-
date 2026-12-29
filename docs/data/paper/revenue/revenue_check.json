@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-29T21:31+08:00",
+ "generated_at": "2026-12-29T21:43+08:00",
  "started": "2026-12-29",
- "stocks": 115,
- "records": 1610,
+ "stocks": 170,
+ "records": 2380,
  "rechecked": 0,
  "revisions": 0,
  "revised_records": 0,
  "recent": [],
  "create_time": {
-  "with_create_time": 1150,
-  "created_after_decision_day": 269,
+  "with_create_time": 1700,
+  "created_after_decision_day": 458,
   "median_days_late": 8
  },
  "cache_lost": [],
