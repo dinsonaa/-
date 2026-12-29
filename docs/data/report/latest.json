@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T15:47+08:00",
+ "generated_at": "2026-12-29T18:52+08:00",
  "overall": {
   "level": "wait",
   "text": "今日建議觀望：10 檔都沒有同時符合「方向偏多、回測期望值為正、風險報酬比 ≥ 1.5、大盤不偏空」",
@@ -227,44 +227,44 @@
   ],
   "news": [
    {
+    "title": "美晶片新法1月生效！分析師：AI股焦點1月中轉向雲端支出",
+    "time": "2026-12-29 18:30",
+    "link": "https://news.cnyes.com/news/id/6707236"
+   },
+   {
+    "title": "美國升級特斯拉車門把手安全調查 涵蓋規模擴大至370萬輛",
+    "time": "2026-12-29 18:20",
+    "link": "https://news.cnyes.com/news/id/6708059"
+   },
+   {
+    "title": "達里歐示警！人類親手打造「新物種」AI智慧與力量恐超越人類",
+    "time": "2026-12-29 17:40",
+    "link": "https://news.cnyes.com/news/id/6707705"
+   },
+   {
+    "title": "盤點2026年「聰明錢」神級交易！有人靠烏龍翻百倍、有人靠內線賺百萬",
+    "time": "2026-12-29 17:20",
+    "link": "https://news.cnyes.com/news/id/6707741"
+   },
+   {
+    "title": "通膨與升息警訊交織 民生「可負擔性」恐成川普2027年執政致命弱點",
+    "time": "2026-12-29 17:10",
+    "link": "https://news.cnyes.com/news/id/6707756"
+   },
+   {
+    "title": "兩樣情！今年外資精準低買高賣韓股大賺1.1兆、散戶追高殺低虧逾6500億  KOSPI要漲50%才回本",
+    "time": "2026-12-29 17:00",
+    "link": "https://news.cnyes.com/news/id/6707746"
+   },
+   {
+    "title": "《大西洋月刊》批川普對古巴動武！對比甘迺迪處理飛彈危機  美國外交領導力正崩壞？",
+    "time": "2026-12-29 16:40",
+    "link": "https://news.cnyes.com/news/id/6707582"
+   },
+   {
     "title": "AI熱潮料助推南韓半導體榮景至2027年 但也引來過度依賴單一產業疑慮",
     "time": "2026-12-29 15:40",
     "link": "https://news.cnyes.com/news/id/6707742"
-   },
-   {
-    "title": "數兆美元機遇浮現！黑石發布2027投資展望　看好AI、電力等五大領域",
-    "time": "2026-12-29 15:30",
-    "link": "https://news.cnyes.com/news/id/6707754"
-   },
-   {
-    "title": "蘋果AI支出策略助攻2026年股價勝出！Siri將成2027年關鍵",
-    "time": "2026-12-29 15:30",
-    "link": "https://news.cnyes.com/news/id/6707245"
-   },
-   {
-    "title": "微策略暫停購買比特幣 轉向回購特別股",
-    "time": "2026-12-29 15:00",
-    "link": "https://news.cnyes.com/news/id/6707706"
-   },
-   {
-    "title": "「道瓊狗策略」長期輸大盤 專家揭更強選股法",
-    "time": "2026-12-29 14:40",
-    "link": "https://news.cnyes.com/news/id/6707217"
-   },
-   {
-    "title": "連漲4年！高盛：2027年標普將再漲17%上看8700點　但企業獲利增速恐腰斬",
-    "time": "2026-12-29 14:30",
-    "link": "https://news.cnyes.com/news/id/6707694"
-   },
-   {
-    "title": "財經名嘴Cramer盛讚IBM 直言投資人應「買、買、買」",
-    "time": "2026-12-29 14:30",
-    "link": "https://news.cnyes.com/news/id/6707530"
-   },
-   {
-    "title": "日元逼近163！日本何時出手干預？策略師估165才是關鍵",
-    "time": "2026-12-29 14:10",
-    "link": "https://news.cnyes.com/news/id/6707517"
    }
   ],
   "news_source": "鉅亨網國際股市新聞（只列標題，未經查證）"
@@ -530,7 +530,7 @@
     "atr": 24.18,
     "vol20": 0.05
    },
-   "vol_ratio": 0.68,
+   "vol_ratio": 0.69,
    "score": 0,
    "direction": "中性",
    "why": [
@@ -816,7 +816,7 @@
     "atr": 49.46,
     "vol20": 0.07
    },
-   "vol_ratio": 1.24,
+   "vol_ratio": 1.25,
    "score": -3,
    "direction": "偏空",
    "why": [
