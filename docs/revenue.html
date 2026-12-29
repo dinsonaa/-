@@ -27,6 +27,7 @@
 <p class="muted" id="when">讀取中…</p>
 <div class="warn">這是紙上交易，沒有真的下單。研究裡的回測成績很好，但還要看幾個月的模擬紀錄，現在不要用真錢照做。</div>
 <div id="out"></div>
+<div id="checks"></div>
 <script>
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const n0 = x => x === null || x === undefined ? "–" : Math.round(+x).toLocaleString("zh-TW");
@@ -88,6 +89,54 @@ fetch("data/paper/revenue/summary.json?t=" + Date.now()).then(r => r.json()).the
     document.getElementById("out").insertAdjacentHTML("beforeend", g);
   }).catch(() => {});
 }).catch(e => { document.getElementById("when").textContent = "還沒有模擬紀錄，或讀取失敗：" + e; });
+
+// 兩個還沒確認的地方：實際買賣成本（盤中量到的價差）、月營收有沒有被改過
+const ENOUGH_DAYS = 20;
+const med = xs => { const a = [...xs].sort((p, q) => p - q); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+Promise.all([
+  fetch("data/predict/cost_spreads.csv?t=" + Date.now()).then(r => r.ok ? r.text() : ""),
+  fetch("data/paper/revenue/revenue_check.json?t=" + Date.now()).then(r => r.ok ? r.json() : null),
+]).then(([csv, rc]) => {
+  let h = `<h2>實際買賣成本（盤中量到的買賣價差）</h2>`;
+  const lines = csv.trim().split("\n").filter(Boolean);
+  const head = (lines.shift() || "").split(",");
+  const rows = lines.map(l => Object.fromEntries(l.split(",").map((v, i) => [head[i], v])));
+  if (!rows.length) {
+    h += `<p class="muted">還沒有紀錄：從 2026-12-30 起，每個交易日盤中量這幾檔（模擬持股、0050、00646）整股和盤中零股的買賣價差。</p>`;
+  } else {
+    const g = {};
+    for (const r of rows) {
+      if (r.window !== "全天" && r.window !== "13:00-13:30") continue;
+      const k = `${r.symbol}|${r.lot}`;
+      (g[k] = g[k] || { s: r.symbol, n: r.name, lot: r.lot, all: [], close: [], days: new Set() });
+      g[k].days.add(r.date);
+      (r.window === "全天" ? g[k].all : g[k].close).push(+r.median_half_spread_pct);
+    }
+    const days = new Set(rows.map(r => r.date)).size;
+    h += `<p>回測假設每邊多付 <b>0.1%</b>（滑價）。下面是量到的「半個買賣價差」：市價買在賣價、賣在買價，每邊大約多付這麼多。已記 <b>${days}</b> 個交易日`
+      + (days < ENOUGH_DAYS ? `，滿 ${ENOUGH_DAYS} 天再拿來和假設比，現在天數太少。` : "。") + `</p>`;
+    h += `<div class="scroll"><table><tr><th>股票</th><th>整股或零股</th><th>天數</th><th>全天（中位數）</th><th>收盤前 30 分鐘</th>`
+      + (days >= ENOUGH_DAYS ? `<th>和假設 0.1% 比</th>` : "") + `</tr>`;
+    for (const x of Object.values(g).sort((a, b) => a.s.localeCompare(b.s) || a.lot.localeCompare(b.lot))) {
+      const a = x.all.length ? med(x.all) : null, c = x.close.length ? med(x.close) : null;
+      h += `<tr><td class="t">${esc(x.s)} ${esc(x.n)}</td><td class="t">${esc(x.lot)}</td><td>${x.days.size}</td>`
+        + `<td>${a === null ? "–" : a.toFixed(3) + "%"}</td><td>${c === null ? "–" : c.toFixed(3) + "%"}</td>`
+        + (days >= ENOUGH_DAYS ? `<td>${a === null ? "–" : a > 0.1 ? "比假設高" : "在假設內"}</td>` : "") + `</tr>`;
+    }
+    h += `</table></div><p class="muted">資料來源：富果行情（盤中零股用 type=oddlot），盤中約每 4 分鐘一筆。模擬交易其實是收盤後成交，`
+      + `實際用盤後零股（13:40～14:30 集合競價）買賣的話，價格可能和收盤價不同，這裡量不到，所以看「收盤前 30 分鐘」最接近。手續費另外算。</p>`;
+  }
+  h += `<h2>月營收有沒有被改過</h2>`;
+  if (!rc) h += `<p class="muted">還沒有紀錄。</p>`;
+  else {
+    h += `<p>從 ${esc(rc.started)} 開始，記每檔每月營收第一次看到的數字，之後再抓到不一樣就算一次修正。`
+      + `目前記了 ${n0(rc.stocks)} 檔、${n0(rc.records)} 筆，其中 ${n0(rc.rechecked)} 筆已經重新查過，`
+      + `<b>${n0(rc.revised_records)} 筆被改過</b>。</p>`;
+    if ((rc.recent || []).length) h += `<div class="note">` + rc.recent.map(x => `${esc(x.stock)} ${esc(x.month)}：${esc(x.found)} 發現改了 ${x.change_pct ?? "–"}%（第一次看到是 ${esc(x.first_seen)}）`).join("<br>") + `</div>`;
+    h += `<p class="muted">${esc(rc.note)}</p>`;
+  }
+  document.getElementById("checks").innerHTML = h;
+}).catch(() => {});
 </script>
 </body>
 </html>

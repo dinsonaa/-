@@ -394,6 +394,89 @@ def sample_spread(s: "Sym", q: dict) -> None:
     s.spreads.append((now().strftime("%H:%M"), (a - b) / 2 / mid * 100))
 
 
+# ---------- 月營收模擬 5 檔、0050、00646 的真實價差（整股和盤中零股） ----------
+# 模擬交易用零股買賣，回測假設每邊多付 0.1%。盤中每 3 輪（約 18 秒）多抓一次報價、輪流抓這幾檔的整股和零股，
+# 每檔每種大約 4 分鐘一筆，免費方案每分鐘 60 次的額度內（5 檔預測每 6 秒一輪約 50 次，加這個約 53 次）。
+COST_SPREADS = OUT / "cost_spreads.csv"
+COST_FIELDS = ["date", "symbol", "name", "lot", "window", "samples", "median_half_spread_pct", "mean_half_spread_pct",
+               "assumed_slip_pct"]
+COST_EVERY = 3
+
+
+def cost_symbols() -> list[tuple[str, str]]:
+    """兩條月營收模擬線目前持有的股票，加上 0050、00646（實際下單會用到的）。"""
+    out: dict[str, str] = {}
+    for f in ("summary.json", "summary_keep40.json"):
+        try:
+            j = json.loads((OUT.parent / "paper" / "revenue" / f).read_text(encoding="utf-8"))
+            for h in j.get("holdings") or []:
+                out[str(h["stock"])] = h.get("name", "")
+        except Exception:  # noqa: BLE001
+            pass
+    out.setdefault("0050", "元大台灣50")
+    out.setdefault("00646", "元大S&P500")
+    return list(out.items())
+
+
+def half_spread(q: dict | None) -> float | None:
+    """最佳一檔買賣價差的一半（%）。沒有掛單、或買賣價交叉就不算。"""
+    if not q:
+        return None
+    bids, asks = q.get("bids") or [], q.get("asks") or []
+    if not bids or not asks:
+        return None
+    b, a = bids[0].get("price"), asks[0].get("price")
+    if not b or not a or a <= b:
+        return None
+    return (a - b) / 2 / ((a + b) / 2) * 100
+
+
+class CostSampler:
+    def __init__(self, syms: list[tuple[str, str]]):
+        self.names = dict(syms)
+        self.todo = [(c, lot) for c, _ in syms for lot in ("整股", "零股")]
+        self.i = 0
+        self.cycle = 0
+        self.samples: dict[tuple[str, str], list[tuple[str, float]]] = {}
+
+    def tick(self) -> None:
+        self.cycle += 1
+        if not self.todo or self.cycle % COST_EVERY:
+            return
+        code, lot = self.todo[self.i % len(self.todo)]
+        self.i += 1
+        q = get(f"/intraday/quote/{code}" + ("?type=oddlot" if lot == "零股" else ""))
+        x = half_spread(q)
+        if x is not None:
+            self.samples.setdefault((code, lot), []).append((now().strftime("%H:%M"), x))
+
+    def rows(self, day: str) -> list[dict]:
+        import statistics as st
+        out = []
+        for (code, lot), xs0 in self.samples.items():
+            for win, lo, hi in (("全天", "00:00", "99:99"), ("13:00-13:30", "13:00", "13:31")):
+                xs = [x for hm, x in xs0 if lo <= hm < hi]
+                if not xs:
+                    continue
+                out.append({"date": day, "symbol": code, "name": self.names.get(code, ""), "lot": lot, "window": win,
+                            "samples": len(xs), "median_half_spread_pct": round(st.median(xs), 4),
+                            "mean_half_spread_pct": round(sum(xs) / len(xs), 4), "assumed_slip_pct": ASSUMED_SLIP})
+        return out
+
+    def save(self, day: str) -> None:
+        import csv
+        rows = self.rows(day)
+        if not rows:
+            return
+        new = not COST_SPREADS.exists()
+        with COST_SPREADS.open("a", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=COST_FIELDS)
+            if new:
+                w.writeheader()
+            w.writerows(rows)
+        log(f"模擬股票的真實價差已存 {len(rows)} 列（cost_spreads.csv）")
+
+
 def save_spreads(symbols: list["Sym"]) -> None:
     """收盤後把今天每檔的真實價差附加到 predict/spreads.csv（開盤後 5 分鐘、開盤後 30 分鐘、整天）。"""
     import csv
@@ -485,6 +568,7 @@ def main() -> None:
     GATE, GATE_NOTE = gate_open(history)
     log(GATE_NOTE)
     refit(tune=True)
+    cost = CostSampler([] if force else cost_symbols())
     last_report = last_bars = 0.0
     while now() < stop:
         t0 = time.time()
@@ -495,6 +579,10 @@ def main() -> None:
                     s.name = q.get("name", "")
                 s.step(q, time.time())
                 sample_spread(s, q)
+        try:
+            cost.tick()
+        except Exception as e:  # noqa: BLE001  # 量價差失敗不影響預測
+            log(f"量價差失敗：{e}")
         refit(tune=int(t0) % 60 < CYCLE)          # 約每分鐘重挑一次懲罰強度
         if time.time() - last_bars > 300:          # 每 5 分鐘更新 1 分 K（給盤中提示用）
             for s in symbols:
@@ -511,6 +599,10 @@ def main() -> None:
     rep = write(symbols, final=True)
     if not force:
         save_spreads(symbols)
+        try:
+            cost.save(f"{now():%Y-%m-%d}")
+        except Exception as e:  # noqa: BLE001
+            log(f"存模擬股票價差失敗：{e}")
         history.append({"date": rep["date"], "horizon_sec": H, **rep["overall"], "symbols": [s.code for s in symbols]})
     save_state()
     log("收盤總結：" + json.dumps(rep["overall"], ensure_ascii=False))
