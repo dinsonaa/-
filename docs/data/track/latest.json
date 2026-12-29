@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T04:15+08:00",
+ "generated_at": "2026-12-29T08:18+08:00",
  "horizons": [
   1,
   5
@@ -42,8 +42,8 @@
       "cum_yoy": 62.8,
       "note": "受惠於漲價效應和AI相關需求成長"
      },
-     "us_sox_pct": null,
-     "night_pct": null,
+     "us_sox_pct": 0.84,
+     "night_pct": 1.7,
      "preds": {
       "1": {
        "id": "short5-1218|6213|2026-12-28|h1",
@@ -54,21 +54,21 @@
        "base_date": "2026-12-28",
        "base_close": 410,
        "target_est": "2026-12-29",
-       "made_at": "2026-12-29T02:14+08:00",
-       "version": "盤後",
+       "made_at": "2026-12-29T08:19+08:00",
+       "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 7.11,
-       "pred_tech_pct": -0.05,
-       "pred_tech_raw_pct": -0.06,
+       "pred_tech_pct": 1.07,
+       "pred_tech_raw_pct": 1.27,
        "shrink": 0.842,
        "adj_news_pct": 0.0,
        "adj_fund_pct": 0.0,
-       "pred_pct": -0.05,
-       "lo_pct": -7.51,
-       "hi_pct": 7.41,
-       "prob_up": 49.7,
-       "pred_close": 409.79,
-       "lo_close": 379.19,
-       "hi_close": 440.4,
+       "pred_pct": 1.07,
+       "lo_pct": -6.39,
+       "hi_pct": 8.54,
+       "prob_up": 55.7,
+       "pred_close": 414.4,
+       "lo_close": 383.8,
+       "hi_close": 445.0,
        "factors": [
         {
          "name": "平均漂移",
@@ -111,13 +111,13 @@
         },
         {
          "name": "費半前一晚",
-         "value": 0.0,
-         "pct": -0.03
+         "value": 0.12,
+         "pct": 0.08
         },
         {
          "name": "夜盤前一晚",
-         "value": 0.0,
-         "pct": -0.13
+         "value": 0.24,
+         "pct": 0.9
         }
        ],
        "news_used": [],
@@ -133,25 +133,25 @@
        "base_date": "2026-12-28",
        "base_close": 410,
        "target_est": "2027-01-05",
-       "made_at": "2026-12-28T15:20+08:00",
-       "version": "盤後",
+       "made_at": "2026-12-29T08:19+08:00",
+       "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 7.11,
-       "pred_tech_pct": 0.72,
-       "pred_tech_raw_pct": 2.67,
-       "shrink": 0.269,
+       "pred_tech_pct": 1.17,
+       "pred_tech_raw_pct": 4.29,
+       "shrink": 0.274,
        "adj_news_pct": 0.0,
        "adj_fund_pct": 0.36,
-       "pred_pct": 1.07,
-       "lo_pct": -18.2,
-       "hi_pct": 20.35,
-       "prob_up": 52.2,
-       "pred_close": 414.4,
-       "lo_close": 335.39,
-       "hi_close": 493.42,
+       "pred_pct": 1.53,
+       "lo_pct": -17.73,
+       "hi_pct": 20.79,
+       "prob_up": 53.2,
+       "pred_close": 416.27,
+       "lo_close": 337.29,
+       "hi_close": 495.26,
        "factors": [
         {
          "name": "平均漂移",
-         "pct": 0.74
+         "pct": 0.73
         },
         {
          "name": "今天漲跌",
@@ -161,17 +161,17 @@
         {
          "name": "5 日漲跌",
          "value": -0.81,
-         "pct": -0.0
+         "pct": -0.01
         },
         {
          "name": "離 20 日線",
          "value": -2.0,
-         "pct": -0.08
+         "pct": -0.09
         },
         {
          "name": "離 60 日線",
          "value": -1.35,
-         "pct": 0.53
+         "pct": 0.54
         },
         {
          "name": "RSI",
@@ -186,21 +186,22 @@
         {
          "name": "20 日區間位置",
          "value": -0.38,
-         "pct": -0.22
+         "pct": -0.2
         },
         {
          "name": "費半前一晚",
-         "value": 0.0,
-         "pct": -0.01
+         "value": 0.12,
+         "pct": 0.02
         },
         {
          "name": "夜盤前一晚",
-         "value": 0.0,
-         "pct": -0.06
+         "value": 0.24,
+         "pct": 0.38
         }
        ],
        "news_used": [],
-       "status": "待對答案"
+       "status": "待對答案",
+       "first_pred_pct": 1.07
       }
      },
      "range": {
@@ -209,7 +210,7 @@
       "symbol": "6213",
       "base_date": "2026-12-28",
       "target_est": "2026-12-29",
-      "made_at": "2026-12-29T04:15+08:00",
+      "made_at": "2026-12-29T08:19+08:00",
       "pred_pct": 6.99,
       "lo_pct": 4.31,
       "hi_pct": 12.43,
@@ -235,8 +236,8 @@
       "cum_yoy": 49.1,
       "note": "客戶需求增加"
      },
-     "us_sox_pct": null,
-     "night_pct": null,
+     "us_sox_pct": 0.84,
+     "night_pct": 1.7,
      "preds": {
       "1": {
        "id": "short5-1218|6285|2026-12-28|h1",
@@ -247,21 +248,21 @@
        "base_date": "2026-12-28",
        "base_close": 262,
        "target_est": "2026-12-29",
-       "made_at": "2026-12-29T02:14+08:00",
-       "version": "盤後",
+       "made_at": "2026-12-29T08:19+08:00",
+       "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 5.43,
-       "pred_tech_pct": -0.25,
-       "pred_tech_raw_pct": -0.29,
+       "pred_tech_pct": 0.88,
+       "pred_tech_raw_pct": 1.04,
        "shrink": 0.842,
        "adj_news_pct": 0.0,
        "adj_fund_pct": 0.0,
-       "pred_pct": -0.25,
-       "lo_pct": -5.95,
-       "hi_pct": 5.45,
-       "prob_up": 48.3,
-       "pred_close": 261.35,
-       "lo_close": 246.42,
-       "hi_close": 276.29,
+       "pred_pct": 0.88,
+       "lo_pct": -4.82,
+       "hi_pct": 6.58,
+       "prob_up": 56.1,
+       "pred_close": 264.3,
+       "lo_close": 249.36,
+       "hi_close": 279.23,
        "factors": [
         {
          "name": "平均漂移",
@@ -304,13 +305,13 @@
         },
         {
          "name": "費半前一晚",
-         "value": 0.0,
-         "pct": -0.02
+         "value": 0.15,
+         "pct": 0.08
         },
         {
          "name": "夜盤前一晚",
-         "value": 0.0,
-         "pct": -0.1
+         "value": 0.31,
+         "pct": 0.92
         }
        ],
        "news_used": [],
@@ -326,21 +327,21 @@
        "base_date": "2026-12-28",
        "base_close": 262,
        "target_est": "2027-01-05",
-       "made_at": "2026-12-29T02:14+08:00",
-       "version": "盤後",
+       "made_at": "2026-12-29T08:19+08:00",
+       "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 5.43,
-       "pred_tech_pct": -0.32,
-       "pred_tech_raw_pct": -1.18,
+       "pred_tech_pct": 0.14,
+       "pred_tech_raw_pct": 0.51,
        "shrink": 0.274,
        "adj_news_pct": 0.0,
        "adj_fund_pct": 0.0,
-       "pred_pct": -0.32,
-       "lo_pct": -15.04,
-       "hi_pct": 14.39,
-       "prob_up": 49.1,
-       "pred_close": 261.15,
-       "lo_close": 222.61,
-       "hi_close": 299.7,
+       "pred_pct": 0.14,
+       "lo_pct": -14.57,
+       "hi_pct": 14.85,
+       "prob_up": 50.4,
+       "pred_close": 262.37,
+       "lo_close": 223.82,
+       "hi_close": 300.91,
        "factors": [
         {
          "name": "平均漂移",
@@ -383,13 +384,13 @@
         },
         {
          "name": "費半前一晚",
-         "value": 0.0,
-         "pct": -0.01
+         "value": 0.15,
+         "pct": 0.02
         },
         {
          "name": "夜盤前一晚",
-         "value": 0.0,
-         "pct": -0.04
+         "value": 0.31,
+         "pct": 0.4
         }
        ],
        "news_used": [],
@@ -403,7 +404,7 @@
       "symbol": "6285",
       "base_date": "2026-12-28",
       "target_est": "2026-12-29",
-      "made_at": "2026-12-29T04:15+08:00",
+      "made_at": "2026-12-29T08:19+08:00",
       "pred_pct": 6.16,
       "lo_pct": 3.8,
       "hi_pct": 10.94,
@@ -465,8 +466,8 @@
       "cum_yoy": 43.8,
       "note": "受市場需求成長影響"
      },
-     "us_sox_pct": null,
-     "night_pct": null,
+     "us_sox_pct": 0.84,
+     "night_pct": 1.7,
      "preds": {
       "1": {
        "id": "short5-1218|3037|2026-12-28|h1",
@@ -477,21 +478,21 @@
        "base_date": "2026-12-28",
        "base_close": 553,
        "target_est": "2026-12-29",
-       "made_at": "2026-12-29T02:14+08:00",
-       "version": "盤後",
+       "made_at": "2026-12-29T08:19+08:00",
+       "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 7.01,
-       "pred_tech_pct": 0.05,
-       "pred_tech_raw_pct": 0.06,
+       "pred_tech_pct": 1.18,
+       "pred_tech_raw_pct": 1.4,
        "shrink": 0.842,
        "adj_news_pct": 0.0,
        "adj_fund_pct": 0.0,
-       "pred_pct": 0.05,
-       "lo_pct": -7.31,
-       "hi_pct": 7.42,
-       "prob_up": 50.3,
-       "pred_close": 553.29,
-       "lo_close": 512.58,
-       "hi_close": 594.01,
+       "pred_pct": 1.18,
+       "lo_pct": -6.19,
+       "hi_pct": 8.54,
+       "prob_up": 56.3,
+       "pred_close": 559.5,
+       "lo_close": 518.79,
+       "hi_close": 600.22,
        "factors": [
         {
          "name": "平均漂移",
@@ -534,13 +535,13 @@
         },
         {
          "name": "費半前一晚",
-         "value": 0.0,
-         "pct": -0.03
+         "value": 0.12,
+         "pct": 0.08
         },
         {
          "name": "夜盤前一晚",
-         "value": 0.0,
-         "pct": -0.12
+         "value": 0.24,
+         "pct": 0.9
         }
        ],
        "news_used": [
@@ -562,25 +563,25 @@
        "base_date": "2026-12-28",
        "base_close": 553,
        "target_est": "2027-01-05",
-       "made_at": "2026-12-28T15:20+08:00",
-       "version": "盤後",
+       "made_at": "2026-12-29T08:19+08:00",
+       "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 7.01,
-       "pred_tech_pct": 0.86,
-       "pred_tech_raw_pct": 3.19,
-       "shrink": 0.269,
+       "pred_tech_pct": 1.32,
+       "pred_tech_raw_pct": 4.83,
+       "shrink": 0.274,
        "adj_news_pct": 0.0,
        "adj_fund_pct": 0.35,
-       "pred_pct": 1.21,
-       "lo_pct": -17.8,
-       "hi_pct": 20.22,
-       "prob_up": 52.5,
-       "pred_close": 559.69,
-       "lo_close": 454.56,
-       "hi_close": 664.82,
+       "pred_pct": 1.67,
+       "lo_pct": -17.33,
+       "hi_pct": 20.68,
+       "prob_up": 53.5,
+       "pred_close": 562.26,
+       "lo_close": 457.17,
+       "hi_close": 667.35,
        "factors": [
         {
          "name": "平均漂移",
-         "pct": 0.73
+         "pct": 0.72
         },
         {
          "name": "今天漲跌",
@@ -590,12 +591,12 @@
         {
          "name": "5 日漲跌",
          "value": -0.81,
-         "pct": -0.0
+         "pct": -0.01
         },
         {
          "name": "離 20 日線",
          "value": -2.25,
-         "pct": -0.08
+         "pct": -0.1
         },
         {
          "name": "離 60 日線",
@@ -610,22 +611,22 @@
         {
          "name": "量比",
          "value": -0.05,
-         "pct": -0.0
+         "pct": -0.01
         },
         {
          "name": "20 日區間位置",
          "value": -0.37,
-         "pct": -0.21
+         "pct": -0.19
         },
         {
          "name": "費半前一晚",
-         "value": 0.0,
-         "pct": -0.01
+         "value": 0.12,
+         "pct": 0.02
         },
         {
          "name": "夜盤前一晚",
-         "value": 0.0,
-         "pct": -0.06
+         "value": 0.24,
+         "pct": 0.39
         }
        ],
        "news_used": [
@@ -635,7 +636,8 @@
         "【公告】(補充115/10/13公告)欣興收到桃園市政府勞動檢查處准予復工通知函",
         "台股封關前3劇本！小心殺千點 南電、欣興PCB止血4訊號"
        ],
-       "status": "待對答案"
+       "status": "待對答案",
+       "first_pred_pct": 1.21
       }
      },
      "range": {
@@ -644,7 +646,7 @@
       "symbol": "3037",
       "base_date": "2026-12-28",
       "target_est": "2026-12-29",
-      "made_at": "2026-12-29T04:15+08:00",
+      "made_at": "2026-12-29T08:19+08:00",
       "pred_pct": 6.49,
       "lo_pct": 4.0,
       "hi_pct": 11.53,
@@ -678,8 +680,8 @@
       "cum_yoy": 34.9,
       "note": "主要為電子材料產品的營運表現比去年大幅增長。"
      },
-     "us_sox_pct": null,
-     "night_pct": null,
+     "us_sox_pct": 0.84,
+     "night_pct": 1.7,
      "preds": {
       "1": {
        "id": "short5-1218|1303|2026-12-28|h1",
@@ -690,21 +692,21 @@
        "base_date": "2026-12-28",
        "base_close": 180.5,
        "target_est": "2026-12-29",
-       "made_at": "2026-12-29T02:14+08:00",
-       "version": "盤後",
+       "made_at": "2026-12-29T08:19+08:00",
+       "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 6.27,
-       "pred_tech_pct": -0.04,
-       "pred_tech_raw_pct": -0.05,
+       "pred_tech_pct": 1.08,
+       "pred_tech_raw_pct": 1.28,
        "shrink": 0.842,
        "adj_news_pct": 0.0,
        "adj_fund_pct": 0.0,
-       "pred_pct": -0.04,
-       "lo_pct": -6.62,
-       "hi_pct": 6.53,
-       "prob_up": 49.7,
-       "pred_close": 180.42,
-       "lo_close": 168.55,
-       "hi_close": 192.29,
+       "pred_pct": 1.08,
+       "lo_pct": -5.5,
+       "hi_pct": 7.66,
+       "prob_up": 56.5,
+       "pred_close": 182.45,
+       "lo_close": 170.57,
+       "hi_close": 194.32,
        "factors": [
         {
          "name": "平均漂移",
@@ -747,13 +749,13 @@
         },
         {
          "name": "費半前一晚",
-         "value": 0.0,
-         "pct": -0.02
+         "value": 0.13,
+         "pct": 0.08
         },
         {
          "name": "夜盤前一晚",
-         "value": 0.0,
-         "pct": -0.11
+         "value": 0.27,
+         "pct": 0.91
         }
        ],
        "news_used": [
@@ -771,21 +773,21 @@
        "base_date": "2026-12-28",
        "base_close": 180.5,
        "target_est": "2027-01-05",
-       "made_at": "2026-12-29T02:14+08:00",
-       "version": "盤後",
+       "made_at": "2026-12-29T08:19+08:00",
+       "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 6.27,
-       "pred_tech_pct": 0.7,
-       "pred_tech_raw_pct": 2.56,
+       "pred_tech_pct": 1.17,
+       "pred_tech_raw_pct": 4.25,
        "shrink": 0.274,
        "adj_news_pct": 0.0,
        "adj_fund_pct": 0.31,
-       "pred_pct": 1.02,
-       "lo_pct": -15.96,
-       "hi_pct": 17.99,
-       "prob_up": 52.4,
-       "pred_close": 182.33,
-       "lo_close": 151.69,
-       "hi_close": 212.98,
+       "pred_pct": 1.48,
+       "lo_pct": -15.5,
+       "hi_pct": 18.46,
+       "prob_up": 53.5,
+       "pred_close": 183.17,
+       "lo_close": 152.52,
+       "hi_close": 213.81,
        "factors": [
         {
          "name": "平均漂移",
@@ -828,13 +830,13 @@
         },
         {
          "name": "費半前一晚",
-         "value": 0.0,
-         "pct": -0.01
+         "value": 0.13,
+         "pct": 0.02
         },
         {
          "name": "夜盤前一晚",
-         "value": 0.0,
-         "pct": -0.05
+         "value": 0.27,
+         "pct": 0.39
         }
        ],
        "news_used": [
@@ -850,7 +852,7 @@
       "symbol": "1303",
       "base_date": "2026-12-28",
       "target_est": "2026-12-29",
-      "made_at": "2026-12-29T04:15+08:00",
+      "made_at": "2026-12-29T08:19+08:00",
       "pred_pct": 6.25,
       "lo_pct": 3.85,
       "hi_pct": 11.11,
@@ -876,8 +878,8 @@
       "cum_yoy": 56.7,
       "note": "主要係客戶需求強勁"
      },
-     "us_sox_pct": null,
-     "night_pct": null,
+     "us_sox_pct": 0.84,
+     "night_pct": 1.7,
      "preds": {
       "1": {
        "id": "short5-1218|6669|2026-12-28|h1",
@@ -888,30 +890,30 @@
        "base_date": "2026-12-28",
        "base_close": 1585,
        "target_est": "2026-12-29",
-       "made_at": "2026-12-28T15:20+08:00",
-       "version": "盤後",
+       "made_at": "2026-12-29T08:19+08:00",
+       "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 5.19,
-       "pred_tech_pct": 0.13,
-       "pred_tech_raw_pct": 0.16,
-       "shrink": 0.811,
+       "pred_tech_pct": 1.25,
+       "pred_tech_raw_pct": 1.49,
+       "shrink": 0.842,
        "adj_news_pct": 0.0,
        "adj_fund_pct": 0.0,
-       "pred_pct": 0.13,
-       "lo_pct": -5.32,
-       "hi_pct": 5.59,
-       "prob_up": 51.0,
-       "pred_close": 1587.12,
-       "lo_close": 1500.69,
-       "hi_close": 1673.55,
+       "pred_pct": 1.25,
+       "lo_pct": -4.19,
+       "hi_pct": 6.7,
+       "prob_up": 59.1,
+       "pred_close": 1604.86,
+       "lo_close": 1518.52,
+       "hi_close": 1691.21,
        "factors": [
         {
          "name": "平均漂移",
-         "pct": 0.31
+         "pct": 0.29
         },
         {
          "name": "今天漲跌",
          "value": -1.04,
-         "pct": -0.08
+         "pct": -0.05
         },
         {
          "name": "5 日漲跌",
@@ -936,7 +938,7 @@
         {
          "name": "量比",
          "value": 0.16,
-         "pct": -0.15
+         "pct": -0.17
         },
         {
          "name": "20 日區間位置",
@@ -945,17 +947,18 @@
         },
         {
          "name": "費半前一晚",
-         "value": 0.0,
-         "pct": -0.02
+         "value": 0.16,
+         "pct": 0.08
         },
         {
          "name": "夜盤前一晚",
-         "value": 0.0,
-         "pct": -0.09
+         "value": 0.33,
+         "pct": 0.93
         }
        ],
        "news_used": [],
-       "status": "待對答案"
+       "status": "待對答案",
+       "first_pred_pct": 0.13
       },
       "5": {
        "id": "short5-1218|6669|2026-12-28|h5",
@@ -966,30 +969,30 @@
        "base_date": "2026-12-28",
        "base_close": 1585,
        "target_est": "2027-01-05",
-       "made_at": "2026-12-28T15:20+08:00",
-       "version": "盤後",
+       "made_at": "2026-12-29T08:19+08:00",
+       "version": "盤前（含美股隔夜）＋夜盤",
        "sigma_pct": 5.19,
-       "pred_tech_pct": 0.41,
-       "pred_tech_raw_pct": 1.54,
-       "shrink": 0.269,
+       "pred_tech_pct": 0.88,
+       "pred_tech_raw_pct": 3.19,
+       "shrink": 0.274,
        "adj_news_pct": 0.0,
        "adj_fund_pct": 0.26,
-       "pred_pct": 0.67,
-       "lo_pct": -13.39,
-       "hi_pct": 14.74,
-       "prob_up": 51.9,
-       "pred_close": 1595.68,
-       "lo_close": 1372.75,
-       "hi_close": 1818.62,
+       "pred_pct": 1.13,
+       "lo_pct": -12.93,
+       "hi_pct": 15.19,
+       "prob_up": 53.2,
+       "pred_close": 1602.98,
+       "lo_close": 1380.13,
+       "hi_close": 1825.84,
        "factors": [
         {
          "name": "平均漂移",
-         "pct": 0.54
+         "pct": 0.53
         },
         {
          "name": "今天漲跌",
          "value": -1.04,
-         "pct": 0.02
+         "pct": 0.04
         },
         {
          "name": "5 日漲跌",
@@ -1014,7 +1017,7 @@
         {
          "name": "量比",
          "value": 0.16,
-         "pct": -0.33
+         "pct": -0.35
         },
         {
          "name": "20 日區間位置",
@@ -1023,17 +1026,18 @@
         },
         {
          "name": "費半前一晚",
-         "value": 0.0,
-         "pct": -0.0
+         "value": 0.16,
+         "pct": 0.02
         },
         {
          "name": "夜盤前一晚",
-         "value": 0.0,
-         "pct": -0.04
+         "value": 0.33,
+         "pct": 0.4
         }
        ],
        "news_used": [],
-       "status": "待對答案"
+       "status": "待對答案",
+       "first_pred_pct": 0.67
       }
      },
      "range": {
@@ -1042,7 +1046,7 @@
       "symbol": "6669",
       "base_date": "2026-12-28",
       "target_est": "2026-12-29",
-      "made_at": "2026-12-29T04:15+08:00",
+      "made_at": "2026-12-29T08:19+08:00",
       "pred_pct": 5.82,
       "lo_pct": 3.59,
       "hi_pct": 10.34,
@@ -1398,9 +1402,9 @@
      "base_date": "2026-12-28",
      "target_est": "2027-01-05",
      "actual_date": null,
-     "pred_pct": 0.67,
-     "lo_pct": -13.39,
-     "hi_pct": 14.74,
+     "pred_pct": 1.13,
+     "lo_pct": -12.93,
+     "hi_pct": 15.19,
      "actual_pct": null,
      "hit": null,
      "hit_tech": null,
@@ -1413,9 +1417,9 @@
      "base_date": "2026-12-28",
      "target_est": "2026-12-29",
      "actual_date": null,
-     "pred_pct": 0.13,
-     "lo_pct": -5.32,
-     "hi_pct": 5.59,
+     "pred_pct": 1.25,
+     "lo_pct": -4.19,
+     "hi_pct": 6.7,
      "actual_pct": null,
      "hit": null,
      "hit_tech": null,
@@ -1428,9 +1432,9 @@
      "base_date": "2026-12-28",
      "target_est": "2027-01-05",
      "actual_date": null,
-     "pred_pct": -0.32,
-     "lo_pct": -15.04,
-     "hi_pct": 14.39,
+     "pred_pct": 0.14,
+     "lo_pct": -14.57,
+     "hi_pct": 14.85,
      "actual_pct": null,
      "hit": null,
      "hit_tech": null,
@@ -1443,9 +1447,9 @@
      "base_date": "2026-12-28",
      "target_est": "2026-12-29",
      "actual_date": null,
-     "pred_pct": -0.25,
-     "lo_pct": -5.95,
-     "hi_pct": 5.45,
+     "pred_pct": 0.88,
+     "lo_pct": -4.82,
+     "hi_pct": 6.58,
      "actual_pct": null,
      "hit": null,
      "hit_tech": null,
@@ -1457,25 +1461,25 @@
      "h": 5,
      "base_date": "2026-12-28",
      "target_est": "2027-01-05",
+     "actual_date": null,
+     "pred_pct": 1.53,
+     "lo_pct": -17.73,
+     "hi_pct": 20.79,
+     "actual_pct": null,
+     "hit": null,
+     "hit_tech": null,
+     "in_range": null
+    },
+    {
+     "symbol": "6213",
+     "name": "聯茂",
+     "h": 1,
+     "base_date": "2026-12-28",
+     "target_est": "2026-12-29",
      "actual_date": null,
      "pred_pct": 1.07,
-     "lo_pct": -18.2,
-     "hi_pct": 20.35,
-     "actual_pct": null,
-     "hit": null,
-     "hit_tech": null,
-     "in_range": null
-    },
-    {
-     "symbol": "6213",
-     "name": "聯茂",
-     "h": 1,
-     "base_date": "2026-12-28",
-     "target_est": "2026-12-29",
-     "actual_date": null,
-     "pred_pct": -0.05,
-     "lo_pct": -7.51,
-     "hi_pct": 7.41,
+     "lo_pct": -6.39,
+     "hi_pct": 8.54,
      "actual_pct": null,
      "hit": null,
      "hit_tech": null,
@@ -1488,9 +1492,9 @@
      "base_date": "2026-12-28",
      "target_est": "2027-01-05",
      "actual_date": null,
-     "pred_pct": 1.21,
-     "lo_pct": -17.8,
-     "hi_pct": 20.22,
+     "pred_pct": 1.67,
+     "lo_pct": -17.33,
+     "hi_pct": 20.68,
      "actual_pct": null,
      "hit": null,
      "hit_tech": null,
@@ -1503,9 +1507,9 @@
      "base_date": "2026-12-28",
      "target_est": "2026-12-29",
      "actual_date": null,
-     "pred_pct": 0.05,
-     "lo_pct": -7.31,
-     "hi_pct": 7.42,
+     "pred_pct": 1.18,
+     "lo_pct": -6.19,
+     "hi_pct": 8.54,
      "actual_pct": null,
      "hit": null,
      "hit_tech": null,
@@ -1518,9 +1522,9 @@
      "base_date": "2026-12-28",
      "target_est": "2027-01-05",
      "actual_date": null,
-     "pred_pct": 1.02,
-     "lo_pct": -15.96,
-     "hi_pct": 17.99,
+     "pred_pct": 1.48,
+     "lo_pct": -15.5,
+     "hi_pct": 18.46,
      "actual_pct": null,
      "hit": null,
      "hit_tech": null,
@@ -1533,9 +1537,9 @@
      "base_date": "2026-12-28",
      "target_est": "2026-12-29",
      "actual_date": null,
-     "pred_pct": -0.04,
-     "lo_pct": -6.62,
-     "hi_pct": 6.53,
+     "pred_pct": 1.08,
+     "lo_pct": -5.5,
+     "hi_pct": 7.66,
      "actual_pct": null,
      "hit": null,
      "hit_tech": null,
@@ -2294,5 +2298,7 @@
    ]
   }
  ],
- "errors": []
+ "errors": [
+  "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap14_O：HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out."
+ ]
 }
