@@ -5334,7 +5334,7 @@
 "base_date": "2026-12-29",
 "base_close": 425,
 "target_est": "2027-01-06",
-"made_at": "2026-12-29T15:13+08:00",
+"made_at": "2026-12-29T23:58+08:00",
 "version": "盤後",
 "sigma_pct": 6.95,
 "pred_tech_pct": 0.6,
@@ -5342,13 +5342,13 @@
 "shrink": 0.253,
 "adj_news_pct": 0.0,
 "adj_fund_pct": 0.35,
-"pred_pct": 0.95,
-"lo_pct": -17.9,
+"pred_pct": 0.94,
+"lo_pct": -17.91,
 "hi_pct": 19.79,
 "prob_up": 52.0,
-"pred_close": 429.02,
-"lo_close": 348.91,
-"hi_close": 509.13,
+"pred_close": 429.01,
+"lo_close": 348.9,
+"hi_close": 509.12,
 "factors": [
 {
 "name": "平均漂移",
@@ -5401,7 +5401,8 @@
 }
 ],
 "news_used": [],
-"status": "待對答案"
+"status": "待對答案",
+"first_pred_pct": 0.95
 },
 {
 "id": "short5-1218|6285|2026-12-29|h1",
