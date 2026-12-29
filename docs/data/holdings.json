@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T18:50+08:00",
+ "generated_at": "2026-12-29T23:56+08:00",
  "note": "買價是你自己說的。價格用實際成交價（沒還原權息）。回到買價的機會只是統計，不知道哪一天，也不是投資建議。",
  "holdings": [
   {
@@ -252,11 +252,11 @@
     "自營商_streak": 2
    },
    "margin": {
-    "date": "2026-12-28",
-    "margin_balance": 27153,
-    "margin_chg_20d": -2216,
-    "short_balance": 1102,
-    "short_chg_20d": 2
+    "date": "2026-12-29",
+    "margin_balance": 26575,
+    "margin_chg_20d": -3370,
+    "short_balance": 1135,
+    "short_chg_20d": 39
    },
    "dividends": [
     {
@@ -695,11 +695,11 @@
     "自營商_streak": -1
    },
    "margin": {
-    "date": "2026-12-28",
-    "margin_balance": 7316,
-    "margin_chg_20d": -3648,
-    "short_balance": 135,
-    "short_chg_20d": 41
+    "date": "2026-12-29",
+    "margin_balance": 7170,
+    "margin_chg_20d": -4412,
+    "short_balance": 139,
+    "short_chg_20d": 70
    },
    "dividends": [
     {
@@ -1095,11 +1095,11 @@
     "自營商_streak": 1
    },
    "margin": {
-    "date": "2026-12-28",
-    "margin_balance": 1050,
-    "margin_chg_20d": -256,
-    "short_balance": 11,
-    "short_chg_20d": 4
+    "date": "2026-12-29",
+    "margin_balance": 1041,
+    "margin_chg_20d": -253,
+    "short_balance": 8,
+    "short_chg_20d": 1
    },
    "dividends": [
     {
