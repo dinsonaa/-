@@ -1,0 +1,55 @@
+{
+ "made": "2026-12-29 05:41",
+ "records": 0,
+ "missing_create_time": 374045,
+ "lag_vs_deadline_by_revenue_year": {},
+ "most_common_create_dates": [],
+ "top5": {
+  "used": 895,
+  "no_create_time": 895,
+  "created_after_formation": 0,
+  "created_after_formation_pct": 0.0,
+  "median_days_after_if_late": null,
+  "late_pct_by_year": {
+   "2012": 0.0,
+   "2013": 0.0,
+   "2014": 0.0,
+   "2015": 0.0,
+   "2016": 0.0,
+   "2017": 0.0,
+   "2018": 0.0,
+   "2019": 0.0,
+   "2020": 0.0,
+   "2021": 0.0,
+   "2022": 0.0,
+   "2023": 0.0,
+   "2024": 0.0,
+   "2025": 0.0,
+   "2026": 0.0
+  }
+ },
+ "all_with_signal_top200": {
+  "used": 34536,
+  "no_create_time": 34536,
+  "created_after_formation": 0,
+  "created_after_formation_pct": 0.0,
+  "median_days_after_if_late": null,
+  "late_pct_by_year": {
+   "2012": 0.0,
+   "2013": 0.0,
+   "2014": 0.0,
+   "2015": 0.0,
+   "2016": 0.0,
+   "2017": 0.0,
+   "2018": 0.0,
+   "2019": 0.0,
+   "2020": 0.0,
+   "2021": 0.0,
+   "2022": 0.0,
+   "2023": 0.0,
+   "2024": 0.0,
+   "2025": 0.0,
+   "2026": 0.0
+  }
+ }
+}
