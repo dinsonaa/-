@@ -96,7 +96,8 @@ const med = xs => { const a = [...xs].sort((p, q) => p - q); const m = a.length 
 Promise.all([
   fetch("data/predict/cost_spreads.csv?t=" + Date.now()).then(r => r.ok ? r.text() : ""),
   fetch("data/paper/revenue/revenue_check.json?t=" + Date.now()).then(r => r.ok ? r.json() : null),
-]).then(([csv, rc]) => {
+  fetch("data/paper/revenue/summary.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
+]).then(([csv, rc, sm]) => {
   let h = `<h2>實際買賣成本（盤中量到的買賣價差）</h2>`;
   const lines = csv.trim().split("\n").filter(Boolean);
   const head = (lines.shift() || "").split(",");
@@ -127,6 +128,9 @@ Promise.all([
       + `實際用盤後零股（13:40～14:30 集合競價）買賣的話，價格可能和收盤價不同，這裡量不到，所以看「收盤前 30 分鐘」最接近。手續費另外算。</p>`;
   }
   h += `<h2>月營收有沒有被改過</h2>`;
+  const lm = sm && sm.last_mark;
+  const stale = lm && lm >= "2026-12-29" && (!rc || String(rc.generated_at || "").slice(0, 10) < lm);
+  if (stale) h += `<div class="warn">月營收修正紀錄沒有跟著 ${esc(lm)} 的模擬交易寫出來（最後一次：${esc(rc ? rc.generated_at.replace("T", " ") : "還沒有")}），這段時間的修正可能沒記到。</div>`;
   if (!rc) h += `<p class="muted">還沒有紀錄。</p>`;
   else {
     h += `<p>從 ${esc(rc.started)} 開始，記每檔每月營收第一次看到的數字，之後再抓到不一樣就算一次修正。`

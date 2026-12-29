@@ -94,27 +94,40 @@ def us_date(note: str, t: dt.datetime) -> dt.date | None:
     return md_date(note, t)
 
 
-def date_items(t: dt.datetime, exp: dt.date, main_ok: bool = True) -> list[tuple]:
+def date_items(t: dt.datetime, exp: dt.date, main_ok: bool = True, td: dt.date | None = None,
+               inst_pending: bool = False) -> list[tuple]:
     """各份資料自己寫的日期，和「現在應該要有哪一天」比（只看日期欄位，不看檔案時間）。
     每項各有自己的公布時間：融資融券、借券 21:00 後才有當天；台銀匯率隔天早上才有；美股看最近一次收盤。
     main_ok=False（整份收盤資料都還沒更新，上面那項已經標出來）時，跟著收盤更新的幾項就不重複列。
+    td＝status.json 的交易日：盤後更新已經跑完（td 是今天）就算還不到 16:00，跟著它一起更新的幾項也要有今天的；
+    inst_pending＝三大法人還沒公布（排程 10 分鐘重試中，上面 status 那項已經列出），這時三大法人那幾列先不要求今天。
     回傳 (名稱, 對不對, 要有什麼, 說明)。"""
     import us_calendar as usc
     out = []
 
     def one(name, got, want, what):
-        bad = [f"{k} 停在 {md(v) if v else '沒有日期'}" for k, v in got if not v or v < want]
-        out.append((name, not bad, f"{what}要有 {md(want)}", "；".join(bad) or f"都到 {md(want)}"))
+        bad = [f"{k} 停在 {md(v) if v else '沒有日期'}" for k, v in got if not v or (want and v < want)]
+        days = sorted({v for _, v in got if v})
+        actual = (f"都到 {md(days[0])}" if len(days) == 1 else
+                  "、".join(f"{k} {md(v)}" for k, v in got if v)) if days else "沒有日期"
+        out.append((name, not bad, f"{what}要有 {md(want)}", "；".join(bad) or actual))
+
+    exp2 = td if td and exp < td <= t.date() else exp
+    inst = ("外資現貨買賣超", "投信買賣超", "自營商買賣超")
 
     tx = read_csv("taiex.csv")
     fo = read_csv("fut_oi.csv")
     mk = {r["metric"]: r for r in read_csv("market.csv")}
     got = [("加權指數日線", iso(tx[-1]["date"]) if tx else None), ("外資台指期未平倉", iso(fo[-1]["date"]) if fo else None)]
-    for k in ("外資現貨買賣超", "投信買賣超", "自營商買賣超", "外資台指期淨空單"):
+    for k in inst + ("外資台指期淨空單",):
         if k in mk:
             got.append((k, md_date(mk[k]["note"], t)))
     if main_ok:
-        one("收盤、三大法人、期貨未平倉的日期（taiex、fut_oi、market.csv）", got, exp, "")
+        if inst_pending and exp2 > exp:
+            one("收盤、期貨未平倉的日期（taiex、fut_oi、market.csv）", [x for x in got if x[0] not in inst], exp2, "")
+            one("三大法人的日期（market.csv，還在等公布）", [x for x in got if x[0] in inst], exp, "")
+        else:
+            one("收盤、三大法人、期貨未平倉的日期（taiex、fut_oi、market.csv）", got, exp2, "")
 
     us_exp = usc.last_closed_session(t)
     got = [(k, us_date(mk[k]["note"], t)) for k in ("費城半導體指數", "輝達 NVDA", "台積電 ADR", "美光 MU") if k in mk]
@@ -136,14 +149,14 @@ def date_items(t: dt.datetime, exp: dt.date, main_ok: bool = True) -> list[tuple
     margin_exp = exp if t.date() > exp else cal.prev_trading_day(exp)
     got = [(k, iso((ex.get(k) or {}).get("date"))) for k in ("futures_inst", "options", "tpex") if ex.get(k)]
     if got and main_ok:
-        one("期貨法人、選擇權、櫃買法人的日期（extra.json）", got, exp, "")
+        one("期貨法人、選擇權、櫃買法人的日期（extra.json）", got, exp2, "")
     got = [(k, iso((ex.get(k) or {}).get("date"))) for k in ("margin", "sbl") if ex.get(k)]
     if got:
         one("融資融券、借券的日期（extra.json）", got, margin_exp, "晚上 9 點後公布，")
 
     pk = read("picks.json")
     if pk and main_ok:
-        one("今日 5 檔依據的收盤（picks.json）", [("今日 5 檔", iso(pk.get("based_on")))], exp, "")
+        one("今日 5 檔依據的收盤（picks.json）", [("今日 5 檔", iso(pk.get("based_on")))], exp2, "")
     hd = read("holdings.json")
     got = [(x.get("symbol"), iso((x.get("tech") or {}).get("date"))) for x in hd.get("holdings") or []]
     if got and main_ok:
@@ -154,6 +167,13 @@ def date_items(t: dt.datetime, exp: dt.date, main_ok: bool = True) -> list[tuple
            if read(f).get("last_mark")]   # 還沒有第一次成交（沒有 last_mark）就不檢查
     if got:
         one("月營收模擬的估值日期（paper/revenue）", got, mark_exp, "17:50 更新，")
+    # 月營收修正紀錄（revenue_log.py，12/29 起和模擬交易一起跑，失敗不會讓模擬交易失敗，所以在這裡檢查）
+    lm = iso(read("paper/revenue/summary.json").get("last_mark"))
+    if lm and lm >= dt.date(2026, 12, 29):
+        rc = read("paper/revenue/revenue_check.json")
+        g = ts(rc.get("generated_at"))
+        one("月營收修正紀錄（paper/revenue/revenue_check.json）", [("修正紀錄", g.date() if g else None)],
+            min(mark_exp, lm), "17:50、21:30 模擬交易後寫，")
     return out
 
 
@@ -193,7 +213,9 @@ def check(t: dt.datetime | None = None) -> dict:
             "；".join(f"{x['name']}：{x['a_source']} {x['a']}、{x['b_source']} {x['b']}" for x in bad_cc)
             or f"{sum(x.get('ok') is True for x in cc)} 項對得上，{sum(x.get('ok') is None for x in cc)} 項其中一邊還沒有資料")
 
-    for name, ok, need, note in date_items(t, exp, bool(td and td >= exp.isoformat())):
+    inst_pending = any(e.startswith("三大法人") for e in st.get("errors") or [])
+    for name, ok, need, note in date_items(t, exp, bool(td and td >= exp.isoformat()), iso(td) if td else None,
+                                           inst_pending):
         add(name, ts(st.get("updated_at")), ok, need, note)
 
     morning_done = trading and t.time() >= dt.time(8, 50)

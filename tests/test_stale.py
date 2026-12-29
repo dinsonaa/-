@@ -61,7 +61,8 @@ class DateItemsTest(unittest.TestCase):
     def tearDown(self):
         H.DATA = self.old
 
-    def write(self, fx_day="12/28", status="已達成", tpex="2026-12-29", margin="2026-12-28", us="12/28 美股收盤 1.0"):
+    def write(self, fx_day="12/28", status="已達成", tpex="2026-12-29", margin="2026-12-28", us="12/28 美股收盤 1.0",
+              revlog=True):
         d = self.d
         (d / "taiex.csv").write_text("date,close\n2026-12-29,37000\n", encoding="utf-8")
         (d / "fut_oi.csv").write_text("date,net_oi\n2026-12-29,-1\n", encoding="utf-8")
@@ -73,6 +74,11 @@ class DateItemsTest(unittest.TestCase):
         (d / "picks.json").write_text(json.dumps({"based_on": "2026-12-29"}))
         (d / "holdings.json").write_text(json.dumps({"holdings": [{"symbol": "8462", "tech": {"date": "2026-12-29"}}]}))
         (d / "paper/revenue/summary.json").write_text(json.dumps({"last_mark": "2026-12-29"}))
+        rc = d / "paper/revenue/revenue_check.json"
+        if revlog:
+            rc.write_text(json.dumps({"generated_at": "2026-12-29T18:01+08:00"}))
+        elif rc.exists():
+            rc.unlink()
 
     def bad(self, t):
         return {n.split("（")[0]: note for n, ok, need, note in H.date_items(t, H.expected_trade_date(t)) if not ok}
@@ -80,6 +86,29 @@ class DateItemsTest(unittest.TestCase):
     def test_evening_all_ok(self):
         self.write(status="等 12/29 匯率（明早更新）")
         self.assertEqual(self.bad(dt.datetime(2026, 12, 29, 18, 50, tzinfo=TZ)), {})
+
+    def test_missing_revenue_log_flagged(self):
+        self.write(status="等 12/29 匯率", revlog=False)
+        self.assertIn("月營收修正紀錄", self.bad(dt.datetime(2026, 12, 29, 18, 50, tzinfo=TZ)))
+
+    def test_actual_date_in_note_and_after_refresh(self):
+        self.write(status="等 12/29 匯率")
+        t = dt.datetime(2026, 12, 29, 15, 47, tzinfo=TZ)        # 16:00 前，但盤後更新已經跑完
+        items = {n.split("（")[0]: (ok, need, note) for n, ok, need, note in
+                 H.date_items(t, H.expected_trade_date(t), True, dt.date(2026, 12, 29))}
+        ok, need, note = items["收盤、三大法人、期貨未平倉的日期"]
+        self.assertTrue(ok)
+        self.assertIn("12/29", need)
+        self.assertEqual(note, "都到 12/29")
+
+    def test_institutional_pending_not_flagged(self):
+        self.write(status="等 12/29 匯率")
+        (self.d / "market.csv").write_text("metric,value,unit,note\n外資現貨買賣超,1,億元,12/28 證交所\n", encoding="utf-8")
+        t = dt.datetime(2026, 12, 29, 15, 47, tzinfo=TZ)
+        bad = {n.split("（")[0] for n, ok, need, note in
+               H.date_items(t, H.expected_trade_date(t), True, dt.date(2026, 12, 29), inst_pending=True) if not ok}
+        self.assertNotIn("三大法人的日期", bad)
+        self.assertNotIn("收盤、期貨未平倉的日期", bad)
 
     def test_old_rate_with_reached(self):
         self.write(fx_day="12/24", status="已達成")
