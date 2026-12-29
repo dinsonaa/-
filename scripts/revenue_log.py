@@ -9,6 +9,10 @@
 
 FinMind 條款不准轉發原始資料，所以原始數字只放在 GitHub Actions 的快取（.cache/revlog/），
 看板上只放統計（docs/data/paper/revenue/revenue_check.json：查了幾筆、改過幾筆、改了幾 %）。
+快取 7 天沒用就會被 GitHub 刪掉（例如春節休市），所以另外把每筆的「指紋」存進 repo
+（docs/data/paper/revenue/revenue_fp.json）：第一次看到的日期、FinMind 建立日期，和用 FinMind 金鑰
+做的 HMAC 指紋（看不出原始數字）。快取不見時從指紋接回去：開始日期和筆數不會歸零，之後數字變了
+還是認得出來（只是算不出改了幾 %），revenue_check.json 會寫出哪天快取不見。
 每次最多 60 次請求、每次間隔 10 秒，加上兩條模擬線目前持有的股票每次都查。
 
 用法：python scripts/revenue_log.py [--batch 60]
@@ -17,7 +21,10 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
+import hmac
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -29,6 +36,7 @@ import tw_calendar as cal  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "data" / "paper" / "revenue"
 STORE = ROOT / ".cache" / "revlog" / "revenue_seen.json"
+FP = OUT / "revenue_fp.json"
 TZ = dt.timezone(dt.timedelta(hours=8))
 GAP = 10.0
 
@@ -44,6 +52,46 @@ def load(p: Path, default):
         return default
 
 
+def secret() -> str:
+    return os.environ.get("FINMIND_TOKEN") or ""
+
+
+def fingerprint(key: str, v: float, k: str | None = None) -> str | None:
+    """看不出原始數字的指紋：HMAC-SHA256（金鑰＝FinMind 金鑰），只留 16 碼。沒有金鑰就不做。"""
+    k = secret() if k is None else k
+    if not k:
+        return None
+    return hmac.new(k.encode(), f"{key}:{float(v)!r}".encode(), hashlib.sha256).hexdigest()[:16]
+
+
+def key_check(k: str | None = None) -> str | None:
+    """金鑰換了的話舊指紋全部對不上，用這個認出來，不要誤當成修正。"""
+    k = secret() if k is None else k
+    return hmac.new(k.encode(), b"revenue-log-key-check", hashlib.sha256).hexdigest()[:16] if k else None
+
+
+def to_fp(store: dict) -> dict:
+    """要存進 repo 的部分：沒有任何原始營收數字。"""
+    return {"note": "月營收第一次看到的日期和指紋（HMAC，看不出原始數字），快取不見時用來接回紀錄。",
+            "started": store.get("started"), "cursor": store.get("cursor", 0), "key_check": key_check(),
+            "cache_lost": store.get("cache_lost", []),
+            "seen": {k: [x["first_seen"], x["last_seen"], x.get("ct"), x.get("fp"), x.get("first_fp")]
+                     for k, x in sorted(store.get("seen", {}).items())},
+            "revisions": [{k: r.get(k) for k in ("key", "found", "first_seen", "change_pct", "ct_old", "ct_new")}
+                          for r in store.get("revisions", [])]}
+
+
+def from_fp(doc: dict, today: str) -> dict:
+    """快取不見：從 repo 裡的指紋接回去。原始數字（last）是空的，之後用指紋比。"""
+    same_key = doc.get("key_check") and doc.get("key_check") == key_check()
+    seen = {k: {"first": None, "first_seen": v[0], "last": None, "last_seen": v[1], "ct": v[2],
+                "fp": v[3] if same_key else None, "first_fp": v[4] if same_key else None}
+            for k, v in (doc.get("seen") or {}).items()}
+    return {"started": doc.get("started"), "cursor": doc.get("cursor", 0), "seen": seen,
+            "revisions": list(doc.get("revisions") or []),
+            "cache_lost": list(doc.get("cache_lost") or []) + [today] + ([] if same_key else [f"{today} 金鑰不同，舊指紋不能比"])}
+
+
 def update(store: dict, sid: str, rows: list[dict], today: str) -> list[dict]:
     """把一檔的月營收併進紀錄。回傳這次發現的修正。"""
     seen = store.setdefault("seen", {})
@@ -56,17 +104,24 @@ def update(store: dict, sid: str, rows: list[dict], today: str) -> list[dict]:
             continue
         key = f"{sid}:{ym}"
         ct = str(r.get("create_time") or "")[:10] or None   # FinMind 建這筆資料的日期（接近公布日）
+        fp = fingerprint(key, v)
         old = seen.get(key)
         if old is None:
-            seen[key] = {"first": v, "first_seen": today, "last": v, "last_seen": today, "ct": ct}
+            seen[key] = {"first": v, "first_seen": today, "last": v, "last_seen": today, "ct": ct, "fp": fp, "first_fp": fp}
             continue
-        if v != old["last"]:
-            rev = {"key": key, "old": old["last"], "new": v, "found": today, "first_seen": old["first_seen"],
-                   "change_pct": round((v / old["last"] - 1) * 100, 3) if old["last"] else None,
+        if old.get("last") is None:            # 從指紋接回來的：沒有原始數字，只能比指紋
+            changed = bool(old.get("fp") and fp and fp != old["fp"])
+        else:
+            changed = v != old["last"]
+        if changed:
+            rev = {"key": key, "old": old.get("last"), "new": v, "found": today, "first_seen": old["first_seen"],
+                   "change_pct": round((v / old["last"] - 1) * 100, 3) if old.get("last") else None,
                    "ct_old": old.get("ct"), "ct_new": ct}
             store.setdefault("revisions", []).append(rev)
             found.append(rev)
+        if changed or old.get("last") is None:
             old["last"] = v
+            old["fp"] = fp or old.get("fp")
         old["ct"] = ct or old.get("ct")
         old["last_seen"] = today
     return found
@@ -115,6 +170,7 @@ def summary(store: dict, t: dt.datetime) -> dict:
                     "first_seen": r["first_seen"], "change_pct": r["change_pct"],
                     "create_time_changed": r.get("ct_old") != r.get("ct_new")} for r in revs[-20:]],
         "create_time": ct_check(seen),
+        "cache_lost": store.get("cache_lost", []),
         "note": "第一次看到的數字從 " + str(store.get("started")) + " 開始記，之前的月份只能看到之後有沒有再被改；"
                 "沒辦法知道 FinMind 在開始記之前是不是已經換成更正後的數字。",
     }
@@ -127,6 +183,12 @@ def main() -> int:
     t = now()
     today = t.date().isoformat()
     store = load(STORE, {})
+    doc = load(FP, {})
+    if not store.get("seen") and doc.get("seen"):
+        print("快取裡沒有月營收紀錄，從 repo 的指紋接回去（原始數字之後重新記）", flush=True)
+        store = from_fp(doc, today)
+    elif doc.get("started") and store.get("started") and doc["started"] < store["started"]:
+        store["started"] = doc["started"]
     store.setdefault("started", today)
     cands = [str(x) for x in load(OUT / "candidates.json", {}).get("ids") or []]
     held = []
@@ -156,6 +218,9 @@ def main() -> int:
         done += 1
     STORE.parent.mkdir(parents=True, exist_ok=True)
     STORE.write_text(json.dumps(store, ensure_ascii=False), encoding="utf-8")
+    if secret():
+        FP.write_text(json.dumps(to_fp(store), ensure_ascii=False, separators=(",", ":")).replace('],"', '],\n"') + "\n",
+                      encoding="utf-8")
     (OUT / "revenue_check.json").write_text(json.dumps(summary(store, t), ensure_ascii=False, indent=1) + "\n",
                                             encoding="utf-8")
     print(f"查了 {done} 檔，這次發現 {len(found)} 筆修正；累計 {len(store.get('seen', {}))} 筆", flush=True)

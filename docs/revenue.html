@@ -136,6 +136,7 @@ Promise.all([
     const c = rc.create_time;
     if (c && c.with_create_time) h += `<p>FinMind 從 2026 年 4 月起每筆營收有「建立日期」：${n0(c.with_create_time)} 筆裡有 ${n0(c.created_after_decision_day)} 筆是在決定日之後才建的`
       + (c.created_after_decision_day ? `（中位數晚 ${c.median_days_late} 天，那天做決定時可能還看不到）` : "") + `。更早的月份沒有這個欄位，查不到。</p>`;
+    if ((rc.cache_lost || []).length) h += `<div class="warn">原始數字的暫存在 ${esc(rc.cache_lost.join("、"))} 不見了，已從指紋接回：開始日期和筆數照舊，之後數字變了還認得出來，但那之前記的筆算不出改了幾 %。</div>`;
     h += `<p class="muted">${esc(rc.note)}</p>`;
   }
   document.getElementById("checks").innerHTML = h;

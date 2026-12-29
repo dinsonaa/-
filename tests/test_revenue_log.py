@@ -36,6 +36,60 @@ class RevenueLogTest(unittest.TestCase):
         c = R.ct_check(st["seen"])
         self.assertEqual((c["with_create_time"], c["created_after_decision_day"]), (2, 1))
 
+    def test_lost_cache_recovers_from_fingerprints(self):
+        import json
+        import os
+        import tempfile
+        d = Path(tempfile.mkdtemp())
+        old = (R.STORE, R.FP, R.OUT, R.P.fm, R.GAP, R.now, os.environ.get("FINMIND_TOKEN"), sys.argv)
+        try:
+            R.STORE, R.FP, R.OUT, R.GAP = d / "cache" / "s.json", d / "fp.json", d, 0
+            (d / "candidates.json").write_text(json.dumps({"ids": ["2330", "2317"]}))
+            os.environ["FINMIND_TOKEN"] = "secret"
+            sys.argv = ["revenue_log.py", "--batch", "5"]
+            vals = {"2330": 100.0, "2317": 50.0}
+            R.P.fm = lambda ds, sid, start, end=None: [row(2026, 11, vals[sid])]
+            R.now = lambda: dt.datetime(2026, 12, 29, 17, 50, tzinfo=R.TZ)
+            R.main()
+            fp_text = (d / "fp.json").read_text()
+            self.assertNotIn("100.0", fp_text)          # repo 裡沒有原始數字
+            self.assertNotIn("secret", fp_text)
+            R.STORE.unlink()                             # 快取不見
+            vals["2330"] = 103.0                         # 之後營收被改
+            R.now = lambda: dt.datetime(2027, 2, 11, 17, 50, tzinfo=R.TZ)
+            R.main()
+            c = json.loads((d / "revenue_check.json").read_text())
+            self.assertEqual(c["started"], "2026-12-29")  # 開始日期沒有歸零
+            self.assertEqual(c["records"], 2)
+            self.assertEqual(c["revised_records"], 1)     # 用指紋認出 2330 被改
+            self.assertIsNone(c["recent"][0]["change_pct"])
+            self.assertIn("2027-02-11", c["cache_lost"])
+            vals["2330"] = 104.0                          # 接回來之後又有原始數字，可以算幾 %
+            R.now = lambda: dt.datetime(2027, 2, 12, 17, 50, tzinfo=R.TZ)
+            R.main()
+            c = json.loads((d / "revenue_check.json").read_text())
+            self.assertEqual(c["revisions"], 2)
+            self.assertAlmostEqual(c["recent"][-1]["change_pct"], 0.971, places=3)
+        finally:
+            R.STORE, R.FP, R.OUT, R.P.fm, R.GAP, R.now = old[:6]
+            if old[6] is None:
+                os.environ.pop("FINMIND_TOKEN", None)
+            else:
+                os.environ["FINMIND_TOKEN"] = old[6]
+            sys.argv = old[7]
+
+    def test_changed_key_not_a_revision(self):
+        import os
+        os.environ["FINMIND_TOKEN"] = "k1"
+        st = {}
+        R.update(st, "2330", [row(2026, 11, 100.0)], "2026-12-29")
+        doc = R.to_fp(st)
+        os.environ["FINMIND_TOKEN"] = "k2"
+        st2 = R.from_fp(doc, "2027-02-11")
+        self.assertEqual(R.update(st2, "2330", [row(2026, 11, 100.0)], "2027-02-11"), [])
+        self.assertTrue(any("金鑰不同" in x for x in st2["cache_lost"]))
+        os.environ.pop("FINMIND_TOKEN", None)
+
     def test_bad_rows_skipped(self):
         st = {}
         R.update(st, "1101", [{"revenue_year": 2026}, row(2026, 10, "x")], "2026-12-29")
