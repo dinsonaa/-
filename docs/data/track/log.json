@@ -5806,21 +5806,21 @@
 "base_date": "2026-12-30",
 "base_close": 194,
 "target_est": "2026-12-31",
-"made_at": "2026-12-30T15:16+08:00",
+"made_at": "2026-12-31T01:13+08:00",
 "version": "盤後",
 "sigma_pct": 6.09,
 "pred_tech_pct": 0.22,
-"pred_tech_raw_pct": 0.27,
-"shrink": 0.823,
+"pred_tech_raw_pct": 0.28,
+"shrink": 0.815,
 "adj_news_pct": 0.15,
 "adj_fund_pct": 0.0,
-"pred_pct": 0.37,
+"pred_pct": 0.38,
 "lo_pct": -6.0,
 "hi_pct": 6.75,
-"prob_up": 52.3,
-"pred_close": 194.72,
-"lo_close": 182.36,
-"hi_close": 207.09,
+"prob_up": 52.4,
+"pred_close": 194.73,
+"lo_close": 182.37,
+"hi_close": 207.1,
 "factors": [
 {
 "name": "平均漂移",
@@ -5869,7 +5869,7 @@
 {
 "name": "夜盤前一晚",
 "value": 0.0,
-"pct": -0.11
+"pct": -0.1
 }
 ],
 "news_used": [
@@ -5878,7 +5878,8 @@
 "日本龍頭登高一呼！欣興漲停飆回600元大關、景碩也閃燈 分析師喊「先抱緊」",
 "《DJ在線》Ibiden產能預約至2035年 ABF榮景拉長"
 ],
-"status": "待對答案"
+"status": "待對答案",
+"first_pred_pct": 0.37
 },
 {
 "id": "short5-1218|1303|2026-12-30|h5",
@@ -5889,21 +5890,21 @@
 "base_date": "2026-12-30",
 "base_close": 194,
 "target_est": "2027-01-07",
-"made_at": "2026-12-30T15:16+08:00",
+"made_at": "2026-12-31T01:13+08:00",
 "version": "盤後",
 "sigma_pct": 6.09,
 "pred_tech_pct": 0.77,
-"pred_tech_raw_pct": 3.24,
-"shrink": 0.238,
+"pred_tech_raw_pct": 3.18,
+"shrink": 0.243,
 "adj_news_pct": 0.23,
 "adj_fund_pct": 0.3,
-"pred_pct": 1.3,
-"lo_pct": -15.23,
-"hi_pct": 17.83,
-"prob_up": 53.1,
+"pred_pct": 1.31,
+"lo_pct": -15.2,
+"hi_pct": 17.82,
+"prob_up": 53.2,
 "pred_close": 196.53,
-"lo_close": 164.46,
-"hi_close": 228.59,
+"lo_close": 164.51,
+"hi_close": 228.56,
 "factors": [
 {
 "name": "平均漂移",
@@ -5922,17 +5923,17 @@
 {
 "name": "離 20 日線",
 "value": -1.57,
-"pct": -0.05
+"pct": -0.04
 },
 {
 "name": "離 60 日線",
 "value": -1.37,
-"pct": 0.38
+"pct": 0.41
 },
 {
 "name": "RSI",
 "value": -0.15,
-"pct": -0.06
+"pct": -0.08
 },
 {
 "name": "量比",
@@ -5942,7 +5943,7 @@
 {
 "name": "20 日區間位置",
 "value": -0.27,
-"pct": -0.11
+"pct": -0.13
 },
 {
 "name": "費半前一晚",
@@ -5961,7 +5962,8 @@
 "日本龍頭登高一呼！欣興漲停飆回600元大關、景碩也閃燈 分析師喊「先抱緊」",
 "《DJ在線》Ibiden產能預約至2035年 ABF榮景拉長"
 ],
-"status": "待對答案"
+"status": "待對答案",
+"first_pred_pct": 1.3
 },
 {
 "id": "short5-1218|3037|2026-12-30|h1",
@@ -6220,21 +6222,21 @@
 "base_date": "2026-12-30",
 "base_close": 432,
 "target_est": "2027-01-07",
-"made_at": "2026-12-30T15:16+08:00",
+"made_at": "2026-12-31T01:13+08:00",
 "version": "盤後",
 "sigma_pct": 6.76,
 "pred_tech_pct": 0.75,
-"pred_tech_raw_pct": 3.13,
-"shrink": 0.238,
+"pred_tech_raw_pct": 3.09,
+"shrink": 0.243,
 "adj_news_pct": 0.0,
 "adj_fund_pct": 0.34,
-"pred_pct": 1.08,
-"lo_pct": -17.27,
-"hi_pct": 19.44,
+"pred_pct": 1.09,
+"lo_pct": -17.24,
+"hi_pct": 19.42,
 "prob_up": 52.4,
-"pred_close": 436.68,
-"lo_close": 357.4,
-"hi_close": 515.97,
+"pred_close": 436.7,
+"lo_close": 357.5,
+"hi_close": 515.9,
 "factors": [
 {
 "name": "平均漂移",
@@ -6248,22 +6250,22 @@
 {
 "name": "5 日漲跌",
 "value": -0.05,
-"pct": 0.0
+"pct": 0.01
 },
 {
 "name": "離 20 日線",
 "value": -1.32,
-"pct": -0.05
+"pct": -0.04
 },
 {
 "name": "離 60 日線",
 "value": -1.18,
-"pct": 0.39
+"pct": 0.42
 },
 {
 "name": "RSI",
 "value": -0.1,
-"pct": -0.05
+"pct": -0.07
 },
 {
 "name": "量比",
@@ -6273,7 +6275,7 @@
 {
 "name": "20 日區間位置",
 "value": -0.29,
-"pct": -0.14
+"pct": -0.15
 },
 {
 "name": "費半前一晚",
@@ -6287,7 +6289,8 @@
 }
 ],
 "news_used": [],
-"status": "待對答案"
+"status": "待對答案",
+"first_pred_pct": 1.08
 },
 {
 "id": "short5-1218|6285|2026-12-30|h1",
@@ -6532,21 +6535,21 @@
 "base_date": "2026-12-30",
 "base_close": 1650,
 "target_est": "2027-01-07",
-"made_at": "2026-12-30T15:16+08:00",
+"made_at": "2026-12-31T01:13+08:00",
 "version": "盤後",
 "sigma_pct": 5.08,
-"pred_tech_pct": 0.85,
-"pred_tech_raw_pct": 3.57,
-"shrink": 0.238,
+"pred_tech_pct": 0.87,
+"pred_tech_raw_pct": 3.59,
+"shrink": 0.243,
 "adj_news_pct": 0.0,
 "adj_fund_pct": 0.25,
-"pred_pct": 1.1,
-"lo_pct": -12.69,
-"hi_pct": 14.89,
-"prob_up": 53.2,
-"pred_close": 1668.2,
-"lo_close": 1440.65,
-"hi_close": 1895.74,
+"pred_pct": 1.13,
+"lo_pct": -12.65,
+"hi_pct": 14.9,
+"prob_up": 53.3,
+"pred_close": 1668.6,
+"lo_close": 1441.3,
+"hi_close": 1895.89,
 "factors": [
 {
 "name": "平均漂移",
@@ -6570,7 +6573,7 @@
 {
 "name": "離 60 日線",
 "value": -0.21,
-"pct": 0.16
+"pct": 0.17
 },
 {
 "name": "RSI",
@@ -6579,13 +6582,13 @@
 },
 {
 "name": "量比",
-"value": -0.18,
+"value": -0.17,
 "pct": 0.19
 },
 {
 "name": "20 日區間位置",
 "value": 0.35,
-"pct": 0.09
+"pct": 0.11
 },
 {
 "name": "費半前一晚",
@@ -6599,6 +6602,7 @@
 }
 ],
 "news_used": [],
-"status": "待對答案"
+"status": "待對答案",
+"first_pred_pct": 1.1
 }
 ]
