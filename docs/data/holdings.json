@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T08:37+08:00",
+ "generated_at": "2026-12-30T15:20+08:00",
  "note": "買價是你自己說的。價格用實際成交價（沒還原權息）。回到買價的機會只是統計，不知道哪一天，也不是投資建議。",
  "holdings": [
   {
@@ -14,33 +14,33 @@
    "industry": "電子工業",
    "market": "上市",
    "tech": {
-    "date": "2026-12-29",
-    "close": 31.1,
-    "chg_pct": 6.51,
+    "date": "2026-12-30",
+    "close": 30.65,
+    "chg_pct": -1.45,
     "ma": {
-     "5": 29.3,
-     "20": 28.35,
-     "60": 29.65,
+     "5": 29.7,
+     "20": 28.5,
+     "60": 29.6,
      "120": 30.3,
      "240": 29.75
     },
     "trend": "整理",
-    "k": 88.2,
-    "d": 80.7,
+    "k": 83.1,
+    "d": 81.5,
     "kd_cross": "",
     "kd_zone": "超買區（80 以上）",
-    "rsi14": 66.4,
+    "rsi14": 62.5,
     "support": [
-     30.65,
-     30.05
+     30.05,
+     29.4
     ],
     "resistance": [
-     31.85,
-     33.0
+     31.15,
+     31.85
     ],
     "hi52": 44.2,
     "lo52": 25.0,
-    "vol_ratio_5_20": 1.36,
+    "vol_ratio_5_20": 1.66,
     "vol_daily_pct": 2.69,
     "vol_year_pct": 42.6
    },
@@ -56,10 +56,10 @@
        "n": 92,
        "mean_pct": -0.407,
        "up_pct": 44.6,
-       "base_mean_pct": 0.101,
-       "base_up_pct": 50.4,
-       "diff_pct": -0.508,
-       "t": -1.07,
+       "base_mean_pct": 0.107,
+       "base_up_pct": 50.5,
+       "diff_pct": -0.513,
+       "t": -1.08,
        "net_mean_pct": -0.992,
        "verdict": "跟平常差不多，沒有用"
       },
@@ -68,9 +68,9 @@
        "n": 43,
        "mean_pct": -0.502,
        "up_pct": 41.9,
-       "base_mean_pct": 0.874,
+       "base_mean_pct": 0.881,
        "base_up_pct": 48.5,
-       "diff_pct": -1.376,
+       "diff_pct": -1.384,
        "t": -1.04,
        "net_mean_pct": -1.087,
        "verdict": "跟平常差不多，沒有用"
@@ -88,10 +88,10 @@
        "n": 35,
        "mean_pct": -0.489,
        "up_pct": 51.4,
-       "base_mean_pct": 0.101,
-       "base_up_pct": 50.4,
-       "diff_pct": -0.59,
-       "t": -0.69,
+       "base_mean_pct": 0.107,
+       "base_up_pct": 50.5,
+       "diff_pct": -0.596,
+       "t": -0.7,
        "net_mean_pct": -1.074,
        "verdict": "跟平常差不多，沒有用"
       },
@@ -100,10 +100,10 @@
        "n": 23,
        "mean_pct": 0.466,
        "up_pct": 39.1,
-       "base_mean_pct": 0.874,
+       "base_mean_pct": 0.881,
        "base_up_pct": 48.5,
-       "diff_pct": -0.408,
-       "t": -0.19,
+       "diff_pct": -0.415,
+       "t": -0.2,
        "net_mean_pct": -0.119,
        "verdict": "跟平常差不多，沒有用"
       }
@@ -120,10 +120,10 @@
        "n": 91,
        "mean_pct": -0.371,
        "up_pct": 49.5,
-       "base_mean_pct": 0.101,
-       "base_up_pct": 50.4,
-       "diff_pct": -0.472,
-       "t": -1.08,
+       "base_mean_pct": 0.107,
+       "base_up_pct": 50.5,
+       "diff_pct": -0.477,
+       "t": -1.09,
        "net_mean_pct": -0.956,
        "verdict": "跟平常差不多，沒有用"
       },
@@ -132,10 +132,10 @@
        "n": 43,
        "mean_pct": -0.745,
        "up_pct": 48.8,
-       "base_mean_pct": 0.874,
+       "base_mean_pct": 0.881,
        "base_up_pct": 48.5,
-       "diff_pct": -1.619,
-       "t": -1.45,
+       "diff_pct": -1.626,
+       "t": -1.46,
        "net_mean_pct": -1.33,
        "verdict": "跟平常差不多，沒有用"
       }
@@ -152,9 +152,9 @@
        "n": 19,
        "mean_pct": 0.339,
        "up_pct": 57.9,
-       "base_mean_pct": 0.101,
-       "base_up_pct": 50.4,
-       "diff_pct": 0.238,
+       "base_mean_pct": 0.107,
+       "base_up_pct": 50.5,
+       "diff_pct": 0.232,
        "t": 0.23,
        "net_mean_pct": -0.246,
        "verdict": "只有 19 次，太少，看不出來"
@@ -164,9 +164,9 @@
        "n": 13,
        "mean_pct": 0.68,
        "up_pct": 53.8,
-       "base_mean_pct": 0.874,
+       "base_mean_pct": 0.881,
        "base_up_pct": 48.5,
-       "diff_pct": -0.194,
+       "diff_pct": -0.201,
        "t": -0.08,
        "net_mean_pct": 0.095,
        "verdict": "只有 13 次，太少，看不出來"
@@ -184,10 +184,10 @@
        "n": 40,
        "mean_pct": -1.083,
        "up_pct": 30.0,
-       "base_mean_pct": 0.101,
-       "base_up_pct": 50.4,
-       "diff_pct": -1.184,
-       "t": -1.62,
+       "base_mean_pct": 0.107,
+       "base_up_pct": 50.5,
+       "diff_pct": -1.19,
+       "t": -1.63,
        "net_mean_pct": -1.668,
        "verdict": "跟平常差不多，沒有用"
       },
@@ -196,10 +196,10 @@
        "n": 23,
        "mean_pct": 0.349,
        "up_pct": 34.8,
-       "base_mean_pct": 0.874,
+       "base_mean_pct": 0.881,
        "base_up_pct": 48.5,
-       "diff_pct": -0.525,
-       "t": -0.18,
+       "diff_pct": -0.532,
+       "t": -0.19,
        "net_mean_pct": -0.236,
        "verdict": "跟平常差不多，沒有用"
       }
@@ -216,9 +216,9 @@
        "n": 37,
        "mean_pct": -0.453,
        "up_pct": 35.1,
-       "base_mean_pct": 0.101,
-       "base_up_pct": 50.4,
-       "diff_pct": -0.553,
+       "base_mean_pct": 0.107,
+       "base_up_pct": 50.5,
+       "diff_pct": -0.559,
        "t": -0.83,
        "net_mean_pct": -1.038,
        "verdict": "跟平常差不多，沒有用"
@@ -228,10 +228,10 @@
        "n": 23,
        "mean_pct": 1.608,
        "up_pct": 43.5,
-       "base_mean_pct": 0.874,
+       "base_mean_pct": 0.881,
        "base_up_pct": 48.5,
-       "diff_pct": 0.734,
-       "t": 0.35,
+       "diff_pct": 0.727,
+       "t": 0.34,
        "net_mean_pct": 1.023,
        "verdict": "跟平常差不多，沒有用"
       }
@@ -294,49 +294,49 @@
    },
    "vs_cost": {
     "cost": 54,
-    "close": 31.1,
-    "pnl_pct": -42.41,
-    "need_pct": 73.63,
-    "need_ntd": 22.9,
+    "close": 30.65,
+    "pnl_pct": -43.24,
+    "need_pct": 76.18,
+    "need_ntd": 23.35,
     "since": "2024-05-30",
     "cash_dividends_since_buy": 4.6,
     "breakeven": 49.7,
     "breakeven_note": "已算進買進後領的現金股利 4.6 元、買賣手續費 0.1425%、證交稅 0.3%",
-    "pnl_pct_with_dividends": -34.24,
-    "need_pct_breakeven": 59.81,
-    "need_ntd_breakeven": 18.6,
+    "pnl_pct_with_dividends": -35.07,
+    "need_pct_breakeven": 62.15,
+    "need_ntd_breakeven": 19.05,
     "above_breakeven": false,
     "cushion_pct": null,
     "cushion_ntd": null,
     "last_close_at_or_above": "2024-05-28",
     "days_in_5y_at_or_above": 5,
-    "days_in_5y": 1231,
+    "days_in_5y": 1232,
     "last_close_at_or_above_breakeven": "2024-06-17",
     "odds_basis": "含息回本價",
     "odds": [
      {
       "days": 20,
       "history_pct": 0.0,
-      "history_samples": 1211,
+      "history_samples": 1212,
       "random_walk_pct": 0.0
      },
      {
       "days": 60,
-      "history_pct": 1.2,
-      "history_samples": 1171,
-      "random_walk_pct": 2.5
+      "history_pct": 0.2,
+      "history_samples": 1172,
+      "random_walk_pct": 2.0
      },
      {
       "days": 120,
-      "history_pct": 8.9,
-      "history_samples": 1111,
-      "random_walk_pct": 11.2
+      "history_pct": 6.2,
+      "history_samples": 1112,
+      "random_walk_pct": 10.1
      },
      {
       "days": 250,
-      "history_pct": 33.3,
-      "history_samples": 981,
-      "random_walk_pct": 27.1
+      "history_pct": 31.0,
+      "history_samples": 982,
+      "random_walk_pct": 25.6
      }
     ],
     "odds_note": "回到含息回本價的機會。「過去走勢」是這檔過去 5 年任何一天起算、之後 N 個交易日內收盤漲到同樣幅度的比例；「隨機漫步」是用最近一年的波動、假設不漲不跌算的碰到機率。兩個都只是統計，不代表這次會發生，也不知道哪一天。",
@@ -353,9 +353,9 @@
     ],
     "cost_ntd": 5408,
     "buy_fee_ntd": 8,
-    "close": 31.1,
-    "close_date": "2026-12-29",
-    "value_ntd": 3110,
+    "close": 30.65,
+    "close_date": "2026-12-30",
+    "value_ntd": 3065,
     "sell_cost_ntd": 13,
     "dividends_ntd": 460,
     "dividends_detail": [
@@ -378,9 +378,9 @@
       "ntd": 130
      }
     ],
-    "pnl_ntd": -1851,
-    "pnl_pct": -34.23,
-    "pnl_ntd_price_only": -2290,
+    "pnl_ntd": -1896,
+    "pnl_pct": -35.06,
+    "pnl_ntd_price_only": -2335,
     "note": "成本＝股數×買價＋買進手續費；損益＝現在市值－賣出手續費和證交稅（0.1425%＋0.3%）＋已領現金股利－成本。手續費用牌告 0.1425%，沒打券商折扣，所以和券商畫面會差幾元。"
    },
    "news": [
@@ -418,24 +418,24 @@
     },
     {
      "name": "跌破支撐",
-     "rule": "收盤 < 近期支撐 30.65",
+     "rule": "收盤 < 近期支撐 30.05",
      "triggered": false
     },
     {
      "name": "季線",
-     "rule": "收盤 < 60 日線 29.65",
+     "rule": "收盤 < 60 日線 29.6",
      "triggered": false
     },
     {
      "name": "突破壓力",
-     "rule": "收盤 > 近期壓力 31.85",
+     "rule": "收盤 > 近期壓力 31.15",
      "triggered": false
     },
     {
      "name": "KD 交叉",
      "rule": "K 和 D 今天交叉",
      "triggered": false,
-     "note": "驗證：跟平常差不多，沒有用（過去 5 年 43 次，20 天後平均 -0.502%，平常 0.874%）"
+     "note": "驗證：跟平常差不多，沒有用（過去 5 年 43 次，20 天後平均 -0.502%，平常 0.881%）"
     },
     {
      "name": "外資連賣",
@@ -457,22 +457,22 @@
    "industry": "ETF",
    "market": "上市",
    "tech": {
-    "date": "2026-12-29",
-    "close": 72.05,
-    "chg_pct": 2.93,
+    "date": "2026-12-30",
+    "close": 71.25,
+    "chg_pct": -1.11,
     "ma": {
-     "5": 71.2,
-     "20": 68.95,
-     "60": 75.15,
-     "120": 80.0,
-     "240": 75.1
+     "5": 70.95,
+     "20": 69.05,
+     "60": 74.85,
+     "120": 79.85,
+     "240": 75.15
     },
     "trend": "整理",
-    "k": 68.9,
-    "d": 67.6,
-    "kd_cross": "黃金交叉（K 往上穿過 D）",
+    "k": 60.6,
+    "d": 65.2,
+    "kd_cross": "死亡交叉（K 往下穿過 D）",
     "kd_zone": "",
-    "rsi14": 53.1,
+    "rsi14": 51.6,
     "support": [
      69.45,
      66.65
@@ -483,7 +483,7 @@
     ],
     "hi52": 102.2,
     "lo52": 51.3,
-    "vol_ratio_5_20": 0.63,
+    "vol_ratio_5_20": 0.65,
     "vol_daily_pct": 3.07,
     "vol_year_pct": 48.6
    },
@@ -499,9 +499,9 @@
        "n": 90,
        "mean_pct": 0.139,
        "up_pct": 47.8,
-       "base_mean_pct": 0.556,
+       "base_mean_pct": 0.555,
        "base_up_pct": 55.4,
-       "diff_pct": -0.417,
+       "diff_pct": -0.416,
        "t": -1.0,
        "net_mean_pct": -0.246,
        "verdict": "跟平常差不多，沒有用"
@@ -511,9 +511,9 @@
        "n": 44,
        "mean_pct": 1.77,
        "up_pct": 59.1,
-       "base_mean_pct": 2.38,
-       "base_up_pct": 59.1,
-       "diff_pct": -0.61,
+       "base_mean_pct": 2.378,
+       "base_up_pct": 59.0,
+       "diff_pct": -0.607,
        "t": -0.46,
        "net_mean_pct": 1.385,
        "verdict": "跟平常差不多，沒有用"
@@ -531,9 +531,9 @@
        "n": 24,
        "mean_pct": 0.061,
        "up_pct": 41.7,
-       "base_mean_pct": 0.556,
+       "base_mean_pct": 0.555,
        "base_up_pct": 55.4,
-       "diff_pct": -0.495,
+       "diff_pct": -0.494,
        "t": -0.5,
        "net_mean_pct": -0.324,
        "verdict": "跟平常差不多，沒有用"
@@ -543,9 +543,9 @@
        "n": 18,
        "mean_pct": 1.251,
        "up_pct": 44.4,
-       "base_mean_pct": 2.38,
-       "base_up_pct": 59.1,
-       "diff_pct": -1.129,
+       "base_mean_pct": 2.378,
+       "base_up_pct": 59.0,
+       "diff_pct": -1.127,
        "t": -0.43,
        "net_mean_pct": 0.866,
        "verdict": "只有 18 次，太少，看不出來"
@@ -555,17 +555,17 @@
     {
      "key": "kd_death",
      "label": "KD 死亡交叉（全部）",
-     "signals": 98,
-     "last": "2026-12-28",
+     "signals": 99,
+     "last": "2026-12-30",
      "horizons": [
       {
        "days": 5,
        "n": 88,
        "mean_pct": 1.137,
        "up_pct": 62.5,
-       "base_mean_pct": 0.556,
+       "base_mean_pct": 0.555,
        "base_up_pct": 55.4,
-       "diff_pct": 0.581,
+       "diff_pct": 0.582,
        "t": 1.07,
        "net_mean_pct": 0.752,
        "verdict": "跟平常差不多，沒有用"
@@ -575,10 +575,10 @@
        "n": 44,
        "mean_pct": 2.484,
        "up_pct": 63.6,
-       "base_mean_pct": 2.38,
-       "base_up_pct": 59.1,
-       "diff_pct": 0.104,
-       "t": 0.07,
+       "base_mean_pct": 2.378,
+       "base_up_pct": 59.0,
+       "diff_pct": 0.107,
+       "t": 0.08,
        "net_mean_pct": 2.099,
        "verdict": "跟平常差不多，沒有用"
       }
@@ -595,7 +595,7 @@
        "n": 45,
        "mean_pct": 0.818,
        "up_pct": 62.2,
-       "base_mean_pct": 0.556,
+       "base_mean_pct": 0.555,
        "base_up_pct": 55.4,
        "diff_pct": 0.263,
        "t": 0.32,
@@ -607,9 +607,9 @@
        "n": 30,
        "mean_pct": 2.594,
        "up_pct": 63.3,
-       "base_mean_pct": 2.38,
-       "base_up_pct": 59.1,
-       "diff_pct": 0.214,
+       "base_mean_pct": 2.378,
+       "base_up_pct": 59.0,
+       "diff_pct": 0.216,
        "t": 0.12,
        "net_mean_pct": 2.209,
        "verdict": "跟平常差不多，沒有用"
@@ -627,7 +627,7 @@
        "n": 32,
        "mean_pct": -0.344,
        "up_pct": 40.6,
-       "base_mean_pct": 0.556,
+       "base_mean_pct": 0.555,
        "base_up_pct": 55.4,
        "diff_pct": -0.899,
        "t": -1.02,
@@ -639,9 +639,9 @@
        "n": 19,
        "mean_pct": 0.034,
        "up_pct": 42.1,
-       "base_mean_pct": 2.38,
-       "base_up_pct": 59.1,
-       "diff_pct": -2.346,
+       "base_mean_pct": 2.378,
+       "base_up_pct": 59.0,
+       "diff_pct": -2.344,
        "t": -1.16,
        "net_mean_pct": -0.351,
        "verdict": "只有 19 次，太少，看不出來"
@@ -659,7 +659,7 @@
        "n": 31,
        "mean_pct": 0.669,
        "up_pct": 64.5,
-       "base_mean_pct": 0.556,
+       "base_mean_pct": 0.555,
        "base_up_pct": 55.4,
        "diff_pct": 0.113,
        "t": 0.18,
@@ -671,9 +671,9 @@
        "n": 17,
        "mean_pct": 0.372,
        "up_pct": 47.1,
-       "base_mean_pct": 2.38,
-       "base_up_pct": 59.1,
-       "diff_pct": -2.008,
+       "base_mean_pct": 2.378,
+       "base_up_pct": 59.0,
+       "diff_pct": -2.006,
        "t": -1.05,
        "net_mean_pct": -0.013,
        "verdict": "只有 17 次，太少，看不出來"
@@ -735,49 +735,49 @@
    },
    "vs_cost": {
     "cost": 88.7,
-    "close": 72.05,
-    "pnl_pct": -18.77,
-    "need_pct": 23.11,
-    "need_ntd": 16.65,
+    "close": 71.25,
+    "pnl_pct": -19.67,
+    "need_pct": 24.49,
+    "need_ntd": 17.45,
     "since": "2026-09-30",
     "cash_dividends_since_buy": 0,
     "breakeven": 89.04,
     "breakeven_note": "已算進買進後領的現金股利 0 元、買賣手續費 0.1425%、證交稅 0.1%",
-    "pnl_pct_with_dividends": -19.08,
-    "need_pct_breakeven": 23.58,
-    "need_ntd_breakeven": 16.99,
+    "pnl_pct_with_dividends": -19.98,
+    "need_pct_breakeven": 24.97,
+    "need_ntd_breakeven": 17.79,
     "above_breakeven": false,
     "cushion_pct": null,
     "cushion_ntd": null,
     "last_close_at_or_above": "2026-10-12",
     "days_in_5y_at_or_above": 40,
-    "days_in_5y": 1231,
+    "days_in_5y": 1232,
     "last_close_at_or_above_breakeven": "2026-10-12",
     "odds_basis": "含息回本價",
     "odds": [
      {
       "days": 20,
-      "history_pct": 2.2,
-      "history_samples": 1211,
-      "random_walk_pct": 12.3
+      "history_pct": 2.0,
+      "history_samples": 1212,
+      "random_walk_pct": 10.5
      },
      {
       "days": 60,
-      "history_pct": 19.7,
-      "history_samples": 1171,
-      "random_walk_pct": 37.4
+      "history_pct": 16.7,
+      "history_samples": 1172,
+      "random_walk_pct": 34.9
      },
      {
       "days": 120,
-      "history_pct": 51.7,
-      "history_samples": 1111,
-      "random_walk_pct": 52.9
+      "history_pct": 49.6,
+      "history_samples": 1112,
+      "random_walk_pct": 50.8
      },
      {
       "days": 250,
-      "history_pct": 75.0,
-      "history_samples": 981,
-      "random_walk_pct": 66.3
+      "history_pct": 73.0,
+      "history_samples": 982,
+      "random_walk_pct": 64.7
      }
     ],
     "odds_note": "回到含息回本價的機會。「過去走勢」是這檔過去 5 年任何一天起算、之後 N 個交易日內收盤漲到同樣幅度的比例；「隨機漫步」是用最近一年的波動、假設不漲不跌算的碰到機率。兩個都只是統計，不代表這次會發生，也不知道哪一天。"
@@ -793,15 +793,15 @@
     ],
     "cost_ntd": 13324,
     "buy_fee_ntd": 19,
-    "close": 72.05,
-    "close_date": "2026-12-29",
-    "value_ntd": 10808,
+    "close": 71.25,
+    "close_date": "2026-12-30",
+    "value_ntd": 10688,
     "sell_cost_ntd": 26,
     "dividends_ntd": 0,
     "dividends_detail": [],
-    "pnl_ntd": -2542,
-    "pnl_pct": -19.08,
-    "pnl_ntd_price_only": -2497,
+    "pnl_ntd": -2662,
+    "pnl_pct": -19.98,
+    "pnl_ntd_price_only": -2617,
     "note": "成本＝股數×買價＋買進手續費；損益＝現在市值－賣出手續費和證交稅（0.1425%＋0.1%）＋已領現金股利－成本。手續費用牌告 0.1425%，沒打券商折扣，所以和券商畫面會差幾元。"
    },
    "news": [],
@@ -823,7 +823,7 @@
     },
     {
      "name": "季線",
-     "rule": "收盤 < 60 日線 75.15",
+     "rule": "收盤 < 60 日線 74.85",
      "triggered": true
     },
     {
@@ -835,7 +835,7 @@
      "name": "KD 交叉",
      "rule": "K 和 D 今天交叉",
      "triggered": true,
-     "note": "黃金交叉（K 往上穿過 D）；驗證：跟平常差不多，沒有用（過去 5 年 44 次，20 天後平均 1.77%，平常 2.38%）"
+     "note": "死亡交叉（K 往下穿過 D）；驗證：跟平常差不多，沒有用（過去 5 年 44 次，20 天後平均 2.484%，平常 2.378%）"
     },
     {
      "name": "外資連賣",
@@ -857,52 +857,52 @@
    "industry": "觀光事業",
    "market": "上市",
    "tech": {
-    "date": "2026-12-29",
-    "close": 153.5,
-    "chg_pct": 0.33,
+    "date": "2026-12-30",
+    "close": 160.0,
+    "chg_pct": 4.23,
     "ma": {
-     "5": 154.5,
-     "20": 154.0,
+     "5": 155.5,
+     "20": 154.5,
      "60": 154.5,
      "120": 160.0,
      "240": 151.5
     },
-    "trend": "空頭排列",
-    "k": 45.4,
-    "d": 50.3,
-    "kd_cross": "",
+    "trend": "整理",
+    "k": 60.1,
+    "d": 53.5,
+    "kd_cross": "黃金交叉（K 往上穿過 D）",
     "kd_zone": "",
-    "rsi14": 48.4,
+    "rsi14": 62.1,
     "support": [
-     149.5,
-     143.0
+     158.0,
+     155.0
     ],
     "resistance": [
-     155.0,
-     158.0
+     161.5,
+     163.0
     ],
     "hi52": 181.0,
     "lo52": 133.5,
-    "vol_ratio_5_20": 0.81,
-    "vol_daily_pct": 1.62,
-    "vol_year_pct": 25.6
+    "vol_ratio_5_20": 1.53,
+    "vol_daily_pct": 1.64,
+    "vol_year_pct": 25.9
    },
    "verify": [
     {
      "key": "kd_golden",
      "label": "KD 黃金交叉（全部）",
-     "signals": 99,
-     "last": "2026-12-23",
+     "signals": 100,
+     "last": "2026-12-30",
      "horizons": [
       {
        "days": 5,
        "n": 87,
        "mean_pct": 0.499,
        "up_pct": 46.0,
-       "base_mean_pct": 0.086,
+       "base_mean_pct": 0.088,
        "base_up_pct": 42.5,
-       "diff_pct": 0.413,
-       "t": 0.87,
+       "diff_pct": 0.411,
+       "t": 0.86,
        "net_mean_pct": -0.086,
        "verdict": "跟平常差不多，沒有用"
       },
@@ -911,9 +911,9 @@
        "n": 44,
        "mean_pct": 1.161,
        "up_pct": 56.8,
-       "base_mean_pct": 0.584,
+       "base_mean_pct": 0.588,
        "base_up_pct": 48.0,
-       "diff_pct": 0.577,
+       "diff_pct": 0.573,
        "t": 0.61,
        "net_mean_pct": 0.576,
        "verdict": "跟平常差不多，沒有用"
@@ -931,10 +931,10 @@
        "n": 31,
        "mean_pct": -0.112,
        "up_pct": 48.4,
-       "base_mean_pct": 0.086,
+       "base_mean_pct": 0.088,
        "base_up_pct": 42.5,
-       "diff_pct": -0.198,
-       "t": -0.25,
+       "diff_pct": -0.2,
+       "t": -0.26,
        "net_mean_pct": -0.697,
        "verdict": "跟平常差不多，沒有用"
       },
@@ -943,9 +943,9 @@
        "n": 21,
        "mean_pct": 0.385,
        "up_pct": 47.6,
-       "base_mean_pct": 0.584,
+       "base_mean_pct": 0.588,
        "base_up_pct": 48.0,
-       "diff_pct": -0.199,
+       "diff_pct": -0.203,
        "t": -0.13,
        "net_mean_pct": -0.2,
        "verdict": "跟平常差不多，沒有用"
@@ -963,10 +963,10 @@
        "n": 88,
        "mean_pct": -0.184,
        "up_pct": 43.2,
-       "base_mean_pct": 0.086,
+       "base_mean_pct": 0.088,
        "base_up_pct": 42.5,
-       "diff_pct": -0.27,
-       "t": -0.69,
+       "diff_pct": -0.272,
+       "t": -0.7,
        "net_mean_pct": -0.769,
        "verdict": "跟平常差不多，沒有用"
       },
@@ -975,10 +975,10 @@
        "n": 42,
        "mean_pct": 0.282,
        "up_pct": 42.9,
-       "base_mean_pct": 0.584,
+       "base_mean_pct": 0.588,
        "base_up_pct": 48.0,
-       "diff_pct": -0.302,
-       "t": -0.26,
+       "diff_pct": -0.307,
+       "t": -0.27,
        "net_mean_pct": -0.303,
        "verdict": "跟平常差不多，沒有用"
       }
@@ -995,9 +995,9 @@
        "n": 15,
        "mean_pct": -1.436,
        "up_pct": 33.3,
-       "base_mean_pct": 0.086,
+       "base_mean_pct": 0.088,
        "base_up_pct": 42.5,
-       "diff_pct": -1.521,
+       "diff_pct": -1.524,
        "t": -1.31,
        "net_mean_pct": -2.021,
        "verdict": "只有 15 次，太少，看不出來"
@@ -1007,9 +1007,9 @@
        "n": 11,
        "mean_pct": -0.305,
        "up_pct": 36.4,
-       "base_mean_pct": 0.584,
+       "base_mean_pct": 0.588,
        "base_up_pct": 48.0,
-       "diff_pct": -0.889,
+       "diff_pct": -0.893,
        "t": -0.33,
        "net_mean_pct": -0.89,
        "verdict": "只有 11 次，太少，看不出來"
@@ -1019,18 +1019,18 @@
     {
      "key": "ma60_up",
      "label": "收盤站上 60 日線",
-     "signals": 37,
-     "last": "2026-12-21",
+     "signals": 38,
+     "last": "2026-12-30",
      "horizons": [
       {
        "days": 5,
        "n": 31,
        "mean_pct": -0.343,
        "up_pct": 35.5,
-       "base_mean_pct": 0.086,
+       "base_mean_pct": 0.088,
        "base_up_pct": 42.5,
-       "diff_pct": -0.429,
-       "t": -0.58,
+       "diff_pct": -0.431,
+       "t": -0.59,
        "net_mean_pct": -0.928,
        "verdict": "跟平常差不多，沒有用"
       },
@@ -1039,10 +1039,10 @@
        "n": 20,
        "mean_pct": 0.909,
        "up_pct": 40.0,
-       "base_mean_pct": 0.584,
+       "base_mean_pct": 0.588,
        "base_up_pct": 48.0,
-       "diff_pct": 0.325,
-       "t": 0.19,
+       "diff_pct": 0.321,
+       "t": 0.18,
        "net_mean_pct": 0.324,
        "verdict": "跟平常差不多，沒有用"
       }
@@ -1059,9 +1059,9 @@
        "n": 30,
        "mean_pct": 0.623,
        "up_pct": 40.0,
-       "base_mean_pct": 0.086,
+       "base_mean_pct": 0.088,
        "base_up_pct": 42.5,
-       "diff_pct": 0.537,
+       "diff_pct": 0.535,
        "t": 0.71,
        "net_mean_pct": 0.038,
        "verdict": "跟平常差不多，沒有用"
@@ -1071,9 +1071,9 @@
        "n": 20,
        "mean_pct": 0.512,
        "up_pct": 40.0,
-       "base_mean_pct": 0.584,
+       "base_mean_pct": 0.588,
        "base_up_pct": 48.0,
-       "diff_pct": -0.072,
+       "diff_pct": -0.076,
        "t": -0.04,
        "net_mean_pct": -0.073,
        "verdict": "跟平常差不多，沒有用"
@@ -1137,24 +1137,24 @@
    },
    "vs_cost": {
     "cost": 142.85,
-    "close": 153.5,
-    "pnl_pct": 7.46,
-    "need_pct": -6.94,
+    "close": 160.0,
+    "pnl_pct": 12.01,
+    "need_pct": -10.72,
     "need_ntd": 0,
     "since": "2025-03-14",
     "cash_dividends_since_buy": 9.3802,
     "breakeven": 134.27,
     "breakeven_note": "已算進買進後領的現金股利 9.3802 元、買賣手續費 0.1425%、證交稅 0.3%",
-    "pnl_pct_with_dividends": 13.38,
-    "need_pct_breakeven": -12.53,
+    "pnl_pct_with_dividends": 17.91,
+    "need_pct_breakeven": -16.08,
     "need_ntd_breakeven": 0,
     "above_breakeven": true,
-    "cushion_pct": 12.53,
-    "cushion_ntd": 19.23,
-    "last_close_at_or_above": "2026-12-29",
-    "days_in_5y_at_or_above": 386,
-    "days_in_5y": 1231,
-    "last_close_at_or_above_breakeven": "2026-12-29",
+    "cushion_pct": 16.08,
+    "cushion_ntd": 25.73,
+    "last_close_at_or_above": "2026-12-30",
+    "days_in_5y_at_or_above": 387,
+    "days_in_5y": 1232,
+    "last_close_at_or_above_breakeven": "2026-12-30",
     "odds_basis": "含息回本價",
     "odds": [],
     "odds_note": "回到含息回本價的機會。「過去走勢」是這檔過去 5 年任何一天起算、之後 N 個交易日內收盤漲到同樣幅度的比例；「隨機漫步」是用最近一年的波動、假設不漲不跌算的碰到機率。兩個都只是統計，不代表這次會發生，也不知道哪一天。",
@@ -1186,10 +1186,10 @@
     ],
     "cost_ntd": 14306,
     "buy_fee_ntd": 21,
-    "close": 153.5,
-    "close_date": "2026-12-29",
-    "value_ntd": 15350,
-    "sell_cost_ntd": 68,
+    "close": 160.0,
+    "close_date": "2026-12-30",
+    "value_ntd": 16000,
+    "sell_cost_ntd": 71,
     "dividends_ntd": 938,
     "dividends_detail": [
      {
@@ -1205,9 +1205,9 @@
       "ntd": 728
      }
     ],
-    "pnl_ntd": 1914,
-    "pnl_pct": 13.38,
-    "pnl_ntd_price_only": 1065,
+    "pnl_ntd": 2561,
+    "pnl_pct": 17.9,
+    "pnl_ntd_price_only": 1715,
     "note": "成本＝股數×買價＋買進手續費；損益＝現在市值－賣出手續費和證交稅（0.1425%＋0.3%）＋已領現金股利－成本。手續費用牌告 0.1425%，沒打券商折扣，所以和券商畫面會差幾元。"
    },
    "news": [
@@ -1245,24 +1245,24 @@
     },
     {
      "name": "跌破支撐",
-     "rule": "收盤 < 近期支撐 149.5",
+     "rule": "收盤 < 近期支撐 158.0",
      "triggered": false
     },
     {
      "name": "季線",
      "rule": "收盤 < 60 日線 154.5",
-     "triggered": true
+     "triggered": false
     },
     {
      "name": "突破壓力",
-     "rule": "收盤 > 近期壓力 155.0",
+     "rule": "收盤 > 近期壓力 161.5",
      "triggered": false
     },
     {
      "name": "KD 交叉",
      "rule": "K 和 D 今天交叉",
-     "triggered": false,
-     "note": "驗證：跟平常差不多，沒有用（過去 5 年 44 次，20 天後平均 1.161%，平常 0.584%）"
+     "triggered": true,
+     "note": "黃金交叉（K 往上穿過 D）；驗證：跟平常差不多，沒有用（過去 5 年 44 次，20 天後平均 1.161%，平常 0.588%）"
     },
     {
      "name": "外資連賣",
@@ -1275,11 +1275,11 @@
  ],
  "total": {
   "cost_ntd": 33038,
-  "value_ntd": 29268,
-  "sell_cost_ntd": 107,
+  "value_ntd": 29753,
+  "sell_cost_ntd": 110,
   "dividends_ntd": 1398,
-  "pnl_ntd": -2479,
-  "pnl_pct": -7.5,
+  "pnl_ntd": -1997,
+  "pnl_pct": -6.04,
   "count": 3,
   "missing": [],
   "note": "只加有股數的持股。"
