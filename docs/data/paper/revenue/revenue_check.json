@@ -1,16 +1,19 @@
 {
- "generated_at": "2026-12-30T04:55+08:00",
+ "generated_at": "2026-12-30T17:51+08:00",
  "started": "2026-12-29",
- "stocks": 280,
- "records": 3910,
+ "stocks": 335,
+ "records": 4680,
  "rechecked": 70,
  "revisions": 0,
  "revised_records": 0,
  "recent": [],
  "create_time": {
-  "with_create_time": 2794,
-  "created_after_decision_day": 698,
-  "median_days_late": 8
+  "from_month": "2026-04",
+  "with_create_time": 2676,
+  "created_after_decision_day": 157,
+  "holiday_month_records": 669,
+  "holiday_month_late": 83,
+  "median_days_late": 1
  },
  "cache_lost": [],
  "note": "第一次看到的數字從 2026-12-29 開始記，之前的月份只能看到之後有沒有再被改；沒辦法知道 FinMind 在開始記之前是不是已經換成更正後的數字。"
