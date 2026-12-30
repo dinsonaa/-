@@ -1,46 +1,46 @@
 {
- "generated_at": "2026-12-29T15:39+08:00",
+ "generated_at": "2026-12-30T08:26+08:00",
  "trade_date": "2026-12-29",
  "margin": {
-  "date": "2026-12-28",
-  "margin_lots": 8543195.0,
-  "margin_chg": 1072.0,
-  "short_lots": 218324.0,
-  "short_chg": -22567.0,
+  "date": "2026-12-29",
+  "margin_lots": 8497933.0,
+  "margin_chg": -45259.0,
+  "short_lots": 217803.0,
+  "short_chg": -521.0,
   "short_margin_ratio": 2.56,
-  "margin_amount_yi": 4177.3,
-  "margin_amount_chg_yi": -26.6
+  "margin_amount_yi": 4185.2,
+  "margin_amount_chg_yi": 7.9
  },
  "sbl": {
-  "date": "2026-12-28",
-  "sold_lots": 57293,
-  "balance_lots": 17163793,
-  "balance_chg_lots": 23651,
+  "date": "2026-12-29",
+  "sold_lots": 59409,
+  "balance_lots": 17141345,
+  "balance_chg_lots": -22448,
   "top": [
    {
     "symbol": "00685L",
     "name": "群益臺灣加權正2",
-    "sold_lots": 9019
-   },
-   {
-    "symbol": "00981A",
-    "name": "主動統一台股增長",
-    "sold_lots": 5211
-   },
-   {
-    "symbol": "00878",
-    "name": "國泰永續高股息",
-    "sold_lots": 3743
-   },
-   {
-    "symbol": "00919",
-    "name": "群益台灣精選高息",
-    "sold_lots": 2828
+    "sold_lots": 6175
    },
    {
     "symbol": "00406A",
     "name": "主動中信台灣收益",
-    "sold_lots": 2330
+    "sold_lots": 2791
+   },
+   {
+    "symbol": "1802",
+    "name": "台玻",
+    "sold_lots": 1966
+   },
+   {
+    "symbol": "00981A",
+    "name": "主動統一台股增長",
+    "sold_lots": 1949
+   },
+   {
+    "symbol": "00680L",
+    "name": "元大美債20正2",
+    "sold_lots": 1933
    }
   ]
  },
@@ -86,15 +86,15 @@
   "chg": 11.88,
   "pct": 4.11,
   "foreign_yi": 22.98,
-  "trust_yi": 33.9,
+  "trust_yi": 36.62,
   "dealer_yi": 10.72,
   "inst_date": "2026-12-29"
  },
  "macro": {
   "us10y": {
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "value": 5.04,
-   "chg_bp": 1
+   "chg_bp": 0
   },
   "fed": {
    "rate": 4.25,
@@ -102,9 +102,9 @@
    "prev": 4.0
   },
   "ndx": {
-   "price": 27924.63,
-   "pct": -0.28,
-   "time": "12/29 05:06"
+   "price": 27755.77,
+   "pct": -0.6,
+   "time": "12/30 05:06"
   }
  },
  "calendar": [
@@ -174,197 +174,204 @@
   }
  ],
  "news": {
-  "count": 169,
+  "count": 140,
   "watch": [
    {
-    "date": "2026-12-28",
-    "symbol": "3711",
-    "name": "日月光投控",
-    "title": "代子公司矽品精密工業(股)公司公告取得廠務工程",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2412",
-    "name": "中華電",
-    "title": "本公司將召開線上法說會說明115年第4季營運成果",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2412",
-    "name": "中華電",
-    "title": "代子公司中華系統整合(股)公司公告向中華電信(股)公司取得使用權資產",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2412",
-    "name": "中華電",
-    "title": "更正115年11月資金貸與資訊揭露明細表",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2891",
-    "name": "中信金",
-    "title": "代子公司中國信託育樂股份有限公司公告向關係人取得使用權資產",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2308",
-    "name": "台達電",
-    "title": "本公司代子公司Delta International Holding Limited\r\nB.V.公告決議召集115年股東臨時會",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2308",
-    "name": "台達電",
-    "title": "本公司代子公司Delta International Holding Limited\r\nB.V.公告115年股東臨時會重要決議事項",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2308",
-    "name": "台達電",
-    "title": "本公司代子公司Delta International Holding Limited B.V.公告\r\n董事會決議發放股利",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2308",
-    "name": "台達電",
-    "title": "本公司代子公司Delta International Holding Limited B.V.\r\n公告現金股利除息基準日",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "symbol": "2408",
     "name": "南亞科",
-    "title": "公告本公司取得機器設備",
+    "title": "本公司召開線上法人說明會",
     "watch": true
    },
    {
-    "date": "2026-12-28",
-    "symbol": "2308",
-    "name": "台達電",
-    "title": "本公司代子公司Delta Electronics (Thailand) Public Company Limited公告向非關係\r\n人取得供營業使用之設備",
+    "date": "2026-12-29",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司台灣福雷電子(股)公司公告\r\n向帆宣系統科技股份有限公司取得供營業用之廠務工程",
     "watch": true
    },
    {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司台灣福雷電子(股)公司公告\r\n向加旺系統科技股份有限公司取得供營業用之廠務工程",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "3017",
+    "name": "奇鋐",
+    "title": "補充公告本公司越南投資計畫新設公司名稱",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
     "symbol": "4958",
     "name": "臻鼎-KY",
-    "title": "代子公司禮鼎半導體科技(深圳)股份有限公司公告取得機器設備",
+    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度註銷案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED\r\n公告通過資金貸與額度註銷",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED公告\r\n通過資金貸與額度案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED公告\r\n通過資金貸與額度案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED公告\r\n通過資金貸與額度案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "2317",
+    "name": "鴻海",
+    "title": "代子公司Foxconn Singapore Pte Ltd 公告取得Foxconn EV Energy & \r\nComponent (Vietnam) Co., Ltd.股權",
     "watch": true
    }
   ],
   "latest": [
    {
-    "date": "2026-12-28",
-    "symbol": "3711",
-    "name": "日月光投控",
-    "title": "代子公司矽品精密工業(股)公司公告取得廠務工程",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2412",
-    "name": "中華電",
-    "title": "本公司將召開線上法說會說明115年第4季營運成果",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2412",
-    "name": "中華電",
-    "title": "代子公司中華系統整合(股)公司公告向中華電信(股)公司取得使用權資產",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2412",
-    "name": "中華電",
-    "title": "更正115年11月資金貸與資訊揭露明細表",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2891",
-    "name": "中信金",
-    "title": "代子公司中國信託育樂股份有限公司公告向關係人取得使用權資產",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2308",
-    "name": "台達電",
-    "title": "本公司代子公司Delta International Holding Limited\r\nB.V.公告決議召集115年股東臨時會",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2308",
-    "name": "台達電",
-    "title": "本公司代子公司Delta International Holding Limited\r\nB.V.公告115年股東臨時會重要決議事項",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2308",
-    "name": "台達電",
-    "title": "本公司代子公司Delta International Holding Limited B.V.公告\r\n董事會決議發放股利",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "2308",
-    "name": "台達電",
-    "title": "本公司代子公司Delta International Holding Limited B.V.\r\n公告現金股利除息基準日",
-    "watch": true
-   },
-   {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "symbol": "2408",
     "name": "南亞科",
-    "title": "公告本公司取得機器設備",
+    "title": "本公司召開線上法人說明會",
     "watch": true
    },
    {
-    "date": "2026-12-28",
-    "symbol": "2308",
-    "name": "台達電",
-    "title": "本公司代子公司Delta Electronics (Thailand) Public Company Limited公告向非關係\r\n人取得供營業使用之設備",
+    "date": "2026-12-29",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司台灣福雷電子(股)公司公告\r\n向帆宣系統科技股份有限公司取得供營業用之廠務工程",
     "watch": true
    },
    {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司台灣福雷電子(股)公司公告\r\n向加旺系統科技股份有限公司取得供營業用之廠務工程",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "3017",
+    "name": "奇鋐",
+    "title": "補充公告本公司越南投資計畫新設公司名稱",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
     "symbol": "4958",
     "name": "臻鼎-KY",
-    "title": "代子公司禮鼎半導體科技(深圳)股份有限公司公告取得機器設備",
+    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度註銷案",
     "watch": true
    },
    {
-    "date": "2026-12-28",
-    "symbol": "2344",
-    "name": "華邦電",
-    "title": "本公司資通安全事故之說明",
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED\r\n公告通過資金貸與額度註銷",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED公告\r\n通過資金貸與額度案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED公告\r\n通過資金貸與額度案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "4958",
+    "name": "臻鼎-KY",
+    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED公告\r\n通過資金貸與額度案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "2317",
+    "name": "鴻海",
+    "title": "代子公司Foxconn Singapore Pte Ltd 公告取得Foxconn EV Energy & \r\nComponent (Vietnam) Co., Ltd.股權",
+    "watch": true
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "2211",
+    "name": "長榮鋼",
+    "title": "嚴正澄清對本公司之不實影射，以維護本公司及全體股東\r\n權益。",
     "watch": false
    },
    {
-    "date": "2026-12-28",
-    "symbol": "3596",
-    "name": "智易",
-    "title": "澄清媒體報導",
-    "watch": false
-   },
-   {
-    "date": "2026-12-28",
-    "symbol": "6515",
-    "name": "穎崴",
-    "title": "澄清媒體報導",
+    "date": "2026-12-29",
+    "symbol": "2901",
+    "name": "欣欣",
+    "title": "公告本公司115年股東臨時會重大決議事項",
     "watch": false
    }
   ]
