@@ -1816,7 +1816,12 @@
    "stop": 3630,
    "take": 4975,
    "rr": 2.48
-  }
+  },
+  "actual_date": "2026-12-30",
+  "actual_close": 3980,
+  "actual_pct": -0.13,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-29",
@@ -1883,7 +1888,12 @@
    "stop": 251.0,
    "take": 381.5,
    "rr": 1.85
-  }
+  },
+  "actual_date": "2026-12-30",
+  "actual_close": 315,
+  "actual_pct": 6.96,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-29",
@@ -1926,7 +1936,12 @@
    "stop": 145.0,
    "take": 207.0,
    "rr": 1.84
-  }
+  },
+  "actual_date": "2026-12-30",
+  "actual_close": 165.5,
+  "actual_pct": 0.0,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-29",
@@ -1945,7 +1960,12 @@
    "stop": 511,
    "take": 634,
    "rr": 0.72
-  }
+  },
+  "actual_date": "2026-12-30",
+  "actual_close": 571,
+  "actual_pct": -1.21,
+  "hit": false,
+  "in_range": true
  },
  {
   "data_date": "2026-12-29",
@@ -1988,14 +2008,19 @@
    "stop": 1700,
    "take": 2135,
    "rr": 3.39
-  }
+  },
+  "actual_date": "2026-12-30",
+  "actual_close": 1805,
+  "actual_pct": 1.12,
+  "hit": true,
+  "in_range": true
  },
  {
   "data_date": "2026-12-30",
   "target_date": "2026-12-31",
   "symbol": "2308",
   "name": "台達電",
-  "made_at": "2026-12-30T15:51+08:00",
+  "made_at": "2026-12-30T18:51+08:00",
   "close": 1090,
   "score": 4,
   "direction": "偏多",
@@ -2014,7 +2039,7 @@
   "target_date": "2026-12-31",
   "symbol": "2464",
   "name": "盟立",
-  "made_at": "2026-12-30T15:51+08:00",
+  "made_at": "2026-12-30T18:51+08:00",
   "close": 203.5,
   "score": 5,
   "direction": "偏多",
@@ -2033,7 +2058,7 @@
   "target_date": "2026-12-31",
   "symbol": "3037",
   "name": "欣興",
-  "made_at": "2026-12-30T15:51+08:00",
+  "made_at": "2026-12-30T18:51+08:00",
   "close": 631,
   "score": 1,
   "direction": "中性",
@@ -2052,7 +2077,7 @@
   "target_date": "2026-12-31",
   "symbol": "3189",
   "name": "景碩",
-  "made_at": "2026-12-30T15:51+08:00",
+  "made_at": "2026-12-30T18:51+08:00",
   "close": 395.5,
   "score": 0,
   "direction": "中性",
@@ -2069,9 +2094,47 @@
  {
   "data_date": "2026-12-30",
   "target_date": "2026-12-31",
+  "symbol": "4979",
+  "name": "華星光",
+  "made_at": "2026-12-30T18:51+08:00",
+  "close": 315,
+  "score": 5,
+  "direction": "偏多",
+  "range_low": 292.5,
+  "range_high": 337.5,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 329.0,
+   "stop": 273.0,
+   "take": 399.5,
+   "rr": 1.84
+  }
+ },
+ {
+  "data_date": "2026-12-30",
+  "target_date": "2026-12-31",
+  "symbol": "6245",
+  "name": "立端",
+  "made_at": "2026-12-30T18:51+08:00",
+  "close": 165.5,
+  "score": 1,
+  "direction": "中性",
+  "range_low": 155.0,
+  "range_high": 176.0,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 172.5,
+   "stop": 144.5,
+   "take": 208.0,
+   "rr": 1.85
+  }
+ },
+ {
+  "data_date": "2026-12-30",
+  "target_date": "2026-12-31",
   "symbol": "6416",
   "name": "瑞祺電通",
-  "made_at": "2026-12-30T15:51+08:00",
+  "made_at": "2026-12-30T18:51+08:00",
   "close": 220.5,
   "score": 3,
   "direction": "偏多",
@@ -2088,9 +2151,28 @@
  {
   "data_date": "2026-12-30",
   "target_date": "2026-12-31",
+  "symbol": "6488",
+  "name": "環球晶",
+  "made_at": "2026-12-30T18:51+08:00",
+  "close": 571,
+  "score": 3,
+  "direction": "偏多",
+  "range_low": 540,
+  "range_high": 602,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 594,
+   "stop": 502,
+   "take": 710,
+   "rr": 1.83
+  }
+ },
+ {
+  "data_date": "2026-12-30",
+  "target_date": "2026-12-31",
   "symbol": "8046",
   "name": "南電",
-  "made_at": "2026-12-30T15:51+08:00",
+  "made_at": "2026-12-30T18:51+08:00",
   "close": 491,
   "score": -1,
   "direction": "中性",
@@ -2102,6 +2184,25 @@
    "stop": 435.0,
    "take": 549.5,
    "rr": 0.91
+  }
+ },
+ {
+  "data_date": "2026-12-30",
+  "target_date": "2026-12-31",
+  "symbol": "8299",
+  "name": "群聯",
+  "made_at": "2026-12-30T18:51+08:00",
+  "close": 1805,
+  "score": 5,
+  "direction": "偏多",
+  "range_low": 1730,
+  "range_high": 1880,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 1865,
+   "stop": 1700,
+   "take": 2155,
+   "rr": 2.82
   }
  }
 ]
