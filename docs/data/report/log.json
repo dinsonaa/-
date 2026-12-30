@@ -1720,7 +1720,12 @@
    "stop": 844,
    "take": 1070,
    "rr": 2.09
-  }
+  },
+  "actual_date": "2026-12-30",
+  "actual_close": 917,
+  "actual_pct": 0.77,
+  "hit": true,
+  "in_range": true
  },
  {
   "data_date": "2026-12-29",
@@ -1739,7 +1744,12 @@
    "stop": 259.5,
    "take": 322.0,
    "rr": 1.07
-  }
+  },
+  "actual_date": "2026-12-30",
+  "actual_close": 283.5,
+  "actual_pct": -1.39,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-29",
@@ -1758,7 +1768,12 @@
    "stop": 174.5,
    "take": 253.5,
    "rr": 1.81
-  }
+  },
+  "actual_date": "2026-12-30",
+  "actual_close": 203.5,
+  "actual_pct": 1.24,
+  "hit": true,
+  "in_range": true
  },
  {
   "data_date": "2026-12-29",
@@ -1777,7 +1792,12 @@
    "stop": 350.0,
    "take": 513.5,
    "rr": 2.67
-  }
+  },
+  "actual_date": "2026-12-30",
+  "actual_close": 395.5,
+  "actual_pct": 1.02,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-29",
@@ -1815,7 +1835,12 @@
    "stop": 4795,
    "take": 6955,
    "rr": 1.83
-  }
+  },
+  "actual_date": "2026-12-30",
+  "actual_close": 5570,
+  "actual_pct": 1.0,
+  "hit": null,
+  "in_range": true
  },
  {
   "data_date": "2026-12-29",
@@ -1834,6 +1859,30 @@
    "stop": 243.5,
    "take": 348.5,
    "rr": 2.61
+  },
+  "actual_date": "2026-12-30",
+  "actual_close": 269.5,
+  "actual_pct": -0.37,
+  "hit": null,
+  "in_range": true
+ },
+ {
+  "data_date": "2026-12-29",
+  "target_date": "2026-12-30",
+  "symbol": "4979",
+  "name": "華星光",
+  "made_at": "2026-12-30T15:47+08:00",
+  "close": 294.5,
+  "score": 2,
+  "direction": "中性",
+  "range_low": 273.0,
+  "range_high": 316.0,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 309.0,
+   "stop": 251.0,
+   "take": 381.5,
+   "rr": 1.85
   }
  },
  {
@@ -1853,6 +1902,49 @@
    "stop": 386.0,
    "take": 481.5,
    "rr": 1.26
+  },
+  "actual_date": "2026-12-30",
+  "actual_close": 432,
+  "actual_pct": 1.65,
+  "hit": false,
+  "in_range": true
+ },
+ {
+  "data_date": "2026-12-29",
+  "target_date": "2026-12-30",
+  "symbol": "6245",
+  "name": "立端",
+  "made_at": "2026-12-30T15:47+08:00",
+  "close": 165.5,
+  "score": 2,
+  "direction": "中性",
+  "range_low": 154.5,
+  "range_high": 176.5,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 172.5,
+   "stop": 145.0,
+   "take": 207.0,
+   "rr": 1.84
+  }
+ },
+ {
+  "data_date": "2026-12-29",
+  "target_date": "2026-12-30",
+  "symbol": "6488",
+  "name": "環球晶",
+  "made_at": "2026-12-30T15:47+08:00",
+  "close": 578,
+  "score": 4,
+  "direction": "偏多",
+  "range_low": 544,
+  "range_high": 612,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 600,
+   "stop": 511,
+   "take": 634,
+   "rr": 0.72
   }
  },
  {
@@ -1872,7 +1964,12 @@
    "stop": 622,
    "take": 878,
    "rr": 1.83
-  }
+  },
+  "actual_date": "2026-12-30",
+  "actual_close": 777,
+  "actual_pct": 9.9,
+  "hit": null,
+  "in_range": false
  },
  {
   "data_date": "2026-12-29",
@@ -1891,6 +1988,120 @@
    "stop": 1700,
    "take": 2135,
    "rr": 3.39
+  }
+ },
+ {
+  "data_date": "2026-12-30",
+  "target_date": "2026-12-31",
+  "symbol": "2308",
+  "name": "台達電",
+  "made_at": "2026-12-30T15:47+08:00",
+  "close": 1090,
+  "score": 4,
+  "direction": "偏多",
+  "range_low": 1035,
+  "range_high": 1145,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 1125,
+   "stop": 1015,
+   "take": 1305,
+   "rr": 2.47
+  }
+ },
+ {
+  "data_date": "2026-12-30",
+  "target_date": "2026-12-31",
+  "symbol": "2464",
+  "name": "盟立",
+  "made_at": "2026-12-30T15:47+08:00",
+  "close": 203.5,
+  "score": 5,
+  "direction": "偏多",
+  "range_low": 192.0,
+  "range_high": 215.0,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 212.5,
+   "stop": 177.0,
+   "take": 256.0,
+   "rr": 1.81
+  }
+ },
+ {
+  "data_date": "2026-12-30",
+  "target_date": "2026-12-31",
+  "symbol": "3037",
+  "name": "欣興",
+  "made_at": "2026-12-30T15:47+08:00",
+  "close": 631,
+  "score": 1,
+  "direction": "中性",
+  "range_low": 590,
+  "range_high": 672,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 660,
+   "stop": 545,
+   "take": 803,
+   "rr": 1.84
+  }
+ },
+ {
+  "data_date": "2026-12-30",
+  "target_date": "2026-12-31",
+  "symbol": "3189",
+  "name": "景碩",
+  "made_at": "2026-12-30T15:47+08:00",
+  "close": 395.5,
+  "score": 0,
+  "direction": "中性",
+  "range_low": 369.5,
+  "range_high": 421.5,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 415.0,
+   "stop": 350.0,
+   "take": 513.5,
+   "rr": 2.36
+  }
+ },
+ {
+  "data_date": "2026-12-30",
+  "target_date": "2026-12-31",
+  "symbol": "6416",
+  "name": "瑞祺電通",
+  "made_at": "2026-12-30T15:47+08:00",
+  "close": 220.5,
+  "score": 3,
+  "direction": "偏多",
+  "range_low": 207.0,
+  "range_high": 234.0,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 229.0,
+   "stop": 195.5,
+   "take": 271.0,
+   "rr": 1.82
+  }
+ },
+ {
+  "data_date": "2026-12-30",
+  "target_date": "2026-12-31",
+  "symbol": "8046",
+  "name": "南電",
+  "made_at": "2026-12-30T15:47+08:00",
+  "close": 491,
+  "score": -1,
+  "direction": "中性",
+  "range_low": 460.0,
+  "range_high": 522.0,
+  "decision": "觀望",
+  "plan": {
+   "max_entry": 515.0,
+   "stop": 435.0,
+   "take": 549.5,
+   "rr": 0.91
   }
  }
 ]
