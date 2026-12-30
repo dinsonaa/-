@@ -138,8 +138,11 @@ Promise.all([
       + `<b>${n0(rc.revised_records)} 筆被改過</b>。</p>`;
     if ((rc.recent || []).length) h += `<div class="note">` + rc.recent.map(x => `${esc(x.stock)} ${esc(x.month)}：${esc(x.found)} 發現改了 ${x.change_pct ?? "–"}%（第一次看到是 ${esc(x.first_seen)}）`).join("<br>") + `</div>`;
     const c = rc.create_time;
-    if (c && c.with_create_time) h += `<p>FinMind 從 2026 年 4 月起每筆營收有「建立日期」：${n0(c.with_create_time)} 筆裡有 ${n0(c.created_after_decision_day)} 筆是在決定日之後才建的`
-      + (c.created_after_decision_day ? `（中位數晚 ${c.median_days_late} 天，那天做決定時可能還看不到）` : "") + `。更早的月份沒有這個欄位，查不到。</p>`;
+    if (c && c.with_create_time) h += `<p>FinMind 從 2026 年 4 月起每筆營收有「建立日期」。只算 ${esc(c.from_month || "2026-04")} 以後的營收`
+      + `（2、3 月是 FinMind 加這個欄位時一起補建的，日期不代表公布日，不算）：${n0(c.with_create_time)} 筆裡有 <b>${n0(c.created_after_decision_day)} 筆</b>是在決定日之後才建的`
+      + (c.created_after_decision_day ? `（中位數晚 ${c.median_days_late} 天，那天收盤做決定時可能還看不到）` : "")
+      + (c.holiday_month_records ? `。其中 ${n0(c.holiday_month_late)} 筆在 10 日遇到假日的月份：公布期限順延到下一個上班日，剛好就是決定日` : "")
+      + `。建立日期是 FinMind 載入的日子，可能比公司實際公布晚一點。</p>`;
     if ((rc.cache_lost || []).length) h += `<div class="warn">原始數字的暫存在 ${esc(rc.cache_lost.join("、"))} 不見了，已從指紋接回：開始日期和筆數照舊，之後數字變了還認得出來，但那之前記的筆算不出改了幾 %。</div>`;
     h += `<p class="muted">${esc(rc.note)}</p>`;
   }

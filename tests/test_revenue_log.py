@@ -34,7 +34,11 @@ class RevenueLogTest(unittest.TestCase):
         r2 = {**row(2026, 5, 1.0), "create_time": "2026-06-06"}
         R.update(st, "4919", [r1, r2], "2026-12-29")
         c = R.ct_check(st["seen"])
-        self.assertEqual((c["with_create_time"], c["created_after_decision_day"]), (2, 1))
+        self.assertEqual((c["with_create_time"], c["created_after_decision_day"]), (1, 0))   # 3 月是補建的，不算
+        r3 = {**row(2026, 4, 1.0), "create_time": "2026-05-12"}   # 5/10 是週日，期限順延到 5/11＝決定日，5/12 才建
+        R.update(st, "3045", [r3], "2026-12-29")
+        c = R.ct_check(st["seen"])
+        self.assertEqual((c["created_after_decision_day"], c["holiday_month_late"]), (1, 1))
 
     def test_lost_cache_recovers_from_fingerprints(self):
         import json
