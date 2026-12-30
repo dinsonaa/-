@@ -1811,8 +1811,15 @@
 "台股跌372點、櫃買翻紅！網通「3檔」逆勢攻漲停",
 "《台股盤後》量縮收漲1083點，收復39K、重返月線"
 ],
-"status": "待對答案",
-"first_pred_pct": 2.33
+"status": "已對答案",
+"first_pred_pct": 2.33,
+"actual_date": "2026-12-30",
+"actual_close": 194,
+"actual_pct": 1.57,
+"hit": true,
+"hit_tech": true,
+"in_range": true,
+"err_pct": 0.37
 },
 {
 "id": "short5-1218|3037|2026-12-22|h1",
@@ -1978,8 +1985,15 @@
 "【公告】欣興第九次買回公司股份期間屆滿及執行情形",
 "欣興 公告本公司第九次買回公司股份期間屆滿及執行情形"
 ],
-"status": "待對答案",
-"first_pred_pct": 1.27
+"status": "已對答案",
+"first_pred_pct": 1.27,
+"actual_date": "2026-12-30",
+"actual_close": 631,
+"actual_pct": 7.68,
+"hit": true,
+"hit_tech": true,
+"in_range": true,
+"err_pct": 7.63
 },
 {
 "id": "short5-1218|6213|2026-12-22|h1",
@@ -2133,8 +2147,15 @@
 }
 ],
 "news_used": [],
-"status": "待對答案",
-"first_pred_pct": 1.5
+"status": "已對答案",
+"first_pred_pct": 1.5,
+"actual_date": "2026-12-30",
+"actual_close": 432,
+"actual_pct": -0.8,
+"hit": false,
+"hit_tech": false,
+"in_range": true,
+"err_pct": 1.68
 },
 {
 "id": "short5-1218|6285|2026-12-22|h1",
@@ -2288,8 +2309,15 @@
 }
 ],
 "news_used": [],
-"status": "待對答案",
-"first_pred_pct": -0.24
+"status": "已對答案",
+"first_pred_pct": -0.24,
+"actual_date": "2026-12-30",
+"actual_close": 271.5,
+"actual_pct": -2.86,
+"hit": true,
+"hit_tech": true,
+"in_range": true,
+"err_pct": 2.01
 },
 {
 "id": "short5-1218|6669|2026-12-22|h1",
@@ -2443,8 +2471,15 @@
 }
 ],
 "news_used": [],
-"status": "待對答案",
-"first_pred_pct": 0.57
+"status": "已對答案",
+"first_pred_pct": 0.57,
+"actual_date": "2026-12-30",
+"actual_close": 1650,
+"actual_pct": 1.54,
+"hit": false,
+"hit_tech": false,
+"in_range": true,
+"err_pct": 1.61
 },
 {
 "id": "short5-1218|1303|2026-12-23|h1",
@@ -4997,8 +5032,15 @@
 "日本龍頭登高一呼！欣興漲停飆回600元大關、景碩也閃燈 分析師喊「先抱緊」",
 "《DJ在線》Ibiden產能預約至2035年 ABF榮景拉長"
 ],
-"status": "待對答案",
-"first_pred_pct": 0.32
+"status": "已對答案",
+"first_pred_pct": 0.32,
+"actual_date": "2026-12-30",
+"actual_close": 194,
+"actual_pct": 2.11,
+"hit": false,
+"hit_tech": false,
+"in_range": true,
+"err_pct": 2.57
 },
 {
 "id": "short5-1218|1303|2026-12-29|h5",
@@ -5165,8 +5207,15 @@
 "【公告】(補充115/10/13公告)欣興收到桃園市政府勞動檢查處准予復工通知函",
 "台股封關前3劇本！小心殺千點 南電、欣興PCB止血4訊號"
 ],
-"status": "待對答案",
-"first_pred_pct": 0.4
+"status": "已對答案",
+"first_pred_pct": 0.4,
+"actual_date": "2026-12-30",
+"actual_close": 631,
+"actual_pct": 3.78,
+"hit": false,
+"hit_tech": false,
+"in_range": true,
+"err_pct": 4.17
 },
 {
 "id": "short5-1218|3037|2026-12-29|h5",
@@ -5329,8 +5378,15 @@
 }
 ],
 "news_used": [],
-"status": "待對答案",
-"first_pred_pct": 0.04
+"status": "已對答案",
+"first_pred_pct": 0.04,
+"actual_date": "2026-12-30",
+"actual_close": 432,
+"actual_pct": 1.65,
+"hit": false,
+"hit_tech": false,
+"in_range": true,
+"err_pct": 2.4
 },
 {
 "id": "short5-1218|6213|2026-12-29|h5",
@@ -5487,8 +5543,15 @@
 }
 ],
 "news_used": [],
-"status": "待對答案",
-"first_pred_pct": -0.01
+"status": "已對答案",
+"first_pred_pct": -0.01,
+"actual_date": "2026-12-30",
+"actual_close": 271.5,
+"actual_pct": 2.45,
+"hit": false,
+"hit_tech": false,
+"in_range": true,
+"err_pct": 3.28
 },
 {
 "id": "short5-1218|6285|2026-12-29|h5",
@@ -5645,8 +5708,15 @@
 }
 ],
 "news_used": [],
-"status": "待對答案",
-"first_pred_pct": 0.54
+"status": "已對答案",
+"first_pred_pct": 0.54,
+"actual_date": "2026-12-30",
+"actual_close": 1650,
+"actual_pct": 0.61,
+"hit": false,
+"hit_tech": false,
+"in_range": true,
+"err_pct": 0.88
 },
 {
 "id": "short5-1218|6669|2026-12-29|h5",
@@ -5726,5 +5796,805 @@
 "news_used": [],
 "status": "待對答案",
 "first_pred_pct": 0.87
+},
+{
+"id": "short5-1218|1303|2026-12-30|h1",
+"basket": "short5-1218",
+"symbol": "1303",
+"name": "南亞",
+"h": 1,
+"base_date": "2026-12-30",
+"base_close": 194,
+"target_est": "2026-12-31",
+"made_at": "2026-12-30T15:16+08:00",
+"version": "盤後",
+"sigma_pct": 6.09,
+"pred_tech_pct": 0.22,
+"pred_tech_raw_pct": 0.27,
+"shrink": 0.823,
+"adj_news_pct": 0.15,
+"adj_fund_pct": 0.0,
+"pred_pct": 0.37,
+"lo_pct": -6.0,
+"hi_pct": 6.75,
+"prob_up": 52.3,
+"pred_close": 194.72,
+"lo_close": 182.36,
+"hi_close": 207.09,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.34
+},
+{
+"name": "今天漲跌",
+"value": 0.35,
+"pct": 0.02
+},
+{
+"name": "5 日漲跌",
+"value": 0.12,
+"pct": 0.01
+},
+{
+"name": "離 20 日線",
+"value": -1.57,
+"pct": -0.15
+},
+{
+"name": "離 60 日線",
+"value": -1.37,
+"pct": 0.21
+},
+{
+"name": "RSI",
+"value": -0.15,
+"pct": 0.15
+},
+{
+"name": "量比",
+"value": -0.13,
+"pct": 0.08
+},
+{
+"name": "20 日區間位置",
+"value": -0.27,
+"pct": -0.32
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.01
+},
+{
+"name": "夜盤前一晚",
+"value": 0.0,
+"pct": -0.11
+}
+],
+"news_used": [
+"台積電尾盤發動了！台股收漲301點 站回39K",
+"下一步拚4萬？欣興、南電、景碩載板三雄齊亮燈助台股回血904點｜Yahoo財經掃描",
+"日本龍頭登高一呼！欣興漲停飆回600元大關、景碩也閃燈 分析師喊「先抱緊」",
+"《DJ在線》Ibiden產能預約至2035年 ABF榮景拉長"
+],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|1303|2026-12-30|h5",
+"basket": "short5-1218",
+"symbol": "1303",
+"name": "南亞",
+"h": 5,
+"base_date": "2026-12-30",
+"base_close": 194,
+"target_est": "2027-01-07",
+"made_at": "2026-12-30T15:16+08:00",
+"version": "盤後",
+"sigma_pct": 6.09,
+"pred_tech_pct": 0.77,
+"pred_tech_raw_pct": 3.24,
+"shrink": 0.238,
+"adj_news_pct": 0.23,
+"adj_fund_pct": 0.3,
+"pred_pct": 1.3,
+"lo_pct": -15.23,
+"hi_pct": 17.83,
+"prob_up": 53.1,
+"pred_close": 196.53,
+"lo_close": 164.46,
+"hi_close": 228.59,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.52
+},
+{
+"name": "今天漲跌",
+"value": 0.35,
+"pct": -0.01
+},
+{
+"name": "5 日漲跌",
+"value": 0.12,
+"pct": 0.0
+},
+{
+"name": "離 20 日線",
+"value": -1.57,
+"pct": -0.05
+},
+{
+"name": "離 60 日線",
+"value": -1.37,
+"pct": 0.38
+},
+{
+"name": "RSI",
+"value": -0.15,
+"pct": -0.06
+},
+{
+"name": "量比",
+"value": -0.13,
+"pct": 0.14
+},
+{
+"name": "20 日區間位置",
+"value": -0.27,
+"pct": -0.11
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.0
+},
+{
+"name": "夜盤前一晚",
+"value": 0.0,
+"pct": -0.04
+}
+],
+"news_used": [
+"台積電尾盤發動了！台股收漲301點 站回39K",
+"下一步拚4萬？欣興、南電、景碩載板三雄齊亮燈助台股回血904點｜Yahoo財經掃描",
+"日本龍頭登高一呼！欣興漲停飆回600元大關、景碩也閃燈 分析師喊「先抱緊」",
+"《DJ在線》Ibiden產能預約至2035年 ABF榮景拉長"
+],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|3037|2026-12-30|h1",
+"basket": "short5-1218",
+"symbol": "3037",
+"name": "欣興",
+"h": 1,
+"base_date": "2026-12-30",
+"base_close": 631,
+"target_est": "2026-12-31",
+"made_at": "2026-12-30T15:16+08:00",
+"version": "盤後",
+"sigma_pct": 6.65,
+"pred_tech_pct": 0.3,
+"pred_tech_raw_pct": 0.37,
+"shrink": 0.823,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.0,
+"pred_pct": 0.3,
+"lo_pct": -6.66,
+"hi_pct": 7.27,
+"prob_up": 51.7,
+"pred_close": 632.92,
+"lo_close": 588.97,
+"hi_close": 676.86,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.38
+},
+{
+"name": "今天漲跌",
+"value": 0.57,
+"pct": 0.04
+},
+{
+"name": "5 日漲跌",
+"value": 0.52,
+"pct": -0.05
+},
+{
+"name": "離 20 日線",
+"value": -0.31,
+"pct": -0.07
+},
+{
+"name": "離 60 日線",
+"value": -1.2,
+"pct": 0.21
+},
+{
+"name": "RSI",
+"value": -0.06,
+"pct": 0.1
+},
+{
+"name": "量比",
+"value": -0.09,
+"pct": 0.05
+},
+{
+"name": "20 日區間位置",
+"value": -0.15,
+"pct": -0.21
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.02
+},
+{
+"name": "夜盤前一晚",
+"value": 0.0,
+"pct": -0.12
+}
+],
+"news_used": [
+"最後三個交易日！　主動式台股ETF把握加碼最後機會！",
+"焦點股：宇智鎖定FWA與AI-RAN雙主軸，股價放量續攻",
+"《台股瞭望台》華邦電揭資安事件 營運影響可控等5則",
+"【公告】(補充115/10/13公告)欣興收到桃園市政府勞動檢查處准予復工通知函"
+],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|3037|2026-12-30|h5",
+"basket": "short5-1218",
+"symbol": "3037",
+"name": "欣興",
+"h": 5,
+"base_date": "2026-12-30",
+"base_close": 631,
+"target_est": "2027-01-07",
+"made_at": "2026-12-30T15:16+08:00",
+"version": "盤後",
+"sigma_pct": 6.65,
+"pred_tech_pct": 0.83,
+"pred_tech_raw_pct": 3.5,
+"shrink": 0.238,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.33,
+"pred_pct": 1.17,
+"lo_pct": -16.89,
+"hi_pct": 19.23,
+"prob_up": 52.6,
+"pred_close": 638.36,
+"lo_close": 524.39,
+"hi_close": 752.32,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.57
+},
+{
+"name": "今天漲跌",
+"value": 0.57,
+"pct": -0.02
+},
+{
+"name": "5 日漲跌",
+"value": 0.52,
+"pct": -0.0
+},
+{
+"name": "離 20 日線",
+"value": -0.31,
+"pct": -0.02
+},
+{
+"name": "離 60 日線",
+"value": -1.2,
+"pct": 0.39
+},
+{
+"name": "RSI",
+"value": -0.06,
+"pct": -0.04
+},
+{
+"name": "量比",
+"value": -0.09,
+"pct": 0.08
+},
+{
+"name": "20 日區間位置",
+"value": -0.15,
+"pct": -0.08
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.0
+},
+{
+"name": "夜盤前一晚",
+"value": 0.0,
+"pct": -0.04
+}
+],
+"news_used": [
+"最後三個交易日！　主動式台股ETF把握加碼最後機會！",
+"焦點股：宇智鎖定FWA與AI-RAN雙主軸，股價放量續攻",
+"《台股瞭望台》華邦電揭資安事件 營運影響可控等5則",
+"【公告】(補充115/10/13公告)欣興收到桃園市政府勞動檢查處准予復工通知函"
+],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|6213|2026-12-30|h1",
+"basket": "short5-1218",
+"symbol": "6213",
+"name": "聯茂",
+"h": 1,
+"base_date": "2026-12-30",
+"base_close": 432,
+"target_est": "2026-12-31",
+"made_at": "2026-12-30T15:16+08:00",
+"version": "盤後",
+"sigma_pct": 6.76,
+"pred_tech_pct": 0.15,
+"pred_tech_raw_pct": 0.18,
+"shrink": 0.823,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.0,
+"pred_pct": 0.15,
+"lo_pct": -6.93,
+"hi_pct": 7.23,
+"prob_up": 50.8,
+"pred_close": 432.64,
+"lo_close": 402.07,
+"hi_close": 463.22,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.38
+},
+{
+"name": "今天漲跌",
+"value": 0.24,
+"pct": 0.01
+},
+{
+"name": "5 日漲跌",
+"value": -0.05,
+"pct": 0.04
+},
+{
+"name": "離 20 日線",
+"value": -1.32,
+"pct": -0.15
+},
+{
+"name": "離 60 日線",
+"value": -1.18,
+"pct": 0.21
+},
+{
+"name": "RSI",
+"value": -0.1,
+"pct": 0.13
+},
+{
+"name": "量比",
+"value": -0.08,
+"pct": 0.04
+},
+{
+"name": "20 日區間位置",
+"value": -0.29,
+"pct": -0.38
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.02
+},
+{
+"name": "夜盤前一晚",
+"value": 0.0,
+"pct": -0.12
+}
+],
+"news_used": [],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|6213|2026-12-30|h5",
+"basket": "short5-1218",
+"symbol": "6213",
+"name": "聯茂",
+"h": 5,
+"base_date": "2026-12-30",
+"base_close": 432,
+"target_est": "2027-01-07",
+"made_at": "2026-12-30T15:16+08:00",
+"version": "盤後",
+"sigma_pct": 6.76,
+"pred_tech_pct": 0.75,
+"pred_tech_raw_pct": 3.13,
+"shrink": 0.238,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.34,
+"pred_pct": 1.08,
+"lo_pct": -17.27,
+"hi_pct": 19.44,
+"prob_up": 52.4,
+"pred_close": 436.68,
+"lo_close": 357.4,
+"hi_close": 515.97,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.58
+},
+{
+"name": "今天漲跌",
+"value": 0.24,
+"pct": -0.01
+},
+{
+"name": "5 日漲跌",
+"value": -0.05,
+"pct": 0.0
+},
+{
+"name": "離 20 日線",
+"value": -1.32,
+"pct": -0.05
+},
+{
+"name": "離 60 日線",
+"value": -1.18,
+"pct": 0.39
+},
+{
+"name": "RSI",
+"value": -0.1,
+"pct": -0.05
+},
+{
+"name": "量比",
+"value": -0.08,
+"pct": 0.06
+},
+{
+"name": "20 日區間位置",
+"value": -0.29,
+"pct": -0.14
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.0
+},
+{
+"name": "夜盤前一晚",
+"value": 0.0,
+"pct": -0.04
+}
+],
+"news_used": [],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|6285|2026-12-30|h1",
+"basket": "short5-1218",
+"symbol": "6285",
+"name": "啟碁",
+"h": 1,
+"base_date": "2026-12-30",
+"base_close": 271.5,
+"target_est": "2026-12-31",
+"made_at": "2026-12-30T15:16+08:00",
+"version": "盤後",
+"sigma_pct": 5.22,
+"pred_tech_pct": 0.18,
+"pred_tech_raw_pct": 0.22,
+"shrink": 0.823,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.0,
+"pred_pct": 0.18,
+"lo_pct": -5.28,
+"hi_pct": 5.65,
+"prob_up": 51.3,
+"pred_close": 272.0,
+"lo_close": 257.16,
+"hi_close": 286.84,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.3
+},
+{
+"name": "今天漲跌",
+"value": 0.47,
+"pct": 0.02
+},
+{
+"name": "5 日漲跌",
+"value": -0.25,
+"pct": 0.06
+},
+{
+"name": "離 20 日線",
+"value": 2.91,
+"pct": 0.13
+},
+{
+"name": "離 60 日線",
+"value": 1.42,
+"pct": -0.04
+},
+{
+"name": "RSI",
+"value": 0.27,
+"pct": -0.1
+},
+{
+"name": "量比",
+"value": 0.26,
+"pct": -0.25
+},
+{
+"name": "20 日區間位置",
+"value": 0.24,
+"pct": 0.18
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.01
+},
+{
+"name": "夜盤前一晚",
+"value": 0.0,
+"pct": -0.09
+}
+],
+"news_used": [],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|6285|2026-12-30|h5",
+"basket": "short5-1218",
+"symbol": "6285",
+"name": "啟碁",
+"h": 5,
+"base_date": "2026-12-30",
+"base_close": 271.5,
+"target_est": "2027-01-07",
+"made_at": "2026-12-30T15:16+08:00",
+"version": "盤後",
+"sigma_pct": 5.22,
+"pred_tech_pct": 0.01,
+"pred_tech_raw_pct": 0.04,
+"shrink": 0.238,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.0,
+"pred_pct": 0.01,
+"lo_pct": -14.16,
+"hi_pct": 14.18,
+"prob_up": 50.0,
+"pred_close": 271.53,
+"lo_close": 233.05,
+"hi_close": 310.01,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.45
+},
+{
+"name": "今天漲跌",
+"value": 0.47,
+"pct": -0.02
+},
+{
+"name": "5 日漲跌",
+"value": -0.25,
+"pct": 0.0
+},
+{
+"name": "離 20 日線",
+"value": 2.91,
+"pct": 0.04
+},
+{
+"name": "離 60 日線",
+"value": 1.42,
+"pct": -0.07
+},
+{
+"name": "RSI",
+"value": 0.27,
+"pct": 0.04
+},
+{
+"name": "量比",
+"value": 0.26,
+"pct": -0.46
+},
+{
+"name": "20 日區間位置",
+"value": 0.24,
+"pct": 0.06
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.0
+},
+{
+"name": "夜盤前一晚",
+"value": 0.0,
+"pct": -0.03
+}
+],
+"news_used": [],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|6669|2026-12-30|h1",
+"basket": "short5-1218",
+"symbol": "6669",
+"name": "緯穎",
+"h": 1,
+"base_date": "2026-12-30",
+"base_close": 1650,
+"target_est": "2026-12-31",
+"made_at": "2026-12-30T15:16+08:00",
+"version": "盤後",
+"sigma_pct": 5.08,
+"pred_tech_pct": 0.7,
+"pred_tech_raw_pct": 0.85,
+"shrink": 0.823,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.0,
+"pred_pct": 0.7,
+"lo_pct": -4.62,
+"hi_pct": 6.02,
+"prob_up": 55.3,
+"pred_close": 1661.58,
+"lo_close": 1573.83,
+"hi_close": 1749.33,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.29
+},
+{
+"name": "今天漲跌",
+"value": 0.12,
+"pct": 0.0
+},
+{
+"name": "5 日漲跌",
+"value": 0.14,
+"pct": 0.01
+},
+{
+"name": "離 20 日線",
+"value": 1.35,
+"pct": 0.04
+},
+{
+"name": "離 60 日線",
+"value": -0.21,
+"pct": 0.08
+},
+{
+"name": "RSI",
+"value": 0.07,
+"pct": 0.01
+},
+{
+"name": "量比",
+"value": -0.18,
+"pct": 0.11
+},
+{
+"name": "20 日區間位置",
+"value": 0.35,
+"pct": 0.27
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.01
+},
+{
+"name": "夜盤前一晚",
+"value": 0.0,
+"pct": -0.09
+}
+],
+"news_used": [],
+"status": "待對答案"
+},
+{
+"id": "short5-1218|6669|2026-12-30|h5",
+"basket": "short5-1218",
+"symbol": "6669",
+"name": "緯穎",
+"h": 5,
+"base_date": "2026-12-30",
+"base_close": 1650,
+"target_est": "2027-01-07",
+"made_at": "2026-12-30T15:16+08:00",
+"version": "盤後",
+"sigma_pct": 5.08,
+"pred_tech_pct": 0.85,
+"pred_tech_raw_pct": 3.57,
+"shrink": 0.238,
+"adj_news_pct": 0.0,
+"adj_fund_pct": 0.25,
+"pred_pct": 1.1,
+"lo_pct": -12.69,
+"hi_pct": 14.89,
+"prob_up": 53.2,
+"pred_close": 1668.2,
+"lo_close": 1440.65,
+"hi_close": 1895.74,
+"factors": [
+{
+"name": "平均漂移",
+"pct": 0.44
+},
+{
+"name": "今天漲跌",
+"value": 0.12,
+"pct": -0.0
+},
+{
+"name": "5 日漲跌",
+"value": 0.14,
+"pct": 0.0
+},
+{
+"name": "離 20 日線",
+"value": 1.35,
+"pct": 0.01
+},
+{
+"name": "離 60 日線",
+"value": -0.21,
+"pct": 0.16
+},
+{
+"name": "RSI",
+"value": 0.07,
+"pct": -0.0
+},
+{
+"name": "量比",
+"value": -0.18,
+"pct": 0.19
+},
+{
+"name": "20 日區間位置",
+"value": 0.35,
+"pct": 0.09
+},
+{
+"name": "費半前一晚",
+"value": 0.0,
+"pct": -0.0
+},
+{
+"name": "夜盤前一晚",
+"value": 0.0,
+"pct": -0.03
+}
+],
+"news_used": [],
+"status": "待對答案"
 }
 ]

@@ -190,7 +190,12 @@
 "lo_pct": 3.88,
 "hi_pct": 11.17,
 "base20_pct": 8.24,
-"today_pct": 6.93
+"today_pct": 6.93,
+"actual_date": "2026-12-30",
+"actual_pct": 4.74,
+"in_band": true,
+"err_pct": 1.54,
+"err_base20_pct": 3.5
 },
 {
 "id": "short5-1218|3037|2026-12-29|rng",
@@ -203,7 +208,12 @@
 "lo_pct": 4.04,
 "hi_pct": 11.63,
 "base20_pct": 8.19,
-"today_pct": 6.33
+"today_pct": 6.33,
+"actual_date": "2026-12-30",
+"actual_pct": 6.58,
+"in_band": true,
+"err_pct": 0.03,
+"err_base20_pct": 1.61
 },
 {
 "id": "short5-1218|6213|2026-12-29|rng",
@@ -216,7 +226,12 @@
 "lo_pct": 4.36,
 "hi_pct": 12.53,
 "base20_pct": 8.84,
-"today_pct": 5.12
+"today_pct": 5.12,
+"actual_date": "2026-12-30",
+"actual_pct": 6.12,
+"in_band": true,
+"err_pct": 0.93,
+"err_base20_pct": 2.72
 },
 {
 "id": "short5-1218|6285|2026-12-29|rng",
@@ -229,7 +244,12 @@
 "lo_pct": 3.87,
 "hi_pct": 11.15,
 "base20_pct": 7.41,
-"today_pct": 4.2
+"today_pct": 4.2,
+"actual_date": "2026-12-30",
+"actual_pct": 6.23,
+"in_band": true,
+"err_pct": 0.04,
+"err_base20_pct": 1.18
 },
 {
 "id": "short5-1218|6669|2026-12-29|rng",
@@ -242,6 +262,76 @@
 "lo_pct": 3.58,
 "hi_pct": 10.31,
 "base20_pct": 6.57,
-"today_pct": 5.68
+"today_pct": 5.68,
+"actual_date": "2026-12-30",
+"actual_pct": 4.88,
+"in_band": true,
+"err_pct": 0.92,
+"err_base20_pct": 1.69
+},
+{
+"id": "short5-1218|1303|2026-12-30|rng",
+"basket": "short5-1218",
+"symbol": "1303",
+"base_date": "2026-12-30",
+"target_est": "2026-12-31",
+"made_at": "2026-12-30T15:16+08:00",
+"pred_pct": 6.22,
+"lo_pct": 3.85,
+"hi_pct": 11.05,
+"base20_pct": 8.06,
+"today_pct": 4.74
+},
+{
+"id": "short5-1218|3037|2026-12-30|rng",
+"basket": "short5-1218",
+"symbol": "3037",
+"base_date": "2026-12-30",
+"target_est": "2026-12-31",
+"made_at": "2026-12-30T15:16+08:00",
+"pred_pct": 6.43,
+"lo_pct": 3.98,
+"hi_pct": 11.42,
+"base20_pct": 8.25,
+"today_pct": 6.58
+},
+{
+"id": "short5-1218|6213|2026-12-30|rng",
+"basket": "short5-1218",
+"symbol": "6213",
+"base_date": "2026-12-30",
+"target_est": "2026-12-31",
+"made_at": "2026-12-30T15:16+08:00",
+"pred_pct": 6.71,
+"lo_pct": 4.15,
+"hi_pct": 11.92,
+"base20_pct": 8.64,
+"today_pct": 6.12
+},
+{
+"id": "short5-1218|6285|2026-12-30|rng",
+"basket": "short5-1218",
+"symbol": "6285",
+"base_date": "2026-12-30",
+"target_est": "2026-12-31",
+"made_at": "2026-12-30T15:16+08:00",
+"pred_pct": 5.96,
+"lo_pct": 3.69,
+"hi_pct": 10.59,
+"base20_pct": 7.29,
+"today_pct": 6.23
+},
+{
+"id": "short5-1218|6669|2026-12-30|rng",
+"basket": "short5-1218",
+"symbol": "6669",
+"base_date": "2026-12-30",
+"target_est": "2026-12-31",
+"made_at": "2026-12-30T15:16+08:00",
+"pred_pct": 5.67,
+"lo_pct": 3.5,
+"hi_pct": 10.07,
+"base20_pct": 6.51,
+"today_pct": 4.88
 }
 ]
