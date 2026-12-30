@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T14:53:34+08:00",
+ "generated_at": "2026-12-30T15:20:21+08:00",
  "note": "用回測那一份程式重算模擬交易的每一天：部位要一樣，扣成本後的損益差不超過 0.02 個百分點（再加當天漲跌的 0.5%）。每個策略第一天只比部位。等資料的不算對不上。",
  "checked": 121,
  "matched": 120,
@@ -14,10 +14,11 @@
    "label": "00631L（正 2）買進持有",
    "paper_position": "00631L",
    "backtest_position": "00631L",
-   "paper_net_pct": null,
-   "backtest_net_pct": 0.0,
+   "paper_net_pct": 1.438,
+   "backtest_net_pct": 1.4417,
    "ok": true,
-   "note": "部位一樣，損益還沒出來"
+   "note": "部位、損益都一樣",
+   "diff_pct": -0.0037
   },
   {
    "date": "2026-12-30",
@@ -25,10 +26,11 @@
    "label": "00713 買進持有",
    "paper_position": "00713",
    "backtest_position": "00713",
-   "paper_net_pct": null,
-   "backtest_net_pct": 0.0,
+   "paper_net_pct": 0.7779,
+   "backtest_net_pct": 0.7797,
    "ok": true,
-   "note": "部位一樣，損益還沒出來"
+   "note": "部位、損益都一樣",
+   "diff_pct": -0.0018
   },
   {
    "date": "2026-12-30",
@@ -48,10 +50,11 @@
    "label": "00878 買進持有",
    "paper_position": "00878",
    "backtest_position": "00878",
-   "paper_net_pct": null,
-   "backtest_net_pct": 0.0,
+   "paper_net_pct": 0.5306,
+   "backtest_net_pct": 0.5317,
    "ok": true,
-   "note": "部位一樣，損益還沒出來"
+   "note": "部位、損益都一樣",
+   "diff_pct": -0.0011
   },
   {
    "date": "2026-12-30",
@@ -59,10 +62,11 @@
    "label": "台積電買進持有",
    "paper_position": "2330",
    "backtest_position": "2330",
-   "paper_net_pct": null,
-   "backtest_net_pct": 0.0,
+   "paper_net_pct": 1.6355,
+   "backtest_net_pct": 1.642,
    "ok": true,
-   "note": "部位一樣，損益還沒出來"
+   "note": "部位、損益都一樣",
+   "diff_pct": -0.0065
   },
   {
    "date": "2026-12-30",
@@ -70,10 +74,11 @@
    "label": "宏碁買進持有（你的持股）",
    "paper_position": "2353",
    "backtest_position": "2353",
-   "paper_net_pct": null,
-   "backtest_net_pct": 0.0,
+   "paper_net_pct": -1.4469,
+   "backtest_net_pct": -1.4515,
    "ok": true,
-   "note": "部位一樣，損益還沒出來"
+   "note": "部位、損益都一樣",
+   "diff_pct": 0.0046
   },
   {
    "date": "2026-12-30",
@@ -81,10 +86,11 @@
    "label": "柏文買進持有（你的持股）",
    "paper_position": "8462",
    "backtest_position": "8462",
-   "paper_net_pct": null,
-   "backtest_net_pct": 0.0,
+   "paper_net_pct": 4.2345,
+   "backtest_net_pct": 4.255,
    "ok": true,
-   "note": "部位一樣，損益還沒出來"
+   "note": "部位、損益都一樣",
+   "diff_pct": -0.0205
   },
   {
    "date": "2026-12-30",
@@ -92,10 +98,11 @@
    "label": "每月拿 0050、0056 中半年漲最多的；兩檔半年都跌就換美債",
    "paper_position": "0056",
    "backtest_position": "0056",
-   "paper_net_pct": null,
-   "backtest_net_pct": 0.0,
+   "paper_net_pct": 0.3069,
+   "backtest_net_pct": 0.3077,
    "ok": true,
-   "note": "部位一樣，損益還沒出來"
+   "note": "部位、損益都一樣",
+   "diff_pct": -0.0008
   },
   {
    "date": "2026-12-30",
