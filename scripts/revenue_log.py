@@ -126,22 +126,34 @@ def formation_day(ym: str) -> dt.date:
     return cal.next_trading_day(dt.date(y2, m2, 10))
 
 
+CT_FROM = "2026-04"   # FinMind 2026-04-20～21 才加 create_time，2、3 月的是那兩天補建的，不算
+
+
 def ct_check(seen: dict) -> dict:
-    """FinMind create_time（2026 年 4 月才有這個欄位）和決定日比：晚於決定日＝那天可能還看不到這筆。"""
-    n = late = 0
+    """FinMind create_time 和決定日比：晚於決定日＝那天可能還看不到這筆。
+    只算 2026 年 4 月以後的營收（2、3 月是 FinMind 加這個欄位時補建的，日期不代表公布日）。
+    另外分開算「10 日遇假日、期限順延到決定日當天」的月份。"""
+    n = late = late_hol = n_hol = 0
     days = []
     for k, x in seen.items():
         ct = x.get("ct")
-        if not ct:
+        ym = k.split(":")[1]
+        if not ct or ym < CT_FROM:
             continue
+        f = formation_day(ym)
+        y, m = int(ym[:4]), int(ym[5:7])
+        tenth = dt.date(y + 1, 1, 10) if m == 12 else dt.date(y, m + 1, 10)
+        hol = not cal.is_trading_day(tenth)
         n += 1
-        f = formation_day(k.split(":")[1])
+        n_hol += hol
         d = (dt.date.fromisoformat(ct) - f).days
         if d > 0:
             late += 1
+            late_hol += hol
             days.append(d)
     days.sort()
-    return {"with_create_time": n, "created_after_decision_day": late,
+    return {"from_month": CT_FROM, "with_create_time": n, "created_after_decision_day": late,
+            "holiday_month_records": n_hol, "holiday_month_late": late_hol,
             "median_days_late": days[len(days) // 2] if days else None}
 
 
