@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-30T08:26+08:00",
- "trade_date": "2026-12-29",
+ "generated_at": "2026-12-30T15:42+08:00",
+ "trade_date": "2026-12-30",
  "margin": {
   "date": "2026-12-29",
   "margin_lots": 8497933.0,
@@ -45,50 +45,50 @@
   ]
  },
  "futures_inst": {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "rows": [
    {
     "who": "外資",
-    "long_oi": 5134,
-    "short_oi": 107128,
-    "net_oi": -101994,
-    "net_deal": -3482
+    "long_oi": 4192,
+    "short_oi": 108744,
+    "net_oi": -104552,
+    "net_deal": -2391
    },
    {
     "who": "投信",
-    "long_oi": 104900,
-    "short_oi": 3589,
-    "net_oi": 101311,
-    "net_deal": 2994
+    "long_oi": 104239,
+    "short_oi": 3568,
+    "net_oi": 100671,
+    "net_deal": -640
    },
    {
     "who": "自營商",
-    "long_oi": 1467,
-    "short_oi": 5831,
-    "net_oi": -4364,
-    "net_deal": -997
+    "long_oi": 1715,
+    "short_oi": 5131,
+    "net_oi": -3416,
+    "net_deal": 994
    }
   ]
  },
  "options": {
-  "date": "2026-12-29",
-  "pc_volume": 138.4,
-  "pc_oi": 63.8,
-  "call_oi": 99248,
-  "put_oi": 63276,
-  "foreign_call_net": 11717,
-  "foreign_put_net": 492,
-  "inst_date": "2026-12-29"
+  "date": "2026-12-30",
+  "pc_volume": 67.9,
+  "pc_oi": 60.4,
+  "call_oi": 149354,
+  "put_oi": 90155,
+  "foreign_call_net": 13396,
+  "foreign_put_net": 447,
+  "inst_date": "2026-12-30"
  },
  "tpex": {
-  "date": "2026-12-29",
-  "close": 300.75,
-  "chg": 11.88,
-  "pct": 4.11,
-  "foreign_yi": 22.98,
-  "trust_yi": 36.62,
-  "dealer_yi": 10.72,
-  "inst_date": "2026-12-29"
+  "date": "2026-12-30",
+  "close": 299.96,
+  "chg": -0.79,
+  "pct": -0.26,
+  "foreign_yi": -72.47,
+  "trust_yi": 42.7,
+  "dealer_yi": 5.11,
+  "inst_date": "2026-12-30"
  },
  "macro": {
   "us10y": {
@@ -178,13 +178,6 @@
   "watch": [
    {
     "date": "2026-12-29",
-    "symbol": "2408",
-    "name": "南亞科",
-    "title": "本公司召開線上法人說明會",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
     "symbol": "3711",
     "name": "日月光投控",
     "title": "代子公司台灣福雷電子(股)公司公告\r\n向帆宣系統科技股份有限公司取得供營業用之廠務工程",
@@ -202,62 +195,6 @@
     "symbol": "3017",
     "name": "奇鋐",
     "title": "補充公告本公司越南投資計畫新設公司名稱",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度註銷案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED\r\n公告通過資金貸與額度註銷",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED公告\r\n通過資金貸與額度案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED公告\r\n通過資金貸與額度案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED公告\r\n通過資金貸與額度案",
     "watch": true
    },
    {
@@ -271,13 +208,6 @@
   "latest": [
    {
     "date": "2026-12-29",
-    "symbol": "2408",
-    "name": "南亞科",
-    "title": "本公司召開線上法人說明會",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
     "symbol": "3711",
     "name": "日月光投控",
     "title": "代子公司台灣福雷電子(股)公司公告\r\n向帆宣系統科技股份有限公司取得供營業用之廠務工程",
@@ -295,62 +225,6 @@
     "symbol": "3017",
     "name": "奇鋐",
     "title": "補充公告本公司越南投資計畫新設公司名稱",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度註銷案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司MAYCO INDUSTRIAL LIMITED公告通過資金貸與額度案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED\r\n公告通過資金貸與額度註銷",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED公告\r\n通過資金貸與額度案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED公告\r\n通過資金貸與額度案",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "title": "代子公司PACIFIC FAIR INTERNATIONAL LIMITED公告\r\n通過資金貸與額度案",
     "watch": true
    },
    {
@@ -372,6 +246,69 @@
     "symbol": "2901",
     "name": "欣欣",
     "title": "公告本公司115年股東臨時會重大決議事項",
+    "watch": false
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "5288",
+    "name": "豐祥-KY",
+    "title": "澄清媒體報導",
+    "watch": false
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "6706",
+    "name": "惠特",
+    "title": "澄清媒體報導",
+    "watch": false
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "2374",
+    "name": "佳能",
+    "title": "澄清媒體報導",
+    "watch": false
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "2408",
+    "name": "南亞科",
+    "title": "本公司召開線上法人說明會",
+    "watch": false
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "9919",
+    "name": "康那香",
+    "title": "公告本公司發言人、財務主管、公司治理主管、內部稽核主管異動",
+    "watch": false
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "2890",
+    "name": "永豐金",
+    "title": "永豐金控代子公司永豐銀行(中國)有限公司公告新任\r\n首席風險官",
+    "watch": false
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "8131",
+    "name": "福懋科",
+    "title": "公告本公司獨立董事逝世解任",
+    "watch": false
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "8131",
+    "name": "福懋科",
+    "title": "公告本公司功能性委員會委員逝世",
+    "watch": false
+   },
+   {
+    "date": "2026-12-29",
+    "symbol": "1456",
+    "name": "怡華",
+    "title": "公告董事會決議通過台南玉井區「天外天8期」新建承攬工程結算（追減）案。",
     "watch": false
    }
   ]
@@ -504,49 +441,40 @@
    "published": "2026-12-11"
   },
   {
-   "symbol": "4958",
-   "name": "臻鼎-KY",
+   "symbol": "6488",
+   "name": "環球晶",
    "month": "2026-11",
-   "revenue_yi": 257.5,
-   "mom": -5.3,
-   "yoy": 42.1,
-   "published": "2026-12-04"
+   "revenue_yi": 50.4,
+   "mom": 5.7,
+   "yoy": 6.9,
+   "published": "2026-12-09"
   },
   {
-   "symbol": "8299",
-   "name": "群聯",
+   "symbol": "6416",
+   "name": "瑞祺電通",
    "month": "2026-11",
-   "revenue_yi": 302.2,
-   "mom": -4.2,
-   "yoy": 330.3,
+   "revenue_yi": 5.0,
+   "mom": -11.5,
+   "yoy": 61.8,
    "published": "2026-12-08"
   },
   {
-   "symbol": "2408",
-   "name": "南亞科",
+   "symbol": "4979",
+   "name": "華星光",
    "month": "2026-11",
-   "revenue_yi": 473.3,
-   "mom": 1.8,
-   "yoy": 365.4,
-   "published": "2026-12-03"
+   "revenue_yi": 5.7,
+   "mom": 2.4,
+   "yoy": 37.9,
+   "published": "2026-12-10"
   },
   {
-   "symbol": "3529",
-   "name": "力旺",
+   "symbol": "6245",
+   "name": "立端",
    "month": "2026-11",
-   "revenue_yi": 3.8,
-   "mom": -47.8,
-   "yoy": 9.7,
-   "published": "2026-12-08"
-  },
-  {
-   "symbol": "2379",
-   "name": "瑞昱",
-   "month": "2026-11",
-   "revenue_yi": 137.8,
-   "mom": 15.1,
-   "yoy": 55.1,
-   "published": "2026-12-07"
+   "revenue_yi": 8.6,
+   "mom": -3.7,
+   "yoy": 67.4,
+   "published": "2026-12-11"
   }
  ],
  "errors": []
