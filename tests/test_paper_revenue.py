@@ -140,6 +140,29 @@ class FormationTest(unittest.TestCase):
         self.assertTrue(R.cal.is_trading_day(d))
 
 
+class HolidayShiftTest(unittest.TestCase):
+    """2027 年 1 月起：10 日不是交易日的月份，訊號日再往後一個交易日（第 19 輪，使用者 12/30 選的）。"""
+
+    def test_2027_months(self):
+        D = dt.date
+        self.assertEqual(R.formation_day(2027, 1), D(2027, 1, 12))    # 1/10 週日 → 期限 1/11 → 1/12
+        self.assertEqual(R.cal.next_trading_day(R.formation_day(2027, 1)), D(2027, 1, 13))
+        self.assertEqual(R.formation_day(2027, 2), D(2027, 2, 12))    # 春節 2/2～2/10 休市 → 期限 2/11 → 2/12
+        self.assertEqual(R.cal.next_trading_day(R.formation_day(2027, 2)), D(2027, 2, 15))
+        self.assertEqual(R.formation_day(2027, 3), D(2027, 3, 11))    # 3/10 週三交易日 → 不變
+        self.assertEqual(R.formation_day(2027, 4), D(2027, 4, 13))    # 4/10 週六 → 期限 4/12 → 4/13
+
+    def test_before_2027_unchanged(self):
+        self.assertEqual(R.formation_day(2026, 12), dt.date(2026, 12, 11))
+        self.assertEqual(R.formation_day(2026, 5), dt.date(2026, 5, 11))   # 5/10 週日，2026 年照舊
+
+    def test_revenue_log_same_rule(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import revenue_log as RL
+        for ym, y, m in (("2026-12", 2027, 1), ("2027-01", 2027, 2), ("2026-04", 2026, 5), ("2027-02", 2027, 3)):
+            self.assertEqual(RL.formation_day(ym), R.formation_day(y, m))
+
+
 if __name__ == "__main__":
     unittest.main()
 

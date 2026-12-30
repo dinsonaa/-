@@ -123,7 +123,10 @@ def formation_day(ym: str) -> dt.date:
     """這個營收月份會被哪一天的決定用到：次月 10 日後第一個交易日（收盤後決定）。"""
     y, m = int(ym[:4]), int(ym[5:7])
     y2, m2 = (y + 1, 1) if m == 12 else (y, m + 1)
-    return cal.next_trading_day(dt.date(y2, m2, 10))
+    d = cal.next_trading_day(dt.date(y2, m2, 10))
+    if dt.date(y2, m2, 1) >= dt.date(2027, 1, 1) and not cal.is_trading_day(dt.date(y2, m2, 10)):
+        d = cal.next_trading_day(d)   # 和 paper_revenue.formation_day 同一個規則（2027 年 1 月起）
+    return d
 
 
 CT_FROM = "2026-04"   # FinMind 2026-04-20～21 才加 create_time，2、3 月的是那兩天補建的，不算

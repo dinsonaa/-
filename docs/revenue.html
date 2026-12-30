@@ -58,9 +58,11 @@ fetch("data/paper/revenue/summary.json?t=" + Date.now()).then(r => r.json()).the
       + `</div>`;
   }
   const b = j.backtest;
-  h += `<h2>回測對照（研究，不是實際成績）</h2><div class="scroll"><table>`
-    + `<tr><td class="t">${esc(b.period)} 年化</td><td>${b.cagr_dev_pct}%</td><td class="t">0050 ${b.cagr_dev_0050_pct}%</td></tr>`
+  h += `<h2>回測對照（研究，不是實際成績）</h2>` + (b.rule_change ? `<div class="note"><b>規則改動：</b>${esc(b.rule_change)}</div>` : "")
+    + `<div class="scroll"><table>`
+    + `<tr><td class="t">${esc(b.period)} 年化${b.rule_change ? "（新規則）" : ""}</td><td>${b.cagr_dev_pct}%</td><td class="t">0050 ${b.cagr_dev_0050_pct}%</td></tr>`
     + `<tr><td class="t" colspan="3"><span class="muted">${esc(b.cagr_dev_note)}</span></td></tr>`
+    + (b.old_rule_note ? `<tr><td class="t" colspan="3"><b>${esc(b.old_rule_note)}</b></td></tr>` : "")
     + `<tr><td class="t">晚到 15 日、20 日後才進場</td><td>${b.cagr_dev_delay15_pct}%、${b.cagr_dev_delay20_pct}%</td><td></td></tr>`
     + `<tr><td class="t">拿掉最好的一年</td><td>${b.cagr_all_without_best_pct}%</td><td class="t">0050 ${b.cagr_all_0050_pct}%（不拿掉）</td></tr>`
     + `<tr><td class="t">最大跌幅</td><td>${b.max_drawdown_pct}%</td><td class="t">0050 ${b.max_drawdown_0050_pct}%</td></tr>`
@@ -141,7 +143,7 @@ Promise.all([
     if (c && c.with_create_time) h += `<p>FinMind 從 2026 年 4 月起每筆營收有「建立日期」。只算 ${esc(c.from_month || "2026-04")} 以後的營收`
       + `（2、3 月是 FinMind 加這個欄位時一起補建的，日期不代表公布日，不算）：${n0(c.with_create_time)} 筆裡有 <b>${n0(c.created_after_decision_day)} 筆</b>是在決定日之後才建的`
       + (c.created_after_decision_day ? `（中位數晚 ${c.median_days_late} 天，那天收盤做決定時可能還看不到）` : "")
-      + (c.holiday_month_records ? `。其中 ${n0(c.holiday_month_late)} 筆在 10 日遇到假日的月份：公布期限順延到下一個上班日，剛好就是決定日` : "")
+      + (c.holiday_month_records ? `。其中 ${n0(c.holiday_month_late)} 筆在 10 日遇到假日的月份：公布期限順延到下一個上班日，剛好就是原本的決定日（2027 年 1 月起這種月份改成晚一個交易日決定）` : "")
       + `。建立日期是 FinMind 載入的日子，可能比公司實際公布晚一點。</p>`;
     if ((rc.cache_lost || []).length) h += `<div class="warn">原始數字的暫存在 ${esc(rc.cache_lost.join("、"))} 不見了，已從指紋接回：開始日期和筆數照舊，之後數字變了還認得出來，但那之前記的筆算不出改了幾 %。</div>`;
     h += `<p class="muted">${esc(rc.note)}</p>`;
