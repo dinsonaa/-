@@ -1,46 +1,46 @@
 {
- "generated_at": "2026-12-31T15:41+08:00",
+ "generated_at": "2027-01-01T00:43+08:00",
  "trade_date": "2026-12-31",
  "margin": {
-  "date": "2026-12-30",
-  "margin_lots": 8533190.0,
-  "margin_chg": 35260.0,
-  "short_lots": 211361.0,
-  "short_chg": -6442.0,
-  "short_margin_ratio": 2.48,
-  "margin_amount_yi": 4202.7,
-  "margin_amount_chg_yi": 17.5
+  "date": "2026-12-31",
+  "margin_lots": 8546814.0,
+  "margin_chg": 13624.0,
+  "short_lots": 211291.0,
+  "short_chg": -70.0,
+  "short_margin_ratio": 2.47,
+  "margin_amount_yi": 4218.8,
+  "margin_amount_chg_yi": 16.1
  },
  "sbl": {
-  "date": "2026-12-30",
-  "sold_lots": 62299,
-  "balance_lots": 16998212,
-  "balance_chg_lots": -143134,
+  "date": "2026-12-31",
+  "sold_lots": 47226,
+  "balance_lots": 16693014,
+  "balance_chg_lots": -305198,
   "top": [
-   {
-    "symbol": "00981A",
-    "name": "主動統一台股增長",
-    "sold_lots": 6515
-   },
    {
     "symbol": "00685L",
     "name": "群益臺灣加權正2",
-    "sold_lots": 6012
+    "sold_lots": 5840
    },
    {
     "symbol": "00406A",
     "name": "主動中信台灣收益",
-    "sold_lots": 5076
+    "sold_lots": 4365
    },
    {
-    "symbol": "00929",
-    "name": "復華台灣科技優息",
-    "sold_lots": 4724
+    "symbol": "00919",
+    "name": "群益台灣精選高息",
+    "sold_lots": 2644
    },
    {
     "symbol": "00878",
     "name": "國泰永續高股息",
-    "sold_lots": 3509
+    "sold_lots": 2296
+   },
+   {
+    "symbol": "00981A",
+    "name": "主動統一台股增長",
+    "sold_lots": 2068
    }
   ]
  },
@@ -81,20 +81,20 @@
   "inst_date": "2026-12-31"
  },
  "tpex": {
-  "date": "2026-12-30",
-  "close": 299.96,
-  "chg": -0.79,
-  "pct": -0.26,
-  "foreign_yi": -72.47,
-  "trust_yi": 41.85,
-  "dealer_yi": 5.11,
-  "inst_date": "2026-12-30"
+  "date": "2026-12-31",
+  "close": 302.22,
+  "chg": 2.26,
+  "pct": 0.75,
+  "foreign_yi": -18.31,
+  "trust_yi": 74.2,
+  "dealer_yi": -1.62,
+  "inst_date": "2026-12-31"
  },
  "macro": {
   "us10y": {
-   "date": "2026-12-29",
-   "value": 5.07,
-   "chg_bp": 3
+   "date": "2026-12-30",
+   "value": 5.06,
+   "chg_bp": -1
   },
   "fed": {
    "rate": 4.25,
@@ -102,9 +102,9 @@
    "prev": 4.0
   },
   "ndx": {
-   "price": 27555.18,
-   "pct": -0.72,
-   "time": "12/31 05:06"
+   "price": 27123.06,
+   "pct": -1.57,
+   "time": "01/01 00:29"
   }
  },
  "calendar": [
@@ -504,6 +504,6 @@
   }
  ],
  "errors": [
-  "tpex: RuntimeError: https://www.tpex.org.tw/www/zh-tw/indexInfo/inx 讀取失敗：HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=20)"
+  "休市日 2028: RuntimeError: 2028 年還沒有資料：ok ['stat', 'date', 'title', 'fields', 'data', 'queryYear', 'total'] {'stat': 'ok', 'date': '20280101', 'title': '117 年市場開休市日期', 'fields': ['日期', '名稱', '說明'], 'data': [], 'queryYear': 2028, 'total': 0}"
  ]
 }
