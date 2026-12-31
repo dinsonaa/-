@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-31T08:19+08:00",
+ "generated_at": "2026-12-31T14:28+08:00",
  "horizons": [
   1,
   5
@@ -210,7 +210,7 @@
       "symbol": "6213",
       "base_date": "2026-12-30",
       "target_est": "2026-12-31",
-      "made_at": "2026-12-31T08:19+08:00",
+      "made_at": "2026-12-31T14:28+08:00",
       "pred_pct": 6.7,
       "lo_pct": 4.14,
       "hi_pct": 11.89,
@@ -404,7 +404,7 @@
       "symbol": "6285",
       "base_date": "2026-12-30",
       "target_est": "2026-12-31",
-      "made_at": "2026-12-31T08:19+08:00",
+      "made_at": "2026-12-31T14:28+08:00",
       "pred_pct": 5.96,
       "lo_pct": 3.68,
       "hi_pct": 10.58,
@@ -431,13 +431,6 @@
        "title": "最後三個交易日！　主動式台股ETF把握加碼最後機會！",
        "link": "https://tw.stock.yahoo.com/news/%E6%9C%80%E5%BE%8C%E4%B8%89%E5%80%8B%E4%BA%A4%E6%98%93%E6%97%A5-%E4%B8%BB%E5%8B%95%E5%BC%8F%E5%8F%B0%E8%82%A1etf%E6%8A%8A%E6%8F%A1%E5%8A%A0%E7%A2%BC%E6%9C%80%E5%BE%8C%E6%A9%9F%E6%9C%83-063929149.html",
        "time": "2026-12-28T14:39+08:00",
-       "tone": "中性",
-       "kind": "事件／事實"
-      },
-      {
-       "title": "焦點股：宇智鎖定FWA與AI-RAN雙主軸，股價放量續攻",
-       "link": "https://tw.stock.yahoo.com/news/%E7%84%A6%E9%BB%9E%E8%82%A1-%E5%AE%87%E6%99%BA%E9%8E%96%E5%AE%9Afwa%E8%88%87ai-ran%E9%9B%99%E4%B8%BB%E8%BB%B8-%E8%82%A1%E5%83%B9%E6%94%BE%E9%87%8F%E7%BA%8C%E6%94%BB-021404067.html",
-       "time": "2026-12-28T10:14+08:00",
        "tone": "中性",
        "kind": "事件／事實"
       }
@@ -628,7 +621,7 @@
       "symbol": "3037",
       "base_date": "2026-12-30",
       "target_est": "2026-12-31",
-      "made_at": "2026-12-31T08:19+08:00",
+      "made_at": "2026-12-31T14:28+08:00",
       "pred_pct": 6.43,
       "lo_pct": 3.97,
       "hi_pct": 11.41,
@@ -644,6 +637,13 @@
      "close": 194,
      "sigma_pct": 6.09,
      "news": [
+      {
+       "title": "12/30上市融券增加排行前20名",
+       "link": "https://tw.stock.yahoo.com/news/12-30%E4%B8%8A%E5%B8%82%E8%9E%8D%E5%88%B8%E5%A2%9E%E5%8A%A0%E6%8E%92%E8%A1%8C%E5%89%8D20%E5%90%8D-233200545.html",
+       "time": "2026-12-31T07:32+08:00",
+       "tone": "偏多",
+       "kind": "事件／事實"
+      },
       {
        "title": "台積電尾盤發動了！台股收漲301點 站回39K",
        "link": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E7%A9%8D%E9%9B%BB%E5%B0%BE%E7%9B%A4%E7%99%BC%E5%8B%95%E4%BA%86-%E5%8F%B0%E8%82%A1%E6%94%B6%E6%BC%B2301%E9%BB%9E-%E7%AB%99%E5%9B%9E39k-061400829.html",
@@ -664,16 +664,9 @@
        "time": "2026-12-29T10:12+08:00",
        "tone": "偏多",
        "kind": "推測／觀點"
-      },
-      {
-       "title": "《DJ在線》Ibiden產能預約至2035年 ABF榮景拉長",
-       "link": "https://tw.stock.yahoo.com/news/dj%E5%9C%A8%E7%B7%9A-ibiden%E7%94%A2%E8%83%BD%E9%A0%90%E7%B4%84%E8%87%B32035%E5%B9%B4-abf%E6%A6%AE%E6%99%AF%E6%8B%89%E9%95%B7-021000589.html",
-       "time": "2026-12-28T10:10+08:00",
-       "tone": "中性",
-       "kind": "事件／事實"
       }
      ],
-     "news_net": 0.5,
+     "news_net": 1.5,
      "fund_note": "2026-11 營收年增 80.5%、月增 9.1%（偏多）",
      "month_rev": {
       "ym": "2026-11",
@@ -861,7 +854,7 @@
       "symbol": "1303",
       "base_date": "2026-12-30",
       "target_est": "2026-12-31",
-      "made_at": "2026-12-31T08:19+08:00",
+      "made_at": "2026-12-31T14:28+08:00",
       "pred_pct": 6.22,
       "lo_pct": 3.84,
       "hi_pct": 11.04,
@@ -1055,7 +1048,7 @@
       "symbol": "6669",
       "base_date": "2026-12-30",
       "target_est": "2026-12-31",
-      "made_at": "2026-12-31T08:19+08:00",
+      "made_at": "2026-12-31T14:28+08:00",
       "pred_pct": 5.67,
       "lo_pct": 3.5,
       "hi_pct": 10.06,
