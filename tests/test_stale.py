@@ -70,7 +70,7 @@ class DateItemsTest(unittest.TestCase):
                                       f"費城半導體指數,1,%,{us}\n", encoding="utf-8")
         (d / "signals.csv").write_text(f"signal,threshold,current,status\n新台幣止貶,x,33.0（{fx_day}；前 5 日平均 33.1）,{status}\n",
                                        encoding="utf-8")
-        (d / "extra.json").write_text(json.dumps({"tpex": {"date": tpex}, "margin": {"date": margin}, "sbl": {"date": margin}}))
+        (d / "extra.json").write_text(json.dumps({"tpex": {"date": tpex, "inst_date": tpex}, "margin": {"date": margin}, "sbl": {"date": margin}}))
         (d / "picks.json").write_text(json.dumps({"based_on": "2026-12-29"}))
         (d / "holdings.json").write_text(json.dumps({"holdings": [{"symbol": "8462", "tech": {"date": "2026-12-29"}}]}))
         (d / "paper/revenue/summary.json").write_text(json.dumps({"last_mark": "2026-12-29"}))

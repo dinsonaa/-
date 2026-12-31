@@ -134,10 +134,36 @@ def otc_transient(st: dict) -> bool:
     return (st.get("otc_missing") or {}).get("reason") == "timeout"
 
 
+EXTRA = ROOT / "docs" / "data" / "extra.json"
+TPEX_RETRIES = 3   # 櫃買指數、櫃買法人逾時：盤後每 10 分鐘只重抓補充資料，最多 3 次
+
+
+def tpex_transient(today: str) -> bool:
+    """今天的補充資料裡，櫃買指數或櫃買法人是不是因為逾時或連線中斷才缺。"""
+    try:
+        x = json.loads(EXTRA.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return False
+    return x.get("trade_date") == today and (x.get("tpex_missing") or {}).get("reason") == "timeout"
+
+
+def fetch_extra_only() -> None:
+    """只重抓補充資料（fetch_extra.py）：不動收盤資料、今日 5 檔、當沖候選。"""
+    rc = sh(sys.executable, "scripts/fetch_extra.py", check=False)
+    log(f"補充資料重抓結束碼 {rc}")
+
+
 def main() -> int:
     run_now = bool(os.environ.get("RUN_NOW"))
     t = now()
     sync()
+    if os.environ.get("EXTRA_ONLY"):
+        # 手動補抓補充資料（例如休市日補前一個交易日的櫃買法人）：交易日照 taiex.csv 最後一天，不叫醒下游
+        os.environ.pop("SAVED_FLAG", None)
+        fetch_extra_only()
+        save(f"補抓補充資料 {now():%Y-%m-%d %H:%M}")
+        health()
+        return 0
     sessions = read_status().get("sessions", {})
     today = t.date().isoformat()
     if not run_now and not cal.is_trading_day(t.date()):
@@ -151,8 +177,14 @@ def main() -> int:
         session = "post"
     else:
         st0 = read_status()
-        if (not run_now and st0.get("trade_date") == today and otc_transient(st0)
-                and dt.time(17, 0) <= t.time() < dt.time(20, 0)):
+        evening = dt.time(17, 0) <= t.time() < dt.time(20, 0)
+        if not run_now and evening and st0.get("trade_date") == today and not otc_transient(st0) and tpex_transient(today):
+            log("櫃買指數或櫃買法人之前逾時沒抓到，晚報前只重抓補充資料")
+            fetch_extra_only()
+            save(f"補抓櫃買法人 {now():%Y-%m-%d %H:%M}")
+            health()
+            return 0
+        if (not run_now and st0.get("trade_date") == today and otc_transient(st0) and evening):
             # 18:50 那班：盤後上櫃行情因為逾時還缺著，再抓一次（當沖候選、今日 5 檔會跟著重算；
             # 成績單只記隔天 09:00 前最後一版的 5 檔，所以不會改到已經記下的紀錄）
             log("上櫃行情之前逾時沒抓到，晚報前再抓一次")
@@ -198,6 +230,17 @@ def main() -> int:
         log(("今天的收盤資料還沒出來" if not_out else "三大法人還沒公布" if missing_inst else f"上櫃行情逾時（第 {otc_tries} 次重試）")
             + "，10 分鐘後重試")
         time.sleep(600)
+
+    # 盤後：櫃買指數或櫃買法人逾時（收盤資料已經存好了）→ 每 10 分鐘只重抓補充資料，最多 3 次，被拒絕或限流就不再試
+    tries = 0
+    while (not run_now and session == "post" and tries < TPEX_RETRIES and tpex_transient(today)
+           and now().time() < POST_DEADLINE):
+        tries += 1
+        log(f"櫃買指數或櫃買法人逾時，10 分鐘後只重抓補充資料（第 {tries} 次）")
+        time.sleep(600)
+        sync()
+        fetch_extra_only()
+        save(f"補抓櫃買法人 {now():%Y-%m-%d %H:%M}")
 
     if session == "pre":
         preopen(trial=False)
