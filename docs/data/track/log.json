@@ -7322,21 +7322,21 @@
 "base_date": "2026-12-31",
 "base_close": 1580,
 "target_est": "2027-01-04",
-"made_at": "2026-12-31T15:14+08:00",
+"made_at": "2026-12-31T16:01+08:00",
 "version": "盤後",
 "sigma_pct": 4.96,
 "pred_tech_pct": 0.71,
 "pred_tech_raw_pct": 0.83,
 "shrink": 0.859,
-"adj_news_pct": 0.0,
+"adj_news_pct": 0.25,
 "adj_fund_pct": 0.0,
-"pred_pct": 0.71,
-"lo_pct": -4.4,
-"hi_pct": 5.83,
-"prob_up": 55.5,
-"pred_close": 1591.28,
-"lo_close": 1510.47,
-"hi_close": 1672.09,
+"pred_pct": 0.96,
+"lo_pct": -4.15,
+"hi_pct": 6.08,
+"prob_up": 57.5,
+"pred_close": 1595.2,
+"lo_close": 1514.39,
+"hi_close": 1676.01,
 "factors": [
 {
 "name": "平均漂移",
@@ -7388,8 +7388,11 @@
 "pct": -0.08
 }
 ],
-"news_used": [],
-"status": "待對答案"
+"news_used": [
+"台股千金股2026年增6檔至33千金　創意全年大漲220%最強"
+],
+"status": "待對答案",
+"first_pred_pct": 0.71
 },
 {
 "id": "short5-1218|6669|2026-12-31|h5",
@@ -7400,21 +7403,21 @@
 "base_date": "2026-12-31",
 "base_close": 1580,
 "target_est": "2027-01-08",
-"made_at": "2026-12-31T15:14+08:00",
+"made_at": "2026-12-31T16:01+08:00",
 "version": "盤後",
 "sigma_pct": 4.96,
 "pred_tech_pct": 1.24,
 "pred_tech_raw_pct": 4.93,
 "shrink": 0.251,
-"adj_news_pct": 0.0,
+"adj_news_pct": 0.37,
 "adj_fund_pct": 0.25,
-"pred_pct": 1.49,
-"lo_pct": -11.78,
-"hi_pct": 14.76,
-"prob_up": 54.5,
-"pred_close": 1603.47,
-"lo_close": 1393.8,
-"hi_close": 1813.15,
+"pred_pct": 1.86,
+"lo_pct": -11.41,
+"hi_pct": 15.13,
+"prob_up": 55.6,
+"pred_close": 1609.35,
+"lo_close": 1399.68,
+"hi_close": 1819.03,
 "factors": [
 {
 "name": "平均漂移",
@@ -7466,7 +7469,10 @@
 "pct": -0.04
 }
 ],
-"news_used": [],
-"status": "待對答案"
+"news_used": [
+"台股千金股2026年增6檔至33千金　創意全年大漲220%最強"
+],
+"status": "待對答案",
+"first_pred_pct": 1.49
 }
 ]
