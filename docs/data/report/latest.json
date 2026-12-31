@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-31T08:41+08:00",
+ "generated_at": "2026-12-31T15:47+08:00",
  "overall": {
   "level": "wait",
   "text": "今日建議觀望：10 檔都沒有同時符合「方向偏多、回測期望值為正、風險報酬比 ≥ 1.5、大盤不偏空」",
@@ -9,7 +9,7 @@
   "summary": "國際環境偏空（美股、科技股、台指期夜盤分數 -2）",
   "tone": "偏空",
   "vix_warn": false,
-  "as_of": "2026-12-31T08:40:56+08:00",
+  "as_of": "2026-12-31T08:58:26+08:00",
   "stale": false,
   "checks": [
    {
@@ -113,7 +113,7 @@
       "time": "2026-12-30"
      }
     ],
-    "stale": false,
+    "stale": true,
     "source": "鉅亨網報價"
    },
    {
@@ -122,10 +122,16 @@
     "level": "down",
     "items": [
      {
-      "name": "台指期近月",
+      "name": "夜盤收盤",
       "price": 38470.0,
       "pct": -1.84,
-      "time": "鉅亨 12/31 04:59，日盤結算價 39190.0"
+      "time": "夜盤（1 月合約，12/30 晚上到 12/31 清晨），較日盤結算價 39190 跌 720 點"
+     },
+     {
+      "name": "日盤最新（開盤後）",
+      "price": 38611.0,
+      "pct": -1.48,
+      "time": "鉅亨 12/31 08:55，比日盤結算價 39190.0"
      }
     ],
     "stale": false,
@@ -150,6 +156,11 @@
       "name": "美元/台幣",
       "price": 33.05,
       "pct": 0.08
+     },
+     {
+      "name": "美元指數",
+      "price": 106.951,
+      "pct": -0.05
      }
     ],
     "stale": false,
@@ -216,44 +227,44 @@
   ],
   "news": [
    {
-    "title": "Meta「羊皮紙計畫」內幕！砸10億美元掃描2,000萬本書 盜版紀錄也曝光",
-    "time": "2026-12-31 08:35",
-    "link": "https://news.cnyes.com/news/id/6709080"
+    "title": "2026年全球股市震盪收官 AI熱潮面臨資金考驗 台股狂飆逾33%冠全球",
+    "time": "2026-12-31 15:10",
+    "link": "https://news.cnyes.com/news/id/6710205"
    },
    {
-    "title": "黃仁勳夫婦捐1.26億美元輝達股票 目前持股價值仍逾1100億美元",
-    "time": "2026-12-31 08:30",
-    "link": "https://news.cnyes.com/news/id/6709780"
+    "title": "農產品漲9%五年最大！2027年食品通膨警報拉響　聖嬰現象等三大供給危機來襲",
+    "time": "2026-12-31 14:50",
+    "link": "https://news.cnyes.com/news/id/6710161"
    },
    {
-    "title": "美禁預測市場押注戰爭與死亡！川普簽署新法 國際平台仍恐成漏洞",
-    "time": "2026-12-31 08:10",
-    "link": "https://news.cnyes.com/news/id/6709791"
+    "title": "斯里蘭卡將開放空中計程車載客觀光！億航最快2027年6月營運 中國反而還沒上路",
+    "time": "2026-12-31 14:50",
+    "link": "https://news.cnyes.com/news/id/6709789"
    },
    {
-    "title": "黑市賣輝達B200賺4億美元！中國時代之門轉做AI軟體與資料中心 背後牽出浪潮、阿里與字節跳動",
-    "time": "2026-12-31 08:00",
-    "link": "https://news.cnyes.com/news/id/6709790"
+    "title": "川普簽署中國汽車禁令！至少禁至2042年 商務部可無限期延長",
+    "time": "2026-12-31 14:20",
+    "link": "https://news.cnyes.com/news/id/6710124"
    },
    {
-    "title": "美股重點新聞摘要2026年12月31日",
-    "time": "2026-12-31 08:00",
-    "link": "https://news.cnyes.com/news/id/6709389"
+    "title": "華爾街12家機構2027年標普預測一次看！德銀喊9000點、美銀最保守",
+    "time": "2026-12-31 13:52",
+    "link": "https://news.cnyes.com/news/id/6709349"
    },
    {
-    "title": "請病假就被AI扣分？Meta員工控公司用AI挑裁員名單 法官拒復職",
-    "time": "2026-12-31 07:50",
-    "link": "https://news.cnyes.com/news/id/6709783"
+    "title": "iPhone遭2,000個網站惡意攻擊 竊取手機保存密碼",
+    "time": "2026-12-31 13:35",
+    "link": "https://news.cnyes.com/news/id/6710163"
    },
    {
-    "title": "Evercore示警半導體股漲勢進入後半場！估2027年底現庫存修正",
-    "time": "2026-12-31 07:40",
-    "link": "https://news.cnyes.com/news/id/6707679"
+    "title": "桑德斯邀六大AI執行長赴參議院作證 罵他們一邊開發AI一邊準備末日",
+    "time": "2026-12-31 12:30",
+    "link": "https://news.cnyes.com/news/id/6710026"
    },
    {
-    "title": "創紀錄！特斯拉上海超級工廠2026年產量突破百萬輛　每30多秒下線1輛",
-    "time": "2026-12-31 07:34",
-    "link": "https://news.cnyes.com/news/id/6709812"
+    "title": "2013年來最差！美伊戰爭+升息打擊 2026年金價崩跌37%　劇烈震盪後走向何方？",
+    "time": "2026-12-31 12:30",
+    "link": "https://news.cnyes.com/news/id/6709986"
    }
   ],
   "news_source": "鉅亨網國際股市新聞（只列標題，未經查證）"
@@ -263,31 +274,31 @@
   "verdict": "盤整",
   "score": -1,
   "why": [
-   "＋收盤 39,076 在 20 日線 38,619 之上",
-   "－5 日線在 20 日線下",
+   "＋收盤 38,835 在 20 日線 38,498 之上",
+   "＋5 日線在 20 日線上",
    "－20 日線在 60 日線下（中期空頭）",
-   "－外資現貨賣超 164 億",
-   "＋外資台指期淨部位 5 日增加 +614 口（空單減少）"
+   "－外資現貨賣超 215 億",
+   "－外資台指期淨部位 5 日 -4,307 口（空單增加）"
   ],
-  "date": "2026-12-30",
-  "close": 39075.91,
+  "date": "2026-12-31",
+  "close": 38835.27,
   "ma": {
-   "5": 38206.37,
-   "10": 38279.12,
-   "20": 38618.54,
-   "60": 42174.91
+   "5": 38519.2,
+   "10": 38475.99,
+   "20": 38497.7,
+   "60": 42014.23
   },
   "facts": [
    {
     "name": "外資現貨",
-    "value": "-164.4 億元",
-    "date": "12/30 證交所，賣超",
+    "value": "-214.7 億元",
+    "date": "12/31 證交所，賣超",
     "source": "證交所 BFI82U"
    },
    {
     "name": "外資台指期淨部位",
-    "value": "-104,552 口",
-    "date": "2026-12-30",
+    "value": "-102,910 口",
+    "date": "2026-12-31",
     "source": "FinMind（期交所）"
    }
   ],
@@ -296,89 +307,563 @@
  },
  "stocks": [
   {
-   "symbol": "6488",
-   "name": "環球晶",
+   "symbol": "3029",
+   "name": "零壹",
    "group": "今日 5 檔",
-   "pick_reason": "振幅 8.5%、量是 5 日均量 3.4 倍、和費城半導體連動（相關 0.73），昨晚 -1.5% → 推估開盤 -1.0%、近 5 日外資賣超 4,213 張、投信買超 5,903 張（占成交量 +5.0%）、站上 5 日線、5 日線在月線上",
+   "pick_reason": "振幅 7.5%、量是 5 日均量 2.8 倍、近 4 日外資賣超 633 張、投信賣超 108 張（占成交量 -1.4%）、站上 5 日線、5 日線在月線上",
    "bt_intraday": {
     "ev": null,
     "flag": ""
    },
    "ok": true,
-   "data_date": "2026-12-30",
-   "close": 571,
-   "tick": 1,
+   "data_date": "2026-12-31",
+   "close": 194,
+   "tick": 0.5,
    "indicators": {
-    "ma5": 540.65,
-    "ma10": 536.59,
-    "ma20": 533.62,
-    "ma60": 672.45,
-    "rsi": 52.58,
-    "k": 70.02,
-    "d": 67.59,
-    "macd_hist": 12.68,
-    "bb_up": 596.84,
-    "bb_mid": 533.62,
-    "bb_dn": 470.4,
-    "bb_pctb": 0.8,
-    "atr": 46.23,
-    "vol20": 0.05
+    "ma5": 175.7,
+    "ma10": 170.8,
+    "ma20": 159.45,
+    "ma60": 133.42,
+    "rsi": 76.85,
+    "k": 81.18,
+    "d": 75.71,
+    "macd_hist": 2.45,
+    "bb_up": 187.04,
+    "bb_mid": 159.45,
+    "bb_dn": 131.86,
+    "bb_pctb": 1.13,
+    "atr": 13.04,
+    "vol20": 0.04
    },
-   "vol_ratio": 2.79,
+   "vol_ratio": 2.46,
    "score": 3,
    "direction": "偏多",
    "why": [
     "＋站上 20 日線",
     "＋5 日線在 10 日線上",
     "＋MACD 柱狀體為正",
-    "＋K 70 > D 68",
-    "－價跌量增"
+    "＋K 81 > D 76",
+    "－RSI 77 過熱",
+    "－收在布林上軌之外（乖離大）",
+    "＋價漲量增"
    ],
    "range": {
-    "low": 540,
-    "high": 602,
+    "low": 185.5,
+    "high": 202.5,
     "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
    },
    "plan": {
-    "entry_ref": 571,
-    "max_entry": 594,
-    "stop": 502,
-    "take": 710,
-    "rr": 1.83,
-    "stop_pct": -12.08,
-    "take_pct": 24.34,
+    "entry_ref": 194,
+    "max_entry": 200.5,
+    "stop": 179.0,
+    "take": 233.0,
+    "rr": 2.27,
+    "stop_pct": -7.73,
+    "take_pct": 20.1,
     "support": [
      {
-      "price": 556,
+      "price": 179.5,
       "touches": 1
      },
      {
-      "price": 502,
+      "price": 158.0,
+      "touches": 2
+     }
+    ],
+    "resistance": []
+   },
+   "backtest": {
+    "days": 180,
+    "from": "2026-04-10",
+    "to": "2026-12-31",
+    "base_up_rate": 43.9,
+    "long_signals": 56,
+    "long_hit": 35.7,
+    "short_signals": 32,
+    "short_hit": 43.8,
+    "trades": 16,
+    "long_edge_pts": -8.2,
+    "win_rate": 12.5,
+    "avg_net_pct": -3.18,
+    "total_net_pct": -50.9,
+    "profit_factor": 0.18,
+    "se_pct": 1.22,
+    "avg_low_pct": -5.62,
+    "se_k": 2,
+    "enough": false
+   },
+   "decision": "觀望",
+   "decision_why": [
+    "歷史回測只有 16 筆模擬交易（需要 20 筆），不足以判斷",
+    "國際環境偏空（提醒，不單獨否決）"
+   ],
+   "target_date": "2027-01-04"
+  },
+  {
+   "symbol": "2603",
+   "name": "長榮",
+   "group": "今日 5 檔",
+   "pick_reason": "振幅 2.8%、量是 5 日均量 3.7 倍、近 4 日外資買超 1,704 張、投信買超 4,469 張（占成交量 +24.1%）、站上 5 日線、5 日線在月線上",
+   "bt_intraday": {
+    "ev": null,
+    "flag": ""
+   },
+   "ok": true,
+   "data_date": "2026-12-31",
+   "close": 271,
+   "tick": 0.5,
+   "indicators": {
+    "ma5": 262.6,
+    "ma10": 259.45,
+    "ma20": 258.3,
+    "ma60": 255.79,
+    "rsi": 61.96,
+    "k": 86.31,
+    "d": 77.02,
+    "macd_hist": 1.61,
+    "bb_up": 272.94,
+    "bb_mid": 258.3,
+    "bb_dn": 243.66,
+    "bb_pctb": 0.93,
+    "atr": 8.11,
+    "vol20": 0.02
+   },
+   "vol_ratio": 2.51,
+   "score": 5,
+   "direction": "偏多",
+   "why": [
+    "＋站上 20 日線",
+    "＋5 日線在 10 日線上",
+    "＋MACD 柱狀體為正",
+    "＋K 86 > D 77",
+    "＋價漲量增"
+   ],
+   "range": {
+    "low": 265.0,
+    "high": 277.0,
+    "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
+   },
+   "plan": {
+    "entry_ref": 271,
+    "max_entry": 275.0,
+    "stop": 264.5,
+    "take": 295.5,
+    "rr": 2.59,
+    "stop_pct": -2.4,
+    "take_pct": 9.04,
+    "support": [
+     {
+      "price": 265.0,
+      "touches": 2
+     },
+     {
+      "price": 258.5,
       "touches": 1
+     }
+    ],
+    "resistance": []
+   },
+   "backtest": {
+    "days": 180,
+    "from": "2026-04-10",
+    "to": "2026-12-31",
+    "base_up_rate": 48.9,
+    "long_signals": 59,
+    "long_hit": 49.2,
+    "short_signals": 35,
+    "short_hit": 45.7,
+    "trades": 12,
+    "long_edge_pts": 0.3,
+    "win_rate": 58.3,
+    "avg_net_pct": 0.98,
+    "total_net_pct": 11.8,
+    "profit_factor": 1.66,
+    "se_pct": 1.26,
+    "avg_low_pct": -1.53,
+    "se_k": 2,
+    "enough": false
+   },
+   "decision": "觀望",
+   "decision_why": [
+    "歷史回測只有 12 筆模擬交易（需要 20 筆），不足以判斷",
+    "國際環境偏空（提醒，不單獨否決）"
+   ],
+   "target_date": "2027-01-04"
+  },
+  {
+   "symbol": "2454",
+   "name": "聯發科",
+   "group": "今日 5 檔",
+   "pick_reason": "振幅 4.8%、量是 5 日均量 0.7 倍、近 4 日外資買超 1,706 張、投信賣超 229 張（占成交量 +6.4%）、站上 5 日線",
+   "bt_intraday": {
+    "ev": null,
+    "flag": ""
+   },
+   "ok": true,
+   "data_date": "2026-12-31",
+   "close": 3740,
+   "tick": 5,
+   "indicators": {
+    "ma5": 3625.0,
+    "ma10": 3643.5,
+    "ma20": 3649.0,
+    "ma60": 3908.42,
+    "rsi": 51.19,
+    "k": 62.35,
+    "d": 58.17,
+    "macd_hist": 25.37,
+    "bb_up": 3965.24,
+    "bb_mid": 3649.0,
+    "bb_dn": 3332.76,
+    "bb_pctb": 0.64,
+    "atr": 206.07,
+    "vol20": 0.04
+   },
+   "vol_ratio": 0.47,
+   "score": 2,
+   "direction": "中性",
+   "why": [
+    "＋站上 20 日線",
+    "－5 日線在 10 日線下",
+    "＋MACD 柱狀體為正",
+    "＋K 62 > D 58"
+   ],
+   "range": {
+    "low": 3600,
+    "high": 3880,
+    "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
+   },
+   "plan": {
+    "entry_ref": 3740,
+    "max_entry": 3845,
+    "stop": 3430,
+    "take": 4360,
+    "rr": 1.74,
+    "stop_pct": -8.29,
+    "take_pct": 16.58,
+    "support": [
+     {
+      "price": 3655,
+      "touches": 1
+     },
+     {
+      "price": 3590,
+      "touches": 2
      }
     ],
     "resistance": [
      {
-      "price": 576,
+      "price": 3810,
       "touches": 1
      },
      {
-      "price": 635,
+      "price": 3900,
       "touches": 1
      }
     ]
    },
    "backtest": {
-    "days": 179,
+    "days": 180,
     "from": "2026-04-10",
-    "to": "2026-12-30",
-    "base_up_rate": 49.7,
-    "long_signals": 56,
-    "long_hit": 55.4,
+    "to": "2026-12-31",
+    "base_up_rate": 49.4,
+    "long_signals": 50,
+    "long_hit": 52.0,
+    "short_signals": 43,
+    "short_hit": 53.5,
+    "trades": 12,
+    "long_edge_pts": 2.6,
+    "win_rate": 41.7,
+    "avg_net_pct": 2.67,
+    "total_net_pct": 32.0,
+    "profit_factor": 1.98,
+    "se_pct": 2.77,
+    "avg_low_pct": -2.88,
+    "se_k": 2,
+    "enough": false
+   },
+   "decision": "觀望",
+   "decision_why": [
+    "訊號中性（分數 +2，需要 ≥ +3）",
+    "歷史回測只有 12 筆模擬交易（需要 20 筆），不足以判斷",
+    "國際環境偏空（提醒，不單獨否決）"
+   ],
+   "target_date": "2027-01-04"
+  },
+  {
+   "symbol": "2330",
+   "name": "台積電",
+   "group": "今日 5 檔",
+   "pick_reason": "振幅 2.9%、量是 5 日均量 0.9 倍、近 4 日外資買超 1,682 張、投信買超 2,019 張（占成交量 +4.9%）、站上 5 日線、5 日線在月線上",
+   "bt_intraday": {
+    "ev": null,
+    "flag": ""
+   },
+   "ok": true,
+   "data_date": "2026-12-31",
+   "close": 2150,
+   "tick": 5,
+   "indicators": {
+    "ma5": 2141.0,
+    "ma10": 2132.5,
+    "ma20": 2122.19,
+    "ma60": 2253.03,
+    "rsi": 49.98,
+    "k": 69.55,
+    "d": 66.36,
+    "macd_hist": 13.79,
+    "bb_up": 2269.72,
+    "bb_mid": 2122.19,
+    "bb_dn": 1974.66,
+    "bb_pctb": 0.59,
+    "atr": 66.07,
+    "vol20": 0.02
+   },
+   "vol_ratio": 0.61,
+   "score": 4,
+   "direction": "偏多",
+   "why": [
+    "＋站上 20 日線",
+    "＋5 日線在 10 日線上",
+    "＋MACD 柱狀體為正",
+    "＋K 70 > D 66"
+   ],
+   "range": {
+    "low": 2095,
+    "high": 2205,
+    "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
+   },
+   "plan": {
+    "entry_ref": 2150,
+    "max_entry": 2185,
+    "stop": 2055,
+    "take": 2350,
+    "rr": 1.64,
+    "stop_pct": -4.42,
+    "take_pct": 9.3,
+    "support": [
+     {
+      "price": 2060,
+      "touches": 1
+     },
+     {
+      "price": 2015,
+      "touches": 1
+     }
+    ],
+    "resistance": [
+     {
+      "price": 2165,
+      "touches": 1
+     },
+     {
+      "price": 2210,
+      "touches": 2
+     }
+    ]
+   },
+   "backtest": {
+    "days": 180,
+    "from": "2026-04-10",
+    "to": "2026-12-31",
+    "base_up_rate": 48.3,
+    "long_signals": 57,
+    "long_hit": 47.4,
+    "short_signals": 38,
+    "short_hit": 47.4,
+    "trades": 9,
+    "long_edge_pts": -1.0,
+    "win_rate": 22.2,
+    "avg_net_pct": -3.46,
+    "total_net_pct": -31.1,
+    "profit_factor": 0.05,
+    "se_pct": 0.98,
+    "avg_low_pct": -5.41,
+    "se_k": 2,
+    "enough": false
+   },
+   "decision": "觀望",
+   "decision_why": [
+    "歷史回測只有 9 筆模擬交易（需要 20 筆），不足以判斷",
+    "國際環境偏空（提醒，不單獨否決）"
+   ],
+   "target_date": "2027-01-04"
+  },
+  {
+   "symbol": "2379",
+   "name": "瑞昱",
+   "group": "今日 5 檔",
+   "pick_reason": "振幅 6.3%、量是 5 日均量 1.2 倍、近 4 日外資買超 3,273 張、投信賣超 2,247 張（占成交量 +2.6%）、站上 5 日線、5 日線在月線上",
+   "bt_intraday": {
+    "ev": -0.69,
+    "flag": "⚠ 回測期望值為負"
+   },
+   "ok": true,
+   "data_date": "2026-12-31",
+   "close": 959,
+   "tick": 1,
+   "indicators": {
+    "ma5": 901.2,
+    "ma10": 836.8,
+    "ma20": 759.6,
+    "ma60": 751.32,
+    "rsi": 74.7,
+    "k": 92.78,
+    "d": 86.88,
+    "macd_hist": 27.42,
+    "bb_up": 961.98,
+    "bb_mid": 759.6,
+    "bb_dn": 557.22,
+    "bb_pctb": 0.99,
+    "atr": 56.5,
+    "vol20": 0.05
+   },
+   "vol_ratio": 1.62,
+   "score": 5,
+   "direction": "偏多",
+   "why": [
+    "＋站上 20 日線",
+    "＋5 日線在 10 日線上",
+    "＋MACD 柱狀體為正",
+    "＋K 93 > D 87",
+    "＋價漲量增"
+   ],
+   "range": {
+    "low": 913,
+    "high": 1005,
+    "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
+   },
+   "plan": {
+    "entry_ref": 959,
+    "max_entry": 987,
+    "stop": 874,
+    "take": 1128,
+    "rr": 1.75,
+    "stop_pct": -8.86,
+    "take_pct": 17.62,
+    "support": [
+     {
+      "price": 845,
+      "touches": 1
+     },
+     {
+      "price": 800,
+      "touches": 2
+     }
+    ],
+    "resistance": []
+   },
+   "backtest": {
+    "days": 180,
+    "from": "2026-04-10",
+    "to": "2026-12-31",
+    "base_up_rate": 53.9,
+    "long_signals": 55,
+    "long_hit": 52.7,
+    "short_signals": 35,
+    "short_hit": 31.4,
+    "trades": 11,
+    "long_edge_pts": -1.2,
+    "win_rate": 54.5,
+    "avg_net_pct": 2.07,
+    "total_net_pct": 22.8,
+    "profit_factor": 1.83,
+    "se_pct": 2.66,
+    "avg_low_pct": -3.25,
+    "se_k": 2,
+    "enough": false
+   },
+   "decision": "觀望",
+   "decision_why": [
+    "歷史回測只有 11 筆模擬交易（需要 20 筆），不足以判斷",
+    "國際環境偏空（提醒，不單獨否決）"
+   ],
+   "target_date": "2027-01-04"
+  },
+  {
+   "symbol": "6488",
+   "name": "環球晶",
+   "group": "候選補位",
+   "pick_reason": "振幅 7.7%、量是 5 日均量 2.2 倍、近 4 日外資賣超 4,684 張、投信買超 5,885 張（占成交量 +3.2%）、站上 5 日線、5 日線在月線上",
+   "bt_intraday": {
+    "ev": -1.109,
+    "flag": "⚠ 回測期望值為負"
+   },
+   "ok": true,
+   "data_date": "2026-12-31",
+   "close": 604,
+   "tick": 1,
+   "indicators": {
+    "ma5": 559.42,
+    "ma10": 546.37,
+    "ma20": 535.89,
+    "ma60": 662.9,
+    "rsi": 56.72,
+    "k": 73.39,
+    "d": 69.53,
+    "macd_hist": 15.0,
+    "bb_up": 605.47,
+    "bb_mid": 535.89,
+    "bb_dn": 466.3,
+    "bb_pctb": 0.99,
+    "atr": 48.33,
+    "vol20": 0.05
+   },
+   "vol_ratio": 2.47,
+   "score": 5,
+   "direction": "偏多",
+   "why": [
+    "＋站上 20 日線",
+    "＋5 日線在 10 日線上",
+    "＋MACD 柱狀體為正",
+    "＋K 73 > D 70",
+    "＋價漲量增"
+   ],
+   "range": {
+    "low": 572,
+    "high": 636,
+    "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
+   },
+   "plan": {
+    "entry_ref": 604,
+    "max_entry": 628,
+    "stop": 575,
+    "take": 749,
+    "rr": 4.16,
+    "stop_pct": -4.8,
+    "take_pct": 24.01,
+    "support": [
+     {
+      "price": 576,
+      "touches": 1
+     },
+     {
+      "price": 556,
+      "touches": 1
+     }
+    ],
+    "resistance": [
+     {
+      "price": 635,
+      "touches": 1
+     },
+     {
+      "price": 656,
+      "touches": 1
+     }
+    ]
+   },
+   "backtest": {
+    "days": 180,
+    "from": "2026-04-10",
+    "to": "2026-12-31",
+    "base_up_rate": 50.0,
+    "long_signals": 57,
+    "long_hit": 56.1,
     "short_signals": 41,
     "short_hit": 53.7,
     "trades": 14,
-    "long_edge_pts": 5.6,
+    "long_edge_pts": 6.1,
     "win_rate": 35.7,
     "avg_net_pct": -3.88,
     "total_net_pct": -54.3,
@@ -393,652 +878,261 @@
     "歷史回測只有 14 筆模擬交易（需要 20 筆），不足以判斷",
     "國際環境偏空（提醒，不單獨否決）"
    ],
-   "target_date": "2026-12-31"
+   "target_date": "2027-01-04"
   },
   {
-   "symbol": "6416",
-   "name": "瑞祺電通",
-   "group": "今日 5 檔",
-   "pick_reason": "振幅 8.3%、量是 5 日均量 1.7 倍、和那斯達克連動（相關 0.50），昨晚 -0.8% → 推估開盤 -0.6%、近 5 日外資買超 2,379 張、投信買超 3,497 張（占成交量 +7.9%）、站上 5 日線、5 日線在月線上",
+   "symbol": "8299",
+   "name": "群聯",
+   "group": "候選補位",
+   "pick_reason": "振幅 6.5%、量是 5 日均量 2.3 倍、近 4 日外資賣超 70 張、投信買超 3,616 張（占成交量 +25.9%）、站上 5 日線、5 日線在月線上",
    "bt_intraday": {
-    "ev": null,
-    "flag": ""
+    "ev": -0.983,
+    "flag": "⚠ 回測期望值為負"
    },
    "ok": true,
-   "data_date": "2026-12-30",
-   "close": 220.5,
-   "tick": 0.5,
-   "indicators": {
-    "ma5": 194.0,
-    "ma10": 177.05,
-    "ma20": 152.18,
-    "ma60": 126.36,
-    "rsi": 84.64,
-    "k": 92.02,
-    "d": 89.03,
-    "macd_hist": 7.2,
-    "bb_up": 212.34,
-    "bb_mid": 152.18,
-    "bb_dn": 92.01,
-    "bb_pctb": 1.07,
-    "atr": 16.75,
-    "vol20": 0.06
-   },
-   "vol_ratio": 2.53,
-   "score": 3,
-   "direction": "偏多",
-   "why": [
-    "＋站上 20 日線",
-    "＋5 日線在 10 日線上",
-    "＋MACD 柱狀體為正",
-    "＋K 92 > D 89",
-    "－RSI 85 過熱",
-    "－收在布林上軌之外（乖離大）",
-    "＋價漲量增"
-   ],
-   "range": {
-    "low": 207.0,
-    "high": 234.0,
-    "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
-   },
-   "plan": {
-    "entry_ref": 220.5,
-    "max_entry": 229.0,
-    "stop": 195.5,
-    "take": 271.0,
-    "rr": 1.82,
-    "stop_pct": -11.34,
-    "take_pct": 22.9,
-    "support": [
-     {
-      "price": 141.0,
-      "touches": 1
-     },
-     {
-      "price": 129.0,
-      "touches": 1
-     }
-    ],
-    "resistance": []
-   },
-   "backtest": {
-    "days": 179,
-    "from": "2026-04-10",
-    "to": "2026-12-30",
-    "base_up_rate": 52.5,
-    "long_signals": 64,
-    "long_hit": 56.2,
-    "short_signals": 28,
-    "short_hit": 39.3,
-    "trades": 15,
-    "long_edge_pts": 3.7,
-    "win_rate": 46.7,
-    "avg_net_pct": 1.38,
-    "total_net_pct": 20.7,
-    "profit_factor": 1.49,
-    "se_pct": 2.43,
-    "avg_low_pct": -3.49,
-    "se_k": 2,
-    "enough": false
-   },
-   "decision": "觀望",
-   "decision_why": [
-    "歷史回測只有 15 筆模擬交易（需要 20 筆），不足以判斷",
-    "國際環境偏空（提醒，不單獨否決）"
-   ],
-   "target_date": "2026-12-31"
-  },
-  {
-   "symbol": "4979",
-   "name": "華星光",
-   "group": "今日 5 檔",
-   "pick_reason": "振幅 8.5%、量是 5 日均量 1.7 倍、和費城半導體連動（相關 0.77），昨晚 -1.5% → 推估開盤 -1.2%、近 5 日外資買超 1,712 張、投信買超 194 張（占成交量 +3.0%）、站上 5 日線",
-   "bt_intraday": {
-    "ev": null,
-    "flag": ""
-   },
-   "ok": true,
-   "data_date": "2026-12-30",
-   "close": 315,
-   "tick": 0.5,
-   "indicators": {
-    "ma5": 285.0,
-    "ma10": 280.6,
-    "ma20": 294.23,
-    "ma60": 376.06,
-    "rsi": 52.18,
-    "k": 65.47,
-    "d": 54.3,
-    "macd_hist": 6.78,
-    "bb_up": 353.87,
-    "bb_mid": 294.23,
-    "bb_dn": 234.58,
-    "bb_pctb": 0.67,
-    "atr": 28.14,
-    "vol20": 0.07
-   },
-   "vol_ratio": 1.79,
-   "score": 5,
-   "direction": "偏多",
-   "why": [
-    "＋站上 20 日線",
-    "＋5 日線在 10 日線上",
-    "＋MACD 柱狀體為正",
-    "＋K 65 > D 54",
-    "＋價漲量增"
-   ],
-   "range": {
-    "low": 292.5,
-    "high": 337.5,
-    "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
-   },
-   "plan": {
-    "entry_ref": 315,
-    "max_entry": 329.0,
-    "stop": 273.0,
-    "take": 399.5,
-    "rr": 1.84,
-    "stop_pct": -13.33,
-    "take_pct": 26.83,
-    "support": [
-     {
-      "price": 312.0,
-      "touches": 1
-     },
-     {
-      "price": 299.0,
-      "touches": 1
-     }
-    ],
-    "resistance": [
-     {
-      "price": 320.5,
-      "touches": 1
-     },
-     {
-      "price": 326.5,
-      "touches": 1
-     }
-    ]
-   },
-   "backtest": {
-    "days": 179,
-    "from": "2026-04-10",
-    "to": "2026-12-30",
-    "base_up_rate": 48.6,
-    "long_signals": 35,
-    "long_hit": 37.1,
-    "short_signals": 63,
-    "short_hit": 54.0,
-    "trades": 10,
-    "long_edge_pts": -11.5,
-    "win_rate": 30.0,
-    "avg_net_pct": -3.77,
-    "total_net_pct": -37.7,
-    "profit_factor": 0.52,
-    "se_pct": 4.32,
-    "avg_low_pct": -12.4,
-    "se_k": 2,
-    "enough": false
-   },
-   "decision": "觀望",
-   "decision_why": [
-    "歷史回測只有 10 筆模擬交易（需要 20 筆），不足以判斷",
-    "國際環境偏空（提醒，不單獨否決）"
-   ],
-   "target_date": "2026-12-31"
-  },
-  {
-   "symbol": "6245",
-   "name": "立端",
-   "group": "今日 5 檔",
-   "pick_reason": "振幅 9.8%、量是 5 日均量 1.2 倍、和那斯達克連動（相關 0.52），昨晚 -0.8% → 推估開盤 -0.7%、近 5 日外資賣超 4,892 張、投信賣超 92 張（占成交量 -3.5%）、站上 5 日線、5 日線在月線上",
-   "bt_intraday": {
-    "ev": null,
-    "flag": ""
-   },
-   "ok": true,
-   "data_date": "2026-12-30",
-   "close": 165.5,
-   "tick": 0.5,
-   "indicators": {
-    "ma5": 158.8,
-    "ma10": 149.5,
-    "ma20": 128.66,
-    "ma60": 100.14,
-    "rsi": 76.04,
-    "k": 81.06,
-    "d": 81.99,
-    "macd_hist": 3.41,
-    "bb_up": 179.33,
-    "bb_mid": 128.66,
-    "bb_dn": 77.98,
-    "bb_pctb": 0.86,
-    "atr": 14.11,
-    "vol20": 0.06
-   },
-   "vol_ratio": 2.27,
-   "score": 1,
-   "direction": "中性",
-   "why": [
-    "＋站上 20 日線",
-    "＋5 日線在 10 日線上",
-    "＋MACD 柱狀體為正",
-    "－K 81 < D 82",
-    "－RSI 76 過熱"
-   ],
-   "range": {
-    "low": 155.0,
-    "high": 176.0,
-    "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
-   },
-   "plan": {
-    "entry_ref": 165.5,
-    "max_entry": 172.5,
-    "stop": 144.5,
-    "take": 208.0,
-    "rr": 1.85,
-    "stop_pct": -12.69,
-    "take_pct": 25.68,
-    "support": [
-     {
-      "price": 123.5,
-      "touches": 1
-     },
-     {
-      "price": 104.5,
-      "touches": 1
-     }
-    ],
-    "resistance": [
-     {
-      "price": 171.5,
-      "touches": 1
-     }
-    ]
-   },
-   "backtest": {
-    "days": 179,
-    "from": "2026-04-10",
-    "to": "2026-12-30",
-    "base_up_rate": 54.7,
-    "long_signals": 51,
-    "long_hit": 54.9,
-    "short_signals": 39,
-    "short_hit": 35.9,
-    "trades": 15,
-    "long_edge_pts": 0.2,
-    "win_rate": 33.3,
-    "avg_net_pct": 0.38,
-    "total_net_pct": 5.7,
-    "profit_factor": 1.11,
-    "se_pct": 2.36,
-    "avg_low_pct": -4.34,
-    "se_k": 2,
-    "enough": false
-   },
-   "decision": "觀望",
-   "decision_why": [
-    "訊號中性（分數 +1，需要 ≥ +3）",
-    "歷史回測只有 15 筆模擬交易（需要 20 筆），不足以判斷",
-    "國際環境偏空（提醒，不單獨否決）"
-   ],
-   "target_date": "2026-12-31"
-  },
-  {
-   "symbol": "2308",
-   "name": "台達電",
-   "group": "今日 5 檔",
-   "pick_reason": "振幅 6.7%、量是 5 日均量 0.7 倍、和費城半導體連動（相關 0.72），昨晚 -1.5% → 推估開盤 -1.0%、近 5 日外資賣超 1,244 張、投信買超 202 張（占成交量 -2.1%）、站上 5 日線",
-   "bt_intraday": {
-    "ev": null,
-    "flag": ""
-   },
-   "ok": true,
-   "data_date": "2026-12-30",
-   "close": 1090,
+   "data_date": "2026-12-31",
+   "close": 1845,
    "tick": 5,
    "indicators": {
-    "ma5": 1052.0,
-    "ma10": 1048.6,
-    "ma20": 1055.0,
-    "ma60": 1285.08,
-    "rsi": 49.96,
-    "k": 73.04,
-    "d": 66.28,
-    "macd_hist": 19.71,
-    "bb_up": 1209.86,
-    "bb_mid": 1055.0,
-    "bb_dn": 900.14,
-    "bb_pctb": 0.61,
-    "atr": 71.14,
-    "vol20": 0.05
+    "ma5": 1739.0,
+    "ma10": 1645.0,
+    "ma20": 1612.0,
+    "ma60": 1665.29,
+    "rsi": 63.93,
+    "k": 82.62,
+    "d": 77.61,
+    "macd_hist": 37.78,
+    "bb_up": 1844.37,
+    "bb_mid": 1612.0,
+    "bb_dn": 1379.63,
+    "bb_pctb": 1.0,
+    "atr": 124.66,
+    "vol20": 0.04
    },
-   "vol_ratio": 0.51,
+   "vol_ratio": 2.35,
    "score": 4,
    "direction": "偏多",
    "why": [
     "＋站上 20 日線",
     "＋5 日線在 10 日線上",
     "＋MACD 柱狀體為正",
-    "＋K 73 > D 66"
-   ],
-   "range": {
-    "low": 1035,
-    "high": 1145,
-    "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
-   },
-   "plan": {
-    "entry_ref": 1090,
-    "max_entry": 1125,
-    "stop": 1015,
-    "take": 1305,
-    "rr": 2.47,
-    "stop_pct": -6.88,
-    "take_pct": 19.72,
-    "support": [
-     {
-      "price": 1020,
-      "touches": 1
-     },
-     {
-      "price": 990,
-      "touches": 1
-     }
-    ],
-    "resistance": [
-     {
-      "price": 1125,
-      "touches": 1
-     },
-     {
-      "price": 1305,
-      "touches": 1
-     }
-    ]
-   },
-   "backtest": {
-    "days": 179,
-    "from": "2026-04-10",
-    "to": "2026-12-30",
-    "base_up_rate": 45.8,
-    "long_signals": 43,
-    "long_hit": 44.2,
-    "short_signals": 58,
-    "short_hit": 48.3,
-    "trades": 10,
-    "long_edge_pts": -1.6,
-    "win_rate": 20.0,
-    "avg_net_pct": -2.93,
-    "total_net_pct": -29.3,
-    "profit_factor": 0.33,
-    "se_pct": 2.08,
-    "avg_low_pct": -7.08,
-    "se_k": 2,
-    "enough": false
-   },
-   "decision": "觀望",
-   "decision_why": [
-    "歷史回測只有 10 筆模擬交易（需要 20 筆），不足以判斷",
-    "國際環境偏空（提醒，不單獨否決）"
-   ],
-   "target_date": "2026-12-31"
-  },
-  {
-   "symbol": "3037",
-   "name": "欣興",
-   "group": "候選補位",
-   "pick_reason": "振幅 9.3%、量是 5 日均量 1.5 倍、和費城半導體連動（相關 0.74），昨晚 -1.5% → 推估開盤 -1.3%、近 5 日外資買超 6,816 張、投信賣超 671 張（占成交量 +4.4%）、站上 5 日線",
-   "bt_intraday": {
-    "ev": -1.022,
-    "flag": "⚠ 回測期望值為負"
-   },
-   "ok": true,
-   "data_date": "2026-12-30",
-   "close": 631,
-   "tick": 1,
-   "indicators": {
-    "ma5": 577.0,
-    "ma10": 600.8,
-    "ma20": 644.1,
-    "ma60": 829.1,
-    "rsi": 47.41,
-    "k": 44.73,
-    "d": 38.51,
-    "macd_hist": 6.42,
-    "bb_up": 798.06,
-    "bb_mid": 644.1,
-    "bb_dn": 490.14,
-    "bb_pctb": 0.46,
-    "atr": 57.21,
-    "vol20": 0.07
-   },
-   "vol_ratio": 1.34,
-   "score": 1,
-   "direction": "中性",
-   "why": [
-    "－跌破 20 日線",
-    "－5 日線在 10 日線下",
-    "＋MACD 柱狀體為正",
-    "＋K 45 > D 39",
+    "＋K 83 > D 78",
+    "－收在布林上軌之外（乖離大）",
     "＋價漲量增"
    ],
    "range": {
-    "low": 590,
-    "high": 672,
+    "low": 1765,
+    "high": 1925,
     "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
    },
    "plan": {
-    "entry_ref": 631,
-    "max_entry": 660,
-    "stop": 545,
-    "take": 803,
-    "rr": 1.84,
-    "stop_pct": -13.63,
-    "take_pct": 27.26,
+    "entry_ref": 1845,
+    "max_entry": 1905,
+    "stop": 1660,
+    "take": 2220,
+    "rr": 1.81,
+    "stop_pct": -10.03,
+    "take_pct": 20.33,
     "support": [
      {
-      "price": 508,
-      "touches": 1
+      "price": 1830,
+      "touches": 3
      },
      {
-      "price": 484,
-      "touches": 1
+      "price": 1705,
+      "touches": 2
      }
     ],
     "resistance": [
      {
-      "price": 653,
-      "touches": 1
+      "price": 1900,
+      "touches": 2
      },
      {
-      "price": 700,
-      "touches": 1
+      "price": 2000,
+      "touches": 2
      }
     ]
    },
    "backtest": {
-    "days": 179,
+    "days": 180,
     "from": "2026-04-10",
-    "to": "2026-12-30",
-    "base_up_rate": 52.0,
+    "to": "2026-12-31",
+    "base_up_rate": 50.6,
     "long_signals": 44,
-    "long_hit": 54.5,
-    "short_signals": 52,
-    "short_hit": 38.5,
+    "long_hit": 56.8,
+    "short_signals": 46,
+    "short_hit": 47.8,
     "trades": 12,
-    "long_edge_pts": 2.6,
-    "win_rate": 33.3,
-    "avg_net_pct": -2.66,
-    "total_net_pct": -31.9,
-    "profit_factor": 0.57,
-    "se_pct": 2.97,
-    "avg_low_pct": -8.61,
+    "long_edge_pts": 6.3,
+    "win_rate": 41.7,
+    "avg_net_pct": 0.79,
+    "total_net_pct": 9.4,
+    "profit_factor": 1.18,
+    "se_pct": 3.13,
+    "avg_low_pct": -5.47,
     "se_k": 2,
     "enough": false
    },
    "decision": "觀望",
    "decision_why": [
-    "訊號中性（分數 +1，需要 ≥ +3）",
     "歷史回測只有 12 筆模擬交易（需要 20 筆），不足以判斷",
     "國際環境偏空（提醒，不單獨否決）"
    ],
-   "target_date": "2026-12-31"
+   "target_date": "2027-01-04"
   },
   {
-   "symbol": "8046",
-   "name": "南電",
+   "symbol": "2345",
+   "name": "智邦",
    "group": "候選補位",
-   "pick_reason": "振幅 8.9%、量是 5 日均量 1.5 倍、和費城半導體連動（相關 0.69），昨晚 -1.5% → 推估開盤 -1.1%、近 5 日外資買超 5,681 張、投信賣超 4,246 張（占成交量 +2.4%）、站上 5 日線",
+   "pick_reason": "振幅 7.1%、量是 5 日均量 1.3 倍、近 4 日外資賣超 36 張、投信買超 1,045 張（占成交量 +5.6%）、站上 5 日線、5 日線在月線上",
    "bt_intraday": {
-    "ev": -1.033,
+    "ev": -1.044,
     "flag": "⚠ 回測期望值為負"
    },
    "ok": true,
-   "data_date": "2026-12-30",
-   "close": 491,
-   "tick": 0.5,
+   "data_date": "2026-12-31",
+   "close": 1875,
+   "tick": 5,
    "indicators": {
-    "ma5": 469.5,
-    "ma10": 490.75,
-    "ma20": 566.55,
-    "ma60": 916.98,
-    "rsi": 36.39,
-    "k": 40.93,
-    "d": 31.07,
-    "macd_hist": 10.02,
-    "bb_up": 774.0,
-    "bb_mid": 566.55,
-    "bb_dn": 359.1,
-    "bb_pctb": 0.32,
-    "atr": 47.57,
-    "vol20": 0.06
+    "ma5": 1703.0,
+    "ma10": 1718.0,
+    "ma20": 1662.5,
+    "ma60": 1666.67,
+    "rsi": 59.41,
+    "k": 63.84,
+    "d": 53.12,
+    "macd_hist": 13.03,
+    "bb_up": 1898.18,
+    "bb_mid": 1662.5,
+    "bb_dn": 1426.82,
+    "bb_pctb": 0.95,
+    "atr": 141.07,
+    "vol20": 0.07
    },
-   "vol_ratio": 1.41,
-   "score": -1,
+   "vol_ratio": 1.01,
+   "score": 2,
    "direction": "中性",
    "why": [
-    "－跌破 20 日線",
+    "＋站上 20 日線",
     "－5 日線在 10 日線下",
     "＋MACD 柱狀體為正",
-    "＋K 41 > D 31",
-    "－價跌量增"
+    "＋K 64 > D 53"
    ],
    "range": {
-    "low": 460.0,
-    "high": 522.0,
+    "low": 1745,
+    "high": 2005,
     "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
    },
    "plan": {
-    "entry_ref": 491,
-    "max_entry": 515.0,
-    "stop": 435.0,
-    "take": 549.5,
-    "rr": 0.91,
-    "stop_pct": -11.41,
-    "take_pct": 11.91,
+    "entry_ref": 1875,
+    "max_entry": 1945,
+    "stop": 1665,
+    "take": 2300,
+    "rr": 1.83,
+    "stop_pct": -11.2,
+    "take_pct": 22.67,
     "support": [
      {
-      "price": 435.5,
+      "price": 1825,
       "touches": 1
      },
      {
-      "price": 423.5,
-      "touches": 1
+      "price": 1775,
+      "touches": 4
      }
     ],
     "resistance": [
      {
-      "price": 550.0,
-      "touches": 1
+      "price": 1900,
+      "touches": 2
      },
      {
-      "price": 569.0,
-      "touches": 1
+      "price": 1960,
+      "touches": 4
      }
     ]
    },
    "backtest": {
-    "days": 179,
+    "days": 180,
     "from": "2026-04-10",
-    "to": "2026-12-30",
-    "base_up_rate": 46.9,
-    "long_signals": 41,
-    "long_hit": 53.7,
-    "short_signals": 50,
-    "short_hit": 50.0,
-    "trades": 13,
-    "long_edge_pts": 6.7,
-    "win_rate": 53.8,
-    "avg_net_pct": -1.6,
-    "total_net_pct": -20.9,
-    "profit_factor": 0.75,
-    "se_pct": 3.67,
-    "avg_low_pct": -8.95,
+    "to": "2026-12-31",
+    "base_up_rate": 45.6,
+    "long_signals": 44,
+    "long_hit": 40.9,
+    "short_signals": 49,
+    "short_hit": 44.9,
+    "trades": 12,
+    "long_edge_pts": -4.6,
+    "win_rate": 41.7,
+    "avg_net_pct": -0.67,
+    "total_net_pct": -8.0,
+    "profit_factor": 0.84,
+    "se_pct": 2.62,
+    "avg_low_pct": -5.91,
     "se_k": 2,
     "enough": false
    },
    "decision": "觀望",
    "decision_why": [
-    "訊號中性（分數 -1，需要 ≥ +3）",
-    "風險報酬比 0.91 低於 1.5",
-    "歷史回測只有 13 筆模擬交易（需要 20 筆），不足以判斷",
+    "訊號中性（分數 +2，需要 ≥ +3）",
+    "歷史回測只有 12 筆模擬交易（需要 20 筆），不足以判斷",
     "國際環境偏空（提醒，不單獨否決）"
    ],
-   "target_date": "2026-12-31"
+   "target_date": "2027-01-04"
   },
   {
    "symbol": "2464",
    "name": "盟立",
    "group": "候選補位",
-   "pick_reason": "振幅 8.8%、量是 5 日均量 1.1 倍、和費城半導體連動（相關 0.77），昨晚 -1.5% → 推估開盤 -0.9%、近 5 日外資賣超 3,882 張、投信買超 3,391 張（占成交量 -0.2%）、站上 5 日線、5 日線在月線上",
+   "pick_reason": "振幅 8.5%、量是 5 日均量 1.2 倍、近 4 日外資賣超 6,977 張、投信買超 3,369 張（占成交量 -1.8%）、站上 5 日線、5 日線在月線上",
    "bt_intraday": {
-    "ev": -0.856,
+    "ev": -0.885,
     "flag": "⚠ 回測期望值為負"
    },
    "ok": true,
-   "data_date": "2026-12-30",
-   "close": 203.5,
+   "data_date": "2026-12-31",
+   "close": 207.5,
    "tick": 0.5,
    "indicators": {
-    "ma5": 192.4,
-    "ma10": 189.2,
-    "ma20": 179.55,
-    "ma60": 167.17,
-    "rsi": 62.27,
-    "k": 78.17,
-    "d": 72.22,
-    "macd_hist": 2.66,
-    "bb_up": 208.04,
-    "bb_mid": 179.55,
-    "bb_dn": 151.06,
-    "bb_pctb": 0.92,
-    "atr": 17.54,
+    "ma5": 198.7,
+    "ma10": 193.5,
+    "ma20": 181.4,
+    "ma60": 167.37,
+    "rsi": 63.58,
+    "k": 75.19,
+    "d": 73.21,
+    "macd_hist": 2.83,
+    "bb_up": 212.02,
+    "bb_mid": 181.4,
+    "bb_dn": 150.78,
+    "bb_pctb": 0.93,
+    "atr": 18.11,
     "vol20": 0.06
    },
-   "vol_ratio": 1.6,
+   "vol_ratio": 1.71,
    "score": 5,
    "direction": "偏多",
    "why": [
     "＋站上 20 日線",
     "＋5 日線在 10 日線上",
     "＋MACD 柱狀體為正",
-    "＋K 78 > D 72",
+    "＋K 75 > D 73",
     "＋價漲量增"
    ],
    "range": {
-    "low": 192.0,
-    "high": 215.0,
+    "low": 195.5,
+    "high": 219.5,
     "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
    },
    "plan": {
-    "entry_ref": 203.5,
-    "max_entry": 212.5,
-    "stop": 177.0,
-    "take": 256.0,
-    "rr": 1.81,
-    "stop_pct": -13.02,
-    "take_pct": 25.8,
+    "entry_ref": 207.5,
+    "max_entry": 216.5,
+    "stop": 180.5,
+    "take": 262.0,
+    "rr": 1.85,
+    "stop_pct": -13.01,
+    "take_pct": 26.27,
     "support": [
      {
       "price": 201.0,
@@ -1061,546 +1155,398 @@
     ]
    },
    "backtest": {
-    "days": 179,
+    "days": 180,
     "from": "2026-04-10",
-    "to": "2026-12-30",
-    "base_up_rate": 49.2,
-    "long_signals": 52,
-    "long_hit": 46.2,
+    "to": "2026-12-31",
+    "base_up_rate": 49.4,
+    "long_signals": 53,
+    "long_hit": 47.2,
     "short_signals": 41,
     "short_hit": 46.3,
-    "trades": 14,
-    "long_edge_pts": -3.0,
-    "win_rate": 50.0,
-    "avg_net_pct": 0.28,
-    "total_net_pct": 3.9,
-    "profit_factor": 1.07,
-    "se_pct": 2.7,
-    "avg_low_pct": -5.13,
+    "trades": 15,
+    "long_edge_pts": -2.3,
+    "win_rate": 53.3,
+    "avg_net_pct": 1.09,
+    "total_net_pct": 16.4,
+    "profit_factor": 1.29,
+    "se_pct": 2.65,
+    "avg_low_pct": -4.2,
     "se_k": 2,
     "enough": false
    },
    "decision": "觀望",
    "decision_why": [
-    "歷史回測只有 14 筆模擬交易（需要 20 筆），不足以判斷",
+    "歷史回測只有 15 筆模擬交易（需要 20 筆），不足以判斷",
     "國際環境偏空（提醒，不單獨否決）"
    ],
-   "target_date": "2026-12-31"
+   "target_date": "2027-01-04"
   },
   {
-   "symbol": "8299",
-   "name": "群聯",
+   "symbol": "3037",
+   "name": "欣興",
    "group": "候選補位",
-   "pick_reason": "振幅 6.9%、量是 5 日均量 1.1 倍、和費城半導體連動（相關 0.75），昨晚 -1.5% → 推估開盤 -0.9%、近 5 日外資買超 178 張、投信買超 3,623 張（占成交量 +21.9%）、站上 5 日線、5 日線在月線上",
+   "pick_reason": "振幅 8.7%、量是 5 日均量 1.1 倍、近 4 日外資買超 909 張、投信買超 2,746 張（占成交量 +3.1%）、站上 5 日線",
    "bt_intraday": {
-    "ev": -1.043,
+    "ev": -0.959,
     "flag": "⚠ 回測期望值為負"
    },
    "ok": true,
-   "data_date": "2026-12-30",
-   "close": 1805,
-   "tick": 5,
+   "data_date": "2026-12-31",
+   "close": 627,
+   "tick": 1,
    "indicators": {
-    "ma5": 1682.0,
-    "ma10": 1616.5,
-    "ma20": 1604.67,
-    "ma60": 1668.04,
-    "rsi": 62.11,
-    "k": 85.57,
-    "d": 75.1,
-    "macd_hist": 32.49,
-    "bb_up": 1815.43,
-    "bb_mid": 1604.67,
-    "bb_dn": 1393.91,
-    "bb_pctb": 0.98,
-    "atr": 117.28,
-    "vol20": 0.04
+    "ma5": 596.0,
+    "ma10": 603.8,
+    "ma20": 637.5,
+    "ma60": 817.8,
+    "rsi": 47.02,
+    "k": 49.0,
+    "d": 42.01,
+    "macd_hist": 8.96,
+    "bb_up": 782.23,
+    "bb_mid": 637.5,
+    "bb_dn": 492.77,
+    "bb_pctb": 0.46,
+    "atr": 57.0,
+    "vol20": 0.07
    },
-   "vol_ratio": 1.24,
-   "score": 5,
-   "direction": "偏多",
+   "vol_ratio": 1.01,
+   "score": 0,
+   "direction": "中性",
    "why": [
-    "＋站上 20 日線",
-    "＋5 日線在 10 日線上",
+    "－跌破 20 日線",
+    "－5 日線在 10 日線下",
     "＋MACD 柱狀體為正",
-    "＋K 86 > D 75",
-    "＋價漲量增"
+    "＋K 49 > D 42"
    ],
    "range": {
-    "low": 1730,
-    "high": 1880,
+    "low": 586,
+    "high": 668,
     "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
    },
    "plan": {
-    "entry_ref": 1805,
-    "max_entry": 1865,
-    "stop": 1700,
-    "take": 2155,
-    "rr": 2.82,
-    "stop_pct": -5.82,
-    "take_pct": 19.39,
+    "entry_ref": 627,
+    "max_entry": 656,
+    "stop": 527,
+    "take": 798,
+    "rr": 1.58,
+    "stop_pct": -15.95,
+    "take_pct": 27.27,
     "support": [
      {
-      "price": 1705,
-      "touches": 2
+      "price": 528,
+      "touches": 1
      },
      {
-      "price": 1615,
+      "price": 508,
       "touches": 1
      }
     ],
     "resistance": [
      {
-      "price": 1830,
-      "touches": 3
+      "price": 653,
+      "touches": 1
      },
      {
-      "price": 1900,
-      "touches": 2
+      "price": 700,
+      "touches": 1
      }
     ]
    },
    "backtest": {
-    "days": 179,
+    "days": 180,
     "from": "2026-04-10",
-    "to": "2026-12-30",
-    "base_up_rate": 50.3,
-    "long_signals": 43,
-    "long_hit": 55.8,
-    "short_signals": 46,
-    "short_hit": 47.8,
+    "to": "2026-12-31",
+    "base_up_rate": 51.7,
+    "long_signals": 44,
+    "long_hit": 54.5,
+    "short_signals": 52,
+    "short_hit": 38.5,
     "trades": 12,
-    "long_edge_pts": 5.5,
-    "win_rate": 41.7,
-    "avg_net_pct": 0.79,
-    "total_net_pct": 9.4,
-    "profit_factor": 1.18,
-    "se_pct": 3.13,
-    "avg_low_pct": -5.47,
+    "long_edge_pts": 2.9,
+    "win_rate": 33.3,
+    "avg_net_pct": -2.66,
+    "total_net_pct": -31.9,
+    "profit_factor": 0.57,
+    "se_pct": 2.97,
+    "avg_low_pct": -8.61,
     "se_k": 2,
     "enough": false
    },
    "decision": "觀望",
    "decision_why": [
+    "訊號中性（分數 +0，需要 ≥ +3）",
     "歷史回測只有 12 筆模擬交易（需要 20 筆），不足以判斷",
     "國際環境偏空（提醒，不單獨否決）"
    ],
-   "target_date": "2026-12-31"
-  },
-  {
-   "symbol": "3443",
-   "name": "創意",
-   "group": "候選補位",
-   "pick_reason": "振幅 8.8%、量是 5 日均量 0.8 倍、和費城半導體連動（相關 0.73），昨晚 -1.5% → 推估開盤 -1.1%、近 5 日外資買超 449 張、投信買超 53 張（占成交量 +5.5%）、站上 5 日線",
-   "bt_intraday": {
-    "ev": -1.215,
-    "flag": "⚠ 回測期望值為負"
-   },
-   "ok": true,
-   "data_date": "2026-12-30",
-   "close": 6855,
-   "tick": 5,
-   "indicators": {
-    "ma5": 6396.0,
-    "ma10": 6574.0,
-    "ma20": 6474.5,
-    "ma60": 6928.0,
-    "rsi": 54.23,
-    "k": 60.14,
-    "d": 56.89,
-    "macd_hist": 50.52,
-    "bb_up": 7096.38,
-    "bb_mid": 6474.5,
-    "bb_dn": 5852.62,
-    "bb_pctb": 0.81,
-    "atr": 595.71,
-    "vol20": 0.05
-   },
-   "vol_ratio": 0.61,
-   "score": 2,
-   "direction": "中性",
-   "why": [
-    "＋站上 20 日線",
-    "－5 日線在 10 日線下",
-    "＋MACD 柱狀體為正",
-    "＋K 60 > D 57"
-   ],
-   "range": {
-    "low": 6480,
-    "high": 7230,
-    "note": "收盤價 ± 1 個 20 日波動（過去約 68% 的日子落在這個寬度內）"
-   },
-   "plan": {
-    "entry_ref": 6855,
-    "max_entry": 7155,
-    "stop": 6485,
-    "take": 8640,
-    "rr": 4.08,
-    "stop_pct": -5.4,
-    "take_pct": 26.04,
-    "support": [
-     {
-      "price": 6490,
-      "touches": 1
-     },
-     {
-      "price": 6090,
-      "touches": 1
-     }
-    ],
-    "resistance": [
-     {
-      "price": 7065,
-      "touches": 1
-     },
-     {
-      "price": 7220,
-      "touches": 4
-     }
-    ]
-   },
-   "backtest": {
-    "days": 179,
-    "from": "2026-04-10",
-    "to": "2026-12-30",
-    "base_up_rate": 51.4,
-    "long_signals": 47,
-    "long_hit": 53.2,
-    "short_signals": 44,
-    "short_hit": 43.2,
-    "trades": 11,
-    "long_edge_pts": 1.8,
-    "win_rate": 54.5,
-    "avg_net_pct": 3.73,
-    "total_net_pct": 41.1,
-    "profit_factor": 1.81,
-    "se_pct": 4.33,
-    "avg_low_pct": -4.92,
-    "se_k": 2,
-    "enough": false
-   },
-   "decision": "觀望",
-   "decision_why": [
-    "訊號中性（分數 +2，需要 ≥ +3）",
-    "歷史回測只有 11 筆模擬交易（需要 20 筆），不足以判斷",
-    "國際環境偏空（提醒，不單獨否決）"
-   ],
-   "target_date": "2026-12-31"
+   "target_date": "2027-01-04"
   }
  ],
  "H": {
   "ok": true,
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "rows": [
    {
-    "data_date": "2026-12-29",
-    "target_date": "2026-12-30",
-    "symbol": "2379",
-    "name": "瑞昱",
-    "made_at": "2026-12-30T08:39+08:00",
-    "close": 910,
+    "data_date": "2026-12-30",
+    "target_date": "2026-12-31",
+    "symbol": "2308",
+    "name": "台達電",
+    "made_at": "2026-12-31T08:41+08:00",
+    "close": 1090,
     "score": 4,
     "direction": "偏多",
-    "range_low": 867,
-    "range_high": 953,
+    "range_low": 1035,
+    "range_high": 1145,
     "decision": "觀望",
     "plan": {
-     "max_entry": 937,
-     "stop": 844,
-     "take": 1070,
-     "rr": 2.09
+     "max_entry": 1125,
+     "stop": 1015,
+     "take": 1305,
+     "rr": 2.47
     },
-    "actual_date": "2026-12-30",
-    "actual_close": 917,
-    "actual_pct": 0.77,
+    "actual_date": "2026-12-31",
+    "actual_close": 1115,
+    "actual_pct": 2.29,
     "hit": true,
     "in_range": true
    },
    {
-    "data_date": "2026-12-29",
-    "target_date": "2026-12-30",
-    "symbol": "2408",
-    "name": "南亞科",
-    "made_at": "2026-12-30T08:39+08:00",
-    "close": 287.5,
-    "score": 0,
-    "direction": "中性",
-    "range_low": 272.5,
-    "range_high": 302.5,
-    "decision": "觀望",
-    "plan": {
-     "max_entry": 299.5,
-     "stop": 259.5,
-     "take": 322.0,
-     "rr": 1.07
-    },
-    "actual_date": "2026-12-30",
-    "actual_close": 283.5,
-    "actual_pct": -1.39,
-    "hit": null,
-    "in_range": true
-   },
-   {
-    "data_date": "2026-12-29",
-    "target_date": "2026-12-30",
+    "data_date": "2026-12-30",
+    "target_date": "2026-12-31",
     "symbol": "2464",
     "name": "盟立",
-    "made_at": "2026-12-30T08:39+08:00",
-    "close": 201,
+    "made_at": "2026-12-31T08:41+08:00",
+    "close": 203.5,
     "score": 5,
     "direction": "偏多",
-    "range_low": 188.5,
-    "range_high": 213.5,
+    "range_low": 192.0,
+    "range_high": 215.0,
     "decision": "觀望",
     "plan": {
-     "max_entry": 210.0,
-     "stop": 174.5,
-     "take": 253.5,
+     "max_entry": 212.5,
+     "stop": 177.0,
+     "take": 256.0,
      "rr": 1.81
     },
-    "actual_date": "2026-12-30",
-    "actual_close": 203.5,
-    "actual_pct": 1.24,
+    "actual_date": "2026-12-31",
+    "actual_close": 207.5,
+    "actual_pct": 1.97,
     "hit": true,
     "in_range": true
    },
    {
-    "data_date": "2026-12-29",
-    "target_date": "2026-12-30",
+    "data_date": "2026-12-30",
+    "target_date": "2026-12-31",
+    "symbol": "3037",
+    "name": "欣興",
+    "made_at": "2026-12-31T08:41+08:00",
+    "close": 631,
+    "score": 1,
+    "direction": "中性",
+    "range_low": 590,
+    "range_high": 672,
+    "decision": "觀望",
+    "plan": {
+     "max_entry": 660,
+     "stop": 545,
+     "take": 803,
+     "rr": 1.84
+    },
+    "actual_date": "2026-12-31",
+    "actual_close": 627,
+    "actual_pct": -0.63,
+    "hit": null,
+    "in_range": true
+   },
+   {
+    "data_date": "2026-12-30",
+    "target_date": "2026-12-31",
     "symbol": "3189",
     "name": "景碩",
-    "made_at": "2026-12-30T08:39+08:00",
-    "close": 391.5,
+    "made_at": "2026-12-30T18:51+08:00",
+    "close": 395.5,
     "score": 0,
     "direction": "中性",
-    "range_low": 365.5,
-    "range_high": 417.5,
+    "range_low": 369.5,
+    "range_high": 421.5,
     "decision": "觀望",
     "plan": {
-     "max_entry": 412.0,
+     "max_entry": 415.0,
      "stop": 350.0,
      "take": 513.5,
-     "rr": 2.67
+     "rr": 2.36
     },
-    "actual_date": "2026-12-30",
-    "actual_close": 395.5,
-    "actual_pct": 1.02,
+    "actual_date": "2026-12-31",
+    "actual_close": 393.5,
+    "actual_pct": -0.51,
     "hit": null,
     "in_range": true
    },
    {
-    "data_date": "2026-12-29",
-    "target_date": "2026-12-30",
-    "symbol": "3529",
-    "name": "力旺",
-    "made_at": "2026-12-30T08:39+08:00",
-    "close": 3985,
+    "data_date": "2026-12-30",
+    "target_date": "2026-12-31",
+    "symbol": "3443",
+    "name": "創意",
+    "made_at": "2026-12-31T08:41+08:00",
+    "close": 6855,
     "score": 2,
     "direction": "中性",
-    "range_low": 3700,
-    "range_high": 4270,
+    "range_low": 6480,
+    "range_high": 7230,
     "decision": "觀望",
     "plan": {
-     "max_entry": 4150,
-     "stop": 3630,
-     "take": 4975,
-     "rr": 2.48
+     "max_entry": 7155,
+     "stop": 6485,
+     "take": 8640,
+     "rr": 4.08
     },
-    "actual_date": "2026-12-30",
-    "actual_close": 3980,
-    "actual_pct": -0.13,
+    "actual_date": "2026-12-31",
+    "actual_close": 6810,
+    "actual_pct": -0.66,
     "hit": null,
     "in_range": true
    },
    {
-    "data_date": "2026-12-29",
-    "target_date": "2026-12-30",
-    "symbol": "3653",
-    "name": "健策",
-    "made_at": "2026-12-30T08:39+08:00",
-    "close": 5515,
-    "score": 2,
-    "direction": "中性",
-    "range_low": 5150,
-    "range_high": 5880,
-    "decision": "觀望",
-    "plan": {
-     "max_entry": 5755,
-     "stop": 4795,
-     "take": 6955,
-     "rr": 1.83
-    },
-    "actual_date": "2026-12-30",
-    "actual_close": 5570,
-    "actual_pct": 1.0,
-    "hit": null,
-    "in_range": true
-   },
-   {
-    "data_date": "2026-12-29",
-    "target_date": "2026-12-30",
-    "symbol": "4958",
-    "name": "臻鼎-KY",
-    "made_at": "2026-12-30T08:39+08:00",
-    "close": 270.5,
-    "score": -1,
-    "direction": "中性",
-    "range_low": 255.5,
-    "range_high": 285.5,
-    "decision": "觀望",
-    "plan": {
-     "max_entry": 283.5,
-     "stop": 243.5,
-     "take": 348.5,
-     "rr": 2.61
-    },
-    "actual_date": "2026-12-30",
-    "actual_close": 269.5,
-    "actual_pct": -0.37,
-    "hit": null,
-    "in_range": true
-   },
-   {
-    "data_date": "2026-12-29",
-    "target_date": "2026-12-30",
+    "data_date": "2026-12-30",
+    "target_date": "2026-12-31",
     "symbol": "4979",
     "name": "華星光",
-    "made_at": "2026-12-30T15:47+08:00",
-    "close": 294.5,
-    "score": 2,
-    "direction": "中性",
-    "range_low": 273.0,
-    "range_high": 316.0,
+    "made_at": "2026-12-31T08:41+08:00",
+    "close": 315,
+    "score": 5,
+    "direction": "偏多",
+    "range_low": 292.5,
+    "range_high": 337.5,
     "decision": "觀望",
     "plan": {
-     "max_entry": 309.0,
-     "stop": 251.0,
-     "take": 381.5,
-     "rr": 1.85
+     "max_entry": 329.0,
+     "stop": 273.0,
+     "take": 399.5,
+     "rr": 1.84
     },
-    "actual_date": "2026-12-30",
-    "actual_close": 315,
-    "actual_pct": 6.96,
-    "hit": null,
-    "in_range": true
-   },
-   {
-    "data_date": "2026-12-29",
-    "target_date": "2026-12-30",
-    "symbol": "6213",
-    "name": "聯茂",
-    "made_at": "2026-12-30T08:39+08:00",
-    "close": 425,
-    "score": -3,
-    "direction": "偏空",
-    "range_low": 396.0,
-    "range_high": 454.0,
-    "decision": "觀望",
-    "plan": {
-     "max_entry": 449.5,
-     "stop": 386.0,
-     "take": 481.5,
-     "rr": 1.26
-    },
-    "actual_date": "2026-12-30",
-    "actual_close": 432,
-    "actual_pct": 1.65,
+    "actual_date": "2026-12-31",
+    "actual_close": 305,
+    "actual_pct": -3.17,
     "hit": false,
     "in_range": true
    },
    {
-    "data_date": "2026-12-29",
-    "target_date": "2026-12-30",
+    "data_date": "2026-12-30",
+    "target_date": "2026-12-31",
     "symbol": "6245",
     "name": "立端",
-    "made_at": "2026-12-30T15:47+08:00",
+    "made_at": "2026-12-31T08:41+08:00",
     "close": 165.5,
-    "score": 2,
+    "score": 1,
     "direction": "中性",
-    "range_low": 154.5,
-    "range_high": 176.5,
+    "range_low": 155.0,
+    "range_high": 176.0,
     "decision": "觀望",
     "plan": {
      "max_entry": 172.5,
-     "stop": 145.0,
-     "take": 207.0,
-     "rr": 1.84
+     "stop": 144.5,
+     "take": 208.0,
+     "rr": 1.85
     },
-    "actual_date": "2026-12-30",
-    "actual_close": 165.5,
-    "actual_pct": 0.0,
+    "actual_date": "2026-12-31",
+    "actual_close": 166,
+    "actual_pct": 0.3,
     "hit": null,
     "in_range": true
    },
    {
-    "data_date": "2026-12-29",
-    "target_date": "2026-12-30",
+    "data_date": "2026-12-30",
+    "target_date": "2026-12-31",
+    "symbol": "6416",
+    "name": "瑞祺電通",
+    "made_at": "2026-12-31T08:41+08:00",
+    "close": 220.5,
+    "score": 3,
+    "direction": "偏多",
+    "range_low": 207.0,
+    "range_high": 234.0,
+    "decision": "觀望",
+    "plan": {
+     "max_entry": 229.0,
+     "stop": 195.5,
+     "take": 271.0,
+     "rr": 1.82
+    },
+    "actual_date": "2026-12-31",
+    "actual_close": 227,
+    "actual_pct": 2.95,
+    "hit": true,
+    "in_range": true
+   },
+   {
+    "data_date": "2026-12-30",
+    "target_date": "2026-12-31",
     "symbol": "6488",
     "name": "環球晶",
-    "made_at": "2026-12-30T15:47+08:00",
-    "close": 578,
-    "score": 4,
+    "made_at": "2026-12-31T08:41+08:00",
+    "close": 571,
+    "score": 3,
     "direction": "偏多",
-    "range_low": 544,
-    "range_high": 612,
+    "range_low": 540,
+    "range_high": 602,
     "decision": "觀望",
     "plan": {
-     "max_entry": 600,
-     "stop": 511,
-     "take": 634,
-     "rr": 0.72
-    },
-    "actual_date": "2026-12-30",
-    "actual_close": 571,
-    "actual_pct": -1.21,
-    "hit": false,
-    "in_range": true
-   },
-   {
-    "data_date": "2026-12-29",
-    "target_date": "2026-12-30",
-    "symbol": "7765",
-    "name": "中華資安",
-    "made_at": "2026-12-30T08:39+08:00",
-    "close": 707,
-    "score": 1,
-    "direction": "中性",
-    "range_low": 654,
-    "range_high": 760,
-    "decision": "觀望",
-    "plan": {
-     "max_entry": 735,
-     "stop": 622,
-     "take": 878,
+     "max_entry": 594,
+     "stop": 502,
+     "take": 710,
      "rr": 1.83
     },
-    "actual_date": "2026-12-30",
-    "actual_close": 777,
-    "actual_pct": 9.9,
-    "hit": null,
+    "actual_date": "2026-12-31",
+    "actual_close": 604,
+    "actual_pct": 5.78,
+    "hit": true,
     "in_range": false
    },
    {
-    "data_date": "2026-12-29",
-    "target_date": "2026-12-30",
-    "symbol": "8299",
-    "name": "群聯",
-    "made_at": "2026-12-30T08:39+08:00",
-    "close": 1785,
-    "score": 5,
-    "direction": "偏多",
-    "range_low": 1705,
-    "range_high": 1865,
+    "data_date": "2026-12-30",
+    "target_date": "2026-12-31",
+    "symbol": "8046",
+    "name": "南電",
+    "made_at": "2026-12-31T08:41+08:00",
+    "close": 491,
+    "score": -1,
+    "direction": "中性",
+    "range_low": 460.0,
+    "range_high": 522.0,
     "decision": "觀望",
     "plan": {
-     "max_entry": 1845,
-     "stop": 1700,
-     "take": 2135,
-     "rr": 3.39
+     "max_entry": 515.0,
+     "stop": 435.0,
+     "take": 549.5,
+     "rr": 0.91
     },
-    "actual_date": "2026-12-30",
-    "actual_close": 1805,
-    "actual_pct": 1.12,
+    "actual_date": "2026-12-31",
+    "actual_close": 484.5,
+    "actual_pct": -1.32,
+    "hit": null,
+    "in_range": true
+   },
+   {
+    "data_date": "2026-12-30",
+    "target_date": "2026-12-31",
+    "symbol": "8299",
+    "name": "群聯",
+    "made_at": "2026-12-31T08:41+08:00",
+    "close": 1805,
+    "score": 5,
+    "direction": "偏多",
+    "range_low": 1730,
+    "range_high": 1880,
+    "decision": "觀望",
+    "plan": {
+     "max_entry": 1865,
+     "stop": 1700,
+     "take": 2155,
+     "rr": 2.82
+    },
+    "actual_date": "2026-12-31",
+    "actual_close": 1845,
+    "actual_pct": 2.22,
     "hit": true,
     "in_range": true
    }
@@ -1608,10 +1554,10 @@
  },
  "I": {
   "live": {
-   "predictions": 84,
-   "direction_n": 44,
-   "direction_hit": 54.5,
-   "range_cover": 82.1,
+   "predictions": 95,
+   "direction_n": 50,
+   "direction_hit": 58.0,
+   "range_cover": 83.2,
    "since": "2026-12-18",
    "trades": 0,
    "trade_win": null,
@@ -1620,12 +1566,12 @@
   },
   "history": {
    "stocks": 10,
-   "long_signals": 476,
-   "long_hit": 51.7,
-   "base_up_rate": 50.1,
-   "trades": 126,
-   "avg_net_pct": -0.74,
-   "long_edge_pts": 1.6,
+   "long_signals": 519,
+   "long_hit": 49.1,
+   "base_up_rate": 49.2,
+   "trades": 125,
+   "avg_net_pct": -0.67,
+   "long_edge_pts": -0.1,
    "verdict": "偏多訊號和「每天都買」差不多，看不出預測能力"
   },
   "others": [
