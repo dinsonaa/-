@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-31T08:25+08:00",
- "trade_date": "2026-12-30",
+ "generated_at": "2026-12-31T15:41+08:00",
+ "trade_date": "2026-12-31",
  "margin": {
   "date": "2026-12-30",
   "margin_lots": 8533190.0,
@@ -45,40 +45,40 @@
   ]
  },
  "futures_inst": {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "rows": [
    {
     "who": "外資",
-    "long_oi": 4192,
-    "short_oi": 108744,
-    "net_oi": -104552,
-    "net_deal": -2391
+    "long_oi": 5063,
+    "short_oi": 107973,
+    "net_oi": -102910,
+    "net_deal": 1547
    },
    {
     "who": "投信",
-    "long_oi": 104239,
-    "short_oi": 3568,
-    "net_oi": 100671,
-    "net_deal": -640
+    "long_oi": 103910,
+    "short_oi": 3593,
+    "net_oi": 100317,
+    "net_deal": -354
    },
    {
     "who": "自營商",
-    "long_oi": 1715,
-    "short_oi": 5131,
-    "net_oi": -3416,
-    "net_deal": 994
+    "long_oi": 1495,
+    "short_oi": 5069,
+    "net_oi": -3574,
+    "net_deal": -158
    }
   ]
  },
  "options": {
-  "date": "2026-12-30",
-  "pc_volume": 67.9,
-  "pc_oi": 60.4,
-  "call_oi": 149354,
-  "put_oi": 90155,
-  "foreign_call_net": 13396,
-  "foreign_put_net": 447,
-  "inst_date": "2026-12-30"
+  "date": "2026-12-31",
+  "pc_volume": 122.0,
+  "pc_oi": 54.1,
+  "call_oi": 88293,
+  "put_oi": 47788,
+  "foreign_call_net": 11709,
+  "foreign_put_net": 430,
+  "inst_date": "2026-12-31"
  },
  "tpex": {
   "date": "2026-12-30",
@@ -476,41 +476,34 @@
    "published": "2026-12-11"
   },
   {
-   "symbol": "6488",
-   "name": "環球晶",
+   "symbol": "3029",
+   "name": "零壹",
    "month": "2026-11",
-   "revenue_yi": 50.4,
-   "mom": 5.7,
-   "yoy": 6.9,
+   "revenue_yi": 39.8,
+   "mom": 1.6,
+   "yoy": 120.0,
+   "published": "2026-12-07"
+  },
+  {
+   "symbol": "2603",
+   "name": "長榮",
+   "month": "2026-11",
+   "revenue_yi": 507.3,
+   "mom": -5.4,
+   "yoy": 83.6,
    "published": "2026-12-09"
   },
   {
-   "symbol": "6416",
-   "name": "瑞祺電通",
+   "symbol": "2379",
+   "name": "瑞昱",
    "month": "2026-11",
-   "revenue_yi": 5.0,
-   "mom": -11.5,
-   "yoy": 61.8,
-   "published": "2026-12-08"
-  },
-  {
-   "symbol": "4979",
-   "name": "華星光",
-   "month": "2026-11",
-   "revenue_yi": 5.7,
-   "mom": 2.4,
-   "yoy": 37.9,
-   "published": "2026-12-10"
-  },
-  {
-   "symbol": "6245",
-   "name": "立端",
-   "month": "2026-11",
-   "revenue_yi": 8.6,
-   "mom": -3.7,
-   "yoy": 67.4,
-   "published": "2026-12-11"
+   "revenue_yi": 137.8,
+   "mom": 15.1,
+   "yoy": 55.1,
+   "published": "2026-12-07"
   }
  ],
- "errors": []
+ "errors": [
+  "tpex: RuntimeError: https://www.tpex.org.tw/www/zh-tw/indexInfo/inx 讀取失敗：HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=20)"
+ ]
 }
