@@ -36,6 +36,13 @@ DATA = fd.DATA
 OUT = DATA / "extra.json"
 NOW = fd.NOW
 ERRORS: list[str] = []
+TPEX_ERR: list[Exception] = []   # 櫃買指數或櫃買法人這次沒抓到的原因（排程守門員看要不要晚點重抓）
+
+
+def tpex_missing(e: Exception) -> dict:
+    """逾時或連線中斷（timeout，可以晚點再試）、被拒絕或限流（refused，不再試）、其他（other）。"""
+    reason = "refused" if "www.tpex.org.tw" in fd.BLOCKED else ("timeout" if fd.transient(e) else "other")
+    return {"reason": reason, "error": f"{type(e).__name__}: {e}"[:300], "at": NOW.isoformat(timespec="minutes")}
 FM = "https://api.finmindtrade.com/api/v4/data"
 
 
@@ -166,6 +173,7 @@ def tpex(day: dt.date) -> dict:
                    dealer_yi=yi(rows.get("自營商合計")), inst_date=day.isoformat())
     except Exception as e:  # noqa: BLE001
         fail("櫃買法人", e)
+        TPEX_ERR.append(e)
     return out
 
 
@@ -446,6 +454,8 @@ def main() -> int:
             out[key] = fn(*a)
         except Exception as e:  # noqa: BLE001
             fail(key, e)
+            if key == "tpex":
+                TPEX_ERR.append(e)
             if key in old:
                 out[key] = old[key]
 
@@ -454,6 +464,9 @@ def main() -> int:
     run("futures_inst", futures_inst, day)
     run("options", options, day)
     run("tpex", tpex, day)
+    if TPEX_ERR:
+        # 櫃買指數或櫃買法人缺：排程守門員看 reason，逾時就晚點只重抓補充資料（不重算今日 5 檔）
+        out["tpex_missing"] = tpex_missing(TPEX_ERR[-1])
     run("macro", macro)
     run("calendar", econ_calendar)
     run("news", material_news)

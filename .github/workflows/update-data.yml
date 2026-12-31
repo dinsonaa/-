@@ -13,7 +13,7 @@ on:
   workflow_dispatch:      # 可在 Actions 頁面按「Run workflow」手動更新（立刻抓一次）
     inputs:
       mode:
-        description: "now＝立刻抓一次；scheduled＝照時間表（排程接力用，等到 08:23／15:37，做過就略過）"
+        description: "now＝立刻抓一次；scheduled＝照時間表（排程接力用，等到 08:23／15:37，做過就略過）；extra＝只補抓補充資料（櫃買法人等，不叫醒下游）"
         required: false
         default: "now"
   push:
@@ -44,6 +44,7 @@ jobs:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
           RUN_NOW: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'scheduled' && '1' || '' }}
+          EXTRA_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'extra' && '1' || '' }}
         run: |
           git config user.name "tw-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

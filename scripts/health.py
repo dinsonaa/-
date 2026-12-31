@@ -148,6 +148,8 @@ def date_items(t: dt.datetime, exp: dt.date, main_ok: bool = True, td: dt.date |
     # 融資融券、借券 21:00 後才公布，隔天 08:23 那次更新才抓得到 → 當天晚上都還是前一個交易日，不算過期
     margin_exp = exp if t.date() > exp else cal.prev_trading_day(exp)
     got = [(k, iso((ex.get(k) or {}).get("date"))) for k in ("futures_inst", "options", "tpex") if ex.get(k)]
+    if ex.get("tpex"):   # 櫃買指數抓到但櫃買法人沒抓到時，法人日期會停在前一天
+        got.append(("櫃買法人", iso(ex["tpex"].get("inst_date"))))
     if got and main_ok:
         one("期貨法人、選擇權、櫃買法人的日期（extra.json）", got, exp2, "")
     got = [(k, iso((ex.get(k) or {}).get("date"))) for k in ("margin", "sbl") if ex.get(k)]
