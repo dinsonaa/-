@@ -1,46 +1,46 @@
 {
- "generated_at": "2026-12-30T15:42+08:00",
+ "generated_at": "2026-12-31T08:25+08:00",
  "trade_date": "2026-12-30",
  "margin": {
-  "date": "2026-12-29",
-  "margin_lots": 8497933.0,
-  "margin_chg": -45259.0,
-  "short_lots": 217803.0,
-  "short_chg": -521.0,
-  "short_margin_ratio": 2.56,
-  "margin_amount_yi": 4185.2,
-  "margin_amount_chg_yi": 7.9
+  "date": "2026-12-30",
+  "margin_lots": 8533190.0,
+  "margin_chg": 35260.0,
+  "short_lots": 211361.0,
+  "short_chg": -6442.0,
+  "short_margin_ratio": 2.48,
+  "margin_amount_yi": 4202.7,
+  "margin_amount_chg_yi": 17.5
  },
  "sbl": {
-  "date": "2026-12-29",
-  "sold_lots": 59409,
-  "balance_lots": 17141345,
-  "balance_chg_lots": -22448,
+  "date": "2026-12-30",
+  "sold_lots": 62299,
+  "balance_lots": 16998212,
+  "balance_chg_lots": -143134,
   "top": [
+   {
+    "symbol": "00981A",
+    "name": "主動統一台股增長",
+    "sold_lots": 6515
+   },
    {
     "symbol": "00685L",
     "name": "群益臺灣加權正2",
-    "sold_lots": 6175
+    "sold_lots": 6012
    },
    {
     "symbol": "00406A",
     "name": "主動中信台灣收益",
-    "sold_lots": 2791
+    "sold_lots": 5076
    },
    {
-    "symbol": "1802",
-    "name": "台玻",
-    "sold_lots": 1966
+    "symbol": "00929",
+    "name": "復華台灣科技優息",
+    "sold_lots": 4724
    },
    {
-    "symbol": "00981A",
-    "name": "主動統一台股增長",
-    "sold_lots": 1949
-   },
-   {
-    "symbol": "00680L",
-    "name": "元大美債20正2",
-    "sold_lots": 1933
+    "symbol": "00878",
+    "name": "國泰永續高股息",
+    "sold_lots": 3509
    }
   ]
  },
@@ -86,15 +86,15 @@
   "chg": -0.79,
   "pct": -0.26,
   "foreign_yi": -72.47,
-  "trust_yi": 42.7,
+  "trust_yi": 41.85,
   "dealer_yi": 5.11,
   "inst_date": "2026-12-30"
  },
  "macro": {
   "us10y": {
-   "date": "2026-12-28",
-   "value": 5.04,
-   "chg_bp": 0
+   "date": "2026-12-29",
+   "value": 5.07,
+   "chg_bp": 3
   },
   "fed": {
    "rate": 4.25,
@@ -102,9 +102,9 @@
    "prev": 4.0
   },
   "ndx": {
-   "price": 27755.77,
-   "pct": -0.6,
-   "time": "12/30 05:06"
+   "price": 27555.18,
+   "pct": -0.72,
+   "time": "12/31 05:06"
   }
  },
  "calendar": [
@@ -174,141 +174,176 @@
   }
  ],
  "news": {
-  "count": 140,
+  "count": 102,
   "watch": [
    {
-    "date": "2026-12-29",
-    "symbol": "3711",
-    "name": "日月光投控",
-    "title": "代子公司台灣福雷電子(股)公司公告\r\n向帆宣系統科技股份有限公司取得供營業用之廠務工程",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "3711",
-    "name": "日月光投控",
-    "title": "代子公司台灣福雷電子(股)公司公告\r\n向加旺系統科技股份有限公司取得供營業用之廠務工程",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
+    "date": "2026-12-30",
     "symbol": "3017",
     "name": "奇鋐",
-    "title": "補充公告本公司越南投資計畫新設公司名稱",
+    "title": "代重要子公司AVC INTERNATIONAL CO., LTD.\r\n-BVI公告改派董事代表人",
     "watch": true
    },
    {
-    "date": "2026-12-29",
-    "symbol": "2317",
-    "name": "鴻海",
-    "title": "代子公司Foxconn Singapore Pte Ltd 公告取得Foxconn EV Energy & \r\nComponent (Vietnam) Co., Ltd.股權",
+    "date": "2026-12-30",
+    "symbol": "3017",
+    "name": "奇鋐",
+    "title": "代重要子公司AVC OPTICS CORP.公告改派董事代表人",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "3017",
+    "name": "奇鋐",
+    "title": "代子公司AVC TECH. (HUNG YEN) CO., LTD.公告取得土地使用權資產",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司矽品精密工業(股)公司公告取得營業用機器設備達十億元",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代子公司台灣人壽公告董事會決議發行累積次順位公司債。",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代子公司台灣人壽保險股份有限公司公告董事會通過\r\n代理發言人異動案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代子公司台灣人壽保險股份有限公司公告董事會通過\r\n重要營運主管異動案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代子公司台灣人壽保險股份有限公司\r\n公告董事會通過總經理異動案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代子公司台灣人壽保險股份有限公司公告解除董事\r\n競業禁止之限制",
     "watch": true
    }
   ],
   "latest": [
    {
-    "date": "2026-12-29",
-    "symbol": "3711",
-    "name": "日月光投控",
-    "title": "代子公司台灣福雷電子(股)公司公告\r\n向帆宣系統科技股份有限公司取得供營業用之廠務工程",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "3711",
-    "name": "日月光投控",
-    "title": "代子公司台灣福雷電子(股)公司公告\r\n向加旺系統科技股份有限公司取得供營業用之廠務工程",
-    "watch": true
-   },
-   {
-    "date": "2026-12-29",
+    "date": "2026-12-30",
     "symbol": "3017",
     "name": "奇鋐",
-    "title": "補充公告本公司越南投資計畫新設公司名稱",
+    "title": "代重要子公司AVC INTERNATIONAL CO., LTD.\r\n-BVI公告改派董事代表人",
     "watch": true
    },
    {
-    "date": "2026-12-29",
-    "symbol": "2317",
-    "name": "鴻海",
-    "title": "代子公司Foxconn Singapore Pte Ltd 公告取得Foxconn EV Energy & \r\nComponent (Vietnam) Co., Ltd.股權",
+    "date": "2026-12-30",
+    "symbol": "3017",
+    "name": "奇鋐",
+    "title": "代重要子公司AVC OPTICS CORP.公告改派董事代表人",
     "watch": true
    },
    {
-    "date": "2026-12-29",
-    "symbol": "2211",
-    "name": "長榮鋼",
-    "title": "嚴正澄清對本公司之不實影射，以維護本公司及全體股東\r\n權益。",
+    "date": "2026-12-30",
+    "symbol": "3017",
+    "name": "奇鋐",
+    "title": "代子公司AVC TECH. (HUNG YEN) CO., LTD.公告取得土地使用權資產",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "3711",
+    "name": "日月光投控",
+    "title": "代子公司矽品精密工業(股)公司公告取得營業用機器設備達十億元",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代子公司台灣人壽公告董事會決議發行累積次順位公司債。",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代子公司台灣人壽保險股份有限公司公告董事會通過\r\n代理發言人異動案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代子公司台灣人壽保險股份有限公司公告董事會通過\r\n重要營運主管異動案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代子公司台灣人壽保險股份有限公司\r\n公告董事會通過總經理異動案",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "2891",
+    "name": "中信金",
+    "title": "代子公司台灣人壽保險股份有限公司公告解除董事\r\n競業禁止之限制",
+    "watch": true
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "6446",
+    "name": "藥華藥",
+    "title": "本公司接獲國際商會國際仲裁院之第三階段「部分\r\n仲裁判斷」",
     "watch": false
    },
    {
-    "date": "2026-12-29",
-    "symbol": "2901",
-    "name": "欣欣",
-    "title": "公告本公司115年股東臨時會重大決議事項",
+    "date": "2026-12-30",
+    "symbol": "2458",
+    "name": "義隆",
+    "title": "本公司董事長接獲臺灣新竹地方檢察署\r\n檢察官起訴書",
     "watch": false
    },
    {
-    "date": "2026-12-29",
-    "symbol": "5288",
-    "name": "豐祥-KY",
+    "date": "2026-12-30",
+    "symbol": "2458",
+    "name": "義隆",
+    "title": "本公司董事長接獲臺灣新竹地方檢察署\r\n檢察官起訴書文書案號更正",
+    "watch": false
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "6139",
+    "name": "亞翔",
+    "title": "代子公司亞翔系統集成科技(蘇州)股份有限公司\r\n公告2026年第二次臨時股東會重要決議",
+    "watch": false
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "4807",
+    "name": "日成-KY",
+    "title": "日成-KY董事會決議買回公司庫藏股事宜(更正預定買回截止日)",
+    "watch": false
+   },
+   {
+    "date": "2026-12-30",
+    "symbol": "7711",
+    "name": "永擎",
     "title": "澄清媒體報導",
-    "watch": false
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "6706",
-    "name": "惠特",
-    "title": "澄清媒體報導",
-    "watch": false
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "2374",
-    "name": "佳能",
-    "title": "澄清媒體報導",
-    "watch": false
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "2408",
-    "name": "南亞科",
-    "title": "本公司召開線上法人說明會",
-    "watch": false
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "9919",
-    "name": "康那香",
-    "title": "公告本公司發言人、財務主管、公司治理主管、內部稽核主管異動",
-    "watch": false
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "2890",
-    "name": "永豐金",
-    "title": "永豐金控代子公司永豐銀行(中國)有限公司公告新任\r\n首席風險官",
-    "watch": false
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "8131",
-    "name": "福懋科",
-    "title": "公告本公司獨立董事逝世解任",
-    "watch": false
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "8131",
-    "name": "福懋科",
-    "title": "公告本公司功能性委員會委員逝世",
-    "watch": false
-   },
-   {
-    "date": "2026-12-29",
-    "symbol": "1456",
-    "name": "怡華",
-    "title": "公告董事會決議通過台南玉井區「天外天8期」新建承攬工程結算（追減）案。",
     "watch": false
    }
   ]
