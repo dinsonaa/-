@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-31T12:02+08:00",
+ "updated_at": "2026-12-31T12:32+08:00",
  "models": {
   "base": "Kronos-small 原版",
   "tw": "Kronos-small 台股微調"
@@ -159,58 +159,58 @@
   },
   "tw": {
    "1": {
-    "n": 322,
-    "mae_pct": 0.519,
-    "naive_mae_pct": 0.438,
-    "improve_pct": -18.4,
-    "dir_hit": 0.569,
-    "calls": 274,
-    "band_cover": 0.612
+    "n": 328,
+    "mae_pct": 0.515,
+    "naive_mae_pct": 0.435,
+    "improve_pct": -18.5,
+    "dir_hit": 0.568,
+    "calls": 278,
+    "band_cover": 0.613
    },
    "2": {
-    "n": 322,
-    "mae_pct": 0.601,
-    "naive_mae_pct": 0.507,
-    "improve_pct": -18.6,
-    "dir_hit": 0.571,
-    "calls": 287,
+    "n": 328,
+    "mae_pct": 0.597,
+    "naive_mae_pct": 0.503,
+    "improve_pct": -18.5,
+    "dir_hit": 0.573,
+    "calls": 293,
     "band_cover": 0.674
    },
    "3": {
-    "n": 322,
-    "mae_pct": 0.705,
-    "naive_mae_pct": 0.652,
-    "improve_pct": -8.1,
-    "dir_hit": 0.578,
-    "calls": 289,
+    "n": 328,
+    "mae_pct": 0.695,
+    "naive_mae_pct": 0.645,
+    "improve_pct": -7.7,
+    "dir_hit": 0.58,
+    "calls": 295,
     "band_cover": 0.665
    },
    "4": {
-    "n": 322,
-    "mae_pct": 0.781,
-    "naive_mae_pct": 0.71,
-    "improve_pct": -10.0,
-    "dir_hit": 0.527,
-    "calls": 300,
-    "band_cover": 0.637
+    "n": 328,
+    "mae_pct": 0.772,
+    "naive_mae_pct": 0.702,
+    "improve_pct": -9.8,
+    "dir_hit": 0.53,
+    "calls": 304,
+    "band_cover": 0.64
    },
    "5": {
-    "n": 322,
-    "mae_pct": 0.857,
-    "naive_mae_pct": 0.771,
-    "improve_pct": -11.2,
-    "dir_hit": 0.529,
-    "calls": 297,
-    "band_cover": 0.609
+    "n": 328,
+    "mae_pct": 0.849,
+    "naive_mae_pct": 0.765,
+    "improve_pct": -11.0,
+    "dir_hit": 0.532,
+    "calls": 301,
+    "band_cover": 0.613
    },
    "6": {
-    "n": 322,
-    "mae_pct": 0.88,
-    "naive_mae_pct": 0.77,
-    "improve_pct": -14.3,
-    "dir_hit": 0.536,
-    "calls": 293,
-    "band_cover": 0.634
+    "n": 328,
+    "mae_pct": 0.872,
+    "naive_mae_pct": 0.768,
+    "improve_pct": -13.6,
+    "dir_hit": 0.538,
+    "calls": 299,
+    "band_cover": 0.637
    }
   }
  },
@@ -374,27 +374,27 @@
    "tw": {
     "1": {
      "k": 2.098,
-     "n": 310
+     "n": 315
     },
     "2": {
      "k": 2.086,
-     "n": 319
+     "n": 324
     },
     "3": {
      "k": 2.197,
-     "n": 320
+     "n": 325
     },
     "4": {
-     "k": 2.068,
-     "n": 321
+     "k": 2.067,
+     "n": 327
     },
     "5": {
-     "k": 2.333,
-     "n": 321
+     "k": 2.312,
+     "n": 327
     },
     "6": {
-     "k": 2.048,
-     "n": 321
+     "k": 2.041,
+     "n": 326
     }
    }
   }
@@ -419,9 +419,9 @@
     "after": 0.78
    },
    "tw": {
-    "n": 1671,
-    "before": 0.516,
-    "after": 0.784
+    "n": 1703,
+    "before": 0.518,
+    "after": 0.785
    }
   }
  }
