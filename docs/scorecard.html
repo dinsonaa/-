@@ -40,6 +40,7 @@ fetch("data/scorecard/scorecard.json?t=" + Date.now()).then(r => r.json()).then(
   document.getElementById("note").textContent = j.note;
   let h = "";
   for (const s of j.sections) {
+    if (s.stopped || s.key === "predict") { h += `<p class="muted">${esc(s.title)}已經停掉，<a href="predict.html">最後成績在這裡</a>。</p>`; continue; }
     h += `<h2>${esc(s.title)}</h2><p class="muted">${esc(s.question)} ${esc(s.unit_note || "")}</p>`;
     if (!s.rows.length) { h += `<div class="err">還沒有資料</div>`; continue; }
     h += `<div class="scroll"><table><tr><th>項目</th><th>筆數</th><th>平均</th><th>95% 範圍</th><th class="t wide">判斷</th><th class="wide">約還要幾筆</th><th>回測對照</th></tr>`;

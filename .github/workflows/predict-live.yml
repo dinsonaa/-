@@ -1,4 +1,7 @@
-name: 盤中預測今日 5 檔
+name: 開盤前檢查與買賣價差紀錄
+
+# 開盤前：今日 5 檔停利停損回測、開盤前檢查表（含 08:57 試撮）；盤中：記錄真實買賣價差（scripts/record_spreads.py）。
+# 2027-01-01 起不再做盤中 15 分鐘預測（上線 8 天比「猜價格不變」還差）。檔名維持 predict-live.yml，因為外面的備援用檔名叫醒它。
 
 on:
   schedule:
@@ -59,7 +62,7 @@ jobs:
         with:
           python-version: "3.12"
       - if: steps.when.outputs.skip != 'true' && steps.open.outputs.closed != 'true'
-        run: pip install "requests>=2.31" "numpy>=1.26"
+        run: pip install "requests>=2.31"
       - name: 今日 5 檔停利停損回測，剔除期望值為負的並遞補（開盤前，馬上存回讓網頁看得到）
         if: steps.when.outputs.skip != 'true' && steps.open.outputs.closed != 'true' && github.ref == 'refs/heads/main' && inputs.force_minutes == ''
         continue-on-error: true
@@ -105,7 +108,7 @@ jobs:
           now=$(date +%s); target=$(TZ=Asia/Taipei date -d "08:59" +%s)
           if [ "$now" -lt "$target" ]; then sleep $((target - now)); fi
           git pull --rebase --autostash -q || { git rebase --abort 2>/dev/null; true; }
-      - name: 盤中預測（09:00～13:25）
+      - name: 記錄買賣價差（09:00～13:25，收盤後寫一次）
         if: steps.when.outputs.skip != 'true' && steps.open.outputs.closed != 'true'
         env:
           FUGLE_API_KEY: ${{ secrets.FUGLE_API_KEY }}
@@ -115,41 +118,15 @@ jobs:
             echo "::error::缺少 FUGLE_API_KEY：請到 Settings → Secrets and variables → Actions 新增"
             exit 1
           fi
-          # 盤中每 30 分鐘把 latest.json 存回 main，網頁盤中就看得到今天的預測（以前要等 13:25 收盤才存）。
-          # 只存 latest.json；學習狀態和收盤總結照舊在最後一步存。
-          PUSHER=""
-          if [ "${{ github.ref }}" = "refs/heads/main" ] && [ -z "$FORCE_MINUTES" ]; then
-            (
-              git config user.name "tw-data-bot"
-              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-              while :; do
-                # 等 30 分鐘；收到停止訊號就馬上結束（不會在存檔做到一半時被砍掉）
-                for _ in $(seq 360); do sleep 5; [ -f /tmp/predict_stop ] && exit 0; done
-                [ -f docs/data/predict/latest.json ] || continue
-                git add docs/data/predict/latest.json
-                git diff --cached --quiet && continue
-                git commit -qm "盤中預測（盤中）$(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')" || continue
-                for i in 1 2 3; do
-                  { git pull --rebase --autostash -X theirs -q origin main || { git rebase --abort 2>/dev/null; false; }; } && git push -q && break
-                  sleep $((i * 5))
-                done
-              done
-            ) &
-            PUSHER=$!
-          fi
-          set +e
-          python scripts/predict_live.py
-          rc=$?
-          if [ -n "$PUSHER" ]; then touch /tmp/predict_stop; wait "$PUSHER"; fi
-          exit $rc
-      - name: 存回結果與學習狀態
+          python scripts/record_spreads.py
+      - name: 存回價差紀錄
         if: always() && steps.when.outputs.skip != 'true' && steps.open.outputs.closed != 'true' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "tw-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/predict 2>/dev/null || true
+          git add docs/data/predict/spreads.csv docs/data/predict/cost_spreads.csv 2>/dev/null || true
           git diff --cached --quiet && { echo "沒有新結果"; exit 0; }
-          git commit -m "盤中預測 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
+          git commit -m "買賣價差紀錄 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
           for i in 1 2 3 4 5; do
             { git pull --rebase -X theirs origin main || { git rebase --abort 2>/dev/null; false; }; } && git push && exit 0
             sleep $((i * 5))

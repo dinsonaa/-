@@ -9,7 +9,7 @@
      （跟規則驗證算 94.5% 的方法一樣）算猜對幾成。紀錄在 scorecard/preopen_log.csv。
   3. 今日 5 檔（picks.json）：收盤後選的 5 檔，下一個交易日開盤買、收盤賣，扣手續費和當沖稅後賺賠。
      紀錄在 scorecard/picks_log.csv。
-  4. 盤中 15 分鐘預測（predict/summary.json）：比「價格不變」準多少、可交易訊號扣成本後的平均。
+  4. 盤中 15 分鐘預測（predict/summary.json）：2027-01-01 已停掉，只留最後成績（stopped 欄位）。
   5. 固定五檔隔天／5 天預測（track/log.csv）：方向猜對幾成。
   6. 真實買賣價差（predict/spreads.csv，有的話）：開盤附近實際價差跟回測假設的滑價比。
 
@@ -303,7 +303,7 @@ def predict_section() -> dict:
     trades = [(x.get("shadow_trades", x.get("trades")) or 0, x.get("shadow_trade_avg_pct", x.get("trade_avg_pct"))) for x in h]
     nt = sum(k for k, a in trades if a is not None)
     avg = round(sum(k * a for k, a in trades if a is not None) / nt, 3) if nt else None
-    return {"key": "predict", "title": "盤中 15 分鐘預測（今日 5 檔）",
+    return {"key": "predict", "title": "盤中 15 分鐘預測（今日 5 檔）", "stopped": "2027-01-01",
             "question": "預測 15 分鐘後的價格，有沒有比「價格不變」準？模型說夠付成本的訊號，扣成本後賺不賺？",
             "unit_note": "準多少＝每天平均誤差比「價格不變」少幾 %（負的代表更差）。訊號是扣當沖成本和 1 跳價差後的平均。",
             "rows": [{"key": "mae_improve", "label": "模型每天比「價格不變」準多少",

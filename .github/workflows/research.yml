@@ -48,8 +48,8 @@ jobs:
               why = f"資料 {st:%m-%d %H:%M} 之後已經做過（{rs:%m-%d %H:%M}）"
           elif (cal.is_trading_day(now.date()) and dt.time(9, 0) <= now.time() <= dt.time(13, 30)
                 and rs and rs.date() == now.date()):
-              # 今天已經有報告了，盤中不重做：富果每分鐘 60 次的額度留給盤中預測（每分鐘約 50 次）
-              why = "今天已有報告，盤中不重做（富果額度留給盤中預測）"
+              # 今天已經有報告了，盤中不重做：富果每分鐘 60 次的額度留給盤中的買賣價差紀錄（每分鐘約 53 次）
+              why = "今天已有報告，盤中不重做（富果額度留給買賣價差紀錄）"
           print("skip=" + ("true" if why else "false"))
           print(f"略過：{why}" if why else "需要重做", file=sys.stderr)
           PY

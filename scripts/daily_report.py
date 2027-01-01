@@ -540,8 +540,6 @@ def section_i(log: list[dict], stocks: list[dict]) -> dict:
         hist["verdict"] = ("偏多訊號和「每天都買」差不多，看不出預測能力" if abs(hist["long_edge_pts"]) < 3
                            else "偏多訊號比「每天都買」好" if hist["long_edge_pts"] > 0 else "偏多訊號比「每天都買」還差")
     others = [{"name": "固定五檔脊迴歸（1 日與 5 日漲跌）", "page": "track.html", "note": "固定股票組，收盤後自動對答案"}]
-    others.append({"name": "Kronos 時序模型", "page": "predict.html", "note": "成績在預測成績單的 Kronos 區塊"})
-    others.append({"name": "盤中預測", "page": "predict.html", "note": "盤中預測成績單"})
     return {"live": live, "history": hist, "others": others,
             "note": "實盤紀錄＝每天存下的預測收盤後對答案；歷史回測＝同一套規則套在今天 10 檔過去一年（有倖存者偏差：這 10 檔是今天才選出來的）。命中率不是獲利保證。"}
 

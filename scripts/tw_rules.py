@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """台股交易規則的共用小工具（升降單位、漲跌停價），只用標準函式庫。
 
-以前同一張升降單位表抄在 predict_live.py、research.py、live.html 三個地方；
+以前同一張升降單位表抄在三個地方；
 現在 Python 都從這裡拿，live.html 的 JavaScript 版本由 tests/test_rules.py 檢查和這裡一致。
 """
 from __future__ import annotations

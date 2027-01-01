@@ -52,7 +52,7 @@ class OutsideReadersTest(unittest.TestCase):
     """早報、晚報、18:30 檢查會讀的檔案（它們不在這個 repo 裡，刪檔前只有這裡會提醒）。"""
 
     FILES = ("holidays.json status.json health.json preopen.json picks.json holdings.json market.csv fut_oi.csv signals.csv "
-             "events.csv stocks.csv taiex.csv extra.json predict/latest.json predict/cost_spreads.csv track/latest.json "
+             "events.csv stocks.csv taiex.csv extra.json predict/spreads.csv predict/cost_spreads.csv track/latest.json "
              "scorecard/scorecard.json paper/log.csv paper/revenue/summary.json paper/revenue/summary_keep40.json "
              "report/latest.json research.json validation.json").split()
 
