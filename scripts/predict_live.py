@@ -297,7 +297,6 @@ class Sym:
         half = band_k * self.sigma(t) * math.sqrt(H)
         # 預測移動（%）超過來回成本（手續費＋稅＋1 跳價差）才算可交易訊號；同一檔 15 分鐘內只算一次，免得重複計
         cost = FEE_TAX + self.tick / p * 100
-        pred_pct = pred * self.tick / p * 100
         model_pct = model * self.tick / p * 100
         trade = shadow_trade = 0
         if abs(model_pct) > cost and t - getattr(self, "last_trade_t", -1e9) >= H and t + H <= STOP_TS:

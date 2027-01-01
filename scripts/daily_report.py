@@ -31,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import research as R  # noqa: E402  共用：富果日 K、tick、支撐壓力、RSI
+import ta  # noqa: E402
 import tw_calendar as cal  # noqa: E402
 
 DATA = R.DATA
@@ -45,7 +46,6 @@ MIN_TRADES = 20                     # 歷史回測至少要幾筆模擬交易才
 SE_K = 2            # 回測每筆平均要扣掉幾個標準誤後仍為正，才算有賺（測很多檔時避免靠運氣過關）
 BT_DAYS = 220                       # 歷史回測用最近約 220 個交易日
 LOCK = dt.time(9, 0)
-SRC_FUGLE = "富果 Fugle 日 K"
 errors: list[str] = []
 
 
@@ -58,11 +58,6 @@ def rjson(p: Path, default=None):
         return json.loads(p.read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001
         return default
-
-
-def next_weekday(d: dt.date) -> dt.date:
-    """下一個交易日（跳過週末和證交所公布的休市日）。"""
-    return cal.next_trading_day(d)
 
 
 def round_trip_cost() -> float:
@@ -88,9 +83,9 @@ def series_indicators(rows: list[dict]) -> list[dict]:
     h = [r["high"] for r in rows]
     lo = [r["low"] for r in rows]
     v = [r["volume"] for r in rows]
-    e12, e26 = R.ema_list(c, 12), R.ema_list(c, 26)
+    e12, e26 = ta.ema_list(c, 12), ta.ema_list(c, 26)
     macd = [a - b for a, b in zip(e12, e26)]
-    sig = R.ema_list(macd, 9)
+    sig = ta.ema_list(macd, 9)
     out = []
     k = d = 50.0
     # RSI（Wilder）逐日
@@ -443,7 +438,7 @@ def analyze(p: dict, a_tone: str, b_verdict: str) -> tuple[dict, list[dict]]:
          "vol_ratio": round(x["volume"] / x["vma20"], 2) if x.get("vma20") else None,
          "score": sc, "direction": dr, "why": why, "range": rng, "plan": pl, "backtest": bt,
          "decision": "模擬進場" if ok else "觀望", "decision_why": dec_why,
-         "target_date": next_weekday(dt.date.fromisoformat(x["date"])).isoformat()}
+         "target_date": cal.next_trading_day(dt.date.fromisoformat(x["date"])).isoformat()}
     return d, rows
 
 

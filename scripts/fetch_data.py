@@ -7,7 +7,6 @@
   docs/data/fut_oi.csv    外資台指期淨部位                   ← FinMind（期交所資料）
   docs/data/stocks.csv    重點個股與 ETF 行情                ← FinMind 日線（缺當日時以證交所／櫃買補上）
   docs/data/daytrade.csv  當沖候選股（成交金額前 22 檔）     ← 證交所 OpenAPI / 櫃買中心 + FinMind
-  docs/data/intraday_1m.csv  當沖模擬用 1 分 K（盤後才更新） ← 鉅亨網
 
 Yahoo 的 API 會擋 GitHub 的主機（HTTP 429），所以不使用。
   docs/data/signals.csv   加碼與停損訊號（依規則自動判斷）
@@ -429,21 +428,6 @@ def cnyes_quotes(symbols: list[str]) -> dict[str, dict]:
     return out
 
 
-def cnyes_1m(code: str, day: dt.date) -> list[dict]:
-    """鉅亨網台股 1 分 K（當日）。"""
-    j = get_json("https://ws.api.cnyes.com/ws/api/v1/charting/history",
-                 {"resolution": "1", "symbol": f"TWS:{code}:STOCK", "quote": "0"})
-    d = j.get("data") or {}
-    bars = []
-    for k, t in enumerate(d.get("t") or []):
-        tm = dt.datetime.fromtimestamp(t, TZ)
-        if tm.date() != day:
-            continue
-        bars.append({"time": tm, "open": d["o"][k], "high": d["h"][k], "low": d["l"][k],
-                     "close": d["c"][k], "volume": (d.get("v") or [0] * len(d["t"]))[k]})
-    return sorted(bars, key=lambda b: b["time"])
-
-
 # ---------------------------------------------------------------- 台股日線
 def tw_daily(code: str, quotes: dict, days: int = 400) -> tuple[list[dict], str]:
     """台股日線（FinMind，資料來自證交所／櫃買），已做除權息／分割還原，
@@ -783,23 +767,6 @@ def build_picks(daytrade: list[dict], trade_day: dt.date, flow_days: list[dt.dat
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def build_intraday(daytrade: list[dict], trade_day: dt.date) -> None:
-    pick = sorted(daytrade, key=lambda r: r["atr10_pct"] or 0, reverse=True)[:3]
-    rows = []
-    for r in pick:
-        bars = cnyes_1m(r["symbol"], trade_day)
-        for b in bars:
-            if not (9 <= b["time"].hour < 14):
-                continue
-            rows.append({"symbol": r["symbol"], "name": r["name"], "time": b["time"].strftime("%H:%M"),
-                         "open": r2(b["open"]), "high": r2(b["high"]), "low": r2(b["low"]),
-                         "close": r2(b["close"]), "volume": round(b["volume"] or 0)})
-    log(f"1 分 K：{len(rows)} 筆")
-    if len(rows) < 100:
-        raise RuntimeError(f"{trade_day} 1 分 K 筆數太少（{len(rows)}），保留舊檔")
-    write_csv("intraday_1m.csv", ["symbol", "name", "time", "open", "high", "low", "close", "volume"], rows)
-
-
 SIGNALS_CFG = DATA / "signals_config.json"
 
 
@@ -1015,7 +982,7 @@ def main() -> int:
 
     market_rows = build_market(ohlc, extra)
 
-    # 6. 個股、當沖、1 分 K
+    # 6. 個股、當沖
     quotes = official_quotes(day)
     try:
         build_stocks(quotes)
@@ -1031,11 +998,6 @@ def main() -> int:
             build_picks(dtrows, day, [r["date"] for r in ohlc[-5:]])
         except Exception as e:  # noqa: BLE001
             fail("今日 5 檔", e)
-    if dtrows and day and ((NOW.hour >= 14 and NOW.date() == day) or os.environ.get("FORCE_INTRADAY")):
-        try:
-            build_intraday(dtrows, NOW.date() if os.environ.get("FORCE_INTRADAY") else day)
-        except Exception as e:  # noqa: BLE001
-            fail("1 分 K", e)
 
     # 7. 訊號
     try:

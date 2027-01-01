@@ -20,8 +20,6 @@ import datetime as dt
 import json
 import math
 import os
-import re
-import statistics as st
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -31,7 +29,9 @@ import requests
 
 import sys  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ta  # noqa: E402
 import tw_rules  # noqa: E402
+from ta import ema_list, rsi, sma  # noqa: E402
 
 TPE = ZoneInfo("Asia/Taipei")
 ROOT = Path(__file__).resolve().parent.parent
@@ -152,28 +152,6 @@ def candles(sym: str) -> list[dict]:
 CANDLES_UNADJUSTED: set[str] = set()   # 還原版拿不到、改用未還原日 K 的股票（報告會註明）
 
 
-def sma(xs, n):
-    return sum(xs[-n:]) / n if len(xs) >= n else None
-
-
-def ema_list(xs, n):
-    k, e, out = 2 / (n + 1), None, []
-    for x in xs:
-        e = x if e is None else e + k * (x - e); out.append(e)
-    return out
-
-
-def rsi(xs, n=14):
-    if len(xs) <= n:
-        return None
-    g = l = 0.0
-    for i in range(1, n + 1):
-        d = xs[i] - xs[i - 1]; g += max(d, 0) / n; l += max(-d, 0) / n
-    for i in range(n + 1, len(xs)):
-        d = xs[i] - xs[i - 1]; g = (g * (n - 1) + max(d, 0)) / n; l = (l * (n - 1) + max(-d, 0)) / n
-    return 100.0 if l == 0 else 100 - 100 / (1 + g / l)
-
-
 def tick(p: float, etf: bool) -> float:
     t = tw_rules.tick(p, etf)
     return int(t) if t >= 1 else t
@@ -187,25 +165,8 @@ def rp(x, t):
 
 
 def levels(rows: list[dict], price: float, t: float):
-    """近 120 天的轉折高低點，相近的（1.5% 內）合併，取現價上下最近各 2 個。"""
-    w = rows[-120:]
-    piv = []
-    for i in range(3, len(w) - 3):
-        hs = [x["high"] for x in w[i - 3:i + 4]]; ls = [x["low"] for x in w[i - 3:i + 4]]
-        if w[i]["high"] == max(hs):
-            piv.append(w[i]["high"])
-        if w[i]["low"] == min(ls):
-            piv.append(w[i]["low"])
-    piv.sort()
-    groups: list[list[float]] = []
-    for p in piv:
-        if groups and p <= groups[-1][0] * 1.015:
-            groups[-1].append(p)
-        else:
-            groups.append([p])
-    lv = [(sum(g) / len(g), len(g)) for g in groups]
-    sup = sorted([x for x in lv if x[0] < price * 0.995], key=lambda x: -x[0])[:2]
-    res = sorted([x for x in lv if x[0] > price * 1.005], key=lambda x: x[0])[:2]
+    """近 120 天的支撐、壓力各 2 個（算法在 ta.levels），對齊升降單位。"""
+    sup, res = ta.levels(rows, price)
     fmt = lambda xs: [{"price": rp(p, t), "touches": n} for p, n in xs]  # noqa: E731
     return fmt(sup), fmt(res)
 
