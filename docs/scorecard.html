@@ -12,7 +12,7 @@
   details { border:1px solid var(--line); border-radius:10px; padding:6px 12px; margin:10px 0; background:var(--panel); }
   /* 手機：判斷和「約還要幾天」改放在項目名稱下面，表格只剩五欄，不會擠成一字一行 */
   .ph { display:none; }
-  @media (max-width: 600px) { .ph { display:block; font-size:.76rem; } .wide { display:none; } .rng { white-space:nowrap; } }
+  @media (max-width: 600px) { .ph { display:block; font-size:.76rem; } .wide { display:none; } } .rng, th { white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -43,7 +43,7 @@ function row(r, label, sub) {
   const waiting = /^還看不出來/.test(r.verdict), unit = r.n_unit === "次" ? "次" : "天";
   const need = r.days_needed ? `${r.days_needed} ${unit}` : waiting ? LONG : "–";
   const raw = r.n_raw && r.n_raw !== r.n ? `<br><span class="muted">共 ${r.n_raw} 筆${r.mean_raw != null && r.n_unit === "段" ? `，全部算 ${f(r.mean_raw, 1)}` : ""}</span>` : "";
-  return `<tr class="${sub ? "sub" : ""}"><td class="t">${esc(label)}<span class="ph ${cls(r.verdict)}">${esc(r.verdict)}${need !== "–" ? `（約還要 ${need}）` : ""}</span></td><td>${r.n ?? "–"}${r.n ? " " + esc(r.n_unit || "筆") : ""}${raw}</td><td>${f(r.mean, d)}</td>`
+  return `<tr class="${sub ? "sub" : ""}"><td class="t">${esc(label)}<span class="ph ${cls(r.verdict)}">${esc(r.verdict)}${need !== "–" ? `（約還要 ${need}）` : ""}</span></td><td><span class="rng">${r.n ?? "–"}${r.n && r.n_unit && r.n_unit !== "天" ? " " + esc(r.n_unit) : ""}</span>${raw}</td><td>${f(r.mean, d)}</td>`
     + `<td class="rng">${r.lo === null || r.lo === undefined ? (r.n ? "還太寬" : "–") : f(r.lo, d) + "～" + f(r.hi, d)}</td>`
     + `<td class="t wide ${cls(r.verdict)}">${esc(r.verdict)}</td><td class="wide">${need}</td>`
     + `<td>${ref === null || ref === undefined ? "–" : f(ref, d)}${refNote}</td></tr>`;
