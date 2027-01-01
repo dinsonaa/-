@@ -15,6 +15,7 @@
   .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:10px 0; }
   .stats .v { font-size:1.3rem; }
   #chart { height:460px; }
+  #chart table { width:auto; font-size:inherit; } #chart td { padding:0; border:0; }   /* 圖表套件自己用表格排版，不套共用的表格樣式 */
   #chartbox { position:relative; }
   #chartbox.big #chart { height:calc(100vh - 60px); }
   #chartbox.big { position:fixed; inset:0; z-index:10; border-radius:0; background:var(--bg); }
