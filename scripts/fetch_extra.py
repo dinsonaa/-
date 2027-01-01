@@ -357,23 +357,6 @@ def build_events(calendar_rows: list[dict]) -> None:
         fd.write_csv("events.csv", ["date", "event", "why", "source"], rows)
 
 
-def recs_meta() -> None:
-    """推薦清單（人工）最後一次修改的日期：內容一變就記下今天。看板用它顯示「幾月幾日整理」。"""
-    import hashlib
-
-    p, mp = DATA / "recs.csv", DATA / "recs_meta.json"
-    if not p.exists():
-        return
-    h = hashlib.sha1(p.read_bytes()).hexdigest()
-    try:
-        m = json.loads(mp.read_text(encoding="utf-8"))
-    except Exception:  # noqa: BLE001
-        m = {}
-    if m.get("sha1") != h:
-        m = {"sha1": h, "updated": NOW.date().isoformat()}
-        mp.write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-
-
 # ---------------------------------------------------------------- 個股基本面
 def watch_symbols() -> list[tuple[str, str]]:
     syms = [(r["symbol"], r["name"]) for r in fd.read_csv("stocks.csv")]
@@ -479,10 +462,6 @@ def main() -> int:
         build_events(out.get("calendar") or [])
     except Exception as e:  # noqa: BLE001
         fail("近期重要事件", e)
-    try:
-        recs_meta()
-    except Exception as e:  # noqa: BLE001
-        fail("推薦清單日期", e)
     out["errors"] = ERRORS
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     fd.log(f"寫入 extra.json，{len(ERRORS)} 個錯誤")

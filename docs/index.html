@@ -86,12 +86,6 @@
 <div class="scroll"><table id="daytrade"></table></div>
 </details>
 
-<details class="sec" id="recs-d"><summary>推薦清單與建議比重 <span class="muted">（人工整理，非個人化投資建議）<span id="recs-date"></span></span></summary>
-<p class="muted">這份清單是人工整理的，沒有存檔追蹤成績，不知道照著做會不會比較好。有追蹤的模擬成績（0050、00878、00631L 等照固定規則買賣，每天開盤前寫下部位）在 <a href="scorecard.html">模擬成績</a>。</p>
-<div id="recs-stale"></div>
-<div class="scroll"><table id="recs"></table></div>
-</details>
-
 <details class="sec"><summary>籌碼補充 <span class="muted">（融資券、借券、選擇權、櫃買、期貨三大法人）<span id="x-time"></span></span></summary>
 <div class="grid" id="x-chips"></div>
 <h3>期貨三大法人（台指期未平倉，口）</h3>
@@ -222,8 +216,8 @@ function table(id, rows, cols, colored = []) {
       `<p class="err">這次有 ${status.errors.length} 項資料沒抓到，先沿用上一次的數字：${status.errors.map(esc).join("；")}</p>`;
   } catch { document.getElementById("asof").textContent = ""; }
 
-  const [market, taiex, oi, stocks, signals, recs, events, daytrade] =
-    await Promise.all(["market", "taiex", "fut_oi", "stocks", "signals", "recs", "events", "daytrade"].map(load));
+  const [market, taiex, oi, stocks, signals, events, daytrade] =
+    await Promise.all(["market", "taiex", "fut_oi", "stocks", "signals", "events", "daytrade"].map(load));
   fetch(`data/preopen.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
     const icon = { up: ["▲", "up"], down: ["▼", "down"], warn: ["⚠", ""], flat: ["－", ""], na: ["…", ""] };
     const pct = (v) => (v == null ? "" : `${v > 0 ? "+" : ""}${v}%`);
@@ -321,7 +315,6 @@ function table(id, rows, cols, colored = []) {
   table("signals", signals, [["signal","訊號"],["status","狀態"],["current","現況"],["threshold","條件"],["tested","過去一年驗證"]]);
   const pv = val?.sections?.preopen;
   if (pv) { preValid = `過去一年驗證：${pv.verdict} 詳見量化報告 J。`; showPreValid(); }
-  table("recs", recs, [["rank","#"],["tier","類別"],["symbol","代號"],["name","名稱"],["action","動作"],["reason","理由"],["trigger","條件"],["weight","比重 %"]]);
   table("stocks", stocks, [["symbol","代號"],["name","名稱"],["theme","族群"],["price","股價"],["chg1d","今日 %"],["ret5d","5 日 %"],["ret1m","1 月 %"],["ret3m","3 月 %"],["ma20","月線"],["ma60","季線"],["hi52","52 週高"],["lo52","52 週低"]], ["chg1d","ret5d","ret1m","ret3m"]);
   daytrade.forEach(r => { r.chg = (r.close && r.prev_close) ? ((r.close / r.prev_close - 1) * 100).toFixed(2) : ""; });
   table("daytrade", daytrade, [["symbol","代號"],["name","名稱"],["market","市場"],["close","收盤"],["chg","漲跌 %"],["open","開"],["high","高"],["low","低"],["atr10_pct","10 日振幅 %"],["ma5","5 日線"],["ma20","月線"],["volume","成交量（張）"],["vol5_avg","5 日均量"]], ["chg"]);
@@ -332,24 +325,6 @@ function table(id, rows, cols, colored = []) {
     document.getElementById("ev-more-d").hidden = false;
     document.getElementById("ev-more-t").textContent = `再看後面 ${ev.length - EV_SHOW} 件（到 ${md(ev[ev.length - 1].date.slice(0, 10))}）`;
   }
-  // 推薦清單是手寫的：整理之後過了 3 個交易日（不算週末與證交所休市日）就提醒，裡面寫死的價位可能已經不對
-  Promise.all([fetch(`data/recs_meta.json?t=${Date.now()}`).then((r) => r.json()),
-               fetch(`data/holidays.json?t=${Date.now()}`).then((r) => r.json()).catch(() => ({}))]).then(([m, h]) => {
-    if (!m.updated) return;
-    const closed = (h && h.closed) || {};
-    const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-    let tdays = 0;
-    for (let d = new Date(m.updated + "T00:00:00Z"); ; ) {
-      d.setUTCDate(d.getUTCDate() + 1);
-      const s = d.toISOString().slice(0, 10);
-      if (s > today) break;
-      if (d.getUTCDay() % 6 !== 0 && !closed[s]) tdays++;
-    }
-    document.getElementById("recs-date").textContent = `・${m.updated.slice(5).replace("-", "/")} 整理${tdays >= 3 ? `，已經 ${tdays} 個交易日沒更新` : ""}`;
-    if (tdays < 3) document.getElementById("recs-d").open = true;   // 還新的才攤開
-    if (tdays >= 3) document.getElementById("recs-stale").innerHTML =
-      `<p class="err">⚠ 這份清單是 ${tdays} 個交易日前整理的，理由裡的「今日」「月線約多少」可能已經不對，請和上面「重點個股」的最新數字對照。</p>`;
-  }).catch(() => {});
   fetch(`data/extra.json?t=${Date.now()}`).then((r) => r.json()).then(drawExtra).catch(() => {});
   drawToday();
 })();
