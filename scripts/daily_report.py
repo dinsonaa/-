@@ -1,4 +1,4 @@
-"""每日量化分析報告（A～I）：docs/data/report/latest.json，網頁 docs/report.html。
+"""每日量化分析報告（A～I）：docs/data/report/latest.json，網頁 docs/research.html（和 research.py 的資料合在一頁）。
 
 照使用者 2026-12-18 的規格整合成一份：
   A 國際市場總結        ← preopen.json（鉅亨報價）、extra.json（美債、Fed、經濟日曆）、鉅亨國際新聞標題

@@ -314,7 +314,7 @@ function table(id, rows, cols, colored = []) {
   document.getElementById("sig-sum").textContent = `（加碼條件 ${buy.length} 個達成 ${hit} 個${stop ? `；停損線${stop.status}` : ""}）`;
   table("signals", signals, [["signal","訊號"],["status","狀態"],["current","現況"],["threshold","條件"],["tested","過去一年驗證"]]);
   const pv = val?.sections?.preopen;
-  if (pv) { preValid = `過去一年驗證：${pv.verdict} 詳見量化報告 J。`; showPreValid(); }
+  if (pv) { preValid = `過去一年驗證：${pv.verdict} 詳見今日 5 檔報告最下面的「規則驗證」。`; showPreValid(); }
   table("stocks", stocks, [["symbol","代號"],["name","名稱"],["theme","族群"],["price","股價"],["chg1d","今日 %"],["ret5d","5 日 %"],["ret1m","1 月 %"],["ret3m","3 月 %"],["ma20","月線"],["ma60","季線"],["hi52","52 週高"],["lo52","52 週低"]], ["chg1d","ret5d","ret1m","ret3m"]);
   daytrade.forEach(r => { r.chg = (r.close && r.prev_close) ? ((r.close / r.prev_close - 1) * 100).toFixed(2) : ""; });
   table("daytrade", daytrade, [["symbol","代號"],["name","名稱"],["market","市場"],["close","收盤"],["chg","漲跌 %"],["open","開"],["high","高"],["low","低"],["atr10_pct","10 日振幅 %"],["ma5","5 日線"],["ma20","月線"],["volume","成交量（張）"],["vol5_avg","5 日均量"]], ["chg"]);
@@ -329,7 +329,7 @@ function table(id, rows, cols, colored = []) {
   drawToday();
 })();
 
-// 最上面「今天」：把開盤前檢查、量化報告、當沖回測的結論放在一起，手機上不用往下滑也知道今天該不該動。
+// 最上面「今天」：把開盤前檢查、今日 5 檔報告、當沖回測的結論放在一起，手機上不用往下滑也知道今天該不該動。
 // 休市日先說休市和下一個交易日，不要寫「今天建議觀望」。
 async function drawToday() {
   const get = (p) => fetch(`data/${p}?t=${Date.now()}`).then((r) => r.json()).catch(() => null);
@@ -343,7 +343,7 @@ async function drawToday() {
     levels.push(pre.advice.level);
     items.push(`開盤前檢查${fresh ? "" : `（${esc(md(pre.generated_at.slice(0, 10)))} 的）`}：${esc(pre.advice.text)}` + (pre.advice.reasons?.length ? `<div class="muted">原因：${pre.advice.reasons.map(esc).join("；")}</div>` : ""));
   }
-  if (rep?.overall) { levels.push(rep.overall.level); items.push(`量化報告：${esc(rep.overall.text)}`); }
+  if (rep?.overall) { levels.push(rep.overall.level); items.push(`今日 5 檔報告：${esc(rep.overall.text)}`); }
   if (bt) {
     const neg = bt.all_negative || (bt.negative_picks >= 5);
     if (neg) levels.push("wait");

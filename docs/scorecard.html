@@ -9,6 +9,7 @@
   table { margin-top:6px; } th, td { vertical-align:top; }
   tr.sub td:first-child { padding-left:1.4em; color:var(--muted); }
   .wait { color:var(--muted); }
+  details { border:1px solid var(--line); border-radius:10px; padding:6px 12px; margin:10px 0; background:var(--panel); }
   /* 手機：判斷和「約還要幾筆」改放在項目名稱下面，表格只剩五欄，不會擠成一字一行 */
   .ph { display:none; }
   @media (max-width: 600px) { .ph { display:block; font-size:.76rem; } .wide { display:none; } .rng { white-space:nowrap; } }
@@ -24,6 +25,7 @@
 <script>
 const f = (x, d = 2) => x === null || x === undefined ? "–" : (+x).toFixed(d);
 const cls = v => /看得出是正|看得出比一半好|實際比假設低/.test(v) ? "pos" : /看得出是負|看得出比一半差|實際比假設高/.test(v) ? "neg" : "wait";
+const MAIN = ["hold", "mine_equal", "bh_00713", "bh_00631L", "dual_mom"];   // 基準、你的持股、建議過的低波動和正 2、0050／0056 輪動
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 function row(r, label, sub) {
   const d = r.key && /hit|h1|h5/.test(r.key) ? 1 : 3;
@@ -43,13 +45,16 @@ fetch("data/scorecard/scorecard.json?t=" + Date.now()).then(r => r.json()).then(
     if (s.stopped || s.key === "predict") { h += `<p class="muted">${esc(s.title)}已經停掉，<a href="predict.html">最後成績在這裡</a>。</p>`; continue; }
     h += `<h2>${esc(s.title)}</h2><p class="muted">${esc(s.question)} ${esc(s.unit_note || "")}</p>`;
     if (!s.rows.length) { h += `<div class="err">還沒有資料</div>`; continue; }
-    h += `<div class="scroll"><table><tr><th>項目</th><th>筆數</th><th>平均</th><th>95% 範圍</th><th class="t wide">判斷</th><th class="wide">約還要幾筆</th><th>回測對照</th></tr>`;
-    for (const r of s.rows) {
-      h += row(r, r.label);
-      if (r.vs_hold) h += row(r.vs_hold, "比 0050 買進持有每天多賺", true);
-      if (r.per_trade) h += row(r.per_trade, "有進場的日子每筆", true);
+    const rows = (rs) => `<div class="scroll"><table><tr><th>項目</th><th>筆數</th><th>平均</th><th>95% 範圍</th><th class="t wide">判斷</th><th class="wide">約還要幾筆</th><th>回測對照</th></tr>`
+      + rs.map((r) => row(r, r.label) + (r.vs_hold ? row(r.vs_hold, "比 0050 買進持有每天多賺", true) : "") + (r.per_trade ? row(r.per_trade, "有進場的日子每筆", true) : "")).join("") + `</table></div>`;
+    // 模擬策略太多：先列主要幾條，其他收起來（照常記錄、照常更新）。收起來的如果開始看得出好壞，標題會先說
+    const main = s.key === "paper" ? MAIN.map((k) => s.rows.find((r) => r.key === k)).filter(Boolean) : s.rows;
+    const rest = s.rows.filter((r) => !main.includes(r));
+    h += rows(main);
+    if (rest.length) {
+      const clear = rest.filter((r) => [r, r.vs_hold, r.per_trade].some((x) => x && cls(x.verdict) !== "wait"));
+      h += `<details${s.key === "paper" ? ' id="rest"' : ""}><summary>其他 ${rest.length} 條策略（照常記錄${clear.length ? `；看得出好壞的：${clear.map((r) => esc(r.label)).join("、")}` : "，目前都還看不出好壞"}）</summary>${rows(rest)}</details>`;
     }
-    h += `</table></div>`;
   }
   document.getElementById("out").innerHTML = h;
 }).catch(e => { document.getElementById("when").textContent = "成績單還沒產生或讀取失敗：" + e; });

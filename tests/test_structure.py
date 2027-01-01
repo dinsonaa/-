@@ -10,7 +10,8 @@ sys.path.insert(0, str(SCRIPTS))
 
 import ta  # noqa: E402
 
-PAGES = sorted(DOCS.glob("*.html"))
+MOVED = {"report.html"}   # 只剩轉址，讓舊書籤打得開
+PAGES = sorted(p for p in DOCS.glob("*.html") if p.name not in MOVED)
 
 
 class PagesTest(unittest.TestCase):
@@ -30,6 +31,17 @@ class PagesTest(unittest.TestCase):
         self.assertGreater(len(names), 8)
         for n in names:
             self.assertTrue((DOCS / "data" / f"{n}.csv").exists(), n)
+
+
+class ScorecardTest(unittest.TestCase):
+    def test_main_lines_still_exist(self):
+        """模擬成績首先列的那幾條要對得上真的有在記錄的策略，改名時不會悄悄少一條。"""
+        import paper_trade as PT
+        s = (DOCS / "scorecard.html").read_text(encoding="utf-8")
+        keys = re.findall(r'"([\w-]+)"', re.search(r"const MAIN = \[([^\]]+)\]", s).group(1))
+        self.assertEqual(len(keys), 5)
+        for k in keys:
+            self.assertIn(k, PT.ALL_KEYS + ["mine_equal"])
 
 
 class MenuTest(unittest.TestCase):

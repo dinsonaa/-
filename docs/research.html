@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>今日 5 檔研究報告</title>
+<title>今日 5 檔報告</title>
 <link rel="stylesheet" href="site.css">
 <style>
   td b[class^="s-"] { white-space:nowrap; }
@@ -11,20 +11,35 @@
   .sec { border-top:1px solid var(--line); margin-top:16px; }
   .scen { border-left:4px solid var(--line); padding:4px 10px; margin:6px 0; }
   .scen.偏多 { border-color:var(--up); } .scen.偏空 { border-color:var(--down); } .scen.盤整 { border-color:#999; }
+  .banner { padding:10px 14px; border-radius:10px; margin:10px 0; font-weight:600; }
+  .banner.wait { background:var(--warn-bg); color:var(--warn-fg); } .banner.go { background:#e8f3ff; color:#0b4a8f; }
+  @media (prefers-color-scheme: dark) { .banner.go { background:#10253a; color:#9cc9ff; } }
+  .k-real { color:#0b6e3f; border-color:#0b6e3f; } .k-model { color:#6a3fb5; border-color:#6a3fb5; }
+  @media (prefers-color-scheme: dark) { .k-real { color:#81c995; border-color:#81c995; } .k-model { color:#c5a5f5; border-color:#c5a5f5; } }
+  details { border:1px solid var(--line); border-radius:10px; padding:6px 12px; margin:8px 0; background:var(--panel); }
+  summary { font-weight:600; }
+  .note-rec { background:#fff8e1; border-left:3px solid #e0a800; padding:6px 10px; margin:8px 0; }
+  @media (prefers-color-scheme: dark) { .note-rec { background:#3a2a10; color:#ffcf8a; } }
+  .tabs .muted { align-self:center; white-space:nowrap; }
 </style>
 </head>
 <body>
 <script src="nav.js"></script>
-<h1>今日 5 檔研究報告</h1>
-<div class="muted">每天自動產生，數字都附來源與日期。</div>
+<h1>今日 5 檔報告</h1>
 <div class="muted" id="asof">載入中…</div>
+<div id="top"></div>
 <div id="msg"></div>
+<h2>一檔一檔看</h2>
 <div class="tabs" id="tabs"></div>
 <div id="body"></div>
+<h2>大環境、準確率和規則 <span class="muted">（點一下展開）</span></h2>
+<div id="more"></div>
 <p class="muted" id="disc"></p>
 
 <script src="freshness.js"></script>
 <script>
+// 一頁看完：上面是今天的結論和 10 檔總表，中間一檔一檔看，下面收著大環境、準確率、規則驗證。
+// 資料：data/report/latest.json（結論、方向、模擬進出場）＋ data/research.json（前 5 檔的財報、估值、新聞、查核）
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const errBox = (lead, errs) => `<div class="err">${lead}<details><summary>技術細節（${errs.length} 項）</summary>${errs.map(esc).join("<br>")}</details></div>`;
@@ -33,6 +48,122 @@ const sg = (x, d = 1) => (x == null ? "－" : `<span class="${x > 0 ? "up" : x <
 const card = (k, v, sub = "") => `<div class="card"><div class="muted">${k}</div><div class="v">${v}</div>${sub ? `<div class="muted">${sub}</div>` : ""}</div>`;
 const tbl = (head, rows) => `<div class="scroll"><table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i === 0 || (typeof c === "string" && c.replace(/<[^>]*>/g, "").length > 18) ? ' class="t"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
 const yi = (k) => (k == null ? "－" : (k / 1e5).toLocaleString("zh-TW", { maximumFractionDigits: 1 }) + " 億");
+
+const sg2 = (x, d = 2) => sg(x, d);
+const REAL = '<span class="tag k-real">實際數據</span>', MODEL = '<span class="tag k-model">模型預測</span>';
+const dirTag = (d) => `<span class="tag t-${esc(d)}">${esc(d)}</span>`;
+const lv = (xs) => (xs && xs.length ? xs.map((x) => `${f(x.price)}${x.touches > 1 ? `（${x.touches} 次）` : ""}`).join("、") : "－");
+
+function secA(a) {
+  let h = `<p><b>${esc(a.summary)}</b></p>`;
+  h += `<div class="muted">資料時間：${esc(a.as_of || "－")}${a.stale ? "（超過 20 小時，可能不是最新）" : ""}；來源：鉅亨網報價、FinMind</div>`;
+  h += tbl(["項目", "判斷", "明細", "來源"], (a.checks || []).map((c) => [esc(c.title) + (c.stale ? " ⚠舊資料" : ""), esc(c.verdict),
+    (c.items || []).map((r) => `${esc(r.name)} ${typeof r.price === "number" ? f(r.price) : esc(r.price ?? "")} ${r.pct != null ? sg2(r.pct) : ""}`).join("<br>"), esc(c.source)]));
+  if ((a.macro || []).length) h += tbl(["總經", "數值", "變化", "日期", "來源"], a.macro.map((m) => [esc(m.name), esc(m.value), esc(m.chg), esc(m.date), esc(m.source)]));
+  if ((a.calendar || []).length) h += `<h3>近期重大事件</h3>` + tbl(["日期", "時間", "事件", "來源"], a.calendar.map((c) => [esc(c.date), esc(c.time), esc(c.event), esc(c.source)]));
+  h += `<h3>國際財經新聞</h3><div class="muted">${esc(a.news_source)}</div>`;
+  if ((a.news || []).length) h += "<ul>" + a.news.map((n) => `<li>${n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>` : esc(n.title)} <span class="muted">${esc(n.time)}</span></li>`).join("") + "</ul>";
+  return h;
+}
+
+function secB(b) {
+  let h = ``;
+  if (!b.ok) return h + `<p>${esc(b.verdict)}：${esc(b.note)}</p>`;
+  h += `<p>判斷：${dirTag(b.verdict === "盤整" ? "盤整" : b.verdict)}（規則分數 ${b.score > 0 ? "+" : ""}${b.score}，≥ +2 偏多、≤ −2 偏空）</p><p class="muted">這個大盤分數沒有存檔對答案，不知道準不準，只當描述。</p>`;
+  h += `<div class="grid">${card("加權指數", f(b.close), esc(b.date))}${["5", "10", "20", "60"].map((k) => card(`MA${k}`, f(b.ma[k], 0))).join("")}</div>`;
+  h += "<ul>" + b.why.map((w) => `<li>${esc(w)}</li>`).join("") + "</ul>";
+  if ((b.facts || []).length) h += tbl(["資料", "數值", "日期", "來源"], b.facts.map((x) => [esc(x.name), esc(x.value), esc(x.date), esc(x.source)]));
+  return h;
+}
+
+// 方向規則的真實成績，放在「偏多／偏空」和進出場價旁邊，免得看起來像買賣訊號
+function recordLine(I) {
+  const L = I?.live || {}, H = I?.history || {};
+  const parts = [];
+  if (L.direction_hit != null) parts.push(`實際紀錄方向猜對 ${f(L.direction_hit, 1)}%（${L.direction_n} 筆，從 ${esc(L.since || "－")}）`);
+  if (H.long_hit != null) parts.push(`過去一年套在這 10 檔，偏多訊號隔天上漲 ${f(H.long_hit, 1)}%，每天都買是 ${f(H.base_up_rate, 1)}%`);
+  if (H.avg_net_pct != null) parts.push(`模擬交易每筆平均 ${f(H.avg_net_pct)}%（扣成本，${H.trades} 筆）`);
+  if (!parts.length) return "";
+  const weak = (H.long_edge_pts == null || H.long_edge_pts < 3) && !(H.avg_net_pct > 0);
+  return `<p class="note-rec">這套方向規則到目前的成績：${parts.join("；")}。${weak ? "看不出有預測能力，下面的偏多、偏空和進出場價只當技術面描述，不是買賣建議。" : "筆數還不多，只當參考，不是買賣建議。"}</p>`;
+}
+
+function overview(stocks) {
+  return tbl(["股票", "決策", "方向（分數）", "收盤", "隔日區間", "最高進場", "停損", "停利", "風險報酬比", "回測每筆"],
+    stocks.map((s) => s.ok ? [`<a href="#${esc(s.symbol)}">${esc(s.symbol)} ${esc(s.name)}</a>`, `<b>${esc(s.decision)}</b>`, `${dirTag(s.direction)} ${s.score > 0 ? "+" : ""}${s.score}`,
+      f(s.close), `${f(s.range.low)}～${f(s.range.high)}`, f(s.plan?.max_entry), f(s.plan?.stop), f(s.plan?.take), f(s.plan?.rr),
+      sg(s.backtest?.avg_net_pct, 2) + (s.backtest?.trades != null && !s.backtest?.enough ? `<span class="muted">（${s.backtest.trades} 筆，不足以判斷）</span>` : "")]
+      : [`${esc(s.symbol)} ${esc(s.name)}`, `<b>觀望</b>（${esc((s.decision_why || []).join("；"))}）`, ...Array(8).fill("－")]))
+    + `<p class="muted">前 5 檔是今日 5 檔，後 5 檔是依選股分數補上的候選。方向、區間、進出場都是模型算的，只做模擬、不下單。</p>`;
+}
+
+// 決策、方向理由、模擬進出場、回測。full＝下面還有完整研究（技術數字和支撐壓力在那裡，這裡不重複）
+function planHTML(s, full) {
+  if (!s.ok) return `<p>資料不足：${esc((s.decision_why || []).join("；"))}</p>`;
+  const i = s.indicators, p = s.plan || {}, b = s.backtest || {};
+  const extra = [card("KD", `${f(i.k, 0)}／${f(i.d, 0)}`), card("布林上／中／下", `${f(i.bb_up)}／${f(i.bb_mid)}／${f(i.bb_dn)}`), card("量比（今日÷20 日均量）", f(s.vol_ratio))];
+  const all = [card("MA5／10", `${f(i.ma5)}／${f(i.ma10)}`), card("MA20／60", `${f(i.ma20)}／${f(i.ma60)}`), card("RSI14", f(i.rsi, 1)), card("MACD 柱", f(i.macd_hist, 3)), card("ATR14", f(i.atr)), ...extra];
+  return `<p>決策：<b>${esc(s.decision)}</b>　${esc(s.decision_why.join("；"))}</p>
+  <p>方向 ${dirTag(s.direction)}　訊號分數 ${s.score > 0 ? "+" : ""}${s.score}（−7～+7，≥ +3 偏多、≤ −3 偏空）；${esc(s.target_date)} 收盤區間 ${f(s.range.low)}～${f(s.range.high)}　<span class="muted">${esc(s.range.note)}</span></p>
+  <ul>${s.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
+  <div class="grid">${(full ? extra : all).join("")}</div>
+  ${full ? "" : `<p>支撐：${lv(p.support)}　壓力：${lv(p.resistance)} <span class="muted">（近 120 天轉折高低點，1.5% 內合併）</span></p>`}
+  <h3>模擬進場、停損、停利 ${MODEL}</h3>
+  <p>隔天開盤買進（開盤高於 <b>${f(p.max_entry)}</b> 不追）；停損 <b>${f(p.stop)}</b>（${sg(p.stop_pct, 2)}）；停利 <b>${f(p.take)}</b>（${sg(p.take_pct, 2)}）；最多持有 5 個交易日，到期收盤出場。風險報酬比 ${f(p.rr)}（扣成本後，可賺 ÷ 可賠；門檻 1.5）。</p>
+  <h3>歷史回測（同一套規則，${esc(b.from)}～${esc(b.to)}）</h3>
+  <div class="grid">${card("偏多訊號隔日上漲比例", b.long_hit != null ? f(b.long_hit, 1) + "%" : "－", `${b.long_signals} 次；全部日子上漲比例 ${f(b.base_up_rate, 1)}%`)}
+    ${card("偏空訊號隔日下跌比例", b.short_hit != null ? f(b.short_hit, 1) + "%" : "－", `${b.short_signals} 次`)}
+    ${card("模擬交易", `${b.trades} 筆`, b.trades ? `勝率 ${f(b.win_rate, 1)}%，獲利因子 ${f(b.profit_factor)}` : "")}
+    ${card("每筆平均（含成本滑價）", sg(b.avg_net_pct, 2), b.trades ? `合計 ${sg(b.total_net_pct)}；${b.enough ? "筆數夠、扣掉起伏仍為正" : `只有 ${b.trades} 筆或起伏太大（扣掉 ${b.se_k || 1} 個標準誤 ${sg(b.avg_low_pct, 2)}），不足以判斷`}` : "")}</div>
+  ${b.long_edge_pts != null ? `<p class="muted">偏多訊號比「每天都買」多猜對 ${b.long_edge_pts > 0 ? "+" : ""}${f(b.long_edge_pts, 1)} 個百分點${Math.abs(b.long_edge_pts) < 3 ? "：差不多，等於沒有用" : ""}。</p>` : ""}`;
+}
+
+function secH(h) {
+  let o = ``;
+  if (!h.ok) return o + `<p class="muted">${esc(h.note)}</p>`;
+  o += `<div class="muted">實際收盤日 ${esc(h.date)}</div>`;
+  return o + tbl(["股票", "預測方向", "預測區間", "前一日收盤", "實際收盤", "實際漲跌", "方向", "區間", "模擬交易"],
+    h.rows.map((e) => [`${esc(e.symbol)} ${esc(e.name)}`, dirTag(e.direction), `${f(e.range_low)}～${f(e.range_high)}`, f(e.close), f(e.actual_close), sg2(e.actual_pct),
+      e.hit == null ? "不計（中性）" : e.hit ? "✅ 對" : "❌ 錯", e.in_range ? "✅ 在內" : "❌ 超出",
+      e.trade ? `${esc(e.trade.status)}${e.trade.net_pct != null ? " " + sg2(e.trade.net_pct) : ""}` : (e.decision === "模擬進場" ? "持有中" : "沒進場")]));
+}
+
+function secI(i) {
+  const L = i.live, H = i.history;
+  let o = ``;
+  o += `<h3>實際紀錄（從 ${esc(L.since || "－")} 開始，每天存檔後對答案）</h3><div class="grid">
+    ${card("已對答案", `${L.predictions} 筆`)}${card("方向命中率", L.direction_hit != null ? f(L.direction_hit, 1) + "%" : "資料不足", `${L.direction_n} 筆（中性不計）`)}
+    ${card("落在預測區間", L.range_cover != null ? f(L.range_cover, 1) + "%" : "資料不足", "目標約 68%")}
+    ${card("模擬交易", `${L.trades} 筆`, L.trades ? `勝率 ${f(L.trade_win, 1)}%，每筆 ${sg2(L.trade_avg)}，合計 ${sg2(L.trade_total, 1)}（扣成本）` : "還沒有完成的模擬交易")}</div>`;
+  o += `<h3>歷史回測（今天 10 檔過去一年，含手續費、證交稅、滑價）</h3><div class="grid">
+    ${card("偏多訊號隔日上漲比例", H.long_hit != null ? f(H.long_hit, 1) + "%" : "－", `${H.long_signals} 次；隨便買的上漲比例 ${f(H.base_up_rate, 1)}%`)}
+    ${card("模擬交易", `${H.trades} 筆`, `每筆平均 ${sg2(H.avg_net_pct)}`)}</div>` +
+    (H.verdict ? `<p><b>${esc(H.verdict)}</b>（多猜對 ${H.long_edge_pts > 0 ? "+" : ""}${f(H.long_edge_pts, 1)} 個百分點）。個股欄位的「回測每筆」筆數少時起伏很大，不要單看那個數字。</p>` : "");
+  o += `<p class="muted">${esc(i.note)}</p>`;
+  o += `<p class="muted"><a href="data/report/log.csv">⬇ 下載全部預測紀錄（CSV）</a></p>`;
+  return o;
+}
+
+// J. 規則驗證：看板上各種規則放回過去一年的成績（scripts/validate_rules.py，每週六更新）
+function secJ(v) {
+  if (!v || !v.sections) return "";
+  const P = v.sections.preopen, S = v.sections.signals, K = v.sections.picks;
+  let o = `<p class="muted">看板上的規則放回過去一年的成績，每週六更新（${esc((v.generated_at || "").slice(0, 10))}）。</p>`;
+  if (P) o += `<h3>開盤前檢查表的方向分數（${P.days} 天）</h3><p><b>${esc(P.verdict)}</b></p>` +
+    tbl(["分組", "天數", "開盤跳空向上 %", "全天收漲 %", "平均全天漲跌", "平均振幅"],
+      [...P.groups, ...P.levels].map((g) => [esc(g.name), g.days, f(g.gap_up, 1), f(g.day_up, 1), sg2(g.mean_day), f(g.mean_range) + "%"])) +
+    (P.baselines ? `<p>對照組：只看夜盤漲跌猜開盤跳空 ${f(P.baselines.night_sign_gap?.hit, 1)}%、每天都猜跳空向上 ${f(P.baselines.always_up_gap, 1)}%；` +
+      `台指期 8:45 開盤照分數方向進場、收盤出場 ${P.baselines.tx_open_to_close?.days ?? "—"} 次，猜對 ${f(P.baselines.tx_open_to_close?.hit, 1)}%，` +
+      `平均每次 ${P.baselines.tx_open_to_close?.avg_pts > 0 ? "+" : ""}${f(P.baselines.tx_open_to_close?.avg_pts, 1)} 點（扣成本前）。</p>` : "") +
+    `<p class="muted">${esc(P.note)}</p>`;
+  if (S) o += `<h3>加碼與停損訊號（看加權指數之後 5／20 天）</h3><p><b>${esc(S.verdict)}</b> 全部日子之後 5 天平均 ${sg2(S.base_fwd5)}、上漲 ${f(S.base_up5, 1)}%。</p>` +
+    tbl(["訊號", "達成天數", "達成後 5 天", "沒達成後 5 天", "達成後 20 天", "沒達成後 20 天", "判斷"],
+      S.rules.map((r) => [esc(r.signal), r.days_on, sg2(r.fwd5_on), sg2(r.fwd5_off), sg2(r.fwd20_on), sg2(r.fwd20_off), esc(r.verdict)])) +
+    `<p class="muted">${esc(S.note)}</p>`;
+  if (K) o += `<h3>今日 5 檔的選股分數（${K.stocks} 檔、${K.days} 天）</h3><p><b>${esc(K.verdict)}</b></p><p class="muted">${esc(K.note)}</p>`;
+  if ((v.errors || []).length) o += `<div class="err">${v.errors.map(esc).join("<br>")}</div>`;
+  return o;
+}
 
 function techHTML(t) {
   if (!t.ok) return `<p class="muted">${esc(t.note)}</p>`;
@@ -111,39 +242,52 @@ function intlHTML(i) {
     `<p class="muted">算法：過去一年每個交易日，拿前一晚美股指數漲跌，對照這檔隔天「開盤跳空」與「全天漲跌」做迴歸。相關係數 0.5 以上算高。全天的相關通常比開盤低，代表美股主要影響開盤，盤中還是看台股自己。</p>`;
 }
 
-function render(s) {
-  const t = s.technical || {};
-  $("body").innerHTML = `
-    <h2>${esc(s.symbol)} ${esc(s.name)} <span class="muted">${esc(s.market)}｜${esc(s.industry || "")}</span></h2>
-    ${s.pick_reason ? `<div class="muted">入選原因：${esc(s.pick_reason)}</div>` : ""}
-    <div class="sec"><h3>① 技術分析（日線＋週線）</h3>${techHTML(t)}</div>
-    <div class="sec"><h3>② 國際連動（美股隔夜對這檔的影響）</h3>${intlHTML(s.intl || {})}</div>
-    <div class="sec"><h3>③ 反方審查：可能想錯的地方</h3>${counterHTML(s.counter)}</div>
-    <div class="sec"><h3>④ 新聞整理（近 7 天）</h3>${newsHTML(s.news || [])}</div>
-    <div class="sec"><h3>⑤ 財報與基本面</h3>${fundHTML(s.fundamentals)}</div>
-    <div class="sec"><h3>⑥ 同業估值比較</h3>${valHTML(s.valuation || {})}</div>
-    <div class="sec"><h3>⑦ 估值情境與敏感度</h3>${scenHTML(s.scenarios || {}, t.close)}</div>
-    <div class="sec"><h3>⑧ 事件日曆</h3>${eventsHTML(s.events || [])}</div>
-    <div class="sec"><h3>⑨ 資料查核</h3>${auditHTML(s.audit || [])}</div>`;
+// q＝結論那份（10 檔都有，可能抓失敗）、s＝完整研究（前 5 檔才有）
+function render({ q, s }) {
+  const x = s || q, sec = (t, h) => `<div class="sec"><h3>${t}</h3>${h}</div>`;
+  let h = `<h2 id="stock">${esc(x.symbol)} ${esc(x.name)} <span class="muted">${esc(s ? `${s.market}｜${s.industry || ""}` : q.group)}</span></h2>`;
+  if (x.pick_reason) h += `<div class="muted">入選原因：${esc(x.pick_reason)}</div>`;
+  if (q) h += sec("① 結論和模擬進出場", planHTML(q, !!s?.technical?.ok));
+  if (s) h += sec("② 技術分析（日線＋週線）", techHTML(s.technical || {})) + sec("③ 反方審查：可能想錯的地方", counterHTML(s.counter))
+    + sec("④ 國際連動（美股隔夜對這檔的影響）", intlHTML(s.intl || {})) + sec("⑤ 新聞整理（近 7 天）", newsHTML(s.news || []))
+    + sec("⑥ 財報與基本面", fundHTML(s.fundamentals)) + sec("⑦ 同業估值比較", valHTML(s.valuation || {}))
+    + sec("⑧ 估值情境與敏感度", scenHTML(s.scenarios || {}, s.technical?.close)) + sec("⑨ 事件日曆", eventsHTML(s.events || [])) + sec("⑩ 資料查核", auditHTML(s.audit || []));
+  else h += `<p class="muted">候選股只有技術面和模擬進出場；財報、估值、新聞只做今日 5 檔。</p>`;
+  $("body").innerHTML = h;
 }
 
-fetch(`data/research.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
-  $("asof").textContent = `產生時間 ${d.generated_at.replace("T", " ")}｜名單依據 ${d.picks_based_on} 收盤`;
-  window.freshNote?.($("asof"), d.generated_at, { after: "18:00" });
-  $("disc").textContent = d.disclaimer;
-  if (d.errors && d.errors.length) $("msg").innerHTML = errBox(`有 ${d.errors.length} 個資料來源抓取失敗，相關欄位會顯示缺資料。`, d.errors);
-  const want = location.hash.slice(1);
-  let cur = d.symbols.find((s) => s.symbol === want) || d.symbols[0];
+const get = (u) => fetch(`${u}?t=${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+Promise.all([get("data/report/latest.json"), get("data/research.json"), get("data/validation.json")]).then(([rep, res, val]) => {
+  if (!rep && !res) { $("asof").textContent = ""; $("msg").innerHTML = `<div class="err">報告讀取失敗，請重新整理。</div>`; return; }
+  const at = (d) => d.generated_at.slice(0, 16).replace("T", " ");
+  $("asof").textContent = `產生時間 ${at(res || rep)}${res ? `｜名單依據 ${res.picks_based_on} 收盤` : ""}`;
+  window.freshNote?.($("asof"), (res || rep).generated_at, { after: "18:00" });
+  const fold = (t, h) => (h ? `<details><summary>${t}</summary>${h}</details>` : "");
+  if (rep) {
+    $("top").innerHTML = `<div class="banner ${rep.overall.level}">${esc(rep.overall.text)}<div class="muted">${esc(rep.overall.note)}</div></div>` + recordLine(rep.I) + overview(rep.stocks);
+    $("more").innerHTML = fold(`國際市場：${esc(rep.A.summary)}`, secA(rep.A)) + fold(`台股大盤：${esc(rep.B.verdict || "資料不足")}`, secB(rep.B))
+      + fold("昨日預測和實際結果", secH(rep.H)) + fold("這套規則的準確率", secI(rep.I)) + fold("規則驗證（過去一年）", secJ(val))
+      + fold("成本與規則", `<p>${esc(rep.costs.note)}（來回合計約 ${f(rep.costs.round_trip_pct, 3)}%）</p><ul>${rep.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`);
+  }
+  const errs = [...new Set([...(rep?.errors || []), ...(res?.errors || [])])];
+  if (!rep || !res) $("msg").innerHTML = `<div class="err">${rep ? "財報、估值、新聞" : "結論和模擬進出場"}這次沒讀到，其他照常顯示。</div>`;
+  if (errs.length) $("msg").innerHTML += errBox(`有 ${errs.length} 個資料來源抓取失敗，相關欄位會顯示缺資料。`, errs);
+  $("disc").textContent = res?.disclaimer || "";
+  const full = new Map((res?.symbols || []).map((s) => [s.symbol, s])), quick = new Map((rep?.stocks || []).map((s) => [s.symbol, s]));
+  const all = [...new Set([...full.keys(), ...quick.keys()])].map((k) => ({ k, s: full.get(k), q: quick.get(k) }));
   const draw = () => {
+    const cur = all.find((x) => x.k === location.hash.slice(1)) || all[0];
     $("tabs").innerHTML = "";
-    for (const s of d.symbols) {
-      const b = document.createElement("button"); b.textContent = `${s.symbol} ${s.name}`; if (s === cur) b.className = "on";
-      b.onclick = () => { cur = s; history.replaceState(null, "", "#" + s.symbol); draw(); }; $("tabs").append(b);
-    }
+    all.forEach((x, i) => {
+      if (!x.s && i && all[i - 1].s) $("tabs").insertAdjacentHTML("beforeend", `<span class="muted">候選</span>`);
+      const b = document.createElement("button"); b.textContent = `${x.k} ${(x.s || x.q).name}`; if (x === cur) b.className = "on";
+      b.onclick = () => { history.replaceState(null, "", "#" + x.k); draw(); }; $("tabs").append(b);
+    });
     render(cur);
   };
+  addEventListener("hashchange", () => { draw(); $("stock").scrollIntoView(); });   // 點總表的股票
   draw();
-}).catch((e) => { $("asof").textContent = ""; $("msg").innerHTML = `<div class="err">還沒有研究報告（${esc(e.message)}）。每天早上更新今日 5 檔後會自動產生。</div>`; });
+});
 </script>
 </body>
 </html>
