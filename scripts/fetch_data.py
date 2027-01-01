@@ -13,8 +13,6 @@ Yahoo 的 API 會擋 GitHub 的主機（HTTP 429），所以不使用。
   docs/data/picks.json    今日當沖觀察 5 檔（即時當沖頁開啟時自動載入）
   docs/data/status.json   這次更新的時間與錯誤紀錄
 
-recs.csv（推薦清單）與 events.csv（重要事件）屬於人工判斷，程式不會改動。
-
 任何一個來源失敗時，該部分保留上一次的資料，其他部分照常更新。
 """
 from __future__ import annotations
