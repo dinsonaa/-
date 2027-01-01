@@ -189,10 +189,11 @@ function drawExtra(x) {
 
 function table(id, rows, cols, colored = []) {
   const el = document.getElementById(id);
-  el.innerHTML = `<tr>${cols.map(([k, label]) => `<th class="${k==='reason'||k==='why'||k==='event'?'t':''}">${label}</th>`).join("")}</tr>` +
+  const WRAP = ["reason", "trigger", "why", "event", "current", "threshold", "action", "title", "source", "tested"];   // 文字欄：靠左、可換行
+  el.innerHTML = `<tr>${cols.map(([k, label]) => `<th class="${WRAP.includes(k) ? "t" : ""}">${label}</th>`).join("")}</tr>` +
     rows.map(r => `<tr>${cols.map(([k]) => {
       const v = r[k] ?? ""; const c = colored.includes(k) ? cls(v) : "";
-      const wrap = ["reason", "trigger", "why", "event", "current", "threshold", "action", "title", "source", "tested"].includes(k) ? "wrap" : "";
+      const wrap = WRAP.includes(k) ? "wrap" : "";
       return `<td class="${c} ${wrap}">${esc(v)}</td>`;
     }).join("")}</tr>`).join("");
 }
@@ -317,7 +318,7 @@ function table(id, rows, cols, colored = []) {
   const buy = signals.filter((r) => !r.signal.startsWith("停損線")), hit = buy.filter((r) => r.status === "已達成").length;
   const stop = signals.find((r) => r.signal.startsWith("停損線"));
   document.getElementById("sig-sum").textContent = `（加碼條件 ${buy.length} 個達成 ${hit} 個${stop ? `；停損線${stop.status}` : ""}）`;
-  table("signals", signals, [["signal","訊號"],["threshold","條件"],["current","現況"],["status","狀態"],["tested","過去一年驗證"]]);
+  table("signals", signals, [["signal","訊號"],["status","狀態"],["current","現況"],["threshold","條件"],["tested","過去一年驗證"]]);
   const pv = val?.sections?.preopen;
   if (pv) { preValid = `過去一年驗證：${pv.verdict} 詳見量化報告 J。`; showPreValid(); }
   table("recs", recs, [["rank","#"],["tier","類別"],["symbol","代號"],["name","名稱"],["action","動作"],["reason","理由"],["trigger","條件"],["weight","比重 %"]]);
