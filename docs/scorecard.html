@@ -39,7 +39,7 @@ fetch("data/scorecard/scorecard.json?t=" + Date.now()).then(r => r.json()).then(
   for (const s of j.sections) {
     h += `<h2>${esc(s.title)}</h2><p class="muted">${esc(s.question)} ${esc(s.unit_note || "")}</p>`;
     if (!s.rows.length) { h += `<div class="err">還沒有資料</div>`; continue; }
-    h += `<div class="scroll"><table><tr><th>項目</th><th>筆數</th><th>平均</th><th>95% 範圍</th><th>判斷</th><th>約還要幾筆</th><th>回測對照</th></tr>`;
+    h += `<div class="scroll"><table><tr><th>項目</th><th>筆數</th><th>平均</th><th>95% 範圍</th><th class="t">判斷</th><th>約還要幾筆</th><th>回測對照</th></tr>`;
     for (const r of s.rows) {
       h += row(r, r.label);
       if (r.vs_hold) h += row(r.vs_hold, "比 0050 買進持有每天多賺", true);
