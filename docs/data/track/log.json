@@ -6684,21 +6684,21 @@
 "base_date": "2026-12-31",
 "base_close": 181.5,
 "target_est": "2027-01-04",
-"made_at": "2026-12-31T23:50+08:00",
-"version": "盤後",
+"made_at": "2027-01-01T15:00+08:00",
+"version": "盤前（含美股隔夜）＋夜盤",
 "sigma_pct": 6.14,
-"pred_tech_pct": 0.02,
-"pred_tech_raw_pct": 0.03,
+"pred_tech_pct": -0.99,
+"pred_tech_raw_pct": -1.15,
 "shrink": 0.859,
-"adj_news_pct": 0.61,
+"adj_news_pct": 0.46,
 "adj_fund_pct": 0.0,
-"pred_pct": 0.64,
-"lo_pct": -5.7,
-"hi_pct": 6.97,
-"prob_up": 54.0,
-"pred_close": 182.66,
-"lo_close": 171.16,
-"hi_close": 194.16,
+"pred_pct": -0.53,
+"lo_pct": -6.86,
+"hi_pct": 5.81,
+"prob_up": 46.7,
+"pred_close": 180.54,
+"lo_close": 169.05,
+"hi_close": 192.04,
 "factors": [
 {
 "name": "平均漂移",
@@ -6741,13 +6741,13 @@
 },
 {
 "name": "費半前一晚",
-"value": 0.0,
-"pct": -0.01
+"value": -0.26,
+"pct": -0.2
 },
 {
 "name": "夜盤前一晚",
-"value": 0.0,
-"pct": -0.1
+"value": -0.21,
+"pct": -0.93
 }
 ],
 "news_used": [
@@ -6769,21 +6769,21 @@
 "base_date": "2026-12-31",
 "base_close": 181.5,
 "target_est": "2027-01-08",
-"made_at": "2026-12-31T23:50+08:00",
-"version": "盤後",
+"made_at": "2027-01-01T15:00+08:00",
+"version": "盤前（含美股隔夜）＋夜盤",
 "sigma_pct": 6.14,
-"pred_tech_pct": 0.86,
-"pred_tech_raw_pct": 3.41,
+"pred_tech_pct": 0.5,
+"pred_tech_raw_pct": 1.99,
 "shrink": 0.251,
-"adj_news_pct": 0.92,
+"adj_news_pct": 0.69,
 "adj_fund_pct": 0.31,
-"pred_pct": 2.08,
-"lo_pct": -14.35,
-"hi_pct": 18.52,
-"prob_up": 55.0,
-"pred_close": 185.28,
-"lo_close": 155.45,
-"hi_close": 215.12,
+"pred_pct": 1.5,
+"lo_pct": -14.94,
+"hi_pct": 17.93,
+"prob_up": 53.6,
+"pred_close": 184.22,
+"lo_close": 154.38,
+"hi_close": 214.05,
 "factors": [
 {
 "name": "平均漂移",
@@ -6826,13 +6826,13 @@
 },
 {
 "name": "費半前一晚",
-"value": 0.0,
-"pct": -0.0
+"value": -0.26,
+"pct": -0.03
 },
 {
 "name": "夜盤前一晚",
-"value": 0.0,
-"pct": -0.04
+"value": -0.21,
+"pct": -0.37
 }
 ],
 "news_used": [
@@ -6854,21 +6854,21 @@
 "base_date": "2026-12-31",
 "base_close": 627,
 "target_est": "2027-01-04",
-"made_at": "2026-12-31T15:14+08:00",
-"version": "盤後",
+"made_at": "2027-01-01T15:00+08:00",
+"version": "盤前（含美股隔夜）＋夜盤",
 "sigma_pct": 6.64,
-"pred_tech_pct": 0.08,
-"pred_tech_raw_pct": 0.09,
+"pred_tech_pct": -0.93,
+"pred_tech_raw_pct": -1.08,
 "shrink": 0.859,
 "adj_news_pct": 0.33,
 "adj_fund_pct": 0.0,
-"pred_pct": 0.41,
-"lo_pct": -6.43,
-"hi_pct": 7.25,
-"prob_up": 52.4,
-"pred_close": 629.58,
-"lo_close": 586.68,
-"hi_close": 672.48,
+"pred_pct": -0.6,
+"lo_pct": -7.44,
+"hi_pct": 6.24,
+"prob_up": 46.5,
+"pred_close": 623.24,
+"lo_close": 580.34,
+"hi_close": 666.14,
 "factors": [
 {
 "name": "平均漂移",
@@ -6911,19 +6911,20 @@
 },
 {
 "name": "費半前一晚",
-"value": 0.0,
-"pct": -0.01
+"value": -0.24,
+"pct": -0.2
 },
 {
 "name": "夜盤前一晚",
-"value": 0.0,
-"pct": -0.11
+"value": -0.2,
+"pct": -0.93
 }
 ],
 "news_used": [
 "12/30上市投信買超排行前20名"
 ],
-"status": "待對答案"
+"status": "待對答案",
+"first_pred_pct": 0.41
 },
 {
 "id": "short5-1218|3037|2026-12-31|h5",
@@ -6934,21 +6935,21 @@
 "base_date": "2026-12-31",
 "base_close": 627,
 "target_est": "2027-01-08",
-"made_at": "2026-12-31T15:14+08:00",
-"version": "盤後",
+"made_at": "2027-01-01T15:00+08:00",
+"version": "盤前（含美股隔夜）＋夜盤",
 "sigma_pct": 6.64,
-"pred_tech_pct": 0.78,
-"pred_tech_raw_pct": 3.11,
+"pred_tech_pct": 0.42,
+"pred_tech_raw_pct": 1.69,
 "shrink": 0.251,
 "adj_news_pct": 0.5,
 "adj_fund_pct": 0.33,
-"pred_pct": 1.61,
-"lo_pct": -16.14,
-"hi_pct": 19.36,
-"prob_up": 53.6,
-"pred_close": 637.1,
-"lo_close": 525.8,
-"hi_close": 748.4,
+"pred_pct": 1.25,
+"lo_pct": -16.5,
+"hi_pct": 19.01,
+"prob_up": 52.8,
+"pred_close": 634.86,
+"lo_close": 523.56,
+"hi_close": 746.16,
 "factors": [
 {
 "name": "平均漂移",
@@ -6991,19 +6992,20 @@
 },
 {
 "name": "費半前一晚",
-"value": 0.0,
-"pct": -0.0
+"value": -0.24,
+"pct": -0.03
 },
 {
 "name": "夜盤前一晚",
-"value": 0.0,
-"pct": -0.05
+"value": -0.2,
+"pct": -0.37
 }
 ],
 "news_used": [
 "12/30上市投信買超排行前20名"
 ],
-"status": "待對答案"
+"status": "待對答案",
+"first_pred_pct": 1.61
 },
 {
 "id": "short5-1218|6213|2026-12-31|h1",
@@ -7014,21 +7016,21 @@
 "base_date": "2026-12-31",
 "base_close": 421,
 "target_est": "2027-01-04",
-"made_at": "2026-12-31T15:14+08:00",
-"version": "盤後",
+"made_at": "2027-01-01T15:00+08:00",
+"version": "盤前（含美股隔夜）＋夜盤",
 "sigma_pct": 6.5,
-"pred_tech_pct": -0.1,
-"pred_tech_raw_pct": -0.12,
+"pred_tech_pct": -1.11,
+"pred_tech_raw_pct": -1.3,
 "shrink": 0.859,
 "adj_news_pct": 0.0,
 "adj_fund_pct": 0.0,
-"pred_pct": -0.1,
-"lo_pct": -6.81,
-"hi_pct": 6.6,
-"prob_up": 49.4,
-"pred_close": 420.57,
-"lo_close": 392.34,
-"hi_close": 448.8,
+"pred_pct": -1.11,
+"lo_pct": -7.82,
+"hi_pct": 5.59,
+"prob_up": 43.4,
+"pred_close": 416.31,
+"lo_close": 388.08,
+"hi_close": 444.54,
 "factors": [
 {
 "name": "平均漂移",
@@ -7071,17 +7073,18 @@
 },
 {
 "name": "費半前一晚",
-"value": 0.0,
-"pct": -0.01
+"value": -0.25,
+"pct": -0.2
 },
 {
 "name": "夜盤前一晚",
-"value": 0.0,
-"pct": -0.11
+"value": -0.2,
+"pct": -0.93
 }
 ],
 "news_used": [],
-"status": "待對答案"
+"status": "待對答案",
+"first_pred_pct": -0.1
 },
 {
 "id": "short5-1218|6213|2026-12-31|h5",
@@ -7092,21 +7095,21 @@
 "base_date": "2026-12-31",
 "base_close": 421,
 "target_est": "2027-01-08",
-"made_at": "2026-12-31T15:14+08:00",
-"version": "盤後",
+"made_at": "2027-01-01T15:00+08:00",
+"version": "盤前（含美股隔夜）＋夜盤",
 "sigma_pct": 6.5,
-"pred_tech_pct": 0.67,
-"pred_tech_raw_pct": 2.69,
+"pred_tech_pct": 0.31,
+"pred_tech_raw_pct": 1.25,
 "shrink": 0.251,
 "adj_news_pct": 0.0,
 "adj_fund_pct": 0.33,
-"pred_pct": 1.0,
-"lo_pct": -16.4,
-"hi_pct": 18.4,
-"prob_up": 52.3,
-"pred_close": 425.21,
-"lo_close": 351.96,
-"hi_close": 498.45,
+"pred_pct": 0.64,
+"lo_pct": -16.76,
+"hi_pct": 18.04,
+"prob_up": 51.5,
+"pred_close": 423.69,
+"lo_close": 350.45,
+"hi_close": 496.93,
 "factors": [
 {
 "name": "平均漂移",
@@ -7149,17 +7152,18 @@
 },
 {
 "name": "費半前一晚",
-"value": 0.0,
-"pct": -0.0
+"value": -0.25,
+"pct": -0.03
 },
 {
 "name": "夜盤前一晚",
-"value": 0.0,
-"pct": -0.05
+"value": -0.2,
+"pct": -0.37
 }
 ],
 "news_used": [],
-"status": "待對答案"
+"status": "待對答案",
+"first_pred_pct": 1.0
 },
 {
 "id": "short5-1218|6285|2026-12-31|h1",
@@ -7170,21 +7174,21 @@
 "base_date": "2026-12-31",
 "base_close": 288,
 "target_est": "2027-01-04",
-"made_at": "2026-12-31T15:14+08:00",
-"version": "盤後",
+"made_at": "2027-01-01T15:00+08:00",
+"version": "盤前（含美股隔夜）＋夜盤",
 "sigma_pct": 5.25,
-"pred_tech_pct": 0.46,
-"pred_tech_raw_pct": 0.54,
+"pred_tech_pct": -0.55,
+"pred_tech_raw_pct": -0.64,
 "shrink": 0.859,
 "adj_news_pct": 0.0,
 "adj_fund_pct": 0.0,
-"pred_pct": 0.46,
-"lo_pct": -4.95,
-"hi_pct": 5.87,
-"prob_up": 53.4,
-"pred_close": 289.34,
-"lo_close": 273.75,
-"hi_close": 304.92,
+"pred_pct": -0.55,
+"lo_pct": -5.96,
+"hi_pct": 4.86,
+"prob_up": 46.0,
+"pred_close": 286.42,
+"lo_close": 270.84,
+"hi_close": 302.01,
 "factors": [
 {
 "name": "平均漂移",
@@ -7227,17 +7231,18 @@
 },
 {
 "name": "費半前一晚",
-"value": 0.0,
-"pct": -0.01
+"value": -0.3,
+"pct": -0.2
 },
 {
 "name": "夜盤前一晚",
-"value": 0.0,
-"pct": -0.09
+"value": -0.25,
+"pct": -0.91
 }
 ],
 "news_used": [],
-"status": "待對答案"
+"status": "待對答案",
+"first_pred_pct": 0.46
 },
 {
 "id": "short5-1218|6285|2026-12-31|h5",
@@ -7248,21 +7253,21 @@
 "base_date": "2026-12-31",
 "base_close": 288,
 "target_est": "2027-01-08",
-"made_at": "2026-12-31T15:14+08:00",
-"version": "盤後",
+"made_at": "2027-01-01T15:00+08:00",
+"version": "盤前（含美股隔夜）＋夜盤",
 "sigma_pct": 5.25,
-"pred_tech_pct": 0.25,
-"pred_tech_raw_pct": 0.98,
+"pred_tech_pct": -0.11,
+"pred_tech_raw_pct": -0.44,
 "shrink": 0.251,
 "adj_news_pct": 0.0,
 "adj_fund_pct": 0.0,
-"pred_pct": 0.25,
-"lo_pct": -13.79,
-"hi_pct": 14.29,
-"prob_up": 50.7,
-"pred_close": 288.71,
-"lo_close": 248.28,
-"hi_close": 329.14,
+"pred_pct": -0.11,
+"lo_pct": -14.15,
+"hi_pct": 13.93,
+"prob_up": 49.7,
+"pred_close": 287.68,
+"lo_close": 247.25,
+"hi_close": 328.11,
 "factors": [
 {
 "name": "平均漂移",
@@ -7296,7 +7301,7 @@
 {
 "name": "量比",
 "value": 0.1,
-"pct": -0.24
+"pct": -0.25
 },
 {
 "name": "20 日區間位置",
@@ -7305,17 +7310,18 @@
 },
 {
 "name": "費半前一晚",
-"value": 0.0,
-"pct": -0.0
+"value": -0.3,
+"pct": -0.03
 },
 {
 "name": "夜盤前一晚",
-"value": 0.0,
-"pct": -0.04
+"value": -0.25,
+"pct": -0.36
 }
 ],
 "news_used": [],
-"status": "待對答案"
+"status": "待對答案",
+"first_pred_pct": 0.25
 },
 {
 "id": "short5-1218|6669|2026-12-31|h1",
@@ -7326,21 +7332,21 @@
 "base_date": "2026-12-31",
 "base_close": 1580,
 "target_est": "2027-01-04",
-"made_at": "2026-12-31T16:01+08:00",
-"version": "盤後",
+"made_at": "2027-01-01T15:00+08:00",
+"version": "盤前（含美股隔夜）＋夜盤",
 "sigma_pct": 4.96,
-"pred_tech_pct": 0.71,
-"pred_tech_raw_pct": 0.83,
+"pred_tech_pct": -0.3,
+"pred_tech_raw_pct": -0.35,
 "shrink": 0.859,
 "adj_news_pct": 0.25,
 "adj_fund_pct": 0.0,
-"pred_pct": 0.96,
-"lo_pct": -4.15,
-"hi_pct": 6.08,
-"prob_up": 57.5,
-"pred_close": 1595.2,
-"lo_close": 1514.39,
-"hi_close": 1676.01,
+"pred_pct": -0.05,
+"lo_pct": -5.17,
+"hi_pct": 5.06,
+"prob_up": 49.6,
+"pred_close": 1579.2,
+"lo_close": 1498.38,
+"hi_close": 1660.01,
 "factors": [
 {
 "name": "平均漂移",
@@ -7374,7 +7380,7 @@
 {
 "name": "量比",
 "value": -0.41,
-"pct": 0.3
+"pct": 0.29
 },
 {
 "name": "20 日區間位置",
@@ -7383,13 +7389,13 @@
 },
 {
 "name": "費半前一晚",
-"value": 0.0,
-"pct": -0.01
+"value": -0.32,
+"pct": -0.2
 },
 {
 "name": "夜盤前一晚",
-"value": 0.0,
-"pct": -0.08
+"value": -0.26,
+"pct": -0.91
 }
 ],
 "news_used": [
@@ -7407,21 +7413,21 @@
 "base_date": "2026-12-31",
 "base_close": 1580,
 "target_est": "2027-01-08",
-"made_at": "2026-12-31T23:50+08:00",
-"version": "盤後",
+"made_at": "2027-01-01T15:00+08:00",
+"version": "盤前（含美股隔夜）＋夜盤",
 "sigma_pct": 4.96,
-"pred_tech_pct": 1.23,
-"pred_tech_raw_pct": 4.92,
+"pred_tech_pct": 0.88,
+"pred_tech_raw_pct": 3.49,
 "shrink": 0.251,
 "adj_news_pct": 0.37,
 "adj_fund_pct": 0.25,
-"pred_pct": 1.85,
-"lo_pct": -11.42,
-"hi_pct": 15.12,
-"prob_up": 55.6,
-"pred_close": 1609.29,
-"lo_close": 1399.62,
-"hi_close": 1818.96,
+"pred_pct": 1.5,
+"lo_pct": -11.77,
+"hi_pct": 14.77,
+"prob_up": 54.5,
+"pred_close": 1603.65,
+"lo_close": 1393.98,
+"hi_close": 1813.32,
 "factors": [
 {
 "name": "平均漂移",
@@ -7464,13 +7470,13 @@
 },
 {
 "name": "費半前一晚",
-"value": 0.0,
-"pct": -0.0
+"value": -0.32,
+"pct": -0.03
 },
 {
 "name": "夜盤前一晚",
-"value": 0.0,
-"pct": -0.04
+"value": -0.26,
+"pct": -0.36
 }
 ],
 "news_used": [
