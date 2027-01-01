@@ -22,7 +22,7 @@
 4. **看板**：`docs/index.html` 是看板網頁，打開就會讀最新的 CSV。
 
 休市日：`scripts/tw_calendar.py` 讀 `docs/data/holidays.json`（證交所「市場開休市日期」），
-排程接力、資料更新、盤中預測、Kronos 在休市日都不跑；「隔天」「5 個交易日後」也會跳過休市日。
+排程接力、資料更新、盤中的價差紀錄在休市日都不跑；「隔天」「5 個交易日後」也會跳過休市日。
 某一年證交所還沒公布時，那一年只把週末當休市。
 
 想加自己的重要事件：編輯 `docs/data/events_manual.csv`（欄位 date,event,why；日期寫 2027-01-15 這種格式），下次更新就會合併進去。
@@ -51,7 +51,7 @@ GitHub 的 cron 對這個 repo 很不準：12/17、12/18 盤前資料 10 點多�
 |---|---|
 | 07:40、08:10 | 更新資料（自己等到 08:23 盤前更新、08:40 試撮檢查表） |
 | 08:14 | 固定五檔預測（加進前一晚美股） |
-| 08:44、08:45 | 盤中預測、Kronos |
+| 08:44 | 開盤前檢查表、停利停損回測，盤中記錄買賣價差 |
 | 15:20 | 更新資料（自己等到 15:37；證交所還沒出收盤或三大法人就每 10 分鐘重試到 17:30） |
 | 15:52、17:35 | 固定五檔對答案 |
 | 18:50 | 更新資料（晚報前最後檢查，做過就直接結束） |
@@ -71,22 +71,18 @@ GitHub 的 cron 對這個 repo 很不準：12/17、12/18 盤前資料 10 點多�
 
 本專案資料僅供學習參考，不構成投資建議。
 
-## 盤中預測（每天自動）
+## 開盤前檢查與買賣價差紀錄（每天自動）
 
-`.github/workflows/predict-live.yml` 每個交易日 08:40 啟動，09:00 開盤後對「今日 5 檔」（`docs/data/picks.json`）預測 15 分鐘後的價格（12/18 以前是 60 秒），跑到 13:25。
-預測的 15 分鐘移動超過當沖來回成本（手續費＋當沖稅＋1 跳價差）時才算「可交易訊號」，到期用實際移動扣成本算賺賠，看這個預測能不能真的拿來交易。
+`.github/workflows/predict-live.yml`（檔名沿用舊的，外面的備援用檔名叫醒它）每個交易日 08:44 由排程接力叫醒：
 
-- **資料**：富果行情 API，每 6 秒輪一次 5 檔報價（約每分鐘 50 次，低於 60 次上限）。不占即時推送連線，盤中照樣能開即時 K 線頁。
-- **怎麼改良**：7 個訊號（動能、回歸 VWAP、均線趨勢、盤口、微價格、成交流、五檔深度）用回歸學權重，懲罰強度和「訊號折扣」都依樣本外誤差自動挑；訊號失靈時退回「價格不變」。價格換算成跳動單位，所以 5 檔和每天共用同一個模型，學習結果存在 `docs/data/predict/state.json`，隔天接著學。
-- **結果**：盤中每 5 分鐘更新 `docs/data/predict/latest.json`（收盤後才存回 GitHub）；收盤總結在 `docs/data/predict/<日期>.json`。
+- **開盤前**：今日 5 檔停利停損回測（`backtest.json`）、開盤前檢查表（`preopen.json`，08:57 再加試撮漲跌家數）。
+- **09:00～13:25**：`scripts/record_spreads.py` 用富果報價記錄真實買賣價差，收盤後各寫一次
+  `docs/data/predict/spreads.csv`（今日 5 檔）和 `cost_spreads.csv`（月營收模擬持有的股票、0050、00646 的整股和零股），拿來檢查回測假設的成本。
 - **需要的設定**：GitHub 的 Settings → Secrets and variables → Actions 新增 `FUGLE_API_KEY`（富果金鑰）。
-- **手動測試**：Actions → 「盤中預測今日 5 檔」→ Run workflow，`force_minutes` 填 3，就會立刻跑 3 分鐘。
+- **手動測試**：Actions → 「開盤前檢查與買賣價差紀錄」→ Run workflow，`force_minutes` 填 3，只跑 3 分鐘、不存檔。
 
-## Kronos AI K 線預測
-
-- `scripts/kronos_forecast.py`＋`.github/workflows/kronos.yml`：每個交易日開盤前用開源模型 [Kronos](https://github.com/shiyu-coder/Kronos)（MIT）預測今日 5 檔與 0050 未來 5 個交易日；盤中 09:30～12:30 每 30 分鐘預測接下來 6 根 5 分 K，並自動對答案（`docs/data/kronos/score.json`）。
-- 結果顯示在研究報告 ⑨ 與預測成績單。
-- 台股微調：用 Colab 免費 GPU 執行 `notebooks/kronos_finetune_tw.ipynb`，練好的模型上傳到 Hugging Face 後，在 `docs/data/kronos/config.json` 加一個模型即可並列比較。
+**已停止（2027-01-01）**：盤中 15 分鐘預測、Kronos AI K 線預測，上線後都沒有比「猜價格不變」準。紀錄留在 `docs/data/predict/`、`docs/data/kronos/`，
+最後成績在 `docs/predict.html`；要恢復就還原「停掉盤中預測和 AI K 線預測」那個 commit。
 
 ## 固定五檔預測與準確率（每天自動）
 

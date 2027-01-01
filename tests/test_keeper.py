@@ -130,7 +130,7 @@ class MainTest(unittest.TestCase):
     def test_one_failure_does_not_stop_the_rest(self):
         rc, woke = self.go(at(2027, 1, 4, 7, 30), fail=("track.yml",))
         self.assertEqual(rc, 1)
-        self.assertIn("kronos.yml", [w for _, w in woke])
+        self.assertIn("predict-live.yml", [w for _, w in woke])
         self.assertEqual(woke[-1][1], "keeper.yml")
 
 

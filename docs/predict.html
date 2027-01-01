@@ -3,153 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>盤中預測成績單</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<title>已停止的預測：最後成績</title>
 <link rel="stylesheet" href="site.css">
 <style>
   .good { color:var(--down); } .bad { color:var(--up); }
-  th, td { white-space:nowrap; }
-  #today td:last-child { text-align:left; white-space:normal; min-width:240px; } #model td:last-child { text-align:left; width:60%; }
-  .bar { display:inline-block; height:10px; vertical-align:middle; border-radius:2px; }
-  @media (max-width: 600px) { td.t, td:last-child { white-space:normal; } }
+  @media (min-width: 601px) { th, td { white-space:nowrap; } }
 </style>
 </head>
 <body>
 <script src="nav.js"></script>
-<h1>盤中預測成績單</h1>
-<div class="muted">每個交易日 09:00～13:25 由 GitHub Actions 自動跑：每 6 秒預測每檔「15 分鐘後的價格」，15 分鐘後拿實際成交價對答案（12/18 以前是 60 秒後）。
-預測的移動超過當沖成本時才算「可交易訊號」，到期後用實際移動扣成本算賺賠。
-比較基準是「猜價格不變」，誤差比它小才算有用。</div>
-<div class="muted" id="asof">載入中…</div>
-<div id="msg"></div>
+<h1>已停止的預測：最後成績</h1>
+<div class="note">這兩種預測 2027/1/1 停掉了，因為上線後都沒有比「直接猜價格不變」準。這一頁只留當時的紀錄，不會再更新。</div>
 
-<h2>今天（或最近一個交易日）</h2>
-<div class="grid" id="cards"></div>
-<div class="scroll" style="margin-top:10px"><table id="today"></table></div>
-<div class="muted">誤差單位是「跳」（升降單位），不同價位的股票才能放在一起比。改善 % 為正代表比「猜不變」準。
-方向命中只算模型有喊漲或跌、而且價格真的有動的那幾次。區間命中的目標是 80% 左右。</div>
-
-<h2>每天成績</h2>
-<div style="height:260px"><canvas id="chart"></canvas></div>
+<h2>盤中 15 分鐘預測（今日 5 檔）</h2>
+<div class="muted">開盤時間每 6 秒預測「15 分鐘後的價格」，再拿實際成交價對答案（12/18 以前是 60 秒後）。改善是負的，代表比直接猜「不變」還差。
+可交易訊號＝預測的移動大到夠付當沖成本的次數，後面是扣成本後平均每次賺賠。</div>
 <div class="scroll"><table id="hist"></table></div>
 
-<h2>目前模型怎麼看各訊號</h2>
-<div class="muted" id="modelnote"></div>
-<div class="scroll"><table id="model"></table></div>
-<div class="muted">權重為正＝訊號說漲，模型就預測漲；越大代表模型越相信它。每天收盤後模型會用當天資料再學一次。</div>
-
-<h2>AI K 線模型（Kronos）成績</h2>
-<div class="muted">開源 K 線基礎模型 Kronos 的預測，同樣和「猜價格不變」比。日 K：開盤前預測未來 1～5 個交易日收盤；盤中：09:30～12:30 每 30 分鐘預測接下來 6 根 5 分 K。區間命中的目標是 80%。
-台股微調版：<a href="https://colab.research.google.com/github/dinsonaa/-/blob/main/notebooks/kronos_finetune_tw.ipynb" target="_blank" rel="noopener">在 Colab 開啟訓練筆記本</a>（免費 GPU，練好後兩個模型會並列比較）。</div>
+<h2>AI K 線預測（Kronos）</h2>
+<div class="muted">開源 K 線模型 Kronos，同樣和「猜價格不變」比。日 K 是開盤前預測未來 1～5 個交易日收盤，盤中是每 30 分鐘預測接下來 6 根 5 分 K。區間命中的目標是 80%。</div>
 <div id="kr"></div>
 
-<script src="freshness.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const f = (x, d = 2) => (x == null || isNaN(x) ? "－" : Number(x).toFixed(d));
 const pct = (x, d = 1) => (x == null ? "－" : (Number(x) * 100).toFixed(d) + "%");
-const imp = (x) => (x == null ? "－" : `<span class="${x > 0 ? "good" : x < 0 ? "bad" : ""}">${x > 0 ? "+" : ""}${f(x, 1)}%</span>`);
-async function getJSON(u) {
-  const r = await fetch(u + "?t=" + Date.now(), { cache: "no-store" });
-  if (!r.ok) throw new Error(u + " " + r.status);
-  return r.json();
-}
-function table(el, head, rows) {
-  el.innerHTML = "<tr>" + head.map((h, i) => `<th class="${i ? "" : "t"}">${h}</th>`).join("") + "</tr>" +
-    rows.map((r) => "<tr>" + r.map((c, i) => `<td class="${i ? "" : "t"}">${c}</td>`).join("") + "</tr>").join("");
-}
+const sg = (x, d) => (x == null ? "－" : `<span class="${x > 0 ? "good" : x < 0 ? "bad" : ""}">${x > 0 ? "+" : ""}${f(x, d)}%</span>`);
+const table = (head, rows) => `<tr>${head.map((h, i) => `<th${i ? "" : ' class="t"'}>${h}</th>`).join("")}</tr>`
+  + rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? "" : ' class="t"'}>${c}</td>`).join("")}</tr>`).join("");
+const getJSON = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u} ${r.status}`); return r.json(); });
 
-async function main() {
-  let latest = null, sum = null;
-  try { latest = await getJSON("data/predict/latest.json"); } catch (e) {}
-  try { sum = await getJSON("data/predict/summary.json"); } catch (e) {}
-  if (!latest && !sum) {
-    $("asof").textContent = "";
-    $("msg").innerHTML = '<div class="err">還沒有成績。第一次自動預測會在交易日 09:00 開始，開盤後幾分鐘就會出現第一批結果。</div>';
-    return;
-  }
-  if (latest) {
-    const o = latest.overall || {};
-    window.freshNote?.($("asof"), `${latest.date}T${String(latest.updated_at || "").slice(11, 16) || "13:30"}`, { after: "14:00", min: "13:00" });
-    $("asof").textContent = `${latest.date}　更新於 ${String(latest.updated_at || "").slice(11, 19)}　${latest.final ? "（已收盤，最終成績）" : "（盤中，持續更新）"}`;
-    $("cards").innerHTML = [
-      ["對答案次數", o.evals ?? "－"],
-      ["平均誤差（跳）", f(o.mae_ticks, 3)],
-      ["猜不變的誤差（跳）", f(o.naive_mae_ticks, 3)],
-      ["比猜不變改善", imp(o.improve_pct)],
-      ["平方誤差版改善", o.rmse_improve_pct == null ? "－" : imp(o.rmse_improve_pct)],
-      ["可交易訊號", o.trades == null ? "－" : `${o.trades} 次`],
-      ["訊號扣成本後每次", o.trade_avg_pct == null ? "－" : `<span class="${o.trade_avg_pct > 0 ? "good" : "bad"}">${o.trade_avg_pct > 0 ? "+" : ""}${f(o.trade_avg_pct, 3)}%</span>`],
-    ].map(([k, v]) => `<div class="card"><div class="muted">${k}</div><div class="v">${v}</div></div>`).join("");
-    table($("today"), ["股票", "對答案次數", "誤差", "猜不變誤差", "改善", "有喊方向", "方向命中", "區間命中", "可交易訊號", "扣成本後每次", "現價", "VWAP", "技術面描述（未驗證）"],
-      (latest.symbols || []).map((x) => [
-        `${esc(x.symbol)} ${esc(x.name)}`, x.evals, f(x.mae, 3), f(x.naive_mae, 3), imp(x.improve_pct),
-        x.calls ?? "－", pct(x.dir_hit), pct(x.band_cover, 0), x.trades ?? "－", x.trade_avg_pct == null ? "－" : `${x.trade_avg_pct > 0 ? "+" : ""}${f(x.trade_avg_pct, 3)}%`, f(x.now?.price ?? x.close, 2), f(x.vwap, 2), `<span style="white-space:normal">${esc(x.advice || "－")}</span>`,
-      ]));
-    if (latest.cost_note) $("cards").insertAdjacentHTML("afterend", `<p class="muted">${esc(latest.cost_note)}</p>`);
-    if (latest.gate_note) $("cards").insertAdjacentHTML("afterend",
-      `<p class="muted"><b>${o.gate ? "採用模型的預測" : "目前不採用模型，顯示「價格不變」和波動區間"}</b>：${esc(latest.gate_note)}`
-      + (o.shadow_improve_pct == null ? "" : ` 模型自己今天比「不變」${o.shadow_improve_pct >= 0 ? "準" : "差"} ${Math.abs(o.shadow_improve_pct).toFixed(2)}%`)
-      + (o.shadow_trades ? `，它會喊的 ${o.shadow_trades} 次可交易訊號扣成本後平均 ${o.shadow_trade_avg_pct > 0 ? "+" : ""}${f(o.shadow_trade_avg_pct, 3)}%（沒有採用）` : "")
-      + "。</p>");
-    if (!sum && latest.model) sum = { model: latest.model, signals: Object.keys(latest.model.beta || {}), history: [] };
-  }
-  const hist = (sum && sum.history) || [];
-  if (hist.length) {
-    table($("hist"), ["日期", "預測距離", "對答案次數", "誤差（跳）", "猜不變（跳）", "改善", "可交易訊號", "扣成本後每次", "股票"],
-      hist.slice().reverse().map((h) => [esc(h.date), (h.horizon_sec || 60) >= 600 ? "15 分鐘" : "60 秒", h.evals, f(h.mae_ticks, 3), f(h.naive_mae_ticks, 3), imp(h.improve_pct),
-        h.trades ?? "－", h.trade_avg_pct == null ? "－" : `${h.trade_avg_pct > 0 ? "+" : ""}${f(h.trade_avg_pct, 3)}%`, esc((h.symbols || []).join("、"))]));
-    if (!window.Chart) $("chart").parentElement.style.display = "none";
-    else {
-      let cum = 0, n = 0;
-      const cumImp = hist.map((h) => { if (h.improve_pct != null) { cum += h.improve_pct * h.evals; n += h.evals; } return n ? +(cum / n).toFixed(2) : null; });
-      new Chart($("chart"), {
-        data: {
-          labels: hist.map((h) => h.date.slice(5)),
-          datasets: [
-            { type: "bar", label: "當天改善 %", data: hist.map((h) => h.improve_pct),
-              backgroundColor: hist.map((h) => (h.improve_pct > 0 ? "#1e8e3e99" : "#d9302699")) },
-            { type: "line", label: "累計改善 %（依次數加權）", data: cumImp, borderColor: "#1a73e8", pointRadius: 2, tension: 0.2 },
-          ],
-        },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { title: { display: true, text: "%" } } } },
-      });
-    }
-  } else {
-    $("chart").parentElement.style.display = "none";
-    $("hist").innerHTML = '<tr><td class="t muted">收盤後才會有第一天的紀錄。</td></tr>';
-  }
-  const m = sum && sum.model;
-  if (m && m.beta) {
-    $("modelnote").textContent = `用最近 ${m.samples} 筆樣本學出來；收斂強度 λ=${m.lam_k}，保守係數 ${m.shrink}（0＝完全不信模型，1＝全信）${m.zone != null ? `，預測小於 ${m.zone} 跳就猜不變` : ""}，區間寬度 ${m.band_k}。保守係數和不動區用最近 600 筆的「平均絕對誤差」挑，和成績單同一把尺。`;
-    const vals = Object.values(m.beta).map(Math.abs), mx = Math.max(...vals, 1e-9);
-    table($("model"), ["訊號", "權重", ""], Object.entries(m.beta).map(([k, b]) => [
-      esc(k), f(b, 3),
-      `<span class="bar" style="width:${Math.round((Math.abs(b) / mx) * 160)}px;background:${b >= 0 ? "#1a73e8" : "#999"}"></span>`,
-    ]));
-  }
-}
-async function kronos() {
-  const sc = await getJSON("data/kronos/score.json").catch(() => null);
-  const cfg = await getJSON("data/kronos/config.json").catch(() => null);
-  const ev = (cfg?.models || []).map((m) => m.notebook_eval).find(Boolean);
-  const evH = ev ? `<p class="err">Colab 測試（訓練沒看過的 2025/6 之後資料）：隔天收盤誤差比「猜價格不變」原版多 ${f(-ev["原版"], 1)}%、微調版多 ${f(-ev["微調版"], 1)}%，兩個都比猜不變差。` +
-    `下面是上線後的實際成績；滿 20 次還是比猜不變差，研究報告就不再顯示它的預測。</p>` : "";
-  if (!sc) { $("kr").innerHTML = evH + '<p class="muted">還沒有成績（第一次預測後隔天開始有）。</p>'; return; }
-  let h = evH;
-  for (const [kind, label, unit] of [["daily", "日 K（第幾個交易日後）", "天"], ["intraday", "盤中 5 分 K（第幾根後）", "根"]]) {
-    for (const [mid, hs] of Object.entries(sc[kind] || {})) {
-      h += `<h3 style="font-size:1rem">${label}｜${esc(sc.models[mid] || mid)}</h3><div class="scroll"><table>` +
-        "<tr><th class='t'>預測距離</th><th>次數</th><th>誤差 %</th><th>猜不變誤差 %</th><th>改善</th><th>方向命中</th><th>區間命中</th></tr>" +
-        Object.entries(hs).map(([k, x]) => `<tr><td class="t">${k} ${unit}</td><td>${x.n}</td><td>${f(x.mae_pct, 3)}</td><td>${f(x.naive_mae_pct, 3)}</td><td>${imp(x.improve_pct)}</td><td>${pct(x.dir_hit)}</td><td>${pct(x.band_cover, 0)}</td></tr>`).join("") +
-        "</table></div>";
-    }
-  }
-  $("kr").innerHTML = h + (h === evH ? '<p class="muted">還沒有可以對答案的預測（日 K 要等隔天收盤、盤中要等 30 分鐘後）。</p>' : "");
-}
-kronos();
-main().catch((e) => { $("msg").innerHTML = `<div class="err">讀取失敗：${esc(e.message)}</div>`; });
+getJSON("data/predict/summary.json").then((s) => {
+  // 12/24 起看板顯示的是「不變」，模型自己的成績另外記在 shadow_ 開頭的欄位；這裡列模型自己的
+  $("hist").innerHTML = table(["日期", "預測距離", "對答案次數", "模型比「不變」改善", "可交易訊號", "扣成本後每次"],
+    s.history.slice().reverse().map((h) => [esc(h.date), (h.horizon_sec || 60) >= 600 ? "15 分鐘" : "60 秒", h.evals,
+      sg(h.shadow_improve_pct ?? h.improve_pct, 2), h.shadow_trades ?? h.trades ?? "－", sg(h.shadow_trade_avg_pct ?? h.trade_avg_pct, 3)]));
+}).catch((e) => { $("hist").innerHTML = `<tr><td class="t">讀取失敗：${esc(e.message)}</td></tr>`; });
+
+getJSON("data/kronos/score.json").then((sc) => {
+  let h = "";
+  for (const [kind, label, unit] of [["daily", "日 K（第幾個交易日後）", "天"], ["intraday", "盤中 5 分 K（第幾根後）", "根"]])
+    for (const [mid, hs] of Object.entries(sc[kind] || {}))
+      h += `<h3>${label}｜${esc(sc.models[mid] || mid)}</h3><div class="scroll"><table>` + table(["預測距離", "次數", "誤差 %", "猜不變誤差 %", "改善", "方向命中", "區間命中"],
+        Object.entries(hs).map(([k, x]) => [`${k} ${unit}`, x.n, f(x.mae_pct, 3), f(x.naive_mae_pct, 3), sg(x.improve_pct, 1), pct(x.dir_hit), pct(x.band_cover, 0)])) + "</table></div>";
+  $("kr").innerHTML = h;
+}).catch((e) => { $("kr").innerHTML = `<div class="err">讀取失敗：${esc(e.message)}</div>`; });
 </script>
 </body>
 </html>

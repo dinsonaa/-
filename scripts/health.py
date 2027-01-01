@@ -232,13 +232,14 @@ def check(t: dt.datetime | None = None) -> dict:
     add("每日量化報告（report/latest.json）", rep, rep and stt and rep >= stt - dt.timedelta(hours=1), "要在最新資料更新之後產生")
     add("今日 5 檔研究報告（research.json）", rs, rs and stt and rs >= stt - dt.timedelta(hours=1), "要在最新資料更新之後產生")
 
-    pr = read("predict/latest.json")
-    pw = ts(pr.get("updated_at"))
-    if trading and dt.time(9, 20) <= t.time() <= dt.time(13, 30):
-        add("盤中預測（predict/latest.json）", pw, pw and (t - pw) < dt.timedelta(minutes=20), "盤中每 5 分鐘更新")
-    else:
-        last_session = today if trading and t.time() > dt.time(13, 30) else cal.prev_trading_day(today)
-        add("盤中預測（predict/latest.json）", pw, pw and pw.date() >= last_session, f"要有 {last_session} 收盤總結")
+    # 買賣價差每天 13:25 收盤後寫一次（盤中預測 2027-01-01 停掉，predict/latest.json 不再更新，不檢查）
+    last_session = today if trading and t.time() > dt.time(13, 45) else cal.prev_trading_day(today)
+    got = [(f, max((iso(r.get("date")) or dt.date.min for r in read_csv(f"predict/{f}")), default=None))
+           for f in ("spreads.csv", "cost_spreads.csv")]
+    add("買賣價差紀錄（predict/spreads.csv、cost_spreads.csv）",
+        dt.datetime.combine(min(d for _, d in got), dt.time(13, 25), TPE) if all(d for _, d in got) else None,
+        all(d and d >= last_session for _, d in got),
+        f"要有 {last_session} 的取樣", "、".join(f"{f} 到 {md(d) if d else '沒有日期'}" for f, d in got))
 
     tr = ts(read("track/latest.json").get("generated_at"))
     add("固定五檔預測（track/latest.json）", tr, tr and tr.date() >= cal.prev_trading_day(today), "每個交易日更新")

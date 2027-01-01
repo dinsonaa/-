@@ -42,11 +42,9 @@ class SameTickEverywhere(unittest.TestCase):
     PRICES = [1, 9.99, 10, 25, 49.99, 50, 75, 99.9, 100, 250, 499.5, 500, 750, 999, 1000, 2125, 6760]
 
     def test_python_modules(self):
-        import predict_live
         import research
         for p in self.PRICES:
             for etf in (False, True):
-                self.assertEqual(predict_live.tick_size(p, etf), tw_rules.tick(p, etf))
                 self.assertEqual(research.tick(p, etf), tw_rules.tick(p, etf))
 
     @unittest.skipUnless(shutil.which("node"), "沒有 node")
