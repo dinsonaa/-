@@ -3,7 +3,7 @@
   const GROUPS = [
     ["首頁", [["index.html", "首頁"]]],
     ["我的持股", [["holdings.html", "我的持股"]]],
-    ["今日 5 檔", [["research.html", "研究報告"], ["report.html", "量化報告"], ["live.html", "即時 K 線"]]],
+    ["今日 5 檔", [["research.html", "報告"], ["live.html", "即時 K 線"]]],
     ["預測成績", [["track.html", "固定五檔"], ["predict.html", "已停止的預測", "hide"]]],
     ["模擬成績", [["scorecard.html", "總成績單"], ["revenue.html", "月營收選股"]]],
   ];
