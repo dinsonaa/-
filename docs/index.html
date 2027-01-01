@@ -5,63 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>台股動向儀表板（自動更新）</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="site.css">
 <style>
-  :root { --up:#d93026; --down:#1e8e3e; --fg:#1f1f1f; --muted:#666; --line:#e3e3e3; --panel:#fafafa; }
-  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#aaa; --line:#333; --panel:#1c1c1c; } body { background:#121212; } }
-  body { font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; color:var(--fg); margin:0 auto; max-width:1100px; padding:16px; line-height:1.5; }
-  h1 { font-size:1.5rem; margin:0 0 4px; } h2 { font-size:1.1rem; margin:28px 0 8px; }
-  .muted { color:var(--muted); font-size:.85rem; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
-  .card .v { font-size:1.35rem; font-variant-numeric:tabular-nums; }
-  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
-  .up { color:var(--up); } .down { color:var(--down); }
-  table { width:100%; border-collapse:collapse; font-size:.9rem; font-variant-numeric:tabular-nums; }
-  th, td { border-bottom:1px solid var(--line); padding:5px 6px; text-align:right; white-space:nowrap; }
-  th:first-child, td:first-child, td.t, th.t { text-align:left; }
-  td.wrap { white-space:normal; text-align:left; }
-  .scroll { overflow-x:auto; }
-  .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
-  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; overflow-wrap:anywhere; }
-  a { color:#4a90e2; }
-  .nav { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
-  .nav a { text-decoration:none; color:#fff; background:#1a73e8; padding:7px 14px; border-radius:8px; font-weight:600; }
-  .nav a:hover { background:#1558b0; }
+  th, td { white-space:nowrap; }
+  td.wrap { min-width:9em; }
   .advice { border-radius:10px; padding:10px 12px; margin-bottom:8px; font-weight:600; }
-  .advice.go { background:#e6f4ea; color:#0d652d; } .advice.reduce { background:#fff4e5; color:#8a4b00; } .advice.wait { background:#fce8e6; color:#a50e0e; }
-  .advice .muted { font-weight:400; color:inherit; opacity:.85; }
   tr.neg td { background:rgba(217,48,38,.07); }
-  #picks-wrap.watch { opacity:.6; }
-  #today { border-radius:12px; padding:12px 14px; margin:10px 0 4px; border:1px solid var(--line); background:var(--panel); }
-  #today .head { font-size:1.15rem; font-weight:700; margin-bottom:6px; }
-  #today ul { margin:4px 0 0; padding-left:1.2em; } #today li { margin:2px 0; }
-  #today.go { border-color:#0d652d; } #today.reduce { border-color:#b06000; } #today.wait { border-color:#a50e0e; }
-  details.sec { margin-top:18px; } details.sec > summary { cursor:pointer; font-size:1.1rem; font-weight:600; padding:6px 0; }
+  #today { border-radius:12px; padding:12px 14px; margin:10px 0 4px; border:1px solid var(--line); border-left-width:6px; background:var(--panel); }
+  #today .head { font-size:1.2rem; font-weight:700; margin-bottom:6px; }
+  #today li { margin:3px 0; }
+  #today.go { border-color:#1e8e3e; } #today.reduce { border-color:#e0a800; } #today.wait { border-color:#d93026; } #today.closed { border-color:#9aa0a6; }
+  .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
+  .chk { padding:6px 0; border-top:1px solid var(--line); } .chk:first-child { border-top:0; }
+  .chk .ic { display:inline-block; width:1.4em; }
+  details.sec { margin-top:10px; border:1px solid var(--line); border-radius:10px; padding:0 12px; }
+  details.sec > summary { font-weight:600; padding:10px 0; }
   details.sec > summary .muted { font-weight:400; }
+  details.sec[open] { padding-bottom:12px; }
+  details.in { margin:6px 0 0; } details.in > summary { font-size:.88rem; color:var(--acc); padding:4px 0; }
+  #more-cols { display:none; }
   @media (max-width: 600px) {
-    body { padding:10px; } h1 { font-size:1.25rem; }
-    .nav { flex-wrap:nowrap; overflow-x:auto; } .nav a { white-space:nowrap; padding:6px 10px; font-size:.9rem; }
-    table { font-size:.8rem; } th, td { padding:4px 4px; }
-    td.wrap { min-width:9em; }
-    .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .card .v { font-size:1.1rem; }
     .charts { grid-template-columns:1fr; }
+    /* 重點個股：手機先看股價和漲跌，其他欄位按一下再展開 */
+    #more-cols { display:inline-block; font:inherit; font-size:.85rem; padding:5px 12px; margin:0 0 6px; border:1px solid var(--line); border-radius:999px; background:var(--panel); color:var(--fg); }
+    #stocks.few :is(th, td):is(:nth-child(3), :nth-child(n+9)) { display:none; }
   }
 </style>
 </head>
 <body>
+<script src="nav.js"></script>
 <h1>台股動向儀表板</h1>
 <div class="muted" id="asof">載入中…</div>
-<nav class="nav"><a href="report.html">🧭 每日量化報告（A～I）</a><a href="live.html">📈 即時 K 線</a><a href="predict.html">🎯 盤中預測成績單</a><a href="research.html">🔎 今日 5 檔研究報告</a><a href="track.html">📊 固定五檔預測準確率</a><a href="scorecard.html">🧾 實盤成績單</a><a href="holdings.html">💼 我的持股</a></nav>
 <div id="errs"></div>
 <div id="today"><span class="muted">今天的結論載入中…</span></div>
 
-
-<h2>開盤前檢查表 <span class="muted" id="pre-time"></span></h2>
-<div class="card" id="preopen"><span class="muted">載入中…</span></div>
-<div class="muted" id="pre-valid"></div>
-
-<h2>今日大盤與籌碼</h2>
+<section id="sec-market">
+<h2>大盤</h2>
 <div class="grid" id="market"></div>
+<details class="in"><summary id="market-more-t">更多大盤數字</summary><div class="grid" id="market-more"></div></details>
+</section>
 
 <h2>走勢</h2>
 <div class="charts">
@@ -69,65 +51,73 @@
   <div class="card"><div class="muted">外資台指期淨部位（口，負數 = 淨空單）</div><canvas id="c-oi"></canvas></div>
 </div>
 
-<h2>加碼與停損訊號</h2>
+<h2>加碼與停損訊號 <span class="muted" id="sig-sum"></span></h2>
 <div class="scroll"><table id="signals"></table></div>
 
-<h2>推薦清單與建議比重 <span class="muted">（人工整理，非個人化投資建議）<span id="recs-date"></span></span></h2>
-<p class="muted">這份清單是人工整理的，沒有存檔追蹤成績，不知道照著做會不會比較好。有追蹤的模擬成績（0050、00878、00631L 等照固定規則買賣，每天開盤前寫下部位）在 <a href="scorecard.html">實盤成績單</a>的「模擬交易」。</p>
-<div id="recs-stale"></div>
-<div class="scroll"><table id="recs"></table></div>
+<section id="sec-pre">
+<h2>開盤前檢查表 <span class="muted" id="pre-time"></span></h2>
+<div class="card" id="preopen"><span class="muted">載入中…</span></div>
+</section>
 
 <h2>重點個股與 ETF</h2>
-<div class="scroll"><table id="stocks"></table></div>
+<button id="more-cols" type="button">顯示全部欄位</button>
+<div class="scroll"><table id="stocks" class="few"></table></div>
 
-<h2>今日當沖觀察 5 檔 <span class="muted">（依振幅、量能、趨勢、法人買賣超自動打分，並剔除停利停損回測期望值為負的；非投資建議；即時頁會自動載入）</span></h2>
+<h2>近期重要事件</h2>
+<div class="scroll"><table id="events"></table></div>
+<details class="in" id="ev-more-d" hidden><summary id="ev-more-t"></summary><div class="scroll"><table id="events-more"></table></div></details>
+
+<h2>更多資料 <span class="muted">（點一下展開）</span></h2>
+
+<details class="sec" id="picks-d"><summary>今日當沖觀察 5 檔 <span class="muted" id="picks-names"></span></summary>
+<p class="muted">依振幅、量能、趨勢、法人買賣超自動打分，並剔除停利停損回測期望值為負的；非投資建議；即時頁會自動載入。</p>
 <div id="bt-banner"></div>
 <div id="picks-valid"></div>
-<div class="muted" id="picks-note"></div>
 <div class="scroll" id="picks-wrap"><table id="picks"></table></div>
+<div class="muted" id="picks-note"></div>
+</details>
 
-<details class="sec"><summary>今日 5 檔停利停損回測 <span class="muted">（過去 60 個交易日的 1 分 K 重演，只做多、含成本；點開看細節）</span></summary>
+<details class="sec"><summary>今日 5 檔停利停損回測 <span class="muted">（過去 60 個交易日的 1 分 K 重演，只做多、含成本）</span></summary>
 <div class="muted" id="bt-note"></div>
 <div class="scroll"><table id="backtest"></table></div>
-
 </details>
 
-<details class="sec"><summary>當沖候選股（成交金額前 22 檔）<span class="muted">（點開）</span></summary>
+<details class="sec"><summary>當沖候選股 <span class="muted">（成交金額前 22 檔）</span></summary>
 <div class="scroll"><table id="daytrade"></table></div>
-
 </details>
 
-<h2>近期重要事件 <span class="muted">（自動整理：經濟行事曆、台指期結算日、休市日，加上 events_manual.csv 手寫的；過去的自動拿掉）</span></h2>
-<div class="scroll"><table id="events"></table></div>
+<details class="sec" id="recs-d"><summary>推薦清單與建議比重 <span class="muted">（人工整理，非個人化投資建議）<span id="recs-date"></span></span></summary>
+<p class="muted">這份清單是人工整理的，沒有存檔追蹤成績，不知道照著做會不會比較好。有追蹤的模擬成績（0050、00878、00631L 等照固定規則買賣，每天開盤前寫下部位）在 <a href="scorecard.html">模擬成績</a>。</p>
+<div id="recs-stale"></div>
+<div class="scroll"><table id="recs"></table></div>
+</details>
 
-<details class="sec"><summary>籌碼補充 <span class="muted" id="x-time"></span></summary>
+<details class="sec"><summary>籌碼補充 <span class="muted">（融資券、借券、選擇權、櫃買、期貨三大法人）<span id="x-time"></span></span></summary>
 <div class="grid" id="x-chips"></div>
 <h3>期貨三大法人（台指期未平倉，口）</h3>
 <div class="scroll"><table id="x-fut"></table></div>
 <h3>借券賣出最多的 5 檔</h3>
 <div class="scroll"><table id="x-sbl"></table></div>
-
 </details>
 
-<h2>國際與總經</h2>
+<details class="sec"><summary>國際與總經 <span class="muted">（那斯達克 100、美債殖利率、Fed 利率）</span></summary>
 <div class="grid" id="x-macro"></div>
+</details>
 
-<details class="sec"><summary>經濟行事曆 <span class="muted">（含公布時間；日期大多已列在上面「近期重要事件」；點開）</span></summary>
+<details class="sec"><summary>經濟行事曆 <span class="muted">（含公布時間；日期大多已列在上面「近期重要事件」）</span></summary>
 <p class="muted">FOMC 取自聯準會官網；其他官方網站擋自動程式，標「推估」的是通常公布時間。</p>
 <div class="scroll"><table id="x-cal"></table></div>
 </details>
 
-<details class="sec"><summary>重點個股月營收 <span class="muted">（公開資訊觀測站資料，經 FinMind；點開）</span></summary>
+<details class="sec"><summary>重點個股月營收 <span class="muted">（公開資訊觀測站資料，經 FinMind）</span></summary>
 <div class="scroll"><table id="x-rev"></table></div>
-
 </details>
 
-<details class="sec"><summary>重大訊息 <span class="muted">（公開資訊觀測站，經證交所 OpenAPI；先列你關注的股票；點開）</span></summary>
+<details class="sec"><summary>重大訊息 <span class="muted">（公開資訊觀測站，經證交所 OpenAPI；先列你關注的股票）</span></summary>
 <div class="scroll"><table id="x-news"></table></div>
-
 </details>
 
-<p class="muted">資料來源：證交所、櫃買中心、公開資訊觀測站、FinMind（期交所資料）、鉅亨網、聯準會。每個交易日 08:23、15:37 由 GitHub Actions 自動更新，早報 08:47、晚報 19:47 前完成。台股慣例：紅漲綠跌。</p>
+<p class="muted">資料來源：證交所、櫃買中心、公開資訊觀測站、FinMind（期交所資料）、鉅亨網、聯準會。每個交易日 08:23、15:37 由 GitHub Actions 自動更新，早報 08:47、晚報 19:47 前完成。近期重要事件由經濟行事曆、台指期結算日、休市日自動整理，加上 events_manual.csv 手寫的。台股慣例：紅漲綠跌。</p>
 
 <script>
 const parseCSV = (text) => {
@@ -148,10 +138,30 @@ const load = async (n) => parseCSV(await (await fetch(`data/${n}.csv?t=${Date.no
 const cls = (v) => { const n = parseFloat(v); return isNaN(n) || n === 0 ? "" : n > 0 ? "up" : "down"; };
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+// 規則驗證和檢查表分開載入，誰先到都可以
+let preValid = "";
+const showPreValid = () => { const el = document.getElementById("pre-valid"); if (el) el.textContent = preValid; };
 const card = (label, value, unit = "", note = "", color = "") =>
   `<div class="card"><div class="muted">${esc(label)}</div><div class="v ${color}">${value ?? "—"} <span class="muted">${esc(unit)}</span></div><div class="muted">${esc(note)}</div></div>`;
 const sgn = (v, d = 0) => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toLocaleString("zh-TW", { maximumFractionDigits: d });
 const md = (d) => d ? d.slice(5).replace("-", "/") : "";
+// 連續休市（中間只隔週末）合成一列：2027-02-02～02-10 台股休市
+function groupClosed(rows) {
+  const isC = (r) => r.event.startsWith("台股休市") && r.date.length === 10, out = [];
+  const gapOK = (a, b) => { for (let d = new Date(a + "T00:00:00Z"); ;) { d.setUTCDate(d.getUTCDate() + 1); if (d.toISOString().slice(0, 10) >= b) return true; if (d.getUTCDay() % 6) return false; } };
+  let g = null;
+  for (const r of rows.filter(isC)) {
+    const name = (r.event.match(/（(.+)）/) || [])[1] || "";
+    if (g && gapOK(g.last, r.date)) { g.last = r.date; if (name && !g.names.includes(name)) g.names.push(name); }
+    else { g = { first: r.date, last: r.date, names: name ? [name] : [], row: r }; out.push(g); }
+  }
+  const merged = out.map((x) => x.first === x.last ? x.row : { ...x.row, date: `${x.first}～${x.last.slice(5)}`, event: `台股休市（${x.names.join("；")}）`, why: "這幾天不開盤，前一個交易日留意持股過節風險" });
+  return [...rows.filter((r) => !isC(r)), ...merged].sort((a, b) => a.date.slice(0, 10).localeCompare(b.date.slice(0, 10)));
+}
+document.getElementById("more-cols").onclick = (e) => {
+  const few = document.getElementById("stocks").classList.toggle("few");
+  e.target.textContent = few ? "顯示全部欄位" : "只看漲跌";
+};
 function drawExtra(x) {
   document.getElementById("x-time").textContent = `更新 ${x.generated_at.replace("T", " ")}`;
   const c = [], m = x.margin, b = x.sbl, o = x.options, t = x.tpex;
@@ -190,7 +200,7 @@ function table(id, rows, cols, colored = []) {
 (async () => {
   try {
     const status = await (await fetch(`data/status.json?t=${Date.now()}`)).json();
-    document.getElementById("asof").textContent = `最後更新：${status.updated_at.replace("T", " ")}（台北時間）・交易日 ${status.trade_date}`;
+    document.getElementById("asof").textContent = `${status.trade_date} 收盤的資料，${status.updated_at.slice(5, 16).replace("T", " ")} 更新`;
     // 資料是不是落後：平日 16:00 後應該已有今天的收盤；其他時間應該是前一個平日
     // 休市日（證交所公布）不算交易日，免得連假時誤報「資料落後」
     const hol = await fetch(`data/holidays.json?t=${Date.now()}`).then((r) => r.json()).catch(() => ({}));
@@ -200,8 +210,6 @@ function table(id, rows, cols, colored = []) {
     const exp = new Date(tpe); if (!(isTD(exp) && hm >= 1600)) do exp.setUTCDate(exp.getUTCDate() - 1); while (!isTD(exp));
     const expDay = exp.toISOString().slice(0, 10);
     const stale = status.trade_date && status.trade_date < expDay;
-    const todayName = closed[tpe.toISOString().slice(0, 10)];
-    if (todayName) document.getElementById("asof").insertAdjacentText("beforeend", `　今天休市（${todayName}）`);
     if (stale) document.getElementById("errs").insertAdjacentHTML("beforeend",
       `<p class="err">⚠ 資料停在 ${esc(status.trade_date)}，照時間應該已經有 ${expDay} 的收盤資料。下面的數字可能是舊的。</p>`);
     // 資料健康檢查（scripts/health.py，每次資料更新後產生）：哪份資料該更新卻沒更新
@@ -218,20 +226,18 @@ function table(id, rows, cols, colored = []) {
   fetch(`data/preopen.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
     const icon = { up: ["▲", "up"], down: ["▼", "down"], warn: ["⚠", ""], flat: ["－", ""], na: ["…", ""] };
     const pct = (v) => (v == null ? "" : `${v > 0 ? "+" : ""}${v}%`);
-    document.getElementById("pre-time").textContent = `（${j.generated_at.slice(5, 16).replace("T", " ")} 更新；每個交易日 08:40、08:58 自動更新）`;
-    const a = j.advice;
+    document.getElementById("pre-time").textContent = `（${j.generated_at.slice(5, 16).replace("T", " ")} 更新）`;
+    // 建議（觀望／減半）和原因已經在最上面的「今天」，這裡只放方向和各項檢查；詳細數字收起來
+    const row = (c) => {
+      const [ic, cl] = icon[c.level] || icon.flat;
+      return `<div class="chk"><span class="ic ${cl}">${ic}</span><b>${esc(c.title)}</b>：${esc(c.verdict)}${c.stale ? ' <span class="muted">（這次沒抓到，沿用上一次）</span>' : ""}</div>`;
+    };
+    const nums = (c) => (c.rows || []).map((r) => `${esc(r.name)} ${esc(r.price ?? "")} <span class="${cls(r.pct)}">${esc(pct(r.pct))}</span>`).join("・");
     document.getElementById("preopen").innerHTML =
-      (a ? `<div class="advice ${esc(a.level)}">${{ go: "✅", reduce: "⚠️", wait: "⛔" }[a.level] || ""} ${esc(a.text)}` +
-        (a.reasons?.length ? `<div class="muted">原因：${a.reasons.map(esc).join("；")}</div>` : "") + `</div>` : "") +
-      `<div style="font-size:1.15rem;font-weight:600;margin-bottom:6px">${esc(j.summary)}</div>` +
-      (j.scope_note ? `<div class="muted" style="margin-bottom:6px">${esc(j.scope_note)}</div>` : "") +
-      j.checks.map((c) => {
-        const [ic, cl] = icon[c.level] || icon.flat;
-        const detail = (c.rows || []).map((r) => `${esc(r.name)} ${esc(r.price ?? "")} <span class="${cls(r.pct)}">${esc(pct(r.pct))}</span>`).join("・");
-        return `<div style="padding:6px 0;border-top:1px solid var(--line)"><span class="${cl}" style="display:inline-block;width:1.4em">${ic}</span>` +
-          `<b>${esc(c.title)}</b>：${esc(c.verdict)}${c.stale ? ' <span class="muted">（這次沒抓到，沿用上一次）</span>' : ""}` +
-          (detail ? `<div class="muted" style="margin-left:1.4em">${detail}</div>` : "") + `</div>`;
-      }).join("");
+      `<div style="font-size:1.1rem;font-weight:600;margin-bottom:4px">${esc(j.summary)}</div>` + j.checks.map(row).join("") +
+      `<details class="in"><summary>看各項數字</summary>${j.checks.filter((c) => c.rows?.length).map((c) => `<div class="chk muted"><b>${esc(c.title)}</b>：${nums(c)}</div>`).join("")}</details>` +
+      `<details class="in"><summary>這個方向準不準</summary>${j.scope_note ? `<div class="muted">${esc(j.scope_note)}</div>` : ""}<div class="muted" id="pre-valid"></div></details>`;
+    showPreValid();
   }).catch(() => { document.getElementById("preopen").innerHTML = '<span class="muted">還沒有開盤前檢查資料</span>'; });
   load("backtest").then(async (rows) => {
     table("backtest", rows, [["symbol","代號"],["name","名稱"],["setup","設定"],["stop_pct","停損 %"],["take_pct","停利 %"],["trades","重演次數"],
@@ -261,10 +267,12 @@ function table(id, rows, cols, colored = []) {
       `過去一年驗證（${k.days} 天）：分數前 5 名隔天開盤買、收盤賣，平均每筆 ${k.top5_open_to_close > 0 ? "+" : ""}${k.top5_open_to_close}%，` +
       `扣掉手續費和當沖稅後 ${k.top5_net > 0 ? "+" : ""}${k.top5_net}%。` +
       (bad ? "這份清單只當觀察名單，不要照著當沖。" : "") + `</p>`;
-    if (bad) document.getElementById("picks-wrap").classList.add("watch");
+    if (!bad) document.getElementById("picks-d").open = true;   // 扣成本後有賺才攤開
+    document.getElementById("picks-names").insertAdjacentHTML("beforeend", ` ${bad ? "只當觀察，" : ""}過去一年扣成本後平均每筆 ${k.top5_net > 0 ? "+" : ""}${k.top5_net}%`);
   }).catch(() => {});
   fetch(`data/picks.json?t=${Date.now()}`).then((r) => r.json()).then((j) => {
     const parts = [];
+    document.getElementById("picks-names").insertAdjacentHTML("afterbegin", `${(j.picks || []).map((x) => esc(x.name)).join("、")}。`);
     if (j.excluded?.length) parts.push(`因停利停損回測期望值為負而剔除、由後面的股票遞補：${j.excluded.map((x) => `${esc(x.symbol)} ${esc(x.name)}（${(+x.bt_ev).toFixed(3)}%）`).join("、")}。`);
     const neg = (j.picks || []).filter((x) => x.bt_ev != null && x.bt_ev <= 0).length;
     if (neg) parts.push(`⚠ 入選的有 ${neg} 檔回測期望值仍為負（候選股中找不到足夠的正值股，用最不差的補滿），這幾檔當沖不建議做。`);
@@ -273,9 +281,23 @@ function table(id, rows, cols, colored = []) {
   }).catch(() => {});
 
   const colorMetric = (r) => (r.unit === "%" || r.metric === "今日漲跌" || r.metric.includes("買賣超")) ? cls(r.value) : "";
-  document.getElementById("market").innerHTML = market.map(r =>
-    `<div class="card"><div class="muted">${esc(r.metric)}</div><div class="v ${colorMetric(r)}">${esc(r.value)} <span class="muted">${esc(r.unit)}</span></div><div class="muted">${esc(r.note)}</div></div>`).join("");
+  const mk = Object.fromEntries(market.map((r) => [r.metric, r]));
+  const box = (r) => `<div class="card"><div class="muted">${esc(r.metric)}</div><div class="v ${colorMetric(r)}">${esc(r.value)} <span class="muted">${esc(r.unit)}</span></div><div class="muted">${esc(r.note)}</div></div>`;
+  const main = [], used = new Set();
+  const ix = mk["加權指數收盤"], dc = mk["今日漲跌"], dp = mk["今日漲跌幅"];
+  if (ix && dc && dp) {   // 收盤、漲跌點數、漲跌幅合成一張
+    const sign = +dc.value > 0 ? "+" : "";
+    main.push(`<div class="card"><div class="muted">加權指數（${esc(ix.note)}）</div><div class="v">${esc(ix.value)}</div><div class="${cls(dc.value)}"><b>${sign}${esc(dc.value)} 點（${sign}${esc(dp.value)}%）</b></div><div class="muted">${esc(dc.note)}</div></div>`);
+    ["加權指數收盤", "今日漲跌", "今日漲跌幅"].forEach((k) => used.add(k));
+  }
+  for (const k of ["外資現貨買賣超", "外資台指期淨空單", "台指期即時價", "費城半導體指數", "美元兌新台幣"]) if (mk[k]) { main.push(box(mk[k])); used.add(k); }
+  const rest = market.filter((r) => !used.has(r.metric));
+  document.getElementById("market").innerHTML = main.join("");
+  document.getElementById("market-more").innerHTML = rest.map(box).join("");
+  document.getElementById("market-more-t").textContent = `更多大盤數字（${rest.length} 項：${rest.slice(0, 4).map((r) => r.metric).join("、")}…）`;
 
+  Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim();
+  Chart.defaults.borderColor = getComputedStyle(document.documentElement).getPropertyValue("--line").trim();
   const line = (id, rows, key, color) => new Chart(document.getElementById(id), {
     type: "line",
     data: { labels: rows.map(r => r.date.slice(5)), datasets: [{ data: rows.map(r => +r[key]), borderColor: color, pointRadius: 0, borderWidth: 2 }] },
@@ -292,14 +314,23 @@ function table(id, rows, cols, colored = []) {
     const m = vr.find((x) => x.signal.slice(0, 5) === key);
     r.tested = m ? `${m.verdict}（達成後 5 天 ${m.fwd5_on > 0 ? "+" : ""}${m.fwd5_on}%、沒達成 ${m.fwd5_off > 0 ? "+" : ""}${m.fwd5_off}%）` : (r.signal.startsWith("停損線") ? "固定價位，無法回測" : "");
   });
+  const buy = signals.filter((r) => !r.signal.startsWith("停損線")), hit = buy.filter((r) => r.status === "已達成").length;
+  const stop = signals.find((r) => r.signal.startsWith("停損線"));
+  document.getElementById("sig-sum").textContent = `（加碼條件 ${buy.length} 個達成 ${hit} 個${stop ? `；停損線${stop.status}` : ""}）`;
   table("signals", signals, [["signal","訊號"],["threshold","條件"],["current","現況"],["status","狀態"],["tested","過去一年驗證"]]);
   const pv = val?.sections?.preopen;
-  if (pv) document.getElementById("pre-valid").textContent = `過去一年驗證：${pv.verdict} 詳見每日量化報告 J。`;
+  if (pv) { preValid = `過去一年驗證：${pv.verdict} 詳見量化報告 J。`; showPreValid(); }
   table("recs", recs, [["rank","#"],["tier","類別"],["symbol","代號"],["name","名稱"],["action","動作"],["reason","理由"],["trigger","條件"],["weight","比重 %"]]);
   table("stocks", stocks, [["symbol","代號"],["name","名稱"],["theme","族群"],["price","股價"],["chg1d","今日 %"],["ret5d","5 日 %"],["ret1m","1 月 %"],["ret3m","3 月 %"],["ma20","月線"],["ma60","季線"],["hi52","52 週高"],["lo52","52 週低"]], ["chg1d","ret5d","ret1m","ret3m"]);
   daytrade.forEach(r => { r.chg = (r.close && r.prev_close) ? ((r.close / r.prev_close - 1) * 100).toFixed(2) : ""; });
   table("daytrade", daytrade, [["symbol","代號"],["name","名稱"],["market","市場"],["close","收盤"],["chg","漲跌 %"],["open","開"],["high","高"],["low","低"],["atr10_pct","10 日振幅 %"],["ma5","5 日線"],["ma20","月線"],["volume","成交量（張）"],["vol5_avg","5 日均量"]], ["chg"]);
-  table("events", events, [["date","日期"],["event","事件"],["why","為什麼重要"],["source","來源"]]);
+  const evCols = [["date","日期"],["event","事件"],["why","為什麼重要"],["source","來源"]], EV_SHOW = 6, ev = groupClosed(events);
+  table("events", ev.slice(0, EV_SHOW), evCols);
+  if (ev.length > EV_SHOW) {
+    table("events-more", ev.slice(EV_SHOW), evCols);
+    document.getElementById("ev-more-d").hidden = false;
+    document.getElementById("ev-more-t").textContent = `再看後面 ${ev.length - EV_SHOW} 件（到 ${md(ev[ev.length - 1].date.slice(0, 10))}）`;
+  }
   // 推薦清單是手寫的：整理之後過了 3 個交易日（不算週末與證交所休市日）就提醒，裡面寫死的價位可能已經不對
   Promise.all([fetch(`data/recs_meta.json?t=${Date.now()}`).then((r) => r.json()),
                fetch(`data/holidays.json?t=${Date.now()}`).then((r) => r.json()).catch(() => ({}))]).then(([m, h]) => {
@@ -313,36 +344,52 @@ function table(id, rows, cols, colored = []) {
       if (s > today) break;
       if (d.getUTCDay() % 6 !== 0 && !closed[s]) tdays++;
     }
-    document.getElementById("recs-date").textContent = `・${m.updated.slice(5).replace("-", "/")} 整理`;
+    document.getElementById("recs-date").textContent = `・${m.updated.slice(5).replace("-", "/")} 整理${tdays >= 3 ? `，已經 ${tdays} 個交易日沒更新` : ""}`;
+    if (tdays < 3) document.getElementById("recs-d").open = true;   // 還新的才攤開
     if (tdays >= 3) document.getElementById("recs-stale").innerHTML =
-      `<p class="err">⚠ 這份清單是 ${tdays} 個交易日前整理的，理由裡的「今日」「月線約多少」可能已經不對，請和下面「重點個股」的最新數字對照。</p>`;
+      `<p class="err">⚠ 這份清單是 ${tdays} 個交易日前整理的，理由裡的「今日」「月線約多少」可能已經不對，請和上面「重點個股」的最新數字對照。</p>`;
   }).catch(() => {});
   fetch(`data/extra.json?t=${Date.now()}`).then((r) => r.json()).then(drawExtra).catch(() => {});
   drawToday();
 })();
 
-// 最上面「今天一句話」：把開盤前檢查、量化報告、當沖回測的結論放在一起，手機上不用往下滑也知道今天該不該動
+// 最上面「今天」：把開盤前檢查、量化報告、當沖回測的結論放在一起，手機上不用往下滑也知道今天該不該動。
+// 休市日先說休市和下一個交易日，不要寫「今天建議觀望」。
 async function drawToday() {
   const get = (p) => fetch(`data/${p}?t=${Date.now()}`).then((r) => r.json()).catch(() => null);
-  const [pre, rep, bt, st] = await Promise.all([get("preopen.json"), get("report/latest.json"), get("backtest.json"), get("status.json")]);
-  const rank = { wait: 2, reduce: 1, go: 0 };
-  const items = [], levels = [];
-  const tpeDay = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-  const fresh = (iso) => iso && iso.slice(0, 10) === tpeDay;
-  if (pre?.advice) { levels.push(pre.advice.level); items.push(`開盤前檢查${fresh(pre.generated_at) ? "" : `（${esc(pre.generated_at.slice(5, 16).replace("T", " "))}，不是今天的）`}：${esc(pre.advice.text)}`); }
+  const [pre, rep, bt, st, hol] = await Promise.all([get("preopen.json"), get("report/latest.json"), get("backtest.json"), get("status.json"), get("holidays.json")]);
+  const closed = hol?.closed || {};
+  const isTD = (d) => d.getUTCDay() % 6 !== 0 && !closed[d.toISOString().slice(0, 10)];
+  const now = new Date(Date.now() + 8 * 3600e3), day = now.toISOString().slice(0, 10), hm = now.toISOString().slice(11, 16);
+  const open = isTD(now), fresh = pre?.generated_at?.slice(0, 10) === day;
+  const rank = { wait: 2, reduce: 1, go: 0 }, items = [], levels = [];
+  if (pre?.advice) {
+    levels.push(pre.advice.level);
+    items.push(`開盤前檢查${fresh ? "" : `（${esc(md(pre.generated_at.slice(0, 10)))} 的）`}：${esc(pre.advice.text)}` + (pre.advice.reasons?.length ? `<div class="muted">原因：${pre.advice.reasons.map(esc).join("；")}</div>` : ""));
+  }
   if (rep?.overall) { levels.push(rep.overall.level); items.push(`量化報告：${esc(rep.overall.text)}`); }
   if (bt) {
     const neg = bt.all_negative || (bt.negative_picks >= 5);
     if (neg) levels.push("wait");
     items.push(neg ? "今日 5 檔當沖：回測每一檔期望值都是負的，不建議做當沖" : `今日 5 檔當沖：${bt.negative_picks || 0} 檔回測期望值為負`);
   }
-  if (st?.trade_date) items.push(`資料：${esc(st.trade_date)} 收盤，${esc(st.updated_at.replace("T", " "))} 更新${st.errors?.length ? `，有 ${st.errors.length} 項沒抓到` : ""}`);
+  if (st?.errors?.length) items.push(`這次更新有 ${st.errors.length} 項資料沒抓到`);
   const lv = levels.sort((a, b) => (rank[b] ?? 0) - (rank[a] ?? 0))[0] || "";
-  const head = { wait: "⛔ 今天建議觀望", reduce: "⚠️ 今天可以做，但部位減半", go: "✅ 今天條件還可以" }[lv] || "今天的結論";
   const el = document.getElementById("today");
-  el.className = lv;
-  el.innerHTML = `<div class="head">${head}</div><ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>` +
+  let head = { wait: "⛔ 今天建議觀望", reduce: "⚠️ 今天可以做，但部位減半", go: "✅ 今天條件還可以" }[lv] || "今天的結論", lead = "";
+  if (!open) {
+    const n = new Date(now); do n.setUTCDate(n.getUTCDate() + 1); while (!isTD(n));
+    head = `今天休市${closed[day] ? `（${esc(closed[day])}）` : ""}，下一個交易日 ${md(n.toISOString().slice(0, 10))}（${"日一二三四五六"[n.getUTCDay()]}）`;
+    lead = '<div class="muted">上一個交易日的結論，下一個交易日早上 08:40 左右會換新：</div>';
+  } else if (!fresh) {
+    head = hm < "13:30" ? "今天的開盤前檢查還沒出來（約 08:40 更新）" : "今天的開盤前檢查沒有更新";
+    lead = '<div class="muted">先看上一次的結論：</div>';
+  }
+  el.className = open && fresh ? lv : "closed";
+  el.innerHTML = `<div class="head">${head}</div>${lead}<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>` +
     `<div class="muted" style="margin-top:6px">取最保守的那一個當結論。機械式規則，不是投資建議。</div>`;
+  // 交易日早上到收盤前，先看開盤前檢查，再看（昨天收盤的）大盤
+  if (open && hm >= "08:00" && hm < "13:30") document.getElementById("sec-market").before(document.getElementById("sec-pre"));
 }
 </script>
 </body>

@@ -5,41 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>盤中預測成績單</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="site.css">
 <style>
-  :root { --up:#d93026; --down:#1e8e3e; --fg:#1f1f1f; --muted:#666; --line:#e3e3e3; --panel:#fafafa; }
-  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#aaa; --line:#333; --panel:#1c1c1c; } body { background:#121212; } }
-  body { font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; color:var(--fg); margin:0 auto; max-width:1100px; padding:16px; line-height:1.5; }
-  h1 { font-size:1.5rem; margin:0 0 4px; } h2 { font-size:1.1rem; margin:28px 0 8px; }
-  a { color:#4a90e2; }
-  .muted { color:var(--muted); font-size:.85rem; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
-  .card .v { font-size:1.35rem; font-variant-numeric:tabular-nums; }
   .good { color:var(--down); } .bad { color:var(--up); }
-  table { width:100%; border-collapse:collapse; font-size:.9rem; font-variant-numeric:tabular-nums; }
-  th, td { border-bottom:1px solid var(--line); padding:5px 6px; text-align:right; white-space:nowrap; }
-  th:first-child, td:first-child, td.t, th.t { text-align:left; }
-  td.wrap { white-space:normal; text-align:left; }
-  .scroll { overflow-x:auto; }
-  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; overflow-wrap:anywhere; }
+  th, td { white-space:nowrap; }
   #today td:last-child { text-align:left; white-space:normal; min-width:240px; } #model td:last-child { text-align:left; width:60%; }
   .bar { display:inline-block; height:10px; vertical-align:middle; border-radius:2px; }
-  /* 手機（600px 以下）：字和間距小一點、卡片兩欄、表格可以左右滑 */
-  @media (max-width: 600px) {
-    body { padding:10px; } h1 { font-size:1.25rem; } h2 { font-size:1.02rem; }
-    table { font-size:.8rem; } th, td { padding:4px 4px; }
-    .grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } .card .v { font-size:1.05rem; }
-    .two { grid-template-columns:1fr !important; }
-    .tabs { flex-wrap:nowrap; overflow-x:auto; } .tabs button { white-space:nowrap; padding:5px 9px; }
-    td.t, .wrap, td:last-child { white-space:normal; }
-  }
+  @media (max-width: 600px) { td.t, td:last-child { white-space:normal; } }
 </style>
 </head>
 <body>
+<script src="nav.js"></script>
 <h1>盤中預測成績單</h1>
 <div class="muted">每個交易日 09:00～13:25 由 GitHub Actions 自動跑：每 6 秒預測每檔「15 分鐘後的價格」，15 分鐘後拿實際成交價對答案（12/18 以前是 60 秒後）。
 預測的移動超過當沖成本時才算「可交易訊號」，到期後用實際移動扣成本算賺賠。
-比較基準是「猜價格不變」，誤差比它小才算有用。<a href="./">← 回儀表板</a>　<a href="live.html">📈 即時 K 線</a>　<a href="research.html">🔎 研究報告</a></div>
+比較基準是「猜價格不變」，誤差比它小才算有用。</div>
 <div class="muted" id="asof">載入中…</div>
 <div id="msg"></div>
 

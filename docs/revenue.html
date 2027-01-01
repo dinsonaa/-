@@ -4,25 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>模擬交易：月營收意外 5 檔</title>
+<link rel="stylesheet" href="site.css">
 <style>
-  :root { --up:#d93026; --down:#1e8e3e; --fg:#1f1f1f; --muted:#666; --line:#e3e3e3; --panel:#fafafa; --bg:#fff; }
-  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#aaa; --line:#333; --panel:#1c1c1c; --bg:#121212; } body { background:var(--bg); } }
-  body { font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; color:var(--fg); margin:0 auto; max-width:900px; padding:16px; line-height:1.55; }
-  h1 { font-size:1.4rem; margin:0 0 4px; } h2 { font-size:1.1rem; margin:20px 0 4px; }
-  a { color:#4a90e2; }
-  .muted { color:var(--muted); font-size:.85rem; }
-  .note { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:.9rem; margin:8px 0; }
-  .warn { background:#fff4e5; color:#8a4b00; border-radius:10px; padding:8px 12px; font-size:.9rem; margin:8px 0; }
-  table { width:100%; border-collapse:collapse; font-size:.88rem; font-variant-numeric:tabular-nums; margin-top:6px; }
-  th, td { border-bottom:1px solid var(--line); padding:4px 6px; text-align:right; vertical-align:top; }
-  th:first-child, td:first-child, td.t { text-align:left; }
-  .pos { color:var(--up); font-weight:600; } .neg { color:var(--down); font-weight:600; }
-  .scroll { overflow-x:auto; }
-  @media (max-width: 600px) { body { padding:10px; } table { font-size:.8rem; } th, td { padding:4px 3px; } }
+  table { margin-top:6px; } th, td { vertical-align:top; }
 </style>
 </head>
 <body>
-<p class="muted"><a href="index.html">← 回看板</a>　<a href="scorecard.html">實盤成績單</a></p>
+<script src="nav.js"></script>
 <h1>模擬交易：月營收意外 5 檔</h1>
 <p class="muted" id="when">讀取中…</p>
 <div class="warn">這是紙上交易，沒有真的下單。研究裡的回測成績很好，但還要看幾個月的模擬紀錄，現在不要用真錢照做。</div>
