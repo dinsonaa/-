@@ -62,7 +62,6 @@ jobs:
         if: github.ref != 'refs/heads/main'
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
-          FORCE_INTRADAY: "1"
         run: python scripts/fetch_data.py && python scripts/fetch_extra.py
       - name: 顯示結果
         if: always()
@@ -71,7 +70,7 @@ jobs:
           git --no-pager diff --stat
           if [ "${{ github.ref }}" != "refs/heads/main" ]; then
             python -c "import json;x=json.load(open('docs/data/extra.json'));[print(k, json.dumps(v, ensure_ascii=False)[:300]) for k,v in x.items()];print('CAL', [(e['date'],e['event']) for e in x.get('calendar',[])])"
-            tail -4 docs/data/taiex.csv; head -3 docs/data/taiex.csv; head -4 docs/data/intraday_1m.csv
+            tail -4 docs/data/taiex.csv; head -3 docs/data/taiex.csv
             python -c "import json;h=json.load(open('docs/data/holidays.json'));print('HOLIDAYS', h['years']);[print(' ', k, v) for k, v in h['closed'].items()];[print('  ROW', y, r) for y, rs in h.get('rows', {}).items() for r in rs]" || true
             cat docs/data/events.csv; cat docs/data/recs_meta.json || true
           fi

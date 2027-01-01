@@ -31,10 +31,6 @@ def closed_days() -> dict[str, str]:
     return dict(_load().get("closed") or {})
 
 
-def known_year(year: int) -> bool:
-    return str(year) in (_load().get("years") or [])
-
-
 def is_trading_day(d: dt.date) -> bool:
     return d.weekday() < 5 and d.isoformat() not in closed_days()
 
@@ -55,20 +51,6 @@ def prev_trading_day(d: dt.date) -> dt.date:
     while not is_trading_day(d):
         d -= dt.timedelta(days=1)
     return d
-
-
-def add_trading_days(d: dt.date, n: int) -> dt.date:
-    for _ in range(n):
-        d = next_trading_day(d)
-    return d
-
-
-def next_trading_days(d: dt.date, n: int) -> list[dt.date]:
-    out = []
-    for _ in range(n):
-        d = next_trading_day(d)
-        out.append(d)
-    return out
 
 
 def settlement_day(year: int, month: int) -> dt.date:

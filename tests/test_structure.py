@@ -1,0 +1,70 @@
+"""看板的結構：沒有斷掉的連結、頁面讀的資料檔都在、共用算法只有一份。"""
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS, SCRIPTS = ROOT / "docs", ROOT / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+import ta  # noqa: E402
+
+PAGES = sorted(DOCS.glob("*.html"))
+
+
+class PagesTest(unittest.TestCase):
+    def test_links_and_data_files_exist(self):
+        for p in PAGES:
+            s = p.read_text(encoding="utf-8")
+            refs = set(re.findall(r'(?:href|src)="([\w./-]+\.(?:html|js|css|csv|json))"', s))
+            refs |= set(re.findall(r'[`"\'](data/[\w./-]+\.(?:json|csv))', s))
+            self.assertTrue(refs, p.name)
+            for r in refs:
+                self.assertTrue((DOCS / r).exists(), f"{p.name} 用到 {r}，但檔案不在")
+
+    def test_front_page_csv_files_exist(self):
+        s = (DOCS / "index.html").read_text(encoding="utf-8")
+        names = re.findall(r'load\("(\w+)"\)', s)
+        names += re.findall(r'"(\w+)"', re.search(r"\[([^\]]+)\]\.map\(load\)", s).group(1))
+        self.assertGreater(len(names), 8)
+        for n in names:
+            self.assertTrue((DOCS / "data" / f"{n}.csv").exists(), n)
+
+
+class OutsideReadersTest(unittest.TestCase):
+    """早報、晚報、18:30 檢查會讀的檔案（它們不在這個 repo 裡，刪檔前只有這裡會提醒）。"""
+
+    FILES = ("holidays.json status.json health.json preopen.json picks.json holdings.json market.csv fut_oi.csv signals.csv "
+             "events.csv stocks.csv recs.csv taiex.csv extra.json predict/latest.json predict/cost_spreads.csv track/latest.json "
+             "scorecard/scorecard.json paper/log.csv paper/revenue/summary.json paper/revenue/summary_keep40.json "
+             "report/latest.json research.json validation.json").split()
+
+    def test_exist(self):
+        for f in self.FILES:
+            self.assertTrue((DOCS / "data" / f).exists(), f"{f} 不見了，早晚報或 18:30 檢查會讀不到")
+
+    def test_backstop_workflows(self):
+        for w in ("update-data.yml", "predict-live.yml"):   # 08:13 的備援會用檔名叫醒這兩個
+            self.assertIn("workflow_dispatch", (ROOT / ".github" / "workflows" / w).read_text(encoding="utf-8"))
+
+
+class OneCopyTest(unittest.TestCase):
+    def test_shared_indicators(self):
+        for name in ("research.py", "holdings.py"):
+            s = (SCRIPTS / name).read_text(encoding="utf-8")
+            self.assertNotRegex(s, r"(?m)^def (sma|rsi|ema_list)\(", f"{name} 又抄了一份指標算法，請用 ta.py")
+
+    def test_rsi(self):
+        self.assertIsNone(ta.rsi([1.0] * 14))
+        self.assertEqual(ta.rsi([float(i) for i in range(20)]), 100.0)
+        self.assertAlmostEqual(ta.rsi([10.0, 11.0] * 20), 50, delta=5)
+
+    def test_levels(self):
+        rows = [{"high": 10 + (i % 10 == 5), "low": 9 - (i % 10 == 0)} for i in range(60)]
+        sup, res = ta.levels(rows, 9.5)
+        self.assertEqual(([x[0] for x in sup], [x[0] for x in res]), ([9.0, 8.0], [10.0, 11.0]))
+
+
+if __name__ == "__main__":
+    unittest.main()

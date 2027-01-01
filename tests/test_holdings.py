@@ -55,9 +55,10 @@ class HoldingsTest(unittest.TestCase):
         self.assertTrue(a["外資連賣"])
         self.assertFalse(a["跌破支撐"])
 
-    def test_tick(self):
-        self.assertEqual(H.tick(28.7), 0.05)
-        self.assertEqual(H.tick(155), 0.5)
+    def test_price_follows_tick(self):
+        self.assertEqual(H.rp(28.73, 28.7), 28.75)
+        self.assertEqual(H.rp(155.2, 155), 155.0)
+        self.assertEqual(H.rp(90.93, 90.9, etf=True), 90.95)
 
 
 if __name__ == "__main__":

@@ -30,6 +30,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paper_lib as P  # noqa: E402
+import ta  # noqa: E402
+import tw_rules  # noqa: E402
+from ta import rsi, sma  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
 CONFIG = DATA / "holdings_config.json"
@@ -41,24 +44,11 @@ def now() -> dt.datetime:
     return dt.datetime.now(P.TZ)
 
 
-def tick(p: float, etf: bool = False) -> float:
-    if etf:
-        return P.etf_tick(p)
-    for lim, t in ((10, 0.01), (50, 0.05), (100, 0.1), (500, 0.5), (1000, 1.0)):
-        if p < lim:
-            return t
-    return 5.0
-
-
 def rp(x: float | None, p: float, etf: bool = False) -> float | None:
     if x is None:
         return None
-    t = tick(p, etf)
+    t = tw_rules.tick(p, etf)
     return round(round(x / t) * t, 2)
-
-
-def sma(xs: list[float], n: int) -> float | None:
-    return sum(xs[-n:]) / n if len(xs) >= n else None
 
 
 def kd(rows: list[dict], n: int = 9) -> list[tuple[float, float]]:
@@ -74,37 +64,10 @@ def kd(rows: list[dict], n: int = 9) -> list[tuple[float, float]]:
     return out
 
 
-def rsi(c: list[float], n: int = 14) -> float | None:
-    if len(c) <= n:
-        return None
-    g = [max(c[i] - c[i - 1], 0) for i in range(1, len(c))]
-    l_ = [max(c[i - 1] - c[i], 0) for i in range(1, len(c))]
-    ag, al = sum(g[:n]) / n, sum(l_[:n]) / n
-    for i in range(n, len(g)):
-        ag, al = (ag * (n - 1) + g[i]) / n, (al * (n - 1) + l_[i]) / n
-    return 100.0 if al == 0 else 100 - 100 / (1 + ag / al)
-
-
 def levels(rows: list[dict], price: float, etf: bool = False) -> tuple[list[float], list[float]]:
-    """近 120 天的轉折高低點，相近的（1.5% 內）合併，取現價上下最近各 2 個（和研究報告同一個做法）。"""
-    w = rows[-120:]
-    piv = []
-    for i in range(3, len(w) - 3):
-        if w[i]["high"] == max(x["high"] for x in w[i - 3:i + 4]):
-            piv.append(w[i]["high"])
-        if w[i]["low"] == min(x["low"] for x in w[i - 3:i + 4]):
-            piv.append(w[i]["low"])
-    piv.sort()
-    groups: list[list[float]] = []
-    for p in piv:
-        if groups and p <= groups[-1][0] * 1.015:
-            groups[-1].append(p)
-        else:
-            groups.append([p])
-    lv = [sum(g) / len(g) for g in groups]
-    sup = sorted([x for x in lv if x < price * 0.995], reverse=True)[:2]
-    res = sorted([x for x in lv if x > price * 1.005])[:2]
-    return [rp(x, price, etf) for x in sup], [rp(x, price, etf) for x in res]
+    """近 120 天的支撐、壓力各 2 個（和研究報告同一個做法，算法在 ta.levels），對齊升降單位。"""
+    sup, res = ta.levels(rows, price)
+    return [rp(x, price, etf) for x, _ in sup], [rp(x, price, etf) for x, _ in res]
 
 
 def norm_cdf(x: float) -> float:
