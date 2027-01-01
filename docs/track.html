@@ -36,18 +36,15 @@ const dir = (p) => (p == null ? "－" : p > 0 ? '<b class="up">漲</b>' : p < 0 
 const ok = (b) => (b == null ? "－" : b ? "✅" : "❌");
 let D, cur = 0;
 
-// 命中率的 95% 範圍（Wilson），用來白話判斷「跟丟銅板分不分得出來」
-function wilson(p, n) {
-  if (!n) return null;
-  const z = 1.96, q = p / 100, d = 1 + z * z / n, c = q + z * z / (2 * n), m = z * Math.sqrt(q * (1 - q) / n + z * z / (4 * n * n));
-  return [(c - m) / d * 100, (c + m) / d * 100];
-}
-function verdict(L, lab) {
+// 有沒有比丟銅板好：用總成績單的判斷（同一天只算一次、每天看也不會失準），兩頁說法才會一樣
+let JUDGE = {};
+function verdict(L, lab, h) {
   if (!L.n || L.hit == null) return "";
-  const w = wilson(L.hit, L.n);
-  const say = w[0] > 50 ? `已經明顯比丟銅板（50%）好` : w[1] < 50 ? `明顯比丟銅板（50%）還差` : `跟丟銅板（50%）還分不出來，筆數太少`;
-  const err = L.mae != null && L.mae_zero != null ? (L.mae < L.mae_zero ? `；平均誤差 ${f(L.mae)} 比直接猜「不漲不跌」的 ${f(L.mae_zero)} 小一點` : `；平均誤差 ${f(L.mae)} 沒有比直接猜「不漲不跌」的 ${f(L.mae_zero)} 小`) : "";
-  return `<div class="verdict" style="margin:6px 0;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.12)"><b>白話：</b>${lab}方向到目前猜對 ${pc(L.hit)}（${L.n} 筆，合理範圍約 ${f(w[0], 0)}%～${f(w[1], 0)}%），${say}${err}。</div>`;
+  const J = JUDGE["h" + h], n = J?.n, v = J?.verdict || "";
+  const say = !J?.n_unit ? "" : /比一半好/.test(v) ? "，看得出比丟銅板（50%）好" : /比一半差/.test(v) ? "，看得出比丟銅板（50%）還差"
+    : `，跟丟銅板（50%）還分不出來：同一天的 5 檔會一起漲跌，${h == 5 ? "時間重疊的也只算一次，" : ""}實際上只有 ${n} ${esc(J.n_unit)}的資料`;
+  const err = L.mae != null && L.mae_zero != null ? (L.mae < L.mae_zero ? `平均誤差 ${f(L.mae)} 比直接猜「不漲不跌」的 ${f(L.mae_zero)} 小一點。` : `平均誤差 ${f(L.mae)} 沒有比直接猜「不漲不跌」的 ${f(L.mae_zero)} 小。`) : "";
+  return `<div class="verdict" style="margin:6px 0;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.12)"><b>白話：</b>${lab}方向到目前猜對 ${pc(L.hit)}（${L.n} 筆）${say}。${err}</div>`;
 }
 
 function score(h, live, bt) {
@@ -71,7 +68,7 @@ function score(h, live, bt) {
         `以波動為單位，越小越好；校準前 ${f(B.raw_same_rows?.rmse_sigma)}。` +
         (B.shrink != null ? `現在預測乘上 ${f(B.shrink)}（樣本外估出；0＝模型沒用、退回猜不變）` : "")) : "")
     : "";
-  return `<h3>${lab}</h3>${verdict(L, lab)}<div class="grid">${liveCards}</div>${btCards ? `<div class="muted" style="margin-top:6px">歷史模擬＝用當時以前的資料訓練、再猜之後的日子（只有技術模型；新聞財報無法回溯），只當參考：</div><div class="grid">${btCards}</div>` : ""}`;
+  return `<h3>${lab}</h3>${verdict(L, lab, h)}<div class="grid">${liveCards}</div>${btCards ? `<div class="muted" style="margin-top:6px">歷史模擬＝用當時以前的資料訓練、再猜之後的日子（只有技術模型；新聞財報無法回溯），只當參考：</div><div class="grid">${btCards}</div>` : ""}`;
 }
 
 function predCells(p) {
@@ -138,7 +135,9 @@ function render() {
   [...rows].slice(HIST_SHOW + 1).forEach((tr) => { tr.classList.add("hist-more"); tr.style.display = "none"; });
 }
 
-fetch("data/track/latest.json?t=" + Date.now()).then((r) => r.json()).then((d) => {
+const judge = fetch("data/scorecard/scorecard.json?t=" + Date.now()).then((r) => r.json())
+  .then((j) => { for (const r of j.sections.find((x) => x.key === "track")?.rows || []) JUDGE[r.key] = r; }).catch(() => {});
+fetch("data/track/latest.json?t=" + Date.now()).then((r) => r.json()).then((d) => judge.then(() => d)).then((d) => {
   D = d;
   $("asof").textContent = `更新：${d.generated_at.replace("T", " ")}`;
   window.freshNote?.($("asof"), d.generated_at, { after: "18:00" });
