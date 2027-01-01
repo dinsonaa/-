@@ -4,26 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>實盤成績單</title>
+<link rel="stylesheet" href="site.css">
 <style>
-  :root { --up:#d93026; --down:#1e8e3e; --fg:#1f1f1f; --muted:#666; --line:#e3e3e3; --panel:#fafafa; --bg:#fff; }
-  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#aaa; --line:#333; --panel:#1c1c1c; --bg:#121212; } body { background:var(--bg); } }
-  body { font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; color:var(--fg); margin:0 auto; max-width:1100px; padding:16px; line-height:1.55; }
-  h1 { font-size:1.5rem; margin:0 0 4px; } h2 { font-size:1.15rem; margin:22px 0 4px; }
-  a { color:#4a90e2; }
-  .muted { color:var(--muted); font-size:.85rem; }
-  .note { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:.9rem; }
-  table { width:100%; border-collapse:collapse; font-size:.88rem; font-variant-numeric:tabular-nums; margin-top:6px; }
-  th, td { border-bottom:1px solid var(--line); padding:4px 6px; text-align:right; vertical-align:top; }
-  th:first-child, td:first-child, td.t { text-align:left; }
+  table { margin-top:6px; } th, td { vertical-align:top; }
   tr.sub td:first-child { padding-left:1.4em; color:var(--muted); }
-  .scroll { overflow-x:auto; }
-  .pos { color:var(--up); font-weight:600; } .neg { color:var(--down); font-weight:600; } .wait { color:var(--muted); }
-  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; overflow-wrap:anywhere; margin:8px 0; }
-  @media (max-width: 600px) { body { padding:10px; } h1 { font-size:1.25rem; } table { font-size:.78rem; } th, td { padding:4px 3px; } }
+  .wait { color:var(--muted); }
 </style>
 </head>
 <body>
-<p class="muted"><a href="index.html">← 回看板</a>　<a href="revenue.html">模擬交易：月營收意外 5 檔</a></p>
+<script src="nav.js"></script>
 <h1>實盤成績單</h1>
 <p class="muted" id="when">讀取中…</p>
 <div class="note" id="note"></div>

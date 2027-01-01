@@ -32,6 +32,22 @@ class PagesTest(unittest.TestCase):
             self.assertTrue((DOCS / "data" / f"{n}.csv").exists(), n)
 
 
+class MenuTest(unittest.TestCase):
+    """每一頁都用同一份選單和樣式；新增頁面忘了放進選單，這裡會提醒。"""
+
+    def test_every_page_in_menu(self):
+        nav = (DOCS / "nav.js").read_text(encoding="utf-8")
+        listed = re.findall(r'\["(\w+\.html)"', nav)
+        self.assertEqual(sorted(listed), sorted(p.name for p in PAGES))
+
+    def test_every_page_uses_shared_menu_and_style(self):
+        for p in PAGES:
+            s = p.read_text(encoding="utf-8")
+            self.assertRegex(s, r'<body>\n<script src="nav\.js"></script>', p.name)
+            self.assertIn('<link rel="stylesheet" href="site.css">', s, p.name)
+            self.assertNotIn(":root {", s, f"{p.name} 又抄了一份共用樣式")
+
+
 class OutsideReadersTest(unittest.TestCase):
     """早報、晚報、18:30 檢查會讀的檔案（它們不在這個 repo 裡，刪檔前只有這裡會提醒）。"""
 

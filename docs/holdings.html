@@ -4,50 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>我的持股</title>
+<link rel="stylesheet" href="site.css">
 <style>
-  :root { --up:#d93026; --down:#1e8e3e; --fg:#1f1f1f; --muted:#666; --line:#e3e3e3; --panel:#fafafa; }
-  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#aaa; --line:#333; --panel:#1c1c1c; } body { background:#121212; } }
-  body { font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; color:var(--fg); margin:0 auto; max-width:1100px; padding:16px; line-height:1.5; }
-  h1 { font-size:1.5rem; margin:0 0 4px; } h2 { font-size:1.1rem; margin:28px 0 8px; }
-  .muted { color:var(--muted); font-size:.85rem; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
-  .card .v { font-size:1.35rem; font-variant-numeric:tabular-nums; }
-  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
-  .up { color:var(--up); } .down { color:var(--down); }
-  table { width:100%; border-collapse:collapse; font-size:.9rem; font-variant-numeric:tabular-nums; }
-  th, td { border-bottom:1px solid var(--line); padding:5px 6px; text-align:right; white-space:nowrap; }
-  th:first-child, td:first-child, td.t, th.t { text-align:left; }
-  td.wrap { white-space:normal; text-align:left; }
-  .scroll { overflow-x:auto; }
-  .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
-  .err { background:#fff4e5; color:#8a4b00; padding:8px 10px; border-radius:8px; font-size:.85rem; overflow-wrap:anywhere; }
-  a { color:#4a90e2; }
-  .nav { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
-  .nav a { text-decoration:none; color:#fff; background:#1a73e8; padding:7px 14px; border-radius:8px; font-weight:600; }
-  .nav a:hover { background:#1558b0; }
-  .advice { border-radius:10px; padding:10px 12px; margin-bottom:8px; font-weight:600; }
-  .advice.go { background:#e6f4ea; color:#0d652d; } .advice.reduce { background:#fff4e5; color:#8a4b00; } .advice.wait { background:#fce8e6; color:#a50e0e; }
-  .advice .muted { font-weight:400; color:inherit; opacity:.85; }
-  tr.neg td { background:rgba(217,48,38,.07); }
-  #picks-wrap.watch { opacity:.6; }
-  #today { border-radius:12px; padding:12px 14px; margin:10px 0 4px; border:1px solid var(--line); background:var(--panel); }
-  #today .head { font-size:1.15rem; font-weight:700; margin-bottom:6px; }
-  #today ul { margin:4px 0 0; padding-left:1.2em; } #today li { margin:2px 0; }
-  #today.go { border-color:#0d652d; } #today.reduce { border-color:#b06000; } #today.wait { border-color:#a50e0e; }
-  details.sec { margin-top:18px; } details.sec > summary { cursor:pointer; font-size:1.1rem; font-weight:600; padding:6px 0; }
-  details.sec > summary .muted { font-weight:400; }
-  @media (max-width: 600px) {
-    body { padding:10px; } h1 { font-size:1.25rem; }
-    .nav { flex-wrap:nowrap; overflow-x:auto; } .nav a { white-space:nowrap; padding:6px 10px; font-size:.9rem; }
-    table { font-size:.8rem; } th, td { padding:4px 4px; }
-    .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .card .v { font-size:1.1rem; }
-    .charts { grid-template-columns:1fr; }
-  }
+  th, td { white-space:nowrap; }
+  td:last-child { white-space:normal; }
 </style>
 </head>
 <body>
-<p class="muted"><a href="index.html">← 回看板</a></p>
+<script src="nav.js"></script>
 <h1>我的持股 <span class="muted" id="hold-time"></span></h1>
 <div class="muted">買價、股數是你自己說的或券商庫存截圖，沒說的留空（改 data/holdings_config.json）。價格用實際成交價（沒還原權息）。回到買價的機會只是統計，不知道哪一天，也不是投資建議。</div>
 <div id="total"></div>
