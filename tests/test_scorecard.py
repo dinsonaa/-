@@ -1,6 +1,8 @@
 """實盤成績單（scripts/scorecard.py）的統計和記錄規則，用假資料，不連網。"""
 import datetime as dt
 import json
+import math
+import random
 import sys
 import tempfile
 import unittest
@@ -19,22 +21,80 @@ class StatsTest(unittest.TestCase):
         r = S.mean_ci([1.0, -0.5, 0.8])
         self.assertIn("還不能判斷", r["verdict"])
         self.assertIsNone(r["days_needed"])
+        self.assertIn("還不能判斷", S.mean_ci([1.0, 1.2, 0.9] * 6)["verdict"])   # 再漂亮也要滿 20 天
 
-    def test_clear_positive(self):
-        r = S.mean_ci([1.0, 1.2, 0.9, 1.1, 1.0, 0.95, 1.05, 1.1, 0.9, 1.0])
+    def test_clear_positive_and_negative(self):
+        xs = [1.0, 1.2, 0.9, 1.1] * 10
+        r = S.mean_ci(xs)
         self.assertEqual(r["verdict"], "看得出是正的")
         self.assertGreater(r["lo"], 0)
+        self.assertEqual(S.mean_ci([-x for x in xs])["verdict"], "看得出是負的")
 
     def test_unclear_gives_days_needed(self):
-        xs = [1.0, -0.9] * 10
+        xs = [1.0, -0.6] * 20
         r = S.mean_ci(xs)
         self.assertIn("還看不出來", r["verdict"])
-        self.assertGreater(r["days_needed"], 100)
+        self.assertLess(r["lo"], 0)
+        k = len(xs) + r["days_needed"]                   # 真的到那一天、平均和起伏都一樣，就剛好看得出來
+        m, sd = 0.2, 0.8
+        self.assertGreater(m, S.radius(k, S.alpha()) * sd)
+        self.assertLess(m, S.radius(k - 1, S.alpha()) * sd)
+        self.assertIsNone(S.mean_ci([1.0, -0.99] * 20)["days_needed"])   # 幾乎是 0：超過 10 年就不寫
 
-    def test_wilson(self):
-        self.assertIn("還看不出來", S.wilson(6, 10)["verdict"])
-        self.assertEqual(S.wilson(95, 100)["verdict"], "看得出比一半好")
-        self.assertIn("還不能判斷", S.wilson(5, 5)["verdict"])
+    def test_radius_matches_paper(self):
+        """Wang、Ramdas 2023 定理 4.9：範圍的邊上，證據剛好等於 1/alpha。"""
+        n, a = 200, 0.05
+        t2 = S.radius(n, a) ** 2 * (n - 1)               # 平均剛好在邊上時的 t²（變異數除以 n）
+        g = math.sqrt(S.C2 / (n + S.C2)) * (1 + n / ((n + S.C2) * (n - 1) / t2 + S.C2)) ** (n / 2)
+        self.assertAlmostEqual(g, 1 / a, places=6)
+
+    def test_hits(self):
+        self.assertIn("還不能判斷", S.hit_ci([1.0] * 5)["verdict"])
+        self.assertIn("還看不出來", S.hit_ci([1, 0, 1, 1, 0] * 6)["verdict"])
+        r = S.hit_ci([1.0] * 29 + [0.0])
+        self.assertEqual(r["verdict"], "看得出比一半好")
+        self.assertGreater(r["lo"], 50)
+        self.assertEqual(S.hit_ci([0.0] * 30)["verdict"], "看得出比一半差")
+
+    def test_same_day_counts_once(self):
+        self.assertEqual(S.by_day([("d2", 4), ("d1", 1), ("d1", 3)]), [2, 4])
+
+    def test_overlapping_forecasts_count_once(self):
+        rs = [{"base_date": b, "actual_date": a} for b, a in
+              (("2027-01-04", "2027-01-11"), ("2027-01-04", "2027-01-11"), ("2027-01-05", "2027-01-12"),
+               ("2027-01-11", "2027-01-18"), ("2027-01-12", "2027-01-19"))]
+        self.assertEqual([r["base_date"] for r in S.no_overlap(rs)], ["2027-01-04", "2027-01-04", "2027-01-11"])
+
+    def test_family_size_matches_page(self):
+        """整頁有幾個判斷要跟 family_size() 一樣，多加一條策略時標準才會跟著調。"""
+        n = len(S.SPREAD_WINDOWS)
+        for sec in (S.paper_section(), S.preopen_section([]), S.picks_section([]), S.track_section()):
+            for r in sec["rows"]:
+                n += 1 + ("vs_hold" in r) + ("per_trade" in r)
+        self.assertEqual(n, S.family_size())
+
+
+class FalseAlarmTest(unittest.TestCase):
+    """全部都沒本事的假策略，天天看一年：單一判斷幾乎不會說「看得出」；真的有本事的看得出來。"""
+
+    def first_call(self, xs):
+        n = s = q = 0
+        for x in xs:
+            n, s, q = n + 1, s + x, q + x * x
+            sd = math.sqrt(max(q / n - (s / n) ** 2, 0))
+            if n >= S.MIN_N and abs(s / n) > S.radius(n, S.alpha()) * sd:
+                return n
+        return None
+
+    def test_noise_rarely_called(self):
+        rnd = random.Random(7)
+        called = sum(self.first_call([rnd.gauss(0, 1) for _ in range(245)]) is not None for _ in range(400))
+        self.assertLessEqual(called, 3)
+
+    def test_real_edge_is_called(self):
+        rnd = random.Random(7)
+        called = sum(self.first_call([rnd.gauss(0.5, 1) for _ in range(245)]) is not None for _ in range(50))
+        self.assertGreaterEqual(called, 48)
 
 
 class RecordTest(unittest.TestCase):
